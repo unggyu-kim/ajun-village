@@ -34,7 +34,7 @@ function nextInit() {
   // 길과 광장
   strip(7, -98, 3, 28); strip(7, -115, 3, 14); strip(-2.5, -98.6, 19, 2.6, '#f3e3bd', .025); strip(16.5, -101.4, 19, 2.6, '#f3e3bd', .025); add(sc, cyl(5.6, 5.6, .08, 50), '#f6e6c3', 7, .035, -106, { flat: 1 }); add(sc, cyl(4, 4, .09, 50), '#ffd7a8', 7, .04, -106, { flat: 1 }); { const s = new T.Mesh(starGeo(2, .05), mat('#fff3d6')); s.rotation.z = Math.PI / 2; s.rotation.y = Math.PI / 2; s.rotation.order = 'YXZ'; s.position.set(7, .09, -106); sc.add(s) }
   // 학교
-  { const q = makeSchool(); q.position.set(7, 0, -128); sc.add(q); V.obs.push({ x: 7, z: -127.8, w: 7.6, d: 4.6 }); V.act(q, '학교', 7, -121.8, 1.3, () => openSchool(), 11); V.tall.push({ g: q, w: 9.5, d: 3.2 }); const b = blocks3(['가', 'A', '1']); b.scale.setScalar(.8); b.position.set(16.6, .47, -123.6); b.rotation.y = -.3; sc.add(b); V.obs.push({ x: 16.6, z: -123.6, r: 1.5 }) }
+  { const q = makeSchool(); q.position.set(7, 0, -128); sc.add(q); V.obs.push({ x: 7, z: -127.8, w: 7.6, d: 4.6 }); V.act(q, '학교', 7, -121.8, 1.3, () => openSchool(), 11).door = 1; V.tall.push({ g: q, w: 9.5, d: 3.2 }); const b = blocks3(['가', 'A', '1']); b.scale.setScalar(.8); b.position.set(16.6, .47, -123.6); b.rotation.y = -.3; sc.add(b); V.obs.push({ x: 16.6, z: -123.6, r: 1.5 }) }
   V.build({ wall: '#ffe9d2', roof: '#c9773f', name: '빵집', door: '#ff7a59', w: 7.6 }, 26, -107, '빵집', () => bakery());
   // 운동장
   { const q = grp(sc, 21, 0, -92); add(q, rbox(12, .1, 9, .05), '#e9c48a', 0, .02, 0, { flat: 1 }); for (const s of [-1, 1]) { add(q, rbox(12, .04, .16, .01), W, 0, .09, s * 4.3, { flat: 1 }); add(q, rbox(.16, .04, 8.8, .01), W, s * 5.8, .09, 0, { flat: 1 }) } add(q, torus(1.5, .08), W, 0, .08, 0, { r: [Math.PI / 2, 0, 0], flat: 1 });

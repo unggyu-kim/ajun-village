@@ -98,7 +98,6 @@ function boatMove(dt) {
   const o = P.ride; SEA.boost = Math.max(0, SEA.boost - dt); let w = null; const push = SEA.boost > 0, G0 = SEA.goal;
   if (SEA.f) { SEA.goal = null; P.held = 0 }
   else if (JOY.on) { SEA.goal = null; w = joyWay() }
-  else if (P.held && !drag) { SEA.goal = null; ray.setFromCamera(ptr, cam); const g = groundAt(ptr), q = ray.ray.direction; w = g && Math.hypot(g.x - P.x, g.z - P.z) < 120 ? Math.atan2(g.x - P.x, g.z - P.z) : Math.atan2(q.x, q.z); if (g && Math.hypot(g.x - P.x, g.z - P.z) < 2.5) w = null }
   else if (G0) { const p = G0 === 'pier' ? DOCK : G0, d = Math.hypot(p.x - P.x, p.z - P.z); if (d < (G0 === 'pier' ? 5 : G0.r + 6) || (G0 === 'pier' && Math.abs(P.x - PIER.x) < 5.5 && P.z > 66 && P.z < PIER.z1 + 4)) { SEA.goal = null; seaOff(o); return 0 } w = headTo(p.x, p.z, G0) }
   if (w !== null) { const da = angle(w - P.h); P.h += clamp(da, -1, 1) * dt * 2.1; o.v = lerp(o.v, o.speed * (push ? 1.75 : 1) * clamp(Math.cos(da), .35, 1), dt * 1.8) } else o.v = lerp(o.v, push && !SEA.f ? o.speed * 1.2 : 0, dt * (push ? 1.8 : SEA.f ? 4 : 1.2));
   P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt; const hit = boatHit(); if (hit) o.v = Math.min(o.v, 6); const s = nearShore(7); if (!s) o.at = null; $('b-off').classList.toggle('hint', !!s && s !== o.at && !SEA.goal && !SEA.f);
@@ -117,7 +116,7 @@ function sailTo(s) { stopFish(); if (s !== 'pier' && !isOpen(s)) { snd.no(); ret
 function softOff() { if (SEA.f) stopFish(); const s = nearShore(11); if (P.ride.kind !== 'boat') { if (s) seaOff(P.ride); else talk('섬에 도착하면 내리자!'); return } if (s) return seaOff(P.ride); sailTo(shores()[0].s) }
 function seaTap() { // 배에서 화면을 눌렀을 때
   if (!boatRide()) return false; if (SEA.f) { fishTap(); return true } if (SEA.pod?.on && find(SEA.pod.l, 'dol')) { snd.star(); burst(V.sc, P.x, 3, P.z, ['#ffd93b', '#fff'], 14, 5); talk('돌고래야, 안녕!'); SEA.pod.hi = 1; return true }
-  if (P.ride.kind !== 'boat') return true; if (find([V.boat.g], 'act')) { special(); return true } const s = find([SEA.pier, ...SEA.isles.map(i => i.mist || i.g), ...SEA.isles.filter(i => i.mist).map(i => i.g)], 'isle') || (ray.intersectObjects(V.ground, true)[0] ? 'pier' : null); if (!s) return false; snd.tap(); if (s !== 'pier' || Math.hypot(P.x - DOCK.x, P.z - DOCK.z) > 9) sailTo(s); else seaOff(P.ride); return true;
+  if (P.ride.kind !== 'boat') return true; if (find([V.boat.g], 'act')) { special(); return true } return false;
 }
 function seaWalk() { // 걸어 다닐 때: 섬에서는 섬 안에, 선착장에서는 다리 위에
   const s = isleAt(P.x, P.z, 5); if (s) { const dx = P.x - s.x, dz = P.z - s.z, d = Math.hypot(dx, dz); if (d > s.r - .9) { P.x = s.x + dx / d * (s.r - .9); P.z = s.z + dz / d * (s.r - .9) } return true }
