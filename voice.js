@@ -41,7 +41,7 @@ async function openMic() {
   if (VC.track || VC.asking) return; const g = VC.gen; VC.asking = 1; session('play-and-record');
   try {
     const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), t = st.getAudioTracks()[0];
-    if (g !== VC.gen) { t.stop(); session('playback') } else { VC.track = t; VC.stream = st; t.enabled = !VC.mute; t.onended = () => { if (VC.track === t) { closeMic(); vcShow(); if (VC.mine) vcPub().catch(() => { }) } }; for (const id in VC.P) VC.P[id].send?.replaceTrack(t).catch(() => { }); if (VC.mine) vcPub().catch(() => { }) }
+    if (g !== VC.gen) { t.stop(); session('playback') } else { VC.track = t; VC.stream = st; t.enabled = !VC.mute; t.onended = () => { if (VC.track === t) { closeMic(); vcShow(); if (VC.mine) vcPub().catch(() => { }) } }; for (const id in VC.P) VC.P[id].send?.replaceTrack(trackFor(id)).catch(() => { }); if (VC.mine) vcPub().catch(() => { }) }
   } catch (e) { console.warn('mic', e.name); session('playback'); if (g === VC.gen) talk('마이크를 허락하면 친구랑 말할 수 있어!') }
   VC.asking = 0; vcShow(); if (g !== VC.gen && VC.v && !VC.mute) openMic();
 }
@@ -64,13 +64,13 @@ function peer(id, b, n) {
 function hang(id) { const p = VC.P[id]; if (!p) return; delete VC.P[id]; p.pc.onicecandidate = p.pc.ontrack = p.pc.onconnectionstatechange = null; p.pc.close(); if (p.el) { p.el.pause(); p.el.srcObject = null; p.el.remove() } const s = N.R[id]?.spk; if (s) s.visible = false }
 async function dialUp(id) {
   const p = peer(id, VC.L[id].v, vId());
-  try { p.send = p.pc.addTransceiver('audio', { direction: 'sendrecv' }).sender; if (VC.track) await p.send.replaceTrack(VC.track); await p.pc.setLocalDescription(await p.pc.createOffer()); if (VC.P[id] === p) tell(id, p, 'o', p.pc.localDescription) } catch (e) { console.warn('call', e.message); if (VC.P[id] === p) hang(id) }
+  try { p.send = p.pc.addTransceiver('audio', { direction: 'sendrecv' }).sender; if (trackFor(id)) await p.send.replaceTrack(trackFor(id)); await p.pc.setLocalDescription(await p.pc.createOffer()); if (VC.P[id] === p) tell(id, p, 'o', p.pc.localDescription) } catch (e) { console.warn('call', e.message); if (VC.P[id] === p) hang(id) }
 }
 async function hear(m) {
   const id = m.f; let p = VC.P[id];
   try {
     const d = JSON.parse(m.d);
-    if (m.k === 'o') { if (N.uid < id) return; p = peer(id, m.a, m.n); await p.pc.setRemoteDescription(d); const t = p.pc.getTransceivers()[0]; t.direction = 'sendrecv'; p.send = t.sender; if (VC.track) await p.send.replaceTrack(VC.track); await p.pc.setLocalDescription(await p.pc.createAnswer()); if (VC.P[id] !== p) return; tell(id, p, 'a', p.pc.localDescription) }
+    if (m.k === 'o') { if (N.uid < id) return; p = peer(id, m.a, m.n); await p.pc.setRemoteDescription(d); const t = p.pc.getTransceivers()[0]; t.direction = 'sendrecv'; p.send = t.sender; if (trackFor(id)) await p.send.replaceTrack(trackFor(id)); await p.pc.setLocalDescription(await p.pc.createAnswer()); if (VC.P[id] !== p) return; tell(id, p, 'a', p.pc.localDescription) }
     else if (!p || p.n !== m.n) return; else if (m.k === 'a') await p.pc.setRemoteDescription(d); else if (!p.set) return void p.wait.push(d); else return void await p.pc.addIceCandidate(d);
     p.set = 1; for (const c of p.wait.splice(0)) await p.pc.addIceCandidate(c);
   } catch (e) { if (VC.P[id] === p) console.warn('hear', m.k, e.message) }
@@ -87,7 +87,7 @@ const inCall = () => Object.values(VC.P).some(p => p.ok), voiceBusy = ms => inCa
 function duck() { // 친구와 이어져 있으면 게임 소리를 줄이고, 누가 말하는 동안에는 더 줄인다
   gameVol = !inCall() ? 1 : voiceBusy(1200) ? .12 : .4; if (AC?.out && AC.out.want !== gameVol) { AC.out.want = gameVol; AC.out.gain.setTargetAtTime(gameVol, AC.currentTime, gameVol < .3 ? .05 : .3) }
 }
-const vcVol = () => { for (const id in VC.P) { const e = VC.P[id].el; if (e) e.muted = !soundOn || !!VC.quiet[id] } };
+const vcVol = () => { for (const id in VC.P) { const e = VC.P[id].el; if (e) e.muted = CALL?.st === 'on' ? CALL.id !== id : !soundOn || !!VC.quiet[id] } };
 
 /* ---------- 화면 ---------- */
 let spkTex; const spkOf = r => { if (!r.spk) { spkTex ??= canvasTex(96, 96, (c, w) => { c.fillStyle = '#35b35a'; c.beginPath(); c.arc(w / 2, w / 2, 46, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(22, 38, 14, 20); c.beginPath(); c.moveTo(34, 38); c.lineTo(52, 22); c.lineTo(52, 74); c.lineTo(34, 58); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(52, 48, 18, -.9, .9); c.stroke() }); r.spk = new T.Sprite(new T.SpriteMaterial({ map: spkTex, depthTest: false })); r.spk.renderOrder = 9; r.spk.position.y = 3.8; r.g.add(r.spk) } return r.spk };
