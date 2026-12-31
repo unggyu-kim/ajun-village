@@ -2,7 +2,7 @@
 Object.assign(IC, { mic: '<rect x="17" y="5" width="14" height="24" rx="7" fill="#35b35a"/><path d="M10 22q0 14 14 14t14-14M24 36v7M16 43h16" fill="none" stroke="#35b35a" stroke-width="4"/>', micoff: '<rect x="17" y="5" width="14" height="24" rx="7" fill="#a7adbf"/><path d="M10 22q0 14 14 14t14-14M24 36v7M16 43h16" fill="none" stroke="#a7adbf" stroke-width="4"/><path d="M8 7l32 34" stroke="#ff5a5a" stroke-width="5"/>' });
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 // v: 이번 접속 번호(0이면 꺼짐), P: 친구별 연결, L: 음성을 켠 친구, quiet: 내가 소리를 끈 친구, pend: 아직 화면에 안 보이는 친구가 보낸 신호
-const VC = { want: load('voice', 1), mute: load('micoff', 0), v: 0, gen: 0, track: null, P: {}, L: {}, quiet: {}, pend: [], retry: {} };
+const VC = { want: load('voice', 1), mute: load('micoff', 0), v: 0, gen: 0, track: null, P: {}, L: {}, quiet: {}, pend: [], retry: {}, fails: {}, told: {} };
 const vId = () => 1 + Math.floor(Math.random() * 2e9), session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t } catch { } };
 const micOpen = () => !!VC.track && !VC.mute;
 
@@ -46,11 +46,11 @@ const tell = (id, p, k, d) => N.db.ref(VC.base + 'sig/' + id).push({ f: N.uid, a
 function peer(id, b, n) {
   hang(id); const pc = new RTCPeerConnection({ iceServers: ICE }), p = VC.P[id] = { pc, a: VC.v, b, n, at: Date.now(), wait: [], set: 0 };
   pc.onicecandidate = e => e.candidate && VC.P[id] === p && tell(id, p, 'c', e.candidate);
-  pc.ontrack = e => { p.recv = e.receiver; const el = p.el = document.createElement('audio'); el.autoplay = true; el.playsInline = true; el.srcObject = new MediaStream([e.track]); vcVol(); el.play().catch(() => { }) };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected') p.ok = 1; p.bad = pc.connectionState === 'disconnected' ? Date.now() : 0; vcShow() };
+  pc.ontrack = e => { p.recv = e.receiver; const el = p.el = document.createElement('audio'); el.autoplay = true; el.playsInline = true; el.srcObject = new MediaStream([e.track]); el.hidden = true; document.body.append(el); vcVol(); hearAll() };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected' && !p.ok) { p.ok = 1; VC.fails[id] = 0; hearAll(); if (!VC.told[id]) { VC.told[id] = 1; talk(nmOf(N.R[id]?.d) + '랑 이제 말할 수 있어!', true) } } p.bad = pc.connectionState === 'disconnected' ? Date.now() : 0; vcShow() };
   return p;
 }
-function hang(id) { const p = VC.P[id]; if (!p) return; delete VC.P[id]; p.pc.onicecandidate = p.pc.ontrack = p.pc.onconnectionstatechange = null; p.pc.close(); if (p.el) { p.el.pause(); p.el.srcObject = null } const s = N.R[id]?.spk; if (s) s.visible = false }
+function hang(id) { const p = VC.P[id]; if (!p) return; delete VC.P[id]; p.pc.onicecandidate = p.pc.ontrack = p.pc.onconnectionstatechange = null; p.pc.close(); if (p.el) { p.el.pause(); p.el.srcObject = null; p.el.remove() } const s = N.R[id]?.spk; if (s) s.visible = false }
 async function call(id) {
   const p = peer(id, VC.L[id].v, vId());
   try { p.send = p.pc.addTransceiver('audio', { direction: 'sendrecv' }).sender; if (VC.track) await p.send.replaceTrack(VC.track); await p.pc.setLocalDescription(await p.pc.createOffer()); if (VC.P[id] === p) tell(id, p, 'o', p.pc.localDescription) } catch (e) { console.warn('call', e.message); if (VC.P[id] === p) hang(id) }
@@ -67,19 +67,22 @@ async function hear(m) {
 function vcTick() { // 화면에 보이는 친구하고만 연결한다
   if (!VC.v || !VC.mine) return; const t = Date.now();
   VC.pend = VC.pend.filter(m => { if (m.b !== VC.v || t - m.at > 15000) return false; if (!N.R[m.f] || VC.L[m.f]?.v !== m.a) return true; hear(m); return false });
-  for (const id in VC.P) { const p = VC.P[id], s = p.pc.connectionState; if (!N.R[id] || VC.L[id]?.v !== p.b || p.a !== VC.v || s === 'failed' || s === 'closed' || (p.bad && t - p.bad > 8000) || (!p.ok && t - p.at > 20000)) { hang(id); VC.fails = { ...VC.fails, [id]: p.ok ? 0 : (VC.fails?.[id] || 0) + 1 }; VC.retry[id] = t + Math.min(60000, 1000 + 5000 * VC.fails[id]) } }
+  for (const id in VC.P) { const p = VC.P[id], s = p.pc.connectionState; if (!N.R[id] || VC.L[id]?.v !== p.b || p.a !== VC.v || s === 'failed' || s === 'closed' || (p.bad && t - p.bad > 8000) || (!p.ok && t - p.at > 20000)) { hang(id); const lost = !p.ok && N.R[id] && VC.L[id]?.v === p.b; VC.fails[id] = p.ok ? 0 : (VC.fails[id] || 0) + (lost ? 1 : 0); if (VC.fails[id] === 2 && lost) talk(nmOf(N.R[id].d) + ' 목소리가 연결되지 않아. 와이파이를 확인해 줘!', true); VC.retry[id] = t + Math.min(60000, 1000 + 5000 * VC.fails[id]) } }
+  hearAll();
   for (const id in N.R) if (VC.L[id] && !VC.P[id] && N.uid < id && !(VC.retry[id] > t)) call(id);
 }
+const hearAll = () => { for (const id in VC.P) { const el = VC.P[id].el; if (el?.paused) el.play().catch(() => { }) } }; // 아이폰이 소리를 막았으면 계속 다시 튼다
 const vcVol = () => { for (const id in VC.P) { const e = VC.P[id].el; if (e) e.muted = !soundOn || !!VC.quiet[id] } };
 
 /* ---------- 화면 ---------- */
 let spkTex; const spkOf = r => { if (!r.spk) { spkTex ??= canvasTex(96, 96, (c, w) => { c.fillStyle = '#35b35a'; c.beginPath(); c.arc(w / 2, w / 2, 46, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(22, 38, 14, 20); c.beginPath(); c.moveTo(34, 38); c.lineTo(52, 22); c.lineTo(52, 74); c.lineTo(34, 58); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(52, 48, 18, -.9, .9); c.stroke() }); r.spk = new T.Sprite(new T.SpriteMaterial({ map: spkTex, depthTest: false })); r.spk.renderOrder = 9; r.spk.position.y = 3.8; r.g.add(r.spk) } return r.spk };
 function vcShow() { const b = $('b-mic'), on = micOpen(); b.hidden = !VC.v || !started; if (b.dataset.on !== '' + on) { b.dataset.on = on; b.innerHTML = ico(on ? 'mic' : 'micoff'); b.setAttribute('aria-label', on ? '내 마이크 끄기' : '내 마이크 켜기') } if (!on) b.classList.remove('loud') }
-const vcMark = id => !VC.v ? '' : `<button class="ear" data-ear="${id}" aria-label="이 친구 소리 켜고 끄기">${VC.quiet[id] ? '소리 꺼짐' : VC.P[id]?.ok ? '소리 켜짐' : VC.L[id] ? '연결 중' : '음성 안 씀'}</button>`;
+const vcMark = id => !VC.v ? '' : `<button class="ear" data-ear="${id}" aria-label="이 친구 소리 켜고 끄기">${VC.quiet[id] ? '소리 꺼짐' : !soundOn ? '게임 소리가 꺼져 있음' : !VC.L[id] ? '음성 안 켜짐' : !VC.P[id]?.ok ? (VC.fails[id] > 1 ? '연결 안 됨' : '연결 중') : VC.P[id].el?.paused ? '눌러서 듣기' : VC.L[id].m ? '소리 켜짐' : '친구 마이크 꺼짐'}</button>`;
 const vcNote = () => VC.v ? '목소리는 친구 기기로 바로 가고 저장하지 않아요. 글자와 사진은 보내지 않아요.' : '글자, 사진, 목소리는 보내지 않아요.';
 $('b-mic').onclick = () => { if (micOpen()) { setMute(true); talk('내 마이크를 껐어!') } else { setMute(false); snd.tap() } };
-$('pbody').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.ear) { VC.quiet[d.ear] = !VC.quiet[d.ear]; vcVol(); snd.tap(); showRoom() } if (d.voice) { VC.want = VC.want ? 0 : 1; save('voice', VC.want); snd.tap(); if (VC.want) vcStart(); else vcStop(); showRoom() } });
+$('pbody').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.ear) { if (VC.P[d.ear]?.el?.paused && !VC.quiet[d.ear]) hearAll(); else VC.quiet[d.ear] = !VC.quiet[d.ear]; vcVol(); snd.tap(); showRoom() } if (d.voice) { VC.want = VC.want ? 0 : 1; save('voice', VC.want); snd.tap(); if (VC.want) vcStart(); else vcStop(); showRoom() } });
 document.addEventListener('visibilitychange', () => document.hidden ? vcStop() : vcStart()); // 화면을 벗어나면 마이크를 바로 끈다
-for (const e of ['touchend', 'click']) addEventListener(e, () => { for (const id in VC.P) { const el = VC.P[id].el; if (el?.paused) el.play().catch(() => { }) } }, { capture: true, passive: true });
+for (const e of ['touchend', 'click']) addEventListener(e, hearAll, { capture: true, passive: true });
 setInterval(vcTick, 1000);
 setInterval(() => { if (!VC.v) return; vcVol(); $('b-mic').classList.toggle('loud', micLevel() > .02); for (const id in VC.P) { const r = N.R[id], l = VC.P[id].recv?.getSynchronizationSources?.()[0]?.audioLevel || 0; if (!r) continue; if (l > .02) r.loud = Date.now(); const s = spkOf(r); s.visible = !VC.quiet[id] && soundOn && Date.now() - (r.loud || 0) < 500; s.scale.setScalar(.6 + Math.min(.4, l)) } }, 150);
+setInterval(() => { for (const b of document.querySelectorAll('.ear')) { const t = document.createElement('i'); t.innerHTML = vcMark(b.dataset.ear); if (t.textContent && t.textContent !== b.textContent) b.textContent = t.textContent } }, 1000); // 친구 화면을 열어 둔 동안 음성 상태를 바로 보여 준다
