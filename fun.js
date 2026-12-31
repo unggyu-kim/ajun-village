@@ -147,7 +147,7 @@ function openEgg() {
 }
 BIG.egg2 = ['깜짝 알', '#fff3d6', () => mk(g => { const [e, geo] = eggsM(g); add(e, geo, '#fff3d6'); for (const [a, y, c] of [[0, .5, '#ff86b5'], [.7, -.3, '#58a6ff'], [-.7, -.2, '#5ccf76'], [.1, -.8, '#ffc52e']]) add(e, ball(.26, 14), c, Math.sin(a) * 1.1, y, Math.cos(a) * 1.1, { s: [1, 1, .4], flat: 1 }) }), () => openEgg(), 1];
 
-/* 마을에 놓기: 세차장, 공룡 공원의 알 둥지 */
+/* 마을에 놓기: 세차장, 공룡 마을의 알 둥지 */
 function funInit() {
   const g = grp(V.sc, WASHAT[0], 0, 1.2); add(V.sc, rbox(6.6, .06, 6.6, .03), '#b9c3da', WASHAT[0], .014, 1, { flat: 1 }); const w = washArch(); w.scale.setScalar(.78); g.add(w); const c = makeCar('#3f9df5'); c.g.scale.setScalar(.8); c.g.position.set(0, 0, .5); g.add(c.g); for (let i = 0; i < 9; i++) { const f = foamM(.26 + i % 3 * .07); f.position.set((i % 3 - 1) * .7, 1.05 + i % 2 * .35, .2 + (i / 3 | 0) * .75); g.add(f) } for (const s of [-1, 1]) V.obs.push({ x: WASHAT[0] + s * 2.3, z: 1.2, r: .6 }); V.obs.push({ x: WASHAT[0], z: 1.6, r: 1.6 }); V.act(g, '세차장', ...WASHAT, 1.2, () => openWash('car'), 5.4);
   const a = V.acts.find(q => q.name === '공룡 알'); if (a) { a.name = '깜짝 알'; a.run = openEgg }
