@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>아준이네 마을</title>
+<meta name="description" content="아준이와 함께 노는 3D 마을 놀이터">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아준이네 마을">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body data-mode="town">
+<canvas id="gl" aria-label="아준이네 마을. 가고 싶은 곳을 누르면 아준이가 걸어가요"></canvas>
+<div id="intro"><h1>아준이네 마을</h1><button id="start" disabled>마을을 짓고 있어요</button></div>
+
+<div id="hud">
+  <div class="left"><div id="starbox" data-i="star"><b id="stars">0</b></div><button id="b-home" data-i="house" aria-label="우리 집"></button><button id="b-out" data-i="out" aria-label="밖으로 나가기" hidden></button></div>
+  <div class="right"><button id="b-phone" data-i="phone" aria-label="핸드폰"></button><button id="b-wear" data-i="shirt" aria-label="옷 갈아입기"></button><button id="b-draw" data-i="pencil" aria-label="그림 그리기"></button><button id="b-sound" data-i="sound" aria-label="소리 켜고 끄기"></button></div>
+  <div class="low"><button id="b-deco" data-i="roller" aria-label="집 꾸미기" hidden></button><button id="b-horn" aria-label="빵빵" hidden></button><button id="b-off" data-i="out" aria-label="내리기" hidden></button></div>
+</div>
+<div id="toast" role="status"></div>
+
+<div id="deco"><div id="decotabs"><button data-t="item">가구</button><button data-t="wall">벽지</button><button data-t="floor">바닥</button></div><div id="decolist"></div><button id="deco-ok" class="ok" data-i="check" aria-label="다 꾸몄어요"></button></div>
+<div id="itemtools" hidden><button id="i-turn" data-i="turn" aria-label="돌리기"></button><button id="i-color" data-i="color" aria-label="색 바꾸기"></button><button id="i-del" data-i="trash" aria-label="치우기"></button></div>
+
+<div id="closet"><div id="tabs"></div><div id="clothes"></div><div class="wearrow"><button id="wear-mix" data-i="star" aria-label="아무거나 입기"></button><button id="wear-ok" class="ok" data-i="check" aria-label="다 입었어요"></button></div></div>
+
+<section id="draw" hidden aria-label="그림판">
+  <div id="tools"><button id="d-x" data-i="back" aria-label="나가기"></button><button data-tool="pencil" aria-label="색연필"><svg viewBox="0 0 48 48"><path d="M17 20h14v28H17z" fill="var(--c)"/><path d="M17 20L24 3l7 17z" fill="#ffe3bd"/><path d="M21.500 9L24 3l2.500 6z" fill="var(--c)"/></svg></button><button data-tool="crayon" aria-label="크레파스"><svg viewBox="0 0 48 48"><path d="M13 18h22v30H13z" fill="var(--c)"/><path d="M16 18q0-13 8-13t8 13z" fill="var(--c)"/><path d="M13 25h22v14H13z" fill="#fff" opacity=".45"/></svg></button><button data-tool="marker" aria-label="사인펜"><svg viewBox="0 0 48 48"><path d="M14 21h20v27H14z" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><path d="M14 32h20v16H14z" fill="var(--c)"/><path d="M18 21l2-11h8l2 11z" fill="#8b93b8"/><path d="M21 10q0-6 3-6t3 6z" fill="var(--c)"/></svg></button><button data-tool="eraser" aria-label="지우개"><svg viewBox="0 0 48 48"><rect x="12" y="8" width="24" height="36" rx="5" fill="#ff9cc6"/><path d="M12 24h24v15q0 5-5 5H17q-5 0-5-5z" fill="#4a7fe0"/></svg></button></div>
+  <div id="paper"><canvas id="ink"></canvas><canvas id="lines"></canvas></div>
+  <div id="tools2"><button id="d-new" data-i="page" aria-label="그림 고르기"></button><button id="d-undo" data-i="undo" aria-label="되돌리기"></button><button id="d-hang" data-i="frame" aria-label="벽에 걸기"></button></div>
+  <div id="pencils"></div>
+  <div id="tpls" hidden><div id="tplist"></div><button id="tpl-x" data-i="x" aria-label="닫기"></button></div>
+</section>
+
+<section id="piano" hidden aria-label="피아노"><header><button id="p-x" data-i="back" aria-label="나가기"></button><div id="psongs"></div></header><div id="keys"></div></section>
+
+<aside id="phone" hidden aria-label="아준이 폰"><div class="body"><div id="screen"></div></div><button id="phone-x" data-i="x" aria-label="폰 닫기"></button></aside>
+<div id="night"><p>쿨쿨</p></div><div id="wipe"></div>
+<script src="three.min.js"></script>
+<script src="lib.js"></script><script src="models.js"></script><script src="village.js"></script><script src="house.js"></script><script src="main.js"></script><script src="draw.js"></script><script src="phone.js"></script>
+</body></html>
