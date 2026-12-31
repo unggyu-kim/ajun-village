@@ -1,4 +1,4 @@
-// 친구 접속: 들어오면 바로 같은 마을에서 만난다. 글자·사진·목소리는 보내지 않는다
+// 친구 접속: 들어오면 바로 같은 마을에서 만난다. 글자·사진은 보내지 않는다. 음성은 voice.js
 const FB = { apiKey: 'AIzaSyBClgpQfB-t2T174mFwMI5mmcxL0lzqWWc', authDomain: 'ajun-village.firebaseapp.com', databaseURL: 'https://ajun-village-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'ajun-village', appId: '1:859568269562:web:94a282a482de8ca6850143' };
 Object.assign(IC, { net: '<circle cx="16" cy="16" r="8" fill="#ff9a3d"/><path d="M3 41q0-15 13-15t13 15z" fill="#ff9a3d"/><circle cx="33" cy="18" r="7" fill="#3f9df5"/><path d="M22 41q0-13 11-13t12 13z" fill="#3f9df5"/>', jump: '<path d="M24 6l12 14h-7v11H19V20h-7z" fill="#5ccf76"/><path d="M9 40h30" stroke="#5ccf76" stroke-width="5"/>' });
 const NAMES = [['아준이', '아준아'], ['해찬이', '해찬아'], ['주우', '주우야'], ['엄마', '엄마'], ['아빠', '아빠']], NWEAR = [WEAR0, FR.haechan.wear, FR.juwoo.wear, { ...WEAR0, top: 'dots', pants: 'red', hair: 'brown' }, { ...WEAR0, top: 'hoodie', acc: 'glasses', hair: 'black' }];
@@ -14,10 +14,10 @@ function rideCode(o) { if (!o || o.kind === 'guest') return [0, 0]; if (o === V.
 
 /* ---------- 화면: 누구인지, 비밀번호, 방 ---------- */
 const PIC = [['공룡', () => faceOf('dino')], ['티라노', () => faceOf('rex')], ['로봇', () => faceOf('robot')], ['자동차', () => faceOf('car')], ['소방차', () => faceOf('truck')], ['비행기', () => thumb('bp', () => makePlane().g)], ['사과', () => foodPic('apple')], ['바나나', () => foodPic('banana')], ['딸기', () => foodPic('berry')], ['당근', () => foodPic('carrot')], ['물고기', () => foodPic('fish')], ['버섯', () => foodPic('mushroom')], ['케이크', () => dishPic('cake')], ['풍선', () => thumb('fballoon', () => makeFurn('balloon', FCOL[0]))], ['곰', () => thumb('fteddy', () => makeFurn('teddy', FCOL[7]))], ['로켓', () => thumb('frocket', () => makeFurn('rocket', FCOL[0]))]];
-function openNet() { snd.tap(); if (N.me === null) return askWho(); showRoom(); if (!N.on && !N.solo) enterTown() }
+function openNet() { snd.tap(); if (N.me === null) return askWho(); if (N.locked && !N.solo) return askPass(); showRoom(); if (!N.on && !N.solo) enterTown() }
 function askWho() { panel('나는 누구?', `<div class="cards who5">${NAMES.map((n, i) => `<button data-who="${i}" style="background:${['#ffe2bd', '#cfe6ff', '#fff0b8', '#ffd9e8', '#d6f3cf'][i]}"><img alt="" src="${thumb('nw' + i, () => makeKid(NWEAR[i]).g, [1.75, 1.75])}"><b>${n[0]}</b></button>`).join('')}</div>`, 'net'); say('나는 누구일까?') }
-function showRoom() { const l = Object.values(N.R); panel('마을 친구들', `<div class="room"><div class="mem"><img alt="" src="${myFace()}"><b>${ME().name}</b></div>${l.map(r => `<div class="mem"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div>`).join('')}</div><p class="note big">${N.solo ? '혼자 놀기 중이에요' : !N.on ? '친구 마을에 연결하는 중이에요' : l.length ? '' : '지금은 나 혼자 있어요. 친구가 들어오면 바로 만나요!'}</p><p class="note">글자, 사진, 목소리는 보내지 않아요.</p><div class="netrow">${l.length ? `<button data-race="1">${ico('race')} 경주하기</button>` : ''}<button data-net="copy">친구 초대하기</button><button data-net="who">이름 바꾸기</button><button data-net="solo">${N.solo ? '친구랑 놀기' : '혼자 놀기'}</button></div>`, 'net') }
-const inviteText = () => `아준이네 마을에서 같이 놀자!\n${location.origin + location.pathname}`;
+function showRoom() { const l = Object.values(N.R); panel('마을 친구들', `<div class="room"><div class="mem"><img alt="" src="${myFace()}"><b>${ME().name}</b></div>${l.map(r => `<div class="mem"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b>${vcMark(r.id)}</div>`).join('')}</div><p class="note big">${N.solo ? '혼자 놀기 중이에요' : !N.on ? '친구 마을에 연결하는 중이에요' : l.length ? '' : '지금은 나 혼자 있어요. 친구가 들어오면 바로 만나요!'}</p><p class="note">${vcNote()}</p><div class="netrow">${l.length ? `<button data-race="1">${ico('race')} 경주하기</button>` : ''}<button data-net="copy">친구 초대하기</button><button data-net="who">이름 바꾸기</button><button data-net="solo">${N.solo ? '친구랑 놀기' : '혼자 놀기'}</button>${N.on ? `<button data-voice="1">${VC.want ? '음성 대화 끄기' : '음성 대화 켜기'}</button>` : ''}</div>`, 'net') }
+const inviteText = () => `아준이네 마을에서 같이 놀자!\n${location.origin + location.pathname}\n처음 한 번 넣는 비밀번호는 따로 알려 드릴게요.`;
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.who) { setWho(+d.who); snd.star(); say(ME().name + '!'); N.last = {}; showRoom() }
@@ -30,18 +30,42 @@ let sdk = null; const loadSdk = () => sdk ??= ['app', 'auth', 'database'].reduce
 async function connect() { await loadSdk(); const c = await firebase.auth().signInAnonymously(); N.uid = c.user.uid; N.db = firebase.database(); N.db.ref('.info/serverTimeOffset').on('value', s => N.off = s.val() || 0) }
 const slow = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('timeout')), 15000))]);
 let joining = 0, retryT = 0;
+/* 비밀번호: 기기마다 처음 한 번. 맞는지는 Firebase 규칙이 확인하고, 모든 기기를 합쳐 하루 20번까지만 시도할 수 있다 */
+let pw = '', pwBusy = 0, pwMsg = '';
+function askPass(msg = '') { pwMsg = msg; panel('비밀번호 넣기', `<div class="gate"><p class="note big">부모님이 처음 한 번만 넣어 주세요</p><div class="dots">${'●'.repeat(pw.length) || '&nbsp;'}</div><p class="note" role="status">${pwMsg || '비밀번호를 넣으면 친구들과 만나고 말할 수 있어요.'}</p><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'].map(k => `<button data-pw="${k}" aria-label="${k === 'del' ? '지우기' : k === 'ok' ? '확인' : k}">${k === 'del' ? ico('back') : k === 'ok' ? ico('check') : k}</button>`).join('')}</div><div class="netrow"><button data-pw="solo">혼자 놀기</button></div></div>`, 'net') }
+$('pbody').addEventListener('click', async e => {
+  const k = e.target.closest('button')?.dataset.pw; if (k === undefined || pwBusy) return; snd.tap();
+  if (k === 'solo') { pw = ''; N.solo = 1; save('solo', 1); closePanel(true); return talk('혼자 놀기!') }
+  if (k === 'del') { pw = pw.slice(0, -1); return askPass() } if (k !== 'ok') { if (pw.length < 8) pw += k; return askPass() }
+  if (pw.length < 4) return askPass('숫자를 4개 이상 넣어 주세요.'); const w = load('pwbad', { n: 0, t: 0 }); if (w.n >= 5 && Date.now() - w.t < 6e5) return askPass('여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.');
+  pwBusy = 1; askPass('확인하고 있어요'); let res; try { res = await tryPass(pw) } catch (x) { console.warn('pass', x?.code || x?.message); res = 'net' } pwBusy = 0; pw = '';
+  if (res === 'ok') { save('pwbad', { n: 0, t: 0 }); N.locked = 0; snd.star(); await enterTown(); if (N.on) { closePanel(true); talk('친구 마을에 왔어!') } return }
+  if (res === 'bad') save('pwbad', { n: (w.n >= 5 ? 0 : w.n) + 1, t: Date.now() });
+  if (!$('panel').hidden && $('pbody').querySelector('.gate')) askPass({ bad: '비밀번호가 달라요. 다시 넣어 주세요.', full: '오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.', net: '연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.' }[res]);
+});
+async function tryPass(code) {
+  const TS = firebase.database.ServerValue.TIMESTAMP, G = N.db.ref('gate'), denied = e => { if (/permission/i.test(e?.code || e?.message)) return true; throw e };
+  for (let i = 0; i < 4; i++) {
+    const m = (await slow(G.child('m').once('value'))).val(), same = m && nowS() - m.d < 86400000; if (same && m.n >= 20) return 'full';
+    const wait = m ? 5400 - (nowS() - m.t) : 0; if (wait > 0) await new Promise(ok => setTimeout(ok, Math.min(wait, 6000)));
+    if (await slow(G.set({ g: code, m: { u: N.uid, t: TS, d: same ? m.d : TS, n: same ? m.n + 1 : 1 } })).catch(denied)) continue; // 다른 기기와 겹쳤으면 다시
+    if (!await slow(N.db.ref('pass/' + N.uid).set(code)).catch(denied)) return 'ok';
+    if ((await slow(G.child('m/u').once('value'))).val() === N.uid) return 'bad';
+  }
+  return 'net';
+}
 async function enterTown() { // 자리 있는 마을을 찾아 들어간다. 안 되면 혼자 놀다가 조금 뒤 다시 시도
   if (joining || N.on || N.solo) return; joining = 1; clearTimeout(retryT);
   try { await slow(connect()); for (const c of CH) { const meta = N.db.ref(`rooms/${c}/meta`); if (!(await slow(meta.once('value'))).exists()) await slow(meta.set({ host: N.uid, made: firebase.database.ServerValue.TIMESTAMP })).catch(() => { }); try { await enter(c); break } catch (e) { if (!/full/.test(e.message)) throw e } } N.tries = 0; if (N.solo) drop() }
-  catch (e) { console.warn('net', e?.code || e?.message || e); if (!N.tries) talk('지금은 혼자 놀기야. 곧 다시 연결해 볼게!', true); N.tries = (N.tries || 0) + 1; retryT = setTimeout(enterTown, Math.min(90000, 15000 * N.tries)) }
+  catch (e) { if (/permission/i.test(e?.code || e?.message)) { N.locked = 1; joining = 0; if (!N.solo) askPass(); return } console.warn('net', e?.code || e?.message || e); if (!N.tries) talk('지금은 혼자 놀기야. 곧 다시 연결해 볼게!', true); N.tries = (N.tries || 0) + 1; retryT = setTimeout(enterTown, Math.min(90000, 15000 * N.tries)) }
   joining = 0; if (!$('panel').hidden && $('panel').className === 'net' && $('pbody').querySelector('.room')) showRoom();
 }
 async function enter(code) {
   await slow(N.db.ref(`rooms/${code}/members/${N.uid}`).set(true)); const all = N.db.ref(`rooms/${code}/p`), snap = await slow(all.once('value')); let n = 0; snap.forEach(s => { if (s.key !== N.uid && nowS() - (s.val().t || 0) < 30000) n++ }); if (n >= FULL) throw Error('full');
-  drop(); N.code = code; N.on = 1; N.last = {}; N.all = all; N.mineRef = all.child(N.uid); N.con = N.db.ref('.info/connected'); N.con.on('value', s => { if (s.val() && N.on) { N.mineRef.onDisconnect().remove(); N.last = {} } });
-  const got = s => { if (s.key !== N.uid) remote(s.key, s.val()) }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => bye(s.key)); N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge();
+  drop(); N.code = code; N.on = 1; N.last = {}; N.all = all; N.mineRef = all.child(N.uid); N.con = N.db.ref('.info/connected'); N.con.on('value', s => { if (s.val() && N.on) { N.mineRef.onDisconnect().remove(); N.last = {}; vcAgain() } });
+  const got = s => { if (s.key !== N.uid) remote(s.key, s.val()) }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => bye(s.key)); N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge(); vcStart();
 }
-function drop() { if (N.all) { N.all.off(); N.race.off(); N.con.off(); N.mineRef.onDisconnect().cancel(); N.mineRef.remove().catch(() => { }) } for (const k in N.R) bye(k, 1); N.on = 0; N.all = null; badge() }
+function drop() { vcStop(); if (N.all) { N.all.off(); N.race.off(); N.con.off(); N.mineRef.onDisconnect().cancel(); N.mineRef.remove().catch(() => { }) } for (const k in N.R) bye(k, 1); N.on = 0; N.all = null; badge() }
 const badge = () => { const n = Object.keys(N.R).length; $('b-net').classList.toggle('live', !!N.on); $('netn').textContent = n; $('netn').hidden = !n };
 setInterval(() => started && !document.hidden && publish(.17), 165); // 가게나 그림판을 열고 있어도 연결은 이어진다
 document.addEventListener('visibilitychange', () => { if (!N.on) return; N.last = {}; if (document.hidden) N.mineRef.remove().catch(() => { }) });
