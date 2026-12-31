@@ -1,8 +1,8 @@
 // 아준이 폰: 전화, 카메라, 앨범, 음악 / 그리고 피아노
 let phoneFrame = null, app = 'main', dial = '', stream = null, camMode = 'town', deco1 = 'none', album = load('album', []), callT = [], ringing = 0;
 const video = document.createElement('video'); video.playsInline = true; video.muted = true; video.setAttribute('playsinline', '');
-const FRIENDS = { dino: ['초록 공룡', '#d6f3cf', '1', ['여보세요? 나는 초록 공룡이야!', '지금 나뭇잎을 냠냠 먹고 있어.', '공룡 공원에 놀러 와! 내 등에 태워 줄게.']], rex: ['티라노', '#e6d8fb', '2', ['크앙! 티라노야!', '사실 나는 숨바꼭질을 제일 좋아해.', '같이 쿵쿵 걸어 볼까?']], robot: ['로봇 친구', '#d3e8ff', '3', ['삐리삐리! 로봇 친구입니다!', '오늘은 새 춤을 배웠어요.', '광장으로 오면 보여 줄게요!']], truck: ['소방서', '#ffd9d2', '119', ['네, 아준이네 마을 소방서예요!', '소방차가 반짝반짝 준비됐어요.', '출동! 삐뽀삐뽀!']], haechan: ['해찬이', '#cfe6ff', '4', FR.haechan.phone], juwoo: ['주우', '#fff0b8', '5', FR.juwoo.phone] };
-const faceOf = k => FR[k] ? palFace(k) : thumb('p' + k, () => ({ dino: makeBrachio, rex: makeRex, robot: makeRobot, truck: makeTruck, car: makeCar })[k]().g);
+const FRIENDS = { dino: ['초록 공룡', '#d6f3cf', '1', ['여보세요? 나는 초록 공룡이야!', '지금 나뭇잎을 냠냠 먹고 있어.', '공룡 공원에 놀러 와! 내 등에 태워 줄게.']], rex: ['티라노', '#e6d8fb', '2', ['크앙! 티라노야!', '사실 나는 숨바꼭질을 제일 좋아해.', '같이 쿵쿵 걸어 볼까?']], robot: ['로봇 친구', '#d3e8ff', '3', ['삐리삐리! 로봇 친구입니다!', '오늘은 새 춤을 배웠어요.', '광장으로 오면 보여 줄게요!']], truck: ['소방서', '#ffd9d2', '119', ['네, 아준이네 마을 소방서예요!', '소방차가 반짝반짝 준비됐어요.', '출동! 삐뽀삐뽀!']] };
+const faceOf = k => thumb('p' + k, () => ({ dino: makeBrachio, rex: makeRex, robot: makeRobot, truck: makeTruck, car: makeCar })[k]().g);
 function addPhoto(u) { album.unshift(u); album = album.slice(0, 14); while (!save('album', album) && album.length > 1) album.pop() }
 function openPhone(a = 'main') { snd.tap(); P.held = 0; pid = null; $('phone').hidden = false; show(a) }
 function closePhone() { hangUp(true); stopCam(); selfie = false; phoneFrame = null; $('phone').hidden = true; snd.tap() }

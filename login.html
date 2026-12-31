@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>아준이네 마을 로그인</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#58b38f;font-family:Jua,sans-serif;color:#2f3550;text-align:center}main{background:#fffdf6;border-radius:40px;padding:26px 30px;max-width:420px;margin:20px}img{width:min(70vw,300px);height:auto}h1{font-weight:400;font-size:28px;margin:8px 0}p{font-size:19px;line-height:1.5;margin:8px 0}button{font:inherit;font-size:26px;border:0;border-radius:99px;background:#ffc52e;color:#2f3550;padding:14px 38px;margin-top:10px}button:disabled{opacity:.5}</style>
+</head><body><main><img src="logo.webp" alt="아준이네 마을" width="1500" height="780"><h1 id="t">구글로 로그인</h1><p id="m">방금 내 게임에서 연 화면이 맞으면 눌러 주세요. 그 기기의 별과 레벨이 이 구글 계정에 쌓여요.</p><button id="b" disabled>구글로 로그인</button></main>
+<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-database-compat.js"></script>
+<script>
+// 홈 화면 앱에서 구글 창이 열리지 않을 때 쓰는 화면. 주소 뒤의 기기 번호와 한 번 쓰는 열쇠로, 게임을 켠 기기를 이 계정에 이어 준다
+const FB = { apiKey: 'AIzaSyBClgpQfB-t2T174mFwMI5mmcxL0lzqWWc', authDomain: 'ajun-village.firebaseapp.com', databaseURL: 'https://ajun-village-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'ajun-village', appId: '1:859568269562:web:94a282a482de8ca6850143' };
+const $ = i => document.getElementById(i), [, dev, key] = location.hash.match(/^#([A-Za-z0-9]{10,40})\.([a-z0-9]{24})$/) || []; history.replaceState(null, '', location.pathname);
+const show = (t, m, end) => { $('t').textContent = t; $('m').textContent = m; $('b').hidden = !!end; $('b').disabled = false };
+const ERR = { 'auth/operation-not-allowed': '아직 Firebase에서 구글 로그인을 켜지 않았어요.', 'auth/configuration-not-found': '아직 Firebase에서 구글 로그인을 켜지 않았어요.', 'auth/unauthorized-domain': 'Firebase의 승인된 도메인에 이 주소를 넣어야 해요.', 'auth/popup-blocked': '창이 막혔어요. 팝업을 허용하고 다시 눌러 주세요.', 'auth/popup-closed-by-user': '로그인 창이 닫혔어요. 다시 눌러 주세요.', 'auth/cancelled-popup-request': '로그인 창이 닫혔어요. 다시 눌러 주세요.' };
+if (!dev) show('주소가 맞지 않아요', '게임에서 "로그인이 안 되면"을 다시 눌러 새로 열어 주세요.', 1);
+else {
+  // 같은 브라우저에서 게임이 쓰는 익명 접속을 건드리지 않게 이름을 따로 둔다
+  const app = firebase.initializeApp(FB, 'login'); app.auth().setPersistence('none').catch(() => { }).then(() => { $('b').disabled = false });
+  $('b').onclick = async () => {
+    $('b').disabled = true; const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); let c;
+    try { c = await app.auth().signInWithPopup(p) } catch (e) { return show('구글로 로그인', ERR[e.code] || '연결이 잘 안 돼요. 잠시 뒤에 다시 눌러 주세요.') }
+    try { await app.database().ref('dev/' + dev).set({ g: c.user.uid, k: key, e: (c.user.email || '').replace(/^(.{1,2})[^@]*/, '$1***').slice(0, 60) }); show('다 됐어요!', '이제 게임으로 돌아가세요. 이 화면은 닫아도 돼요.', 1) }
+    catch (e) { show('이어 주지 못했어요', '게임에서 "로그인이 안 되면"을 다시 눌러 새로 열어 주세요.', 1) }
+    app.auth().signOut().catch(() => { });
+  };
+}
+</script></body></html>

@@ -3,7 +3,7 @@ import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!".split('|'))
 skipped=[]
-for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family next school joy".split():
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town next school joy".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -17,9 +17,11 @@ add(*[x+'!' for x in D['NK'][1:13]],*D['NK'][1:11],'일','이','삼','사','오'
 json.dump(L,open('static.json','w'),ensure_ascii=False)
 N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
 for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
-for n,c in D['FR']:
-    add(f'{n}네 집에 놀러 왔다!',f'{c}, 같이 춤추자!',f'{c}, 받아!',f'{c}, 같이 가자! 차도 같이 타자!',f'{c}, 이따가 또 만나자!',f'{n}랑 같이 영차, 영차!')
-for n in D['HOUSES']: add(f'{n}네 집에 놀러 왔다!')
+for n in D['HOUSES']+['친구 집']: # 직접 지은 이름이 든 말은 이름을 빼거나 '친구'로 바꿔 읽는다(say.js의 noName)
+    add(f'{n}에 놀러 왔다!',f'이번 정류장은 {n}입니다. 빨간 벨을 눌러 봐!',f'{n}에 도착했다!',f'{n}에 도착했다! 문을 누르면 들어갈 수 있어!')
+yap=lambda w:w+('이야' if (ord(w[-1])-44032)%28 else '야')
+for r in D['RELS']: add(f'안녕! {yap(r)}!',f'안녕! 나는 네 {yap(r)}!',f'우리 {r} 왔구나!')
+add('안녕!','오늘 뭐 하고 놀까?','같이 춤추자!','받아!','같이 가자! 차도 같이 타자!','이따가 또 만나자!','친구랑 같이 영차, 영차!','같이 놀자!','다음에 또 만나!','이 집을 우리 집으로 할까?')
 for i in range(10,501,10): add(f'우와! 별을 {i}개 모았어!')
 add('별을 아주 많이 모았어!')
 for f in D['foods']: add(f'{f}! 냠냠냠!')

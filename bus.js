@@ -1,6 +1,6 @@
 // 버스 타기: 정류장에서 갈 곳을 고르고, 버스 안에 앉아서 간다
 const STOPS = {
-  haechan: ['해찬이네 집', '#cfe6ff', 29, 40.4, () => palFace('haechan')], juwoo: ['주우네 집', '#fff0b8', 43, 40.4, () => palFace('juwoo')], home: ['우리 집', '#ffd9d2', -14, -17.4, () => thumb('bh', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }))],
+  haechan: ['파란 지붕 집', '#cfe6ff', 29, 40.4, () => housePic('haechan')], juwoo: ['초록 지붕 집', '#d6f3cf', 43, 40.4, () => housePic('juwoo')], home: ['우리 집', '#ffd9d2', -14, -17.4, () => thumb('bh', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }))],
   school: ['학교', '#d3e8ff', 7, -119.6, () => thumb('bsc', () => makeSchool())], kinder: ['유치원', '#ffe1ef', 26, 53, () => thumb('bkg', () => makeHouse({ wall: '#fff0f5', roof: '#ff9a3d', name: '유치원', door: '#5ccf76', w: 8.6 }))],
   dino: ['공룡 공원', '#dff5d8', -37, 9, () => faceOf('dino')], air: ['공항', '#e3e7f6', 37, 7, () => thumb('bp', () => makePlane().g)], mart: ['마트', '#ffe2bd', -11, 40, () => thumb('bm', () => makeHouse({ wall: '#d9f7d0', roof: '#ff8a3d', name: '마트', w: 8.4 }))]
 };

@@ -1,0 +1,144 @@
+// 마을에 사는 사람들: 직접 만든 캐릭터, 가족 관계, 빈집을 자기 집으로 만들기. 만든 사람이 놀고 있지 않은 캐릭터는 스스로 돌아다닌다
+/* 집 여섯 채. 처음에는 모두 빈집이고, 살 사람이 정해지면 문패가 바뀐다. home: 이사 오면 놓이는 가구 */
+const HOUSES = {
+  haechan: { name: '파란 지붕 집', x: 29, z: 32, wall: '#cfe6ff', roof: '#3f7df0', door: '#ff5a48', home: { w: [6, 5, 0, 2], f: [6, 7, 1, 0], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 0], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 0], ['desk', -3.8, -2.8, 0, 1], ['shelf', -1.5, -2.9, 0, 2], ['cartoy', -4.4, 1, .6, 0], ['cartoy', -2.4, 1.6, -.5, 2], ['rug', 4.6, .5, 0, 1], ['tv', 2, -2.9, 0, 1], ['sofa', 6, -2.5, 0, 0], ['robottoy', 7.7, 1.2, -.4, 2], ['stove', 11.4, -2.8, 0, 1], ['fridge', 14.9, -2.7, 0, 0], ['table', 14.6, .4, 0, 2], ['plant', 17, -2.9, 0, 1]] } },
+  juwoo: { name: '초록 지붕 집', x: 43, z: 32, wall: '#fff0b8', roof: '#5ccf76', door: '#ff9a3d', home: { w: [3, 2, 5, 0], f: [4, 3, 2, 6], items: [['bath', -15.4, -2.2, 0, 3], ['toilet', -12.2, -2.5, 0, 2], ['sink', -10.2, -2.9, 0, 3], ['bed', -7, -1.4, 0, 3], ['wardrobe', -3.6, -2.9, 0, 2], ['tent', -2.6, .8, 0, 3], ['dinotoy', -5.3, 1.4, .6, 3], ['rug', 4.6, .5, 0, 2], ['piano', 2, -2.4, 0, 1], ['sofa', 6, -2.5, 0, 3], ['teddy', 7.7, .9, -.4, 7], ['balloon', .9, .6, 0, 0], ['stove', 11.4, -2.8, 0, 2], ['fridge', 14.9, -2.7, 0, 3], ['table', 14.6, .4, 0, 0], ['chair', 12.5, .7, 1.2, 1], ['lamp', 17, -2.9, 0, 4]] } },
+  aunt: { name: '보라 지붕 집', x: -7, z: -40, wall: '#e6dcff', roof: '#9a63e0', door: '#ff86b5', home: { w: [6, 1, 4, 3], f: [6, 1, 5, 3], items: [['bath', -15.4, -2.2, 0, 5], ['toilet', -12.2, -2.5, 0, 4], ['sink', -10.2, -2.9, 0, 5], ['bed', -7, -1.4, 0, 5], ['wardrobe', -3.6, -2.9, 0, 4], ['lamp', -1.4, -2.9, 0, 2], ['rug', 4.6, .5, 0, 4], ['tv', 2, -2.9, 0, 4], ['sofa', 6, -2.5, 0, 5], ['plant', 8.3, -2.9, 0, 0], ['stove', 11.4, -2.8, 0, 5], ['fridge', 14.9, -2.7, 0, 4], ['table', 14.6, .4, 0, 5], ['chair', 12.5, .7, 1.2, 4], ['plant', 17, -2.9, 0, 1]] } },
+  mimi: { name: '주황 지붕 집', x: -12, z: -104, wall: '#ffe9d2', roof: '#d9824f', door: '#2f9e6e', home: { w: [0, 6, 2, 6], f: [0, 2, 1, 2], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 3], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 3], ['shelf', -3.6, -2.9, 0, 2], ['plant', -1.4, -2.9, 0, 1], ['rug', 4.6, .5, 0, 3], ['tv', 2, -2.9, 0, 3], ['sofa', 6, -2.5, 0, 2], ['teddy', 7.9, .9, -.4, 7], ['stove', 11.4, -2.8, 0, 3], ['fridge', 14.9, -2.7, 0, 1], ['table', 14.6, .4, 0, 3], ['chair', 12.5, .7, 1.2, 3], ['lamp', 17, -2.9, 0, 4]] } },
+  north1: { name: '분홍 지붕 집', x: 21, z: -40, wall: '#fff0f5', roof: '#ff86b5', door: '#7a5be0', home: { w: [5, 3, 0, 1], f: [0, 1, 2, 4], items: [['bath', -15.4, -2.2, 0, 2], ['toilet', -12.2, -2.5, 0, 1], ['sink', -10.2, -2.9, 0, 2], ['bed', -7, -1.4, 0, 2], ['wardrobe', -3.6, -2.9, 0, 3], ['rug', 4.6, .5, 0, 2], ['tv', 2, -2.9, 0, 2], ['sofa', 6, -2.5, 0, 1], ['stove', 11.4, -2.8, 0, 2], ['fridge', 14.9, -2.7, 0, 1], ['table', 14.6, .4, 0, 2], ['chair', 12.5, .7, 1.2, 2]] } },
+  north2: { name: '노란 지붕 집', x: -21, z: -40, wall: '#e3f4ff', roof: '#f2b01e', door: '#3f7df0', home: { w: [4, 0, 3, 2], f: [5, 1, 4, 0], items: [['bath', -15.4, -2.2, 0, 5], ['toilet', -12.2, -2.5, 0, 5], ['sink', -10.2, -2.9, 0, 5], ['bed', -7, -1.4, 0, 5], ['shelf', -3.6, -2.9, 0, 5], ['rug', 4.6, .5, 0, 5], ['tv', 2, -2.9, 0, 5], ['sofa', 6, -2.5, 0, 5], ['stove', 11.4, -2.8, 0, 5], ['fridge', 14.9, -2.7, 0, 5], ['table', 14.6, .4, 0, 5], ['chair', 12.5, .7, 1.2, 5]] } }
+};
+const EMPTY = { w: [6, 6, 6, 6], f: [1, 1, 1, 1], items: [] };
+Object.assign(IC, {
+  home1: '<path d="M4 25L24 7l20 18z" fill="#ff5a48"/><path d="M9 24h30v19H9z" fill="#fff0c9"/><path d="M24 41q-9-6-7-12 4-4 7 1 3-5 7-1 2 6-7 12z" fill="#ff5a80"/>',
+  tree: '<path d="M24 14v10M11 34V24h26v10" fill="none" stroke="#a5673f" stroke-width="4"/><circle cx="24" cy="10" r="7" fill="#ff9a3d"/><circle cx="11" cy="37" r="7" fill="#5ccf76"/><circle cx="37" cy="37" r="7" fill="#3f9df5"/>',
+  plus: '<path d="M24 9v30M9 24h30" stroke="#5ccf76" stroke-width="8"/>', cloud: '<path d="M14 38a10 10 0 0 1 0-19 13 13 0 0 1 24-1 10 10 0 0 1 0 20z" fill="#8fd6f5"/><path d="M17 28l5 5 10-10" fill="none" stroke="#fff" stroke-width="4.500"/>'
+});
+const SIZES = { a: ['아기', .8], b: ['어린이', 1], c: ['큰 어린이', 1.08], d: ['어른', 1.16], e: ['키 큰 어른', 1.22] }, SKINS = ['#ffe3cc', '#ffd3b0', '#f0b98d', '#c98a5e', '#8f5b3c'];
+const STYLES = { 0: '짧은 머리', 3: '긴 머리', 5: '묶은 머리', 9: '단발머리', 11: '똥머리', 6: '뽀글머리', 10: '수염', 12: '콧수염', 7: '올린 머리', 8: '하얀 옆머리' };
+// 관계: 그 사람보다 몇 세대 위인지. 관계도에서 위아래 줄을 정한다
+const RELS = { 엄마: 1, 아빠: 1, 할머니: 2, 할아버지: 2, 형: 0, 누나: 0, 오빠: 0, 언니: 0, 동생: 0, 아들: -1, 딸: -1, 이모: 1, 이모부: 1, 고모: 1, 고모부: 1, 삼촌: 1, 숙모: 1, 사촌: 0, 조카: -1, 손자: -2, 손녀: -2, 남편: 0, 아내: 0, 친구: 0 };
+const BREL = { 1: [0, '친구'], 2: [0, '친구'], 3: [0, '엄마'], 4: [0, '아빠'], 5: [0, '이모'], 6: [0, '할머니'] }; // 처음부터 있는 일곱 명
+const MAXMINE = 12, CID = /^k[a-z0-9]{6,12}$/, cleanName = s => String(s ?? '').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]/g, '').replace(/ +/g, ' ').slice(0, 8);
+const hasB = w => { const c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 > 0 }, iga = w => w + (hasB(w) ? '이' : '가'), rang = w => w + (hasB(w) ? '이랑' : '랑'), iya = w => w + (hasB(w) ? '이야' : '야');
+// 다른 기기에서 온 값은 하나하나 확인하고 쓴다
+function readCh(v) {
+  try {
+    const d = typeof v.d === 'string' ? JSON.parse(v.d) : v, nm = cleanName(d.nm).trim(); if (!nm) return null; const w = /^\d+(\.\d+){5}$/.test(d.w) ? d.w : '0.0.0.0.0.0', to = Number.isInteger(d.to) && d.to >= 0 && d.to < 7 ? d.to : CID.test(d.to) ? d.to : null;
+    return { o: String(v.o || ''), h: v.h === 'home' || HOUSES[v.h] ? v.h : '', t: +v.t || 0, nm, w, s: STYLES[d.s] ? +d.s : 0, z: SIZES[d.z] ? d.z : 'b', k: SKINS[d.k] ? +d.k : 1, to: RELS[d.as] !== undefined ? to : null, as: to !== null && RELS[d.as] !== undefined ? d.as : null };
+  } catch { return null }
+}
+const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) => CID.test(k)).map(([k, v]) => [k, readCh(v)]).filter(q => q[1]));
+function readRoom(L) { try { if (typeof L === 'string') L = JSON.parse(L); const n = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0; return { w: [0, 1, 2, 3].map(i => n(L.w[i], WALLS.length)), f: [0, 1, 2, 3].map(i => n(L.f[i], FLOORS.length)), items: (L.items || []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0]) && i.slice(1, 4).every(Number.isFinite)).slice(0, 47).map(i => [i[0], clamp(i[1], -17.4, 17.4), clamp(i[2], -3.5, 3.4), i[3], n(i[4], FCOL.length)]) } } catch { return null } }
+let TOWN = readTown(raw('town')), MY = raw('mych', []).filter(k => TOWN[k]), PEND = raw('chp', {}), HL = raw('hl', {}), HPEND = raw('hlp', {}), HIDE = raw('hide', []), ED = null, TUP = 0;
+{ const m = raw('me'); if (typeof m === 'string' && (!TOWN[m] || !MY.includes(m))) rawSave('me', null) }
+const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : TOWN[n], keepTown = () => { rawSave('town', TOWN); rawSave('mych', MY); rawSave('chp', PEND) };
+const isMine = k => MY.includes(k), whoIs = n => typeof n === 'string' ? TOWN[n]?.nm || '친구' : NAMES[n]?.[0] || '친구';
+const callOf = n => { if (typeof n !== 'string') return NAMES[n]?.[1] || '친구야'; const c = TOWN[n], w = c?.nm || '친구'; if (c && SIZES[c.z][1] > 1.1) return w; return w.length > 2 && w.endsWith('이') && hasB(w.slice(0, -1)) ? w.slice(0, -1) + '아' : w + (hasB(w) ? '아' : '야') };
+const homeOf = n => typeof n === 'string' ? TOWN[n]?.h || '' : [0, 3, 4].includes(n) ? 'home' : '', liveIn = k => Object.keys(TOWN).filter(c => TOWN[c].h === k).sort((a, b) => a < b ? -1 : 1);
+const myHouse = () => { const h = homeOf(N.me ?? 0); return HOUSES[h] ? h : undefined }, houseName = k => k === 'home' ? '아준이네 집' : liveIn(k).length ? whoIs(headOf(k)) + '네 집' : HOUSES[k].name;
+const headOf = k => { const l = liveIn(k), f = l.filter(c => !l.includes(TOWN[c].to)); return HL[k]?.by && l.includes(HL[k].by) ? HL[k].by : f[0] || l[0] }; // 문패에 쓸 사람
+const lookSig = n => { const c = typeof n === 'string' && lookOf(n); return c ? `${n}-${c.s}${c.z}${c.k}` : n }, faceFor = (n, w, f = [1.75, 1.75]) => thumb('nf' + lookSig(n) + wearCode(w), () => makeKid(w, n).g, f);
+const wearFor = n => typeof n === 'string' ? { ...wearOf(TOWN[n]?.w || '0.0.0.0.0.0'), ...(isMine(n) ? load('wear' + n, {}) : {}) } : { ...WEAR0, ...NWEAR[n], ...load(n ? 'wear' + n : 'wear', {}) };
+const pickList = () => { const l = [...[0, 1, 2, 3, 4, 5, 6].filter(i => !HIDE.includes(i)), ...MY]; return l.length ? l : [0] };
+
+/* ---------- 집 ---------- */
+function townHouses(V, build, strip) {
+  V.hs = {}; for (const k in HOUSES) { const h = HOUSES[k]; const g = V.hs[k] = build({ wall: h.wall, roof: h.roof, name: '빈집', door: h.door, w: 8.6 }, h.x, h.z, h.name, () => enterHouse(k)), a = g.userData.act; if (h.z > 0) a.via = 32; else if (h.z > -60) a.back = true }
+  strip(29, 38.8, 34, 3, '#f3e3bd', .025); for (const x of [-7, 7]) strip(x, -27.3, 2.4, 17, '#f3e3bd'); strip(0, -34.4, 44, 2.4, "#f3e3bd", .025);
+}
+function signs() { if (!V?.hs) return; for (const k in HOUSES) { const g = V.hs[k], t = liveIn(k).length ? houseName(k) : '빈집'; if (g.userData.t !== t) { g.userData.t = t; g.userData.resign(t); g.userData.act.name = t === '빈집' ? '빈집' : t } if (STOPS[k]) STOPS[k][0] = houseName(k) } STOPS.home[0] = myHouse() ? '아준이네 집' : '우리 집' }
+const canJoin = k => { const l = liveIn(k), me = N.me; return !l.length || l.some(c => isMine(c) || TOWN[me]?.to === c || TOWN[c].to === me || (TOWN[c].to !== null && TOWN[c].to === TOWN[me]?.to)) }; // 빈집이거나 가족이 사는 집
+function houseHome(k) { const L = liveIn(k).length ? readRoom(HL[k]?.L) || HOUSES[k].home : EMPTY; return makeHome(L, L => { if (homeOf(N.me) !== k) return; HL[k] = { by: headOf(k), L: JSON.parse(JSON.stringify(L)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND); townLater() }) }
+const atMine = () => mode === 'home' && (H.who || 'home') === (myHouse() || 'home'), claimable = () => mode === 'home' && HOUSES[H.who] && !atMine() && (typeof N.me !== 'string' ? !liveIn(H.who).length : canJoin(H.who));
+$('b-claim').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${IC.home1}</svg><span>우리 집으로 하기</span>`;
+$('b-claim').onclick = () => {
+  if (busy || !claimable()) return; snd.tap(); const k = H.who; if (typeof N.me !== 'string') { panel('빈집이에요', `<div class="famask"><p class="note big">새로 만든 캐릭터는 이 집을 자기 집으로 할 수 있어요</p><div class="netrow"><button data-fam="new" data-h="${k}">새 캐릭터 만들기</button></div></div>`, 'fam'); return say('빈집이야!') }
+  const l = liveIn(k), old = TOWN[N.me].h; panel(houseName(k), `<div class="famask"><img alt="" src="${housePic(k)}"><p class="note big">${l.length ? `${whoIs(headOf(k))}네 집에서 같이 살까요?` : '이 집을 우리 집으로 할까요?'}</p>${HOUSES[old] ? `<p class="note">지금 사는 ${houseName(old)}에서 이사 와요</p>` : ''}<div class="netrow"><button data-fam="no">다음에</button><button data-fam="claim" data-h="${k}" class="ok">${ico('check')} 우리 집으로 하기</button></div></div>`, 'fam'); say('이 집을 우리 집으로 할까?');
+};
+const housePic = k => thumb('hs' + k, () => k === 'home' ? makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }) : makeHouse({ ...HOUSES[k], name: '우리 집', w: 8.6 }));
+function claim(k) { const c = TOWN[N.me], was = liveIn(k).length; c.h = k; if (!was) { HL[k] = { by: N.me, L: JSON.parse(JSON.stringify(HOUSES[k].home)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND) } chPush(N.me); wipe(() => { delete homes[k]; useHome(k); H.sc.add(kid.g); place(4.6, 2.2, 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') }) }
+
+/* ---------- 돌아다니는 사람들: 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터 ---------- */
+let palBub = null; const lastAt = {}, played = n => n != null && ((N.me ?? 0) === n || Object.values(N.R).some(r => r.d.n === n));
+function resBody(f) {
+  const c = TOWN[f.id], q = f.k = makeKid(f.wear, f.id); q.free = bake([q.b, q.head, ...q.legs, ...q.arms, ...q.eyes]); q.t = rnd(0, 9); q.umb = grp(); V.sc.add(q.g); q.g.userData.pal = f.id; q.g.visible = false; f.tag = nameTag(c.nm); f.tag.position.y = 3.05 * Math.max(1, SIZES[c.z][1]); q.g.add(f.tag);
+  const hit = add(q.g, ball(1.15, 8), W, 0, 1.3, 0); hit.visible = false; f.bub = grp(q.g, 0, 3.75, 0); const t = palBub ??= canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(8, 6, 112, 92, 34) : c.rect(8, 6, 112, 92); c.fill(); c.beginPath(); c.moveTo(48, 94); c.lineTo(64, 122); c.lineTo(80, 94); c.fill(); c.fillStyle = '#ff5a80'; c.beginPath(); c.moveTo(64, 82); c.bezierCurveTo(16, 52, 40, 18, 64, 40); c.bezierCurveTo(88, 18, 112, 52, 64, 82); c.fill() }); const s = new T.Sprite(new T.SpriteMaterial({ map: t })); s.scale.setScalar(1.3); f.bub.add(s); f.bub.visible = false;
+}
+function resDrop(id) { const f = FR[id]; if (!f) return; if (pal === f) closePal(); if (tag?.f === f) tag = null; delete FR[id]; f.k.g.parent?.remove(f.k.g); f.k.free(); f.tag.material.map.dispose(); f.tag.material.dispose() }
+function resSync() {
+  if (!V?.hs) return; const l = Object.keys(TOWN).filter(k => !played(k)).sort((a, b) => TOWN[b].t - TOWN[a].t).slice(0, 18); for (const k in FR) if (!l.includes(k)) resDrop(k);
+  for (const id of l) {
+    const c = TOWN[id], w = wearFor(id), sig = lookSig(id) + c.nm + wearCode(w), old = FR[id]; if (old && old.sig === sig) { old.house = c.h; old.old = SIZES[c.z][1] > 1.1; continue }
+    const f = { id, sig, name: c.nm, call: callOf(id), wear: w, house: c.h, old: SIZES[c.z][1] > 1.1, t: 0, quiet: 0, h: 0, say: [] }; if (old) { for (const p of ['px', 'pz', 'wx', 'wz', 'h', 'join', 'met', 'quiet']) f[p] = old[p]; resDrop(id) }
+    else { const p = lastAt[id] || WALK[c.h && started ? c.h : pick(['ps', 'pw', 'pe', 'pn', 'c1', 'c2', 'd1', 'm0', 'kg'])]; [f.px, f.pz] = p; delete lastAt[id] } resBody(f); FR[id] = f; f.say = resSay(f);
+  }
+}
+// 나와의 관계에 맞춰 인사한다
+function resSay(f) { const me = N.me ?? 0, a = relOf(f.id), b = relOf(me); return [a && a[0] === me ? (f.old ? `안녕! ${iya(a[1])}!` : `안녕! 나는 네 ${iya(a[1])}!`) : b && b[0] === f.id && b[1] !== '친구' ? `우리 ${b[1]} 왔구나!` : `안녕! 나는 ${iya(f.name)}!`, `${callOf(me)}, 오늘 뭐 하고 놀까?`, '만나서 반가워!'] }
+const relOf = n => typeof n === 'string' ? TOWN[n]?.as && (typeof TOWN[n].to !== 'string' || TOWN[TOWN[n].to]) ? [TOWN[n].to, TOWN[n].as] : null : BREL[n] || null, relText = n => { const r = relOf(n); return r ? `${whoIs(r[0])}의 ${r[1]}` : '' };
+function townSeen() { // 누가 바뀌었을 때 마을, 문패, 화면을 다시 맞춘다
+  for (const id in N.R) { const r = N.R[id]; if (r.d.ci && TOWN[r.d.ci] && r.d.n !== r.d.ci) remote(id, r.d) } resSync(); signs(); if (V?.hs && !started && !$('who').hidden) introWho(); if (!$('panel').hidden && $('pbody').querySelector('.tree')) openFam();
+}
+
+/* ---------- 여러 기기와 함께 보기 ---------- */
+let townT = 0; const townLater = (ms = 2500) => { clearTimeout(townT); townT = setTimeout(townPush, ms) };
+function chPush(id) { PEND[id] = 1; keepTown(); townLater(400) }
+const chData = c => JSON.stringify({ nm: c.nm, s: c.s, z: c.z, k: c.k, w: c.w, to: c.to, as: c.as });
+async function townPush() {
+  if (!TUP || townPush.on) return; townPush.on = 1; const TS = firebase.database.ServerValue.TIMESTAMP, T0 = N.db.ref('town');
+  for (const id of Object.keys(PEND)) { const c = TOWN[id], sent = c && chData(c) + c.h; try { await slow(c ? T0.child('c/' + id).set({ o: ACCT?.g || N.uid, h: c.h, d: chData(c), t: TS }) : T0.child('c/' + id).remove()); if (!TOWN[id] || chData(TOWN[id]) + TOWN[id].h === sent) delete PEND[id] } catch (e) { console.warn('town', e?.code || e?.message); if (!c) delete PEND[id] } }
+  for (const k of Object.keys(HPEND)) { const by = HPEND[k], L = HL[k]; if (homeOf(by) !== k || !L) { delete HPEND[k]; continue } if (PEND[by]) continue; const s = JSON.stringify(L.L); try { await slow(T0.child('h/' + k).set({ by, d: s })); if (JSON.stringify(HL[k].L) === s) delete HPEND[k] } catch (e) { console.warn('house', e?.code || e?.message) } }
+  keepTown(); rawSave('hlp', HPEND); townPush.on = 0; if (Object.keys(PEND).length || Object.keys(HPEND).length) townLater(20000);
+}
+function townUp() { // 비밀번호를 넣은 기기만 볼 수 있다. 새 규칙이 아직 없으면 이 기기에서만 보인다
+  if (TUP || !N.db) return; TUP = 1; const R0 = N.db.ref('town'), no = e => { console.warn('town', e?.code || e?.message); TUP = N.ext = 0 };
+  R0.child('c').on('value', s => {
+    const l = readTown(s.val()), ids = [N.uid, ACCT?.g]; for (const k in PEND) TOWN[k] ? l[k] = TOWN[k] : delete l[k]; for (const k of MY) if (l[k] && ids.includes(l[k].o) === false && !PEND[k]) l[k].o = ''; TOWN = l; MY = Object.keys(l).filter(k => PEND[k] || ids.includes(l[k].o)).sort((a, b) => MY.includes(b) - MY.includes(a) || MY.indexOf(a) - MY.indexOf(b)); N.ext = 1; keepTown(); townSeen(); townLater(300)
+  }, no);
+  R0.child('h').on('value', s => { const v = s.val() || {}; for (const k in HOUSES) if (!HPEND[k]) { const L = v[k] && readRoom(v[k].d), was = JSON.stringify(HL[k]?.L); if (L) HL[k] = { by: String(v[k].by), L }; else delete HL[k]; if (JSON.stringify(HL[k]?.L) !== was && homes[k] && H !== homes[k]) delete homes[k] } rawSave('hl', HL); signs() }, () => { });
+}
+
+/* ---------- 우리 가족 화면: 관계도 ---------- */
+function groups() {
+  const all = new Set([...[0, 1, 2, 3, 4, 5, 6].filter(i => !HIDE.includes(i)), ...Object.keys(TOWN)]); for (const n of [...all]) { const r = relOf(n); if (r) all.add(r[0]) } const link = new Map([...all].map(n => [n, []])); for (const n of all) { const r = relOf(n); if (r && all.has(r[0])) { link.get(n).push([r[0], -RELS[r[1]]]); link.get(r[0]).push([n, RELS[r[1]]]) } }
+  const gen = new Map(), out = []; for (const n of all) if (!gen.has(n)) { gen.set(n, 0); const g = [n]; for (let i = 0; i < g.length; i++) for (const [m, d] of link.get(g[i])) if (!gen.has(m)) { gen.set(m, gen.get(g[i]) + d); g.push(m) } const rows = {}; for (const m of g) (rows[gen.get(m)] ??= []).push(m); out.push(Object.keys(rows).map(Number).sort((a, b) => b - a).map(k => rows[k])) } return out.sort((a, b) => b.flat().length - a.flat().length);
+}
+const famCard = n => `<button data-fam="see" data-n="${n}" class="${isMine(n) ? 'mine' : ''}"><img alt="" src="${faceFor(n, wearFor(n))}"><b>${whoIs(n)}</b><small>${relText(n) || '&nbsp;'}</small></button>`;
+function openFam() { panel('우리 가족과 이웃', `<div class="tree">${groups().map(g => `<div class="clan">${g.map(r => `<div class="gen">${r.map(famCard).join('')}</div>`).join('')}</div>`).join('')}</div><div class="netrow"><button data-fam="new">${ico('plus')} 새 캐릭터 만들기</button><button data-fam="hide">첫 화면 고르기</button></div>`, 'fam') }
+function openSee(n) {
+  if (typeof n !== 'string') return hiddenList(); const c = TOWN[n]; if (!c) return openFam(); panel(c.nm, `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">${relText(n) || '아직 가족을 정하지 않았어요'}</p><p class="note">${c.h ? `${houseName(c.h)}에 살아요` : '아직 집이 없어요'}</p><div class="netrow"><button data-fam="list">가족 보기</button>${isMine(n) ? `<button data-fam="edit" data-n="${n}">고치기</button><button data-fam="del" data-n="${n}">지우기</button><button data-fam="play" data-n="${n}" class="ok">이 캐릭터로 놀기</button>` : ''}</div></div>`, 'fam');
+}
+function hiddenList() { panel('첫 화면에 나올 캐릭터', `<div class="famask"><p class="note">누르면 첫 화면에서 빠지거나 다시 나와요. 기록은 지워지지 않아요.</p><div class="opts">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button data-fam="hid" data-n="${i}" aria-pressed="${!HIDE.includes(i)}"><img alt="" src="${faceFor(i, wearFor(i))}"><span>${whoIs(i)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="list">가족 보기</button></div></div>`, 'fam') }
+
+/* ---------- 캐릭터 꾸미기 ---------- */
+const ETABS = [['hair', '머리'], ['body', '키와 피부'], ['wear', '옷'], ['fam', '가족'], ['house', '집']];
+function openEdit(id, h) { if (!id && MY.length >= MAXMINE) return openFam(), talk('캐릭터를 더 만들 수 없어. 먼저 하나를 지워 줘!'); const c = id && TOWN[id]; ED = c ? { ...c, id, wr: wearFor(id), tab: 'hair', slot: 'top' } : { id: null, nm: '', s: 0, z: 'b', k: 1, wr: { ...WEAR0 }, to: null, as: null, h: h || '', tab: 'hair', slot: 'top' }; drawEdit(); say(id ? '어떻게 바꿔 볼까?' : '새 캐릭터를 만들어 보자!') }
+const edPic = () => { delete thumbs.draft; return thumb('draft', () => { const q = makeKid(ED.wr, 'kdraft'); q.g.rotation.y = -.25; return q.g }, [1.32, 3], 360) };
+const opt = (a, on, img, t, st = '') => `<button data-ed="${a}" aria-pressed="${!!on}">${img ? `<img alt="" src="${img}">` : st ? `<i style="background:${st}"></i>` : ''}${t ? `<span>${t}</span>` : ''}</button>`;
+const stylePic = s => thumb('st' + s + ED.wr.hair + ED.k, () => { const was = ED; ED = { ...ED, s, z: 'b' }; const q = makeKid({ ...WEAR0, hair: ED.wr.hair }, 'kdraft'); ED = was; q.g.rotation.y = -.75; return q.g }, [1.8, 1.8]);
+function edBody() {
+  const e = ED; if (e.tab === 'hair') return `<div class="opts">${Object.keys(STYLES).map(s => opt('s:' + s, +s === e.s, stylePic(+s), STYLES[s])).join('')}</div><div class="opts dots2">${Object.keys(HAIR).map(k => opt('w:hair:' + k, e.wr.hair === k, 0, '', HAIR[k][1])).join('')}</div>`;
+  if (e.tab === 'body') return `<div class="opts chips">${Object.keys(SIZES).map(z => opt('z:' + z, z === e.z, 0, SIZES[z][0])).join('')}</div><div class="opts dots2">${SKINS.map((c, i) => opt('k:' + i, i === e.k, 0, '', c)).join('')}</div>`;
+  if (e.tab === 'wear') { const L = SLOTS[e.slot][1]; return `<div class="opts chips">${['top', 'pants', 'shoes', 'hat', 'acc'].map(s => opt('slot:' + s, s === e.slot, 0, SLOTS[s][0])).join('')}</div><div class="opts">${Object.keys(L).filter(k => !locked(e.slot + ':' + k) || e.wr[e.slot] === k).map(k => opt(`w:${e.slot}:${k}`, e.wr[e.slot] === k, k === 'none' ? 0 : clothPic(e.slot, k), k === 'none' ? '없음' : '')).join('')}</div>` }
+  if (e.tab === 'fam') { const l = [...new Set([...pickList(), ...(e.to !== null ? [e.to] : []), ...Object.keys(TOWN)])].filter(n => n !== e.id && (typeof n !== 'string' || TOWN[n])); return `<p class="lead">누구의 가족이에요?</p><div class="opts faces">${opt('to:', e.to === null, 0, '아직 몰라요')}${l.map(n => opt('to:' + n, n === e.to, faceFor(n, wearFor(n)), whoIs(n))).join('')}</div>${e.to === null ? '' : `<p class="lead">${whoIs(e.to)}의 무엇이에요?</p><div class="opts chips">${Object.keys(RELS).map(r => opt('as:' + r, r === e.as, 0, r)).join('')}</div>`}` }
+  const cur = N.me, ok = k => { const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => isMine(c) || c === e.to || TOWN[c].to === e.id || (e.to !== null && TOWN[c].to === e.to)) }; return `<p class="lead">어느 집에서 살까요?</p><div class="opts houses">${opt('h:', !e.h, 0, '나중에 고르기')}${opt('h:home', e.h === 'home', housePic('home'), '아준이네 집')}${Object.keys(HOUSES).filter(ok).map(k => { const l = liveIn(k).filter(c => c !== e.id); return opt('h:' + k, e.h === k, housePic(k), l.length ? whoIs(l[0]) + '네 집' : HOUSES[k].name + ' (빈집)') }).join('')}</div>`;
+}
+function drawEdit() { const top = $('pbody').querySelector('.edr')?.scrollTop || 0; panel(ED.id ? '캐릭터 고치기' : '새 캐릭터 만들기', `<div class="editor"><div class="edl"><img alt="" src="${edPic()}"><input id="ednm" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off" value="${cleanName(ED.nm)}"><p class="rel">${ED.as ? `${whoIs(ED.to)}의 ${ED.as}` : ''}</p><button data-ed="ok" class="ok">${ico('check')} 완성</button></div><div class="edm"><div class="tabs2">${ETABS.map(([k, n]) => `<button data-ed="tab:${k}" aria-pressed="${k === ED.tab}">${n}</button>`).join('')}</div><div class="edr">${edBody()}</div></div></div>`, 'fam'); $('pbody').querySelector('.edr').scrollTop = drawEdit.tab === ED.tab ? top : 0; drawEdit.tab = ED.tab; $('ednm').oninput = e => { ED.nm = e.target.value }; $('ednm').onkeydown = e => { if (e.key === 'Enter') e.target.blur() } }
+function doEdit(a) {
+  const [k, v, u] = a.split(':'), e = ED; if (a === 'ok') return finishEdit(); snd.tap(); if (k === 'tab') e.tab = v; if (k === 'slot') e.slot = v; if (k === 's') { e.s = +v; if (+v === 8 && e.wr.hair !== 'gray') e.wr.hair = 'gray' } if (k === 'z') e.z = v; if (k === 'k') e.k = +v; if (k === 'w') e.wr[v] = u; if (k === 'h') e.h = v;
+  if (k === 'to') { e.to = v === '' ? null : /^\d$/.test(v) ? +v : v; if (e.to === null) e.as = null; else if (!e.as) e.as = '친구' } if (k === 'as') { e.as = v; const g = RELS[v]; if (!e.id && !e.zz) e.z = g > 0 || ['남편', '아내'].includes(v) ? 'd' : e.z } if (k === 'z') e.zz = 1; if (['as', 's'].includes(k)) snd.star(); drawEdit();
+}
+function finishEdit() {
+  const e = ED, nm = cleanName(e.nm).trim(); if (!nm) { snd.no(); talk('이름을 지어 줘!'); return $('ednm').focus() } const fresh = !e.id, id = e.id || 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), x => (x % 36).toString(36)).join(''), was = fresh ? '' : TOWN[id].h;
+  TOWN[id] = { o: ACCT?.g || N.uid || '', h: e.h, t: Date.now(), nm, s: e.s, z: e.z, k: e.k, w: wearCode(e.wr), to: e.to, as: e.to === null ? null : e.as }; if (fresh) MY.push(id);
+  if (HOUSES[e.h] && e.h !== was && liveIn(e.h).length === 1) { HL[e.h] = { by: id, L: JSON.parse(JSON.stringify(HOUSES[e.h].home)) }; HPEND[e.h] = id; rawSave('hl', HL); rawSave('hlp', HPEND); if (homes[e.h] && H !== homes[e.h]) delete homes[e.h] }
+  save('wear' + id, e.wr); if (N.me === id) { S.wear = { ...e.wr }; kid.who(id); kid.wear(S.wear) } ED = null; chPush(id); snd.yay(); townSeen(); hud(); openSee(id); say(fresh ? '새 캐릭터 완성!' : '예쁘게 바뀌었다!');
+}
+function dropCh(id) { MY = MY.filter(k => k !== id); delete TOWN[id]; chPush(id); if (N.me === id) return goAs(pickList()[0], 1); townSeen(); openFam(); snd.tap() }
+$('pbody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.ed !== undefined) return doEdit(b.dataset.ed); const a = b.dataset.fam, n = /^\d+$/.test(b.dataset.n) ? +b.dataset.n : b.dataset.n; if (!a) return; snd.tap();
+  if (a === 'new') openEdit(null, b.dataset.h); if (a === 'list') openFam(); if (a === 'see') openSee(n); if (a === 'edit') openEdit(n); if (a === 'hide') hiddenList(); if (a === 'no') closePanel(true); if (a === 'claim') { closePanel(true); claim(b.dataset.h) } if (a === 'play') { closePanel(true); choose(n) }
+  if (a === 'hid') { HIDE = HIDE.includes(n) ? HIDE.filter(i => i !== n) : [...HIDE, n]; save('hide', HIDE); if (!started) introWho(); hiddenList() }
+  if (a === 'del') panel(TOWN[n].nm, `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">정말 지울까요?</p><p class="note">다른 기기에서도 사라지고, 되돌릴 수 없어요.</p><div class="netrow"><button data-fam="see" data-n="${n}">그만두기</button><button data-fam="del2" data-n="${n}">지우기</button></div></div>`, 'fam'); if (a === 'del2') dropCh(n);
+});

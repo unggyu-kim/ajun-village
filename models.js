@@ -61,13 +61,13 @@ function makeKid(wear, who = 0) {
   const hair = grp(head); k.hair = [add(hair, dome(.665, .5), W, 0, .02, -.04, { r: [-.42, 0, 0] })];
   for (const [x, y, z, r, s] of [[-.32, .4, .4, .4, .2], [-.08, .46, .5, .1, .21], [.18, .45, .47, -.25, .2], [.4, .36, .34, -.5, .17]]) k.hair.push(add(hair, ball(s, 16), W, x, y, z, { s: [1.05, .7, .65], r: [-.5, 0, r] }));
   k.tuft = grp(hair, 0, .62, -.02); for (const [r, h] of [[.35, .34], [-.3, .26]]) k.hair.push(add(k.tuft, G('tuft', () => tube([[0, 0, 0], [.03, .2, 0], [.16, .36, 0]], [.11, .08, .012], 10, 10)), W, 0, -.03, 0, { r: [0, 0, r], s: h / .3 }));
-  const hat = grp(head), acc = grp(b), look = grp(head); let size = 1, more = [];
-  k.who = n => { look.clear(); more = []; size = { 3: 1.16, 4: 1.2, 5: 1.14, 6: 1.08 }[n] || 1; b.scale.x = b.scale.z = size; head.scale.setScalar(size > 1 ? .92 : 1); LOOKS[n]?.(look, (...a) => more.push(add(look, a[0], mat(HAIR[k.w?.hair || 'brown'][1]), ...a.slice(1)))) };
+  const skins = []; g.traverse(m => { if (m.isMesh && m.material === mat(SKIN)) skins.push(m) }); const hat = grp(head), acc = grp(b), look = grp(head), dressHair = () => k.hair.forEach((h, i) => h.visible = !bald && !(i > 0 && i < 5 && k.w && ['cap', 'dino', 'fire', 'beanie', 'safe', 'police'].includes(k.w.hat))); let size = 1, more = [], bald = false;
+  k.who = n => { const c = typeof n === 'string' ? lookOf(n) : null; look.clear(); more = []; size = c ? SIZES[c.z][1] : { 3: 1.16, 4: 1.2, 5: 1.14, 6: 1.08 }[n] || 1; b.scale.x = b.scale.z = size; head.scale.setScalar(size > 1.05 ? .92 : size < 1 ? 1.1 : 1); const sk = mat(c ? SKINS[c.k] : SKIN); for (const m of skins) m.material = sk; bald = c?.s === 8; dressHair(); LOOKS[c ? c.s : n]?.(look, (...a) => more.push(add(look, a[0], mat(HAIR[k.w?.hair || 'brown'][1]), ...a.slice(1)))) };
   k.wear = o => {
     k.w = { ...o }; const t = TOPS[o.top]; body.material = topMats[o.top] ??= topTex(o.top === 'stripe' ? '#fff' : t[1], t[3]); const p = PANTS[o.pants]; hip.material = mat(p[1]);
     for (const l of k.legs) { l.pant.material = mat(p[1]); l.pant.scale.set(1, p[2] ? 1.55 : 1, 1); l.pant.position.y = p[2] ? -.2 : -.1; l.shoe.material = mat(SHOES[o.shoes][1]) }
     for (const a of k.arms) a.sl.material = mat(t[1]); for (const h of [...k.hair, ...more]) h.material = mat(HAIR[o.hair][1]);
-    hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat); k.hair.slice(1, 5).forEach(h => h.visible = !['cap', 'dino', 'fire', 'beanie', 'safe', 'police'].includes(o.hat)); acc.clear(); ACCS[o.acc][1]?.(acc);
+    hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat); dressHair(); acc.clear(); ACCS[o.acc][1]?.(acc);
   };
   k.step = (dt, sp = 0) => {
     k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose;
@@ -140,7 +140,7 @@ function makeHouse(o) {
   if (kind === 'flat') { add(g, rbox(w + .7, .55, d + .7, .2), roof, 0, h + .3); add(g, rbox(w - .8, .3, d - .8, .1), W, 0, h + .6) } else { add(g, prism(w + 1.4, 3, d + 1), roof, 0, h + .15); add(g, prism(w - 1, 2, d + 1.15), wall, 0, h + .3); add(g, rbox(.9, 2, .9, .15), '#c98a6b', w * .28, h + 2.2, -.8); add(g, rbox(1.1, .3, 1.1, .1), W, w * .28, h + 3.2, -.8); add(g, cyl(.6, .6, .2), W, 0, h + 1.1, f + .72, { r: [Math.PI / 2, 0, 0] }); add(g, cyl(.45, .45, .22), '#9fe0ff', 0, h + 1.1, f + .74, { r: [Math.PI / 2, 0, 0] }) }
   if (o.garage) { add(g, rbox(3.9, 3, .2, .1), W, 0, 1.75, f); for (let i = 0; i < 5; i++) add(g, rbox(3.5, .5, .12, .05), '#c9cfe6', 0, .6 + i * .56, f + .08) }
   else { add(g, rbox(2, 3, .2, .1), W, 0, 1.7, f); const dr = add(g, rbox(1.65, 2.75, .16, .08), o.door || '#3f7df0', 0, 1.6, f + .08); add(g, ball(.12), '#ffd93b', .55, 1.55, f + .22); add(g, rbox(1, .8, .1, .05), '#9fe0ff', 0, 2.25, f + .16); for (const s of [-1, 1]) windowAt(g, s * w * .335, 2.45, f, w * .17) ; for (let i = 0; i < 6; i++) add(g, G('awn', () => new T.CylinderGeometry(.24, .24, 1.1, 12, 1, false, 0, Math.PI)), i % 2 ? W : roof, -1.2 + i * .48, 3.3, f + .4, { r: [1.15, 0, Math.PI / 2 * 0], s: [1, 1, .6] }) }
-  sign(g, name, o.sign || roof, 3.4, 0, kind === 'flat' ? h + 1.4 : h - .35, kind === 'flat' ? f + .1 : f + .2);
+  const sg = g.userData.sg = grp(g); g.userData.resign = t => { sg.clear(); sign(sg, t, o.sign || roof, 3.4, 0, h - .35, f + .2) }; sign(sg, name, o.sign || roof, 3.4, 0, kind === 'flat' ? h + 1.4 : h - .35, kind === 'flat' ? f + .1 : f + .2);
   add(g, rbox(2.4, .3, 1.2, .1), '#cfc4ae', 0, .12, f + .7); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) add(g, ball(.55, 14), i % 2 ? '#5cc979' : '#48b466', s * (w / 2 - .4 - i * .8), .5, f + .5, { s: [1, .85, .9] }); return g;
 }
 function tree(p, x, z, s = 1, c = '#54c274') { const g = grp(p, x, 0, z); g.scale.setScalar(s); add(g, cyl(.24, .38, 1.9, 12), '#a06a43', 0, .95); add(g, ball(1.35, 18), c, 0, 2.9); add(g, ball(1, 16), c, .85, 2.4, .3); add(g, ball(.95, 16), c, -.85, 2.5, .2); add(g, ball(.8, 16), '#7bdc90', .2, 3.6, .45); return g }
