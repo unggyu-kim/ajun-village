@@ -1,31 +1,40 @@
-// 용사 놀이: 레벨과 경험치, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
+// 용사 놀이: 별을 모으면 받는 장비, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
 Object.assign(IC, {
   sword: '<path d="M40 5l-3 11-18 18-6-6L31 10z" fill="#dfe6f7" stroke="#8b93b8" stroke-width="2"/><path d="M10 25l13 13" stroke="#ffb01f" stroke-width="5"/><path d="M14 34l-7 7" stroke="#a5673f" stroke-width="6"/>',
   shield: '<path d="M24 4l17 6q1 24-17 34Q6 34 7 10z" fill="#3f9df5" stroke="#fff" stroke-width="2.500"/><path d="M24 11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd93b"/>',
   spin: '<path d="M39 24a15 15 0 1 1-7-12.700" fill="none" stroke="#7a4fe0" stroke-width="6"/><path d="M29 3l13 7-11 9z" fill="#7a4fe0"/><path d="M24 15l3 6 6 .800-4.500 4.200 1.200 6.200-5.700-3-5.700 3 1.200-6.200-4.500-4.200 6-.800z" fill="#ffc52e"/>'
 });
-// 장비: [이름, 별값, 살 수 있는 레벨, 힘]. 칼의 힘은 때리는 세기, 방패는 막는 시간, 갑옷은 하트 수
+// 장비: [이름, 받는 레벨, 힘]. 칼의 힘은 때리는 세기, 방패는 막는 시간, 갑옷은 하트 수
+// 레벨은 속으로만 센다. 화면에는 숫자 대신 선물 상자와 새로 받은 장비, 점점 커지는 칼로 보여 준다
 const HGEAR = {
-  sword: [['나무 칼', 0, 1, 1], ['은빛 칼', 15, 3, 2], ['불꽃 칼', 30, 6, 3], ['무지개 칼', 50, 10, 4]],
-  shield: [['나무 방패', 0, 1, 1], ['은빛 방패', 12, 2, 2], ['사자 방패', 25, 5, 3], ['별빛 방패', 45, 9, 4]],
-  armor: [['가죽 갑옷', 10, 2, 1], ['은빛 갑옷', 20, 4, 2], ['불꽃 갑옷', 35, 7, 3], ['용사 갑옷', 50, 12, 4]]
-}, HKIND = { sword: '칼', shield: '방패', armor: '갑옷' }, LVMAX = 30;
+  sword: [['나무 칼', 1, 1], ['은빛 칼', 3, 2], ['불꽃 칼', 6, 3], ['무지개 칼', 10, 4]],
+  shield: [['나무 방패', 1, 1], ['은빛 방패', 2, 2], ['사자 방패', 5, 3], ['별빛 방패', 9, 4]],
+  armor: [['가죽 갑옷', 2, 1], ['은빛 갑옷', 4, 2], ['불꽃 갑옷', 7, 3], ['용사 갑옷', 12, 4]]
+}, HCLOTH = { 'hat:pirate': 8, 'top:tiger': 11, 'acc:wings': 13, 'hat:wizard': 15, 'top:police': 17, 'hat:police': 19 }, LVMAX = 30;
 S.hero = Object.assign({ lv: 1, xp: 0, own: [], on: {}, stage: 0 }, load('hero', {}));
 const heroSave = () => save('hero', S.hero), lvNeed = l => 10 + (l - 1) * 5;
-const heroPow = (l = S.hero.lv) => (HGEAR.sword[S.hero.on.sword]?.[3] || 0) + Math.floor(l / 5), heroHp = (l = S.hero.lv) => 3 + (HGEAR.armor[S.hero.on.armor]?.[3] || 0) + Math.min(4, Math.floor((l + 2) / 5));
-const heroReady = () => S.hero.on.sword >= 0 && S.hero.on.shield >= 0;
+const heroPow = (l = S.hero.lv) => (HGEAR.sword[S.hero.on.sword]?.[2] || 0) + Math.floor(l / 5), heroHp = (l = S.hero.lv) => 3 + (HGEAR.armor[S.hero.on.armor]?.[2] || 0) + Math.min(4, Math.floor((l + 2) / 5));
+const swordBig = (l = S.hero.lv) => 1 + Math.min(.6, (l - 1) * .025);
+// 레벨에 맞는 선물을 모두 준다. 이미 가진 것은 그대로 두고, 빈손이면 가장 좋은 것을 든다. 새로 받은 것을 돌려준다
+function heroGive() {
+  const h = S.hero, got = []; for (const k in HGEAR) { HGEAR[k].forEach((g, i) => { if (h.lv >= g[1] && !h.own.includes(k + i)) { h.own.push(k + i); got.push(k + i) } }); if (!(h.on[k] >= 0)) HGEAR[k].forEach((g, i) => { if (h.own.includes(k + i)) h.on[k] = i }) }
+  for (const k in HCLOTH) if (h.lv >= HCLOTH[k] && !S.own.includes(k)) { S.own.push(k); got.push(k) } return got;
+}
 
 /* ---------- 레벨: 별을 받을 때마다, 몬스터를 이길 때마다 오른다 ---------- */
 function gainXp(n) {
-  const h = S.hero, was = h.lv; if (h.lv < LVMAX) { h.xp += n; while (h.lv < LVMAX && h.xp >= lvNeed(h.lv)) { h.xp -= lvNeed(h.lv); h.lv++ } if (h.lv >= LVMAX) h.xp = 0 } heroSave(); lvShow();
-  if (h.lv > was) { gainXp.from ??= was; clearTimeout(gainXp.t); gainXp.t = setTimeout(lvParty, 2600) }
+  const h = S.hero, was = h.lv; if (h.lv < LVMAX) { h.xp += n; while (h.lv < LVMAX && h.xp >= lvNeed(h.lv)) { h.xp -= lvNeed(h.lv); h.lv++ } if (h.lv >= LVMAX) h.xp = 0 }
+  if (h.lv > was) { const got = heroGive(); for (const id of got) { const [, k, i] = id.match(/^(sword|shield|armor)(\d)$/) || []; if (k) h.on[k] = Math.max(h.on[k], +i) } if (got.some(id => HCLOTH[id])) save('own', S.own); (gainXp.got ??= []).push(...got); gainXp.from ??= was; clearTimeout(gainXp.t); gainXp.t = setTimeout(lvParty, 2600) } heroSave(); lvShow();
 }
 const lvBar = () => S.hero.lv >= LVMAX ? 100 : Math.round(S.hero.xp / lvNeed(S.hero.lv) * 100);
-function lvShow() { $('b-lv').innerHTML = `<b>레벨 ${S.hero.lv}</b><i><u style="width:${lvBar()}%"></u></i>` }
+// 다음 선물이 있으면 선물 상자, 다 받았으면 칼. 막대가 차면 선물이 나온다
+const giftLv = () => Math.min(...[...Object.values(HGEAR).flat().map(g => g[1]), ...Object.values(HCLOTH)].filter(l => l > S.hero.lv)), giftBar = () => { const l = giftLv(), h = S.hero; if (l === Infinity) return lvBar(); let from = 1; for (const q of [...Object.values(HGEAR).flat().map(g => g[1]), ...Object.values(HCLOTH)]) if (q <= h.lv) from = Math.max(from, q); let a = h.xp, b = 0; for (let i = from; i < l; i++) { b += lvNeed(i); if (i < h.lv) a += lvNeed(i) } return Math.round(a / b * 100) };
+function lvShow() { heroGive(); $('b-lv').innerHTML = `${ico(giftLv() === Infinity ? 'sword' : 'gift')}<i><u style="width:${giftBar()}%"></u></i>` }
+const giftPic = id => { const [, k, i] = id.match(/^(sword|shield|armor)(\d)$/) || []; return k ? thumb('g' + id, gearM(k, +i)) : clothPic(...id.split(':')) };
 function lvParty() {
   if (saying.length || !$('catch').hidden) return void (gainXp.t = setTimeout(lvParty, 400)); // 하던 말이 끝나면 축하한다
-  const h = S.hero, from = gainXp.from ?? h.lv; gainXp.from = null; const p = heroPow() - heroPow(from), q = heroHp() - heroHp(from), e = $('lvup');
-  e.innerHTML = `<div>${ico('star')}<b>레벨 ${h.lv}</b><span>${p ? `${ico('sword')}+${p}` : ''}${q ? `${ico('heart')}+${q}` : ''}</span></div>`; e.hidden = false; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, i * .11, .3, 'triangle', .17)); say(`레벨 ${h.lv}! 우와, 더 강해졌어!`);
+  const got = (gainXp.got || []).slice(-3), e = $('lvup'); gainXp.from = gainXp.got = null; heroBack(1);
+  e.innerHTML = `<div class="gotp">${got.length ? got.map(id => `<img alt="" src="${giftPic(id)}">`).join('') : `<img alt="" src="${heroPic()}">`}</div>`; e.hidden = false; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, i * .11, .3, 'triangle', .17)); say(!got.length ? '우와, 더 강해졌어!' : got.every(id => HCLOTH[id]) ? '선물이야! 옷장에 있어!' : '선물이야! 우와, 더 강해졌어!');
   if (mode === 'town' || mode === 'mini') { const c = kid.g.getWorldPosition(new T.Vector3()); burst(scene(), c.x, c.y + 3, c.z, undefined, 44, 8, 6) } if (mode === 'town' && !P.ride && !busy) cheer(2.4); clearTimeout(lvParty.t); lvParty.t = setTimeout(() => e.hidden = true, 2800); BT?.leveled();
 }
 
@@ -45,27 +54,28 @@ function plateM(i) { const g = grp(), [a, b, c] = HC[i], m = i === 1 ? mat('#cfd
 function helmM(i) { const g = grp(), [, b, c] = HC[i], m = i === 1 ? mat('#cfd8ef', { metalness: .35, roughness: .3 }) : i === 2 ? mat('#e8482c', { roughness: .4 }) : i === 3 ? mat('#ffcf3a', { metalness: .3, roughness: .3 }) : mat('#b97a4a'); add(g, dome(.72, .47), m, 0, .1, -.02); add(g, torus(.68, .07), b, 0, .16, 0, { r: [Math.PI / 2, 0, 0] }); if (i) for (let k = 0; k < 5; k++) add(g, ball(.14, 12), i === 1 ? '#3f7df0' : i === 2 ? '#ffd93b' : '#9a63e0', 0, .86 - k * k * .035, .28 - k * .2); if (i === 3) for (const s of [-1, 1]) add(g, cyl(.01, .12, .5, 10), W, s * .72, .5, 0, { r: [0, 0, -s * .5] }); return g }
 const armorM = i => { const g = grp(); g.add(plateM(i)); const h = helmM(i); h.position.y = 1.75; g.add(h); return g }, gearM = (k, i) => ({ sword: () => { const g = grp(), s = swordM(i); s.rotation.set(-1.57, 0, 0); g.add(s); g.rotation.z = -.6; return grp().add(g) }, shield: () => shieldM(i), armor: () => armorM(i) })[k];
 function heroDress(k, wear = S.wear) { // 칼과 방패를 들려 준다
-  const on = S.hero.on, r = { arm: k.arms[0], arm2: k.arms[1] }; k.wear({ ...wear, hat: on.armor >= 0 ? 'none' : wear.hat }); if (on.sword >= 0) { r.sword = swordM(on.sword); r.sword.position.set(0, -.5, .04); r.arm.add(r.sword) } r.shield = grp(k.b, .6, .86, .2); if (on.shield >= 0) r.shield.add(shieldM(on.shield)); r.shield.rotation.y = .9;
+  const on = S.hero.on, r = { arm: k.arms[0], arm2: k.arms[1] }; k.wear({ ...wear, hat: on.armor >= 0 ? 'none' : wear.hat }); if (on.sword >= 0) { r.sword = swordM(on.sword); r.sword.scale.setScalar(swordBig()); r.sword.position.set(0, -.5, .04); r.arm.add(r.sword) } r.shield = grp(k.b, .6, .86, .2); if (on.shield >= 0) r.shield.add(shieldM(on.shield)); r.shield.rotation.y = .9;
   if (on.armor >= 0) { r.plate = plateM(on.armor); k.b.add(r.plate); r.helm = helmM(on.armor); k.head.add(r.helm); k.tuft.visible = false; k.hair.slice(1, 5).forEach(h => h.visible = false) } r.off = () => { for (const q of ['sword', 'shield', 'plate', 'helm']) r[q]?.parent?.remove(r[q]) }; return r;
 }
-const heroPic = () => thumb('hero' + N.me + wearCode(S.wear) + Object.entries(S.hero.on), () => { const k = makeKid(S.wear, N.me || 0), d = heroDress(k); for (let i = 0; i < 9; i++) k.step(.05); d.arm.rotation.x = -1; k.g.rotation.y = -.25; return k.g }, null, 320);
+const heroPic = () => thumb('hero' + swordBig() + N.me + wearCode(S.wear) + Object.entries(S.hero.on), () => { const k = makeKid(S.wear, N.me || 0), d = heroDress(k); for (let i = 0; i < 9; i++) k.step(.05); d.arm.rotation.x = -1; k.g.rotation.y = -.25; return k.g }, null, 320);
 
 /* ---------- 장비 화면 ---------- */
-let gearWait = 0;
-function openGear(wait) {
-  gearWait = wait || 0; const h = S.hero, row = k => `<div class="gr"><b>${ico(k === 'armor' ? 'heart' : k)}</b>${HGEAR[k].map((g, i) => { const own = h.own.includes(k + i), low = h.lv < g[2]; return `<button data-gear="${k}${i}" aria-label="${g[0]}" class="${h.on[k] === i ? 'on' : own ? 'got' : low ? 'low' : S.stars < g[1] ? 'far' : ''}"><img alt="" src="${thumb('g' + k + i, gearM(k, i))}"><em>${g[0]}</em><span>${h.on[k] === i ? ico('check') : own ? '' : low ? `<small>레벨 ${g[2]}</small>` : g[1] ? ico('star') + g[1] : '선물!'}</span></button>` }).join('')}</div>`;
-  panel('장비', `<div class="hero"><div class="me"><img alt="" src="${heroPic()}"><b>레벨 ${h.lv}</b><i><u style="width:${lvBar()}%"></u></i><p>${ico('heart')}${heroHp()} ${ico('sword')}${heroPow()}</p>${heroReady() && (wait || isleAt(P.x, P.z)?.mon) ? `<button class="ok" data-fight="1">${ico('sword')}전투 시작!</button>` : ''}</div><div class="gears">${Object.keys(HGEAR).map(row).join('')}</div></div>`, 'gear', true); if (wait && !heroReady()) for (const k of ['sword', 'shield']) if (!(h.on[k] >= 0)) { $('pbody').querySelector(`[data-gear=${k}0]`)?.classList.add('hint'); break }
+function openGear() {
+  const h = S.hero, own = Object.keys(HGEAR).map(k => `<div class="gr">${HGEAR[k].map((g, i) => h.own.includes(k + i) ? `<button data-gear="${k}${i}" aria-label="${g[0]}" aria-pressed="${h.on[k] === i}" class="${h.on[k] === i ? 'on' : ''}"><img alt="" src="${thumb('g' + k + i, gearM(k, i))}"></button>` : '').join('')}</div>`).join('');
+  panel('내 장비', `<div class="hero"><div class="me"><img alt="" src="${heroPic()}">${giftLv() === Infinity ? '' : `<button data-lvgift="1" class="giftc" aria-label="다음 선물">${ico('gift')}<i><u style="width:${Math.max(5, giftBar())}%"></u></i></button>`}${isleAt(P.x, P.z)?.mon && mode === 'town' ? `<button class="ok" data-fight="1">${ico('sword')}전투 시작!</button>` : ''}</div><div class="gears">${own}</div></div>`, 'gear');
 }
-function wearGear(k, i) { S.hero.on[k] = i; heroSave(); snd.star(); const w = gearWait, y = $('pbody').scrollTop; openGear(w); $('pbody').scrollTop = y }
 $('pbody').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d) return; if (d.fight) { snd.tap(); closePanel(true); return enterMon() }
-  if (d.hisle) { snd.tap(); closePanel(true); return goMon() } if ('gearno' in d) { snd.tap(); return e.target.closest('.ask').remove() }
-  const id = d.gear || d.gearyes; if (!id) return; const k = id.slice(0, -1), i = +id.slice(-1), g = HGEAR[k][i], h = S.hero;
-  if (h.own.includes(id)) { say(g[0] + '!'); return wearGear(k, i) } if (h.lv < g[2]) { snd.no(); return say(`레벨 ${g[2]}부터 살 수 있어!`) }
-  if (d.gear && g[1]) { snd.tap(); const ok = S.stars >= g[1]; $('pbody').insertAdjacentHTML('beforeend', `<div class="ask"><div><img alt="" src="${thumb('g' + id, gearM(k, i))}"><b>${g[0]}</b><p>${ico('star')}${g[1]}</p>${ok ? '' : `<small>별이 ${g[1] - S.stars}개 더 필요해요</small>`}<div class="askrow"><button data-gearno aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-gearyes="${id}" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div></div>`); return say(ok ? g[0] + '! 살까?' : `별이 ${g[1] - S.stars}개 더 있어야 해! 미션을 해 보자!`) }
-  if (S.stars < g[1]) return; if (g[1]) stars(-g[1]); h.own.push(id); snd.yay(); wearGear(k, i); say(g[1] ? g[0] + '! 샀다!' : g[0] + '! 선물이야!');
+  if (d.hisle) { snd.tap(); closePanel(true); return goMon() } if (d.lvgift) { snd.star(); return say('별을 모으면 선물이 열려!') }
+  if (!d.gear) return; const k = d.gear.slice(0, -1), i = +d.gear.slice(-1), y = $('pbody').scrollTop; S.hero.on[k] = i; heroSave(); heroBack(1); snd.star(); openGear(); $('pbody').scrollTop = y; say(HGEAR[k][i][0] + '!');
 });
 $('b-lv').onclick = () => { snd.tap(); openGear(); say('내 장비를 골라 봐!') };
+// 마을에서는 칼을 등에 메고 다닌다. 등에 다른 것을 멨거나 눕고 앉을 때는 숨긴다
+let backS = null;
+function heroBack(fresh) {
+  if (fresh && backS) { backS.parent?.remove(backS); backS = null } const on = mode === 'town' && started && !P.ride && !['sit', 'sleep'].includes(kid.pose) && !['bag', 'cape', 'wings', 'tail'].includes(S.wear.acc) && S.hero.on.sword >= 0;
+  if (on && !backS) { backS = swordM(S.hero.on.sword); backS.scale.setScalar(swordBig() * .95); backS.position.set(.42, 1.32, -.5); backS.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(-.62, -.78, 0).normalize()); kid.b.add(backS) } if (backS) backS.visible = on;
+}
 
 /* ---------- 몬스터 ---------- */
 const eyesM = (g, y, z, w, s = 1, angry) => { for (const q of [-1, 1]) { add(g, ball(.17 * s, 14), W, q * w, y, z, { s: [1, 1.15, .6] }); add(g, ball(.095 * s, 10), K, q * w * .9, y - .01, z + .09 * s, { s: [1, 1.15, .6], flat: 1 }); if (angry) add(g, rbox(.32 * s, .07 * s, .07 * s, .03), K, q * w, y + .22 * s, z + .05 * s, { r: [0, 0, q * .4], flat: 1 }) } }, mouthM = (g, y, z, s = 1) => add(g, G('mouth', () => new T.SphereGeometry(.105, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2)), '#8f2733', 0, y, z, { s: [1.5 * s, 1.1 * s, .4 * s], flat: 1 });
@@ -105,7 +115,7 @@ function goMon() { // 할 일 화면에서: 배까지 걸어가 저절로 출발
   const o = boatRide(); if (o) return o.kind === 'boat' ? sailTo(MISLE) : talk('벌써 배를 타고 있어!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (isleAt(P.x, P.z)?.mon) return landMon(); if (RC) endRace(); endMission();
   const f = () => { if (P.ride) dismount(); talk('배를 타고 몬스터 섬으로 가자!'); const a = V.boat.act; go(a.x, a.z, { ...a, run() { mount(V.boat); setTimeout(() => P.ride === V.boat && !SEA.goal && sailTo(MISLE), 1900) } }) }; if (mode === 'home') { exitHouse(); return void setTimeout(f, 1100) } f();
 }
-function landMon() { if (heroReady()) return enterMon(); snd.no(); openGear(1); say('칼과 방패가 있어야 들어갈 수 있어! 눌러서 골라 봐!') }
+const landMon = () => enterMon();
 
 /* ---------- 전투 모드 ---------- */
 let BT = null;
@@ -142,7 +152,7 @@ function enterMon() {
   const blocked = o => { gauge = Math.min(6, gauge + 2); knobs(); tone(1300, 900, 0, .14, 'square', .1); tone(1900, 1500, .04, .22, 'triangle', .14); burst(sc, X + Math.sin(H0), 1.3, Z + Math.cos(H0), ['#58a6ff', '#fff', '#ffd93b'], 14, 5); if (o && o.s !== 'out') { rest(o); o.s = 'dizzy'; o.t = o.boss ? 2 : 2.4 } say('막았다!') };
   const knobs = () => { const b = $('f-spin'); b.style.setProperty('--g', gauge / 6 * 100 + '%'); b.classList.toggle('full', gauge >= 6) };
   m.act = k => {
-    if (phase !== 'fight') return; idle = 0; walk = null; if (k === 'shield') { if (gcool > 0) return; guard = .8 + HGEAR.shield[h.on.shield][3] * .3; gcool = guard + .35; tgt = null; const o = alive().find(o => o.s === 'wind' || o.s === 'go') || nearest(); if (o) H0 = Math.atan2(o.x - X, o.z - Z); tone(500, 700, 0, .1, 'triangle', .12); return }
+    if (phase !== 'fight') return; idle = 0; walk = null; if (k === 'shield') { if (gcool > 0) return; guard = .8 + HGEAR.shield[h.on.shield][2] * .3; gcool = guard + .35; tgt = null; const o = alive().find(o => o.s === 'wind' || o.s === 'go') || nearest(); if (o) H0 = Math.atan2(o.x - X, o.z - Z); tone(500, 700, 0, .1, 'triangle', .12); return }
     if (k === 'spin') { if (gauge < 6) { snd.tap(); return say('몬스터를 때리면 별이 차올라!') } gauge = 0; knobs(); spinT = .8; guard = 0; noise(0, .8, 700, .3, 2600); say('빙글빙글 회오리!'); for (const o of alive()) if (dist(o) < o.r + 4.2) strike(o, heroPow() * 2 + 1); return } guard = 0; const o = tgt || nearest(); if (o) tgt = o; else if (swing <= 0) swing = .3;
   };
   m.down = () => { if (phase !== 'fight') return; idle = 0; ray.setFromCamera(ptr, cam); const l = alive(); let o = ray.intersectObjects(l.map(q => q.g), true)[0]?.object; while (o && !o.userData.mo) o = o.parent; o = o?.userData.mo; if (!o) { const c = l.map(q => { v3.set(q.x, q.fly + q.r * .8, q.z).project(cam); return [Math.hypot((v3.x - ptr.x) * cam.aspect, v3.y - ptr.y) - q.r * .06, q] }).sort((a, b) => a[0] - b[0])[0]; if (c && c[0] < .13) o = c[1] } guard = 0; if (o) { tgt = o; walk = null; hold = 0; return } };
