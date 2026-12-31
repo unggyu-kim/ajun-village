@@ -50,14 +50,13 @@ function nextInit() {
   for (const [x, z] of [[7, -52], [7, -71], [7, -94], [-6, -98.6], [21, -92], [12, -119]]) { const m = V.stars[0].clone(); m.position.set(x, 1.3, z); m.y0 = 1.3; m.air = false; m.off = 0; m.visible = true; sc.add(m); V.stars.push(m) }
   // 유치원: 숫자 놀이터가 학교로 이사 간 자리
   const kg = V.build({ wall: '#fff0f5', roof: '#ff9a3d', name: '유치원', door: '#5ccf76', w: 8.6 }, 26, 45.5, '유치원', () => openKinder()); kg.userData.act.via = 1; ['#ff5a48', '#ffb01f', '#ffd93b', '#5ccf76', '#58a6ff'].forEach((c, i) => add(kg, torus(1.9 - i * .24, .13, Math.PI), c, 0, 6.6, 3.5));
-  { const q = grp(sc, 32.4, 0, 48.6); add(q, cyl(2, 2.1, .4, 32), '#ff9a3d', 0, .16); add(q, cyl(1.75, 1.75, .1, 32), '#ffe2a3', 0, .36); const c = grp(q, .4, .4, -.4); add(c, cyl(.45, .55, .7, 16), '#ecc67e', 0, .3); add(c, cyl(.02, .4, .5, 16), '#ecc67e', 0, .85); add(c, rbox(.4, .25, .03, .01), '#ff5a48', .2, 1.3, 0); add(q, cyl(.28, .2, .45, 14), '#58a6ff', -.8, .6, .5); V.obs.push({ x: 32.4, z: 48.6, r: 1.9 }); const a = V.act(q, '모래 놀이터', 30.6, 51.6, 1.1, () => { hopT(c); snd.star(); cheer(); burst(sc, 32.4, 1, 48.6, ['#ffe2a3', '#ecc67e'], 16, 4); talk('모래성을 쌓았다!') }, 2.6); a.via = 1 }
 }
 const hopT = o => { let t = 0; const y = o.position.y, f = dt => { t += dt; o.position.y = y + Math.abs(Math.sin(Math.min(t, 1) * 6.283)) * .5; if (t >= 1) { o.position.y = y; V.steps.splice(V.steps.indexOf(f), 1) } }; setTimeout(() => V.steps.push(f)) };
 function kick(b) { if (b.on) return; b.on = 1; tone(160, 70, 0, .16, 'sine', .3); kid.pose = 'stand'; chain([1.1, k => { b.position.x = k * 5.6; b.position.y = .5 + Math.sin(k * 3.14) * 1.3; b.rotation.z = -k * 12 }], [.01, () => { snd.yay(); cheer(); burst(V.sc, b.wx + 5, 2, b.wz); talk('슛! 골인!') }]); setTimeout(() => { b.position.set(0, .5, 0); b.on = 0 }, 4200) }
 function bakery() { const g = grp(kid.b, 0, 1.45, .85); add(g, ball(.3, 16), '#e2a35c', 0, 0, 0, { s: [1.4, .85, .9] }); for (const x of [-.18, 0, .18]) add(g, rbox(.05, .05, .36, .02), '#fff0c9', x, .22, .05); kid.pose = 'work'; P.h = 0; talk('갓 구운 빵이야! 냠냠!'); setTimeout(snd.bite, 400); chain([.4, k => g.scale.setScalar(k)], [1.6, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star() }]) }
 
 /* ---------- 아이들이 노는 곳 ---------- */
-const KIDSPOT = ['kg', 'kg2', 'school', 'field', 'pond'];
+const KIDSPOT = ['yard', 'yard2', 'kg', 'kg2', 'school', 'field', 'pond'];
 const kidPick = f => { const l = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - WALK[f.node][0], WALK[k][1] - WALK[f.node][1]) < 34); return Math.random() < .5 ? pick(KIDSPOT.filter(k => k !== f.node)) : pick(l) };
 // 해찬이와 주우: 마을, 유치원, 옆동네 학교를 오가며 논다. 다음에 갈 자리를 돌려준다
 function palWalk(f, dt) {
