@@ -1,0 +1,64 @@
+// 친구들: 해찬이, 주우 — 집, 돌아다니기, 만나면 아이콘
+Object.assign(IC, {
+  hand: '<path d="M15 26V12q0-4 3-4t3 4V8q0-4 3-4t3 4v4q0-3 3-3t3 3v6q0-3 3-3t3 3v11q0 15-14 15-10 0-14-9L6 26q-1-4 2-5t7 5z" fill="#ffd3b0" stroke="#e8a87a" stroke-width="2"/>', run: '<circle cx="30" cy="9" r="5.500" fill="#ff5a48"/><path d="M28 17l-9 5-7-2M27 18l-3 12 9 4 1 9M24 30l-6 8-9-1M28 20l5 6 7-1" fill="none" stroke="#ff5a48" stroke-width="5"/>',
+  dance: '<path d="M17 35V11l22-5v24" fill="none" stroke="#b765d9" stroke-width="4.500"/><circle cx="12" cy="35" r="6.500" fill="#b765d9"/><circle cx="34" cy="30" r="6.500" fill="#ff86b5"/>', join: '<path d="M4 30q0-8 8-9l5-9h15l7 9q6 1 6 9v5H4z" fill="#3f9df5"/><circle cx="14" cy="36" r="6" fill="#2f3550"/><circle cx="35" cy="36" r="6" fill="#2f3550"/><circle cx="20" cy="17" r="3.500" fill="#fff"/><circle cx="29" cy="17" r="3.500" fill="#fff"/>',
+  snack: '<path d="M24 14Q12 6 7 18 5 40 18 43q6-2 6-2t6 2q13-3 11-25-5-12-17-4z" fill="#ff5a48"/><path d="M24 14q0-7 6-10" fill="none" stroke="#8a5230" stroke-width="4"/>'
+});
+const FR = {
+  haechan: { name: '해찬이', call: '해찬아', x: 29, wear: { hat: 'cap', top: 'star', pants: 'short', shoes: 'blue', acc: 'none', hair: 'black' }, wall: '#cfe6ff', roof: '#3f7df0', door: '#ff5a48', n: '4',
+    say: ['아준아 안녕! 나는 해찬이야!', '아준아, 오늘 뭐 하고 놀까?', '만나서 반가워!'], phone: ['여보세요? 아준아! 나 해찬이야!', '우리 집에 놀러 와! 파란 지붕이야!', '같이 자동차 타자!'],
+    path: t => [Math.cos(t * .16) * 6.7, 2 + Math.sin(t * .16) * 6.7], home: { w: [6, 5, 0, 2], f: [6, 7, 1, 0], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 0], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 0], ['desk', -3.8, -2.8, 0, 1], ['shelf', -1.5, -2.9, 0, 2], ['cartoy', -4.4, 1, .6, 0], ['cartoy', -2.4, 1.6, -.5, 2], ['rug', 4.6, .5, 0, 1], ['tv', 2, -2.9, 0, 1], ['sofa', 6, -2.5, 0, 0], ['robottoy', 7.7, 1.2, -.4, 2], ['stove', 11.4, -2.8, 0, 1], ['fridge', 14.9, -2.7, 0, 0], ['table', 14.6, .4, 0, 2], ['plant', 17, -2.9, 0, 1]] } },
+  juwoo: { name: '주우', call: '주우야', x: 43, wear: { hat: 'none', top: 'dino', pants: 'jean', shoes: 'boots', acc: 'glasses', hair: 'brown' }, wall: '#fff0b8', roof: '#5ccf76', door: '#ff9a3d', n: '5',
+    say: ['아준아 안녕! 나는 주우야!', '아준아! 보고 싶었어!', '우와, 아준이다!'], phone: ['여보세요? 아준아! 나 주우야!', '우리 집에 놀러 와! 초록 지붕이야!', '같이 공룡 보러 가자!'],
+    path: t => [8 + Math.sin(t * .1) * 17, 44 + Math.sin(t * .23) * 2.6], home: { w: [3, 2, 5, 0], f: [4, 3, 2, 6], items: [['bath', -15.4, -2.2, 0, 3], ['toilet', -12.2, -2.5, 0, 2], ['sink', -10.2, -2.9, 0, 3], ['bed', -7, -1.4, 0, 3], ['wardrobe', -3.6, -2.9, 0, 2], ['tent', -2.6, .8, 0, 3], ['dinotoy', -5.3, 1.4, .6, 3], ['rug', 4.6, .5, 0, 2], ['piano', 2, -2.4, 0, 1], ['sofa', 6, -2.5, 0, 3], ['teddy', 7.7, .9, -.4, 7], ['balloon', .9, .6, 0, 0], ['stove', 11.4, -2.8, 0, 2], ['fridge', 14.9, -2.7, 0, 3], ['table', 14.6, .4, 0, 0], ['chair', 12.5, .7, 1.2, 1], ['lamp', 17, -2.9, 0, 4]] } }
+};
+let mine0 = null, pal = null, tag = null, evT = 45; const homes = {};
+function friendHouses(build, strip) { for (const k in FR) { const f = FR[k]; build({ wall: f.wall, roof: f.roof, name: k === 'juwoo' ? '주우네 집' : '해찬이네 집', door: f.door, w: 8.6 }, f.x, 32, f.name + '네 집', () => enterHouse(k)).userData.act.via = 32 } strip(29, 38.8, 34, 3, '#f3e3bd', .025) }
+function friendsInit() {
+  mine0 = H; for (const k in FR) { const f = FR[k], q = f.k = makeKid(f.wear); f.id = k; f.t = 0; f.quiet = 0; [f.px, f.pz] = f.path(0); f.h = 0; q.umb = grp(); V.sc.add(q.g); q.g.userData.pal = k; const b = f.bub = grp(q.g, 0, 3.25, 0); const t = canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(8, 6, 112, 92, 34) : c.rect(8, 6, 112, 92); c.fill(); c.beginPath(); c.moveTo(48, 94); c.lineTo(64, 122); c.lineTo(80, 94); c.fill(); c.fillStyle = '#ff5a80'; c.beginPath(); c.moveTo(64, 82); c.bezierCurveTo(16, 52, 40, 18, 64, 40); c.bezierCurveTo(88, 18, 112, 52, 64, 82); c.fill() }); const s = new T.Sprite(new T.SpriteMaterial({ map: t })); s.scale.setScalar(1.3); b.add(s) }
+}
+/* 집 바꾸기: 우리 집과 친구 집은 같은 구조를 쓴다 */
+function useHome(k) { if (!k) H = mine0; else { if (!homes[k]) { homes[k] = makeHome(FR[k].home); lightUp(homes[k].sc, 'home', 2.5, 1.5, [6, 16, 16], 19); homes[k].light = lights.home; homes[k].who = k } H = homes[k] } mine0.light ??= lights.home; lights.home = H.light }
+/* 만났을 때 뜨는 아이콘 */
+const PAL = [['hi', 'hand', '안녕하기'], ['ball', 'ball', '공놀이'], ['tag', 'run', '술래잡기'], ['dance', 'dance', '춤추기'], ['snack', 'snack', '간식 먹기'], ['join', 'join', '같이 다니기']];
+function openPal(f) { if (pal === f) return; pal = f; closePet(); $('palbar').hidden = false; $('palbar').innerHTML = `<div class="face"><img alt="" src="${palFace(f.id)}"><b>${f.name}</b></div>` + PAL.map(([k, i, n]) => `<button data-pal="${k}" class="${k === 'join' && f.join ? 'did' : ''}">${ico(i)}<span>${k === 'join' && f.join ? '따로 놀기' : n}</span></button>`).join(''); if (!f.met) { f.met = 1; snd.star(); f.k.pose = 'wave'; f.pt = 2; say(f.say[0]); $('toast').textContent = f.say[0] } }
+const palFace = k => thumb('p' + k, () => { const q = makeKid(FR[k].wear); return q.g }, [1.75, 1.75]);
+function closePal(q) { if (pal && q) pal.quiet = q; pal = null; $('palbar').hidden = true }
+const together = (f, pose, t) => { f.k.pose = kid.pose = pose; f.pt = t; clearTimeout(cheer.t); cheer.t = setTimeout(() => { if (kid.pose === pose) kid.pose = 'stand' }, t * 1000) };
+$('palbar').onclick = e => {
+  const k = e.target.closest('[data-pal]')?.dataset.pal, f = pal; if (!k || !f || busy || P.ride) return; const sc = scene(), mid = () => [(P.x + f.px) / 2, (P.z + f.pz) / 2]; P.tx = null; P.act = null; P.h = Math.atan2(f.px - P.x, f.pz - P.z); snd.tap();
+  if (k === 'hi') { together(f, 'wave', 2.6); talk(f.say[f.hi = ((f.hi || 0) + 1) % 3]); burst(sc, ...[mid()[0], 3, mid()[1]], ['#ff5a80', '#ff9cc6'], 18, 4, 3) }
+  if (k === 'dance') { together(f, 'cheer', 7); talk(f.call + ', 같이 춤추자!'); playSong('bell'); setTimeout(() => song === 'bell' && app !== 'music' && stopSong(), 7000); for (let i = 0; i < 5; i++) setTimeout(() => burst(sc, mid()[0], 3, mid()[1], undefined, 14, 5), i * 1300); chain([7]) }
+  if (k === 'ball') { const b = add(sc, ball(.34), '#ff9a3d'); add(b, torus(.34, .045), W); talk(f.call + ', 받아!'); let n = -1; chain([4.8, q => { const t = q * 6, i = Math.min(5, t | 0), w = t - i, a = i % 2 ? 1 - w : w; if (i !== n) { n = i; snd.tap(); (i % 2 ? f.k : kid).pose = 'work'; (i % 2 ? kid : f.k).pose = 'cheer'; f.pt = 1 } b.position.set(lerp(P.x, f.px, a), 1.5 + Math.sin(w * 3.14) * 1.9, lerp(P.z, f.pz, a) + .3); b.rotation.x += .2 }], [.01, () => { sc.remove(b); together(f, 'cheer', 1.6); snd.yay(); talk('잘 받는다! 또 하자!') }]) }
+  if (k === 'snack') { const gs = [kid, f.k].map(q => { const g = grp(q.b, 0, 1.45, .85); foods[0][1](g); q.pose = 'work'; return g }); f.pt = 3; talk('같이 먹으니까 더 맛있다!'); setTimeout(snd.bite, 500); chain([2, q => gs.forEach(g => g.scale.setScalar(1 - q * .85))], [.01, () => { gs.forEach(g => g.parent.remove(g)); together(f, 'cheer', 1.6); burst(sc, mid()[0], 3, mid()[1], ['#ff5a80', '#ffd93b'], 18, 4) }]) }
+  if (k === 'tag') { if (mode !== 'town') return talk('술래잡기는 밖에 나가서 하자!'); tag = { f, t: 0, c: 0 }; closePal(3); f.join = 0; talk('술래잡기 하자! 나 잡아 봐라!') }
+  if (k === 'join') { f.join = !f.join; talk(f.join ? f.call + ', 같이 가자! 차도 같이 타자!' : f.call + ', 이따가 또 만나자!'); closePal(f.join ? 6 : 9); together(f, 'cheer', 1.4) }
+};
+const seatOf = o => { const s = o.seat; return o.kind === 'art' ? [.7, s[1], s[2]] : o.ufo ? [0, 1.15, -1] : o.kind === 'plane' ? [0, .95, -1.6] : o.kind === 'dino' || o.kind === 'pet' ? [0, s[1] - .15, s[2] - 1.05] : [0, s[1] + .42, s[2] - 1.35] };
+function friendStep(dt) {
+  const ok = mode === 'town' || mode === 'home', free = started && !busy && !edit; let best = null, bd = 9;
+  for (const k in FR) {
+    const f = FR[k], g = f.k.g, sc = scene(); f.quiet = Math.max(0, f.quiet - dt); f.pt = Math.max(0, (f.pt || 0) - dt); if (!f.pt && f.k.pose !== 'sit' && f.k.pose !== 'stand') f.k.pose = 'stand';
+    if (!ok) { continue }
+    // 같이 차에 타기
+    if (f.join && P.ride && f.on !== P.ride) { f.on = P.ride; (P.ride.b || P.ride.g.children[0]).add(g); const i = Object.values(FR).filter(q => q !== f && q.on === P.ride).length, s = seatOf(P.ride); g.position.set(s[0] + (i ? .1 : 0), s[1] + i * .1, s[2] - i * .75); g.rotation.set(0, 0, 0); g.scale.setScalar(1 / P.ride.g.scale.x); f.k.pose = 'sit'; f.bub.visible = false }
+    if (f.on && (P.ride !== f.on || !f.join)) { f.on = null; f.k.pose = 'stand'; g.scale.setScalar(1); f.px = P.x + 1.6; f.pz = P.z + 1.2; V.sc.add(g) }
+    if (f.on) { f.k.step(dt, 0); continue }
+    const here = mode === 'town' || f.join || H.who === k; g.visible = here; if (!here) continue; if (g.parent !== sc) { sc.add(g); if (mode === 'home') { f.px = f.join ? P.x + 1.8 : 6.6; f.pz = f.join ? P.z : 1.4; if (!f.join) f.met = 0 } else if (f.join) { f.px = P.x + 1.8; f.pz = P.z + .8 } else [f.px, f.pz] = f.path(f.t) }
+    const dx = P.x - f.px, dz = P.z - f.pz, d = Math.hypot(dx, dz); let tx = null, tz, sp = 0, v = 3; const run = tag?.f === f;
+    if (run) { tag.t += dt; if (tag.c <= 0 && d < 1.7 && !P.ride) { snd.star(); tag.t = 99 } const a = Math.atan2(f.pz, f.px) , q = f.t; if (d < 6.5) { tx = f.px - dx / d * 6; tz = f.pz - dz / d * 6; if (Math.hypot(tx, tz - 2) > 17 || Math.abs(tz - 2) > 12) { tx = f.px + -dz / d * 7 * (f.side ??= pick([-1, 1])); tz = f.pz + dx / d * 7 * f.side; if (Math.hypot(tx, tz - 2) > 17) { tx = f.px * .5; tz = f.pz * .5 } } v = 5.4 } if (tag.t > 30) { const won = tag.t >= 99; tag = null; f.side = null; together(f, 'cheer', 2.6); if (won) { stars(2); snd.yay(); burst(V.sc, f.px, 3, f.pz, undefined, 40, 7); talk('잡았다! 별 두 개! 아준이 정말 빠르다!') } else talk('헥헥, 재밌었다! 또 하자!') } }
+    else if (f.come && mode === 'town') { tx = P.x; tz = P.z; v = 6; if (d < 2.6 || P.ride) { f.come = 0; if (!P.ride) { f.met = 0; f.quiet = 0 } } }
+    else if (f.join) { if (d > 2.4) { tx = P.x; tz = P.z; v = clamp(d * 2.4, 3, 9) } if (d > 26) { f.px = P.x - 2.5; f.pz = P.z + 1.5 } }
+    else if (f.stay > 0) f.stay -= dt; else if (mode === 'town' && d > 3.6 && pal !== f) { f.t += dt * (d < 5 ? .3 : 1); [tx, tz] = f.path(f.t); v = 2.6 }
+    if (tx !== null) { const ex = tx - f.px, ez = tz - f.pz, e = Math.hypot(ex, ez); if (e > .25) { sp = Math.min(v, e * 4); f.h += angle(Math.atan2(ex, ez) - f.h) * Math.min(1, dt * 9); f.px += ex / e * sp * dt; f.pz += ez / e * sp * dt } } else f.h += angle(Math.atan2(dx, dz) - f.h) * Math.min(1, dt * 7);
+    if (mode === 'town') for (const o of V.obs) { const ox = f.px - o.x, oz = f.pz - o.z; if (o.r) { const e = Math.hypot(ox, oz) || .01, r = o.r + .5; if (e < r) { f.px = o.x + ox / e * r; f.pz = o.z + oz / e * r } } else { const a = o.w + .5 - Math.abs(ox), b = o.d + .5 - Math.abs(oz); if (a > 0 && b > 0) a < b ? f.px += Math.sign(ox) * a : f.pz += Math.sign(oz) * b } } else { f.px = clamp(f.px, -17, 17); f.pz = clamp(f.pz, -2.8, 3.4) }
+    g.position.set(f.px, 0, f.pz); g.rotation.y = f.h; f.k.step(dt, sp > .4 ? sp : 0); f.bub.visible = !pal && !run && !f.join; f.bub.position.y = 3.3 + Math.sin(now * 4) * .1;
+    if (!run && !P.ride && !f.quiet && !selfie && !f.join && d < 3.6 && d < bd) { bd = d; best = f }
+  }
+  if (tag && mode !== 'town') tag = null; if (tag && !P.ride) target({ x: tag.f.px, z: tag.f.pz, kind: 1 });
+  if (free && best && !pal && $('petbar').hidden && !tag && (P.tx === null || !P.act) && mode !== 'stage') openPal(best);
+  if (pal && !busy) { const d = Math.hypot(P.x - pal.px, P.z - pal.pz); if (P.ride || !ok || d > 5.4 || !pal.k.g.visible) closePal(1) }
+  // 가끔 친구가 먼저 놀자고 달려온다
+  if (free && mode === 'town' && !P.ride && !M.cur && !pal && !tag && $('phone').hidden && (evT -= dt) < 0) { evT = rnd(70, 110); const l = Object.values(FR).filter(f => !f.join), f = l.length && pick(l); if (f && Math.hypot(f.px - P.x, f.pz - P.z) > 6) { if (Math.hypot(f.px - P.x, f.pz - P.z) > 22) { f.px = P.x + 13; f.pz = P.z + 9 } f.come = 1; talk(f.name === '주우' ? '아준아! 나 주우야, 같이 놀자!' : '아준아! 나 해찬이야, 같이 놀자!') } }
+}
+function tapPal() { const l = Object.values(FR).filter(f => f.k.g.visible && f.k.g.parent === scene()), k = l.length && find(l.map(f => f.k.g), 'pal'); if (!k) return false; const f = FR[k]; snd.tap(); if (tag) return false; f.quiet = 0; if (Math.hypot(P.x - f.px, P.z - f.pz) < 5 && !f.on) { pal = null; openPal(f) } else go(f.px + 1.5, f.pz + 1.5, { r: 2.2, run: () => { f.quiet = 0; openPal(f) } }); return true }

@@ -6,7 +6,19 @@ const save = (k, v) => { try { localStorage.setItem('tt-' + k, JSON.stringify(v)
 
 /* ---------- 소리 ---------- */
 let soundOn = load('sound', true), AC;
-const ac = () => { AC ??= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); return AC };
+// 아이폰: 무음 스위치가 켜져 있어도 소리가 나게 하고, 음성 안내나 다른 앱 때문에 끊긴 소리는 손을 뗄 때 되살린다
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch { }
+const ac = () => { AC ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (AC.state !== 'running') AC.resume().catch(() => { }); return AC };
+let quietEl = null, badT = 0;
+function wake() {
+  if (!soundOn) return;
+  try {
+    ac(); if (!navigator.audioSession && /iP(hone|ad|od)|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { if (!quietEl) { const n = 4000, b = new Uint8Array(44 + n), d = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0)); s(0, 'RIFF'); d.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, 'data'); d.setUint32(40, n, true); b.fill(128, 44); quietEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); quietEl.loop = true; quietEl.setAttribute('playsinline', '') } if (quietEl.paused) quietEl.play().catch(() => { }) }
+    if (AC.state === 'running') badT = 0; else { badT ||= Date.now(); if (Date.now() - badT > 900) { const old = AC; AC = null; badT = 0; ac(); old.close().catch(() => { }) } }
+  } catch { }
+}
+for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) quietEl?.pause(); else if (AC) AC.resume().catch(() => { }) });
 function tone(f, to = f, at = 0, len = .2, type = 'sine', vol = .16) {
   if (!soundOn) return;
   try {
