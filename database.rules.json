@@ -88,6 +88,9 @@
             "t": {
               ".validate": "newData.val() === now"
             },
+            "ci": {
+              ".validate": "newData.isString() && newData.val().matches(/^k[a-z0-9]{6,12}$/) && (root.child('town/c/' + newData.val() + '/o').isString() && (root.child('town/c/' + newData.val() + '/o').val() === auth.uid || root.child('town/c/' + newData.val() + '/o').val() === root.child('dev/' + auth.uid + '/g').val()))"
+            },
             "$other": {
               ".validate": false
             }
@@ -138,6 +141,93 @@
                 ".validate": false
               }
             }
+          }
+        }
+      }
+    },
+    "ask": {
+      "$uid": {
+        ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{24}$/)"
+      }
+    },
+    "dev": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((auth.uid === $uid && !newData.exists()) || (auth.token.firebase.sign_in_provider === 'google.com' && newData.child('g').val() === auth.uid && root.child('ask/' + $uid).isString() && newData.child('k').val() === root.child('ask/' + $uid).val()))",
+        ".validate": "newData.hasChildren(['g', 'k'])",
+        "g": {
+          ".validate": "newData.isString()"
+        },
+        "k": {
+          ".validate": "newData.isString()"
+        },
+        "e": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "save": {
+      "$g": {
+        ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && root.child('dev/' + auth.uid + '/g').val() === $g",
+        "c": {
+          "$c": {
+            ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && root.child('dev/' + auth.uid + '/g').val() === $g && newData.exists() && $c.matches(/^(acc|[0-9]|k[a-z0-9]{6,12})$/) && newData.child('r').val() === (data.exists() ? data.child('r').val() + 1 : 1)",
+            ".validate": "newData.hasChildren(['r', 'd', 't'])",
+            "r": {
+              ".validate": "newData.isNumber()"
+            },
+            "d": {
+              ".validate": "newData.isString() && newData.val().length < 60000"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "town": {
+      ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
+      "c": {
+        "$c": {
+          ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && $c.matches(/^k[a-z0-9]{6,12}$/) && (!data.exists() || (data.child('o').isString() && (data.child('o').val() === auth.uid || data.child('o').val() === root.child('dev/' + auth.uid + '/g').val()))) && (!newData.exists() || (newData.child('o').isString() && (newData.child('o').val() === auth.uid || newData.child('o').val() === root.child('dev/' + auth.uid + '/g').val())))",
+          ".validate": "newData.hasChildren(['o', 'h', 'd', 't'])",
+          "o": {
+            ".validate": "newData.isString()"
+          },
+          "h": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{0,10}$/)"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length < 400"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "h": {
+        "$h": {
+          ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && $h.matches(/^[a-z0-9]{3,10}$/) && newData.child('by').isString() && (root.child('town/c/' + newData.child('by').val() + '/o').isString() && (root.child('town/c/' + newData.child('by').val() + '/o').val() === auth.uid || root.child('town/c/' + newData.child('by').val() + '/o').val() === root.child('dev/' + auth.uid + '/g').val())) && root.child('town/c/' + newData.child('by').val() + '/h').val() === $h",
+          ".validate": "newData.hasChildren(['by', 'd'])",
+          "by": {
+            ".validate": "newData.isString()"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length < 6000"
+          },
+          "$other": {
+            ".validate": false
           }
         }
       }

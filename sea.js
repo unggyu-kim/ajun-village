@@ -128,7 +128,7 @@ function ashore() { if (boatRide()) dismount(); if (atSea()) { place(PIER.x, 57,
 
 /* ---------- 같이 노 젓기 ---------- */
 function rowPush() {
-  const o = boatRide(); if (!o) return; if (SEA.f) stopFish(); snd.water(); tone(300, 520, 0, .16, 'triangle', .12); if (o.kind !== 'boat') { emote(7, o.from); return talk('영차!') } if (pulled('me')) return; const f = Object.values(FR).find(q => q.on === o); talk(f ? f.name + '랑 같이 영차, 영차!' : '영차!'); if (f) SEA.boost = Math.max(SEA.boost, 2.6);
+  const o = boatRide(); if (!o) return; if (SEA.f) stopFish(); snd.water(); tone(300, 520, 0, .16, 'triangle', .12); if (o.kind !== 'boat') { emote(7, o.from); return talk('영차!') } if (pulled('me')) return; const f = Object.values(FR).find(q => q.on === o); talk(f ? rang(f.name) + ' 같이 영차, 영차!' : '영차!'); if (f) SEA.boost = Math.max(SEA.boost, 2.6);
 }
 function pulled(who) { // 배 주인 화면에서 힘을 모은다. 둘이 2.5초 안에 저으면 더 빨라진다
   const both = SEA.by && SEA.by !== who && now - SEA.rowed < 2.5; SEA.by = who; SEA.rowed = now; SEA.boost = both ? 4 : Math.max(SEA.boost, 1.6); if (both) { snd.star(); burst(V.sc, P.x, 2.5, P.z, undefined, 24, 6); talk('같이 영차영차! 정말 빠르다!') } return both;

@@ -9,6 +9,11 @@ function sayPlan(t) {
   for (const s of t.match(/[^!?.]+[!?.]*/g) || []) { const q = clip(s.trim()); if (q) { l.push(q); continue } for (const c of s.split(',')) { const k = clip(c.trim()); if (!k) return null; l.push(k) } }
   return l.length ? l : null;
 }
+// 직접 지은 이름은 목소리 파일이 없다. 부르는 말과 내 이름은 빼고, 다른 사람 이름은 '친구'로 바꿔 읽는다(글자에는 이름이 그대로 나온다)
+function noName(t) {
+  const me = typeof N.me === 'string' ? [ME().name, ME().call] : [], ks = Object.keys(TOWN), nm = [...new Set(ks.map(k => TOWN[k].nm))].sort((a, b) => b.length - a.length), call = new Set([...me, ...nm, ...ks.map(callOf)]);
+  return (t.match(/[^!?.]+[!?.]*/g) || []).map(s => s.split(',').filter(c => { const q = c.trim().replace(/[!?.]+$/, ''); return !call.has(q) && !me.some(n => q.includes(n)) && !nm.some(n => q.includes('나는 ' + n)) }).map(c => nm.reduce((x, n) => x.replace(new RegExp(n + '(이랑|랑|이(?= )|가(?= ))?', 'g'), (m, j) => '친구' + (!j ? '' : j.endsWith('랑') ? '랑' : '가')), c)).join(',').trim()).filter(s => /[가-힣]/.test(s)).join(' ');
+}
 async function sayFile(k) { // 한 번 받은 목소리는 기기에 두고 다시 받지 않는다
   const u = `say/${k}.mp3`; let box = null, r = null; try { box = await caches.open('say-1'); r = await box.match(u) } catch { }
   if (!r) { r = await fetch(u); if (!r.ok) throw Error(u); box?.put(u, r.clone()).catch(() => { }) } return r.arrayBuffer();
@@ -21,7 +26,7 @@ function hush() { sayId++; for (const s of saying) try { s.stop() } catch { } sa
 function robotSay(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall()) u.volume = .5; speechSynthesis.speak(u) } catch { } }
 function say(t) {
   if (!soundOn || voiceBusy(3000)) return; // 누가 말하는 중이면 글자로만 보여 준다
-  hush(); t = mine(t); const id = sayId, t0 = Date.now(), l = sayPlan(t); if (!l) { console.warn('목소리 없음:', t); return robotSay(t) }
+  hush(); t = mine(t); const id = sayId, t0 = Date.now(), l = sayPlan(t) || sayPlan(noName(t)); if (!l) { console.warn('목소리 없음:', t); return robotSay(t) }
   Promise.all(l.map(sayLoad)).then(bs => {
     if (id !== sayId || !soundOn || voiceBusy(3000) || Date.now() - t0 > 3000) return; // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
     const c = ac(), g = c.createGain(); g.gain.value = inCall() ? .5 : 1; g.connect(c.destination); let at = c.currentTime + .02;

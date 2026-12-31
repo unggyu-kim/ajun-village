@@ -1,8 +1,12 @@
 // 공통 도구: 저장, 소리, 말하기, 3D 모양
 const T = THREE, $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem('tt-' + k)) ?? d } catch { return d } };
-const save = (k, v) => { try { localStorage.setItem('tt-' + k, JSON.stringify(v)); return true } catch { return false } };
+const raw = (k, d = null) => { try { return JSON.parse(localStorage.getItem('tt-' + k)) ?? d } catch { return d } }, rawSave = (k, v) => { try { v == null ? localStorage.removeItem('tt-' + k) : localStorage.setItem('tt-' + k, JSON.stringify(v)); return true } catch { return false } };
+/* 기록 자리: 구글로 로그인했거나 직접 만든 캐릭터면 캐릭터마다 따로(@번호:이름) 쌓는다. 로그인하지 않은 기본 캐릭터는 전처럼 기기에 하나로 쌓는다 */
+let ACCT = raw('acct'), saveOff = 0;
+const PERCH = ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built'], slotOf = c => ACCT || typeof c === 'string' ? `@${c || 0}:` : '';
+const keyOf = k => { if (/^wear/.test(k)) { const c = k.slice(4), s = slotOf(/^\d*$/.test(c) ? +c : c); return s ? s + 'wear' : k } return PERCH.includes(k) ? slotOf(raw('me', 0)) + k : k };
+const load = (k, d) => raw(keyOf(k), d), save = (k, v) => { if (saveOff) return true; const q = keyOf(k), ok = rawSave(q, v); if (ok) try { saved(k, q) } catch { } return ok };
 
 /* ---------- 소리 ---------- */
 let soundOn = load('sound', true), AC;
@@ -90,7 +94,7 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
 const texMat = t => new T.MeshStandardMaterial({ map: t, roughness: .8 });
 function sign(par, text, bg, w, x, y, z, fg = '#fff') {
   const h = w * .26; add(par, rbox(w + .3, h + .3, .22, .1), '#fff8e6', x, y, z);
-  const t = canvasTex(512, 133, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.font = '88px Jua,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2 + 6) });
+  const t = canvasTex(512, 133, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.font = '88px Jua,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2 + 6, W - 24) });
   const m = new T.Mesh(new T.PlaneGeometry(w, h), texMat(t)); m.position.set(x, y, z + .12); par.add(m);
 }
 

@@ -58,7 +58,7 @@ function peer(id, b, n) {
   hang(id); const pc = new RTCPeerConnection({ iceServers: ICE.map(({ until, ...s }) => s) }), p = VC.P[id] = { pc, a: VC.v, b, n, at: Date.now(), wait: [], set: 0 };
   pc.onicecandidate = e => e.candidate && VC.P[id] === p && tell(id, p, 'c', e.candidate);
   pc.ontrack = e => { p.recv = e.receiver; const el = p.el = document.createElement('audio'); el.autoplay = true; el.playsInline = true; el.srcObject = new MediaStream([e.track]); el.hidden = true; document.body.append(el); vcVol(); hearAll() };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected' && !p.ok) { p.ok = 1; VC.fails[id] = 0; setTimeout(() => viaRelay(p), 1500); hearAll(); if (!VC.told[id]) { VC.told[id] = 1; talk(nmOf(N.R[id]?.d) + '랑 이제 말할 수 있어!', true) } } p.bad = pc.connectionState === 'disconnected' ? Date.now() : 0; vcShow() };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'connected' && !p.ok) { p.ok = 1; VC.fails[id] = 0; setTimeout(() => viaRelay(p), 1500); hearAll(); if (!VC.told[id]) { VC.told[id] = 1; talk(rang(nmOf(N.R[id]?.d)) + ' 이제 말할 수 있어!', true) } } p.bad = pc.connectionState === 'disconnected' ? Date.now() : 0; vcShow() };
   return p;
 }
 function hang(id) { const p = VC.P[id]; if (!p) return; delete VC.P[id]; p.pc.onicecandidate = p.pc.ontrack = p.pc.onconnectionstatechange = null; p.pc.close(); if (p.el) { p.el.pause(); p.el.srcObject = null; p.el.remove() } const s = N.R[id]?.spk; if (s) s.visible = false }
