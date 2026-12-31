@@ -34,16 +34,16 @@ function dinoStep(dt) {
 const petObs = { x: 0, z: 0, r: 0 };
 // 공룡이나 알을 새로 만들 때마다 누를 수 있게 이어 준다
 function petAct() {
-  const a = pet.a ??= V.act(pet.g, '', 0, 0, 1.3, () => { hopPet(); tapPet() }, 3); V.picks.splice(V.picks.indexOf(a.obj), 1, pet.g); a.obj = pet.g; pet.g.userData.act = a; if (!V.obs.includes(petObs)) V.obs.push(petObs);
+  const a = pet.a ??= V.act(pet.g, '', 0, 0, 2, () => { hopPet(); tapPet() }, 3); V.picks.splice(V.picks.indexOf(a.obj), 1, pet.g); a.obj = pet.g; pet.g.userData.act = a; if (!V.obs.includes(petObs)) V.obs.push(petObs);
   const lv = S.pet.lv; a.name = lv ? '내 공룡' : '내 공룡 알'; a.v = lv ? '돌보기' : '톡톡 깨우기'; a.h = 2.6 + PS[lv] * 6; petPut();
 }
 function petPut() { const r = petObs.r = P.ride && P.ride === pet.o ? 0 : S.pet.lv ? .35 + PS[S.pet.lv] * 1.6 : 1; petObs.x = pet.x; petObs.z = pet.z; if (pet.a) { pet.a.x = pet.x; pet.a.z = pet.z + r + 1.1; pet.a.still = !r || !$('petbar').hidden } }
 function petHome() { V.sc.add(pet.g); if (pet.o) { pet.g.add(pet.o.g); pet.o.g.position.set(0, 0, 0); pet.o.g.rotation.set(0, 0, 0) } pet.g.visible = true; [pet.x, pet.z] = PETAT; pet.h = .4; pet.sp = 0; pet.to = null; pet.out = 0; pet.g.position.set(pet.x, 0, pet.z); pet.g.rotation.y = pet.h; petPut(); closePet() }
 function petStep(dt) {
   if (mode !== 'town' || !S.pet) return; const o = pet.o;
-  if (!pet.told && started && !P.ride && !busy && !M.cur && (pet.wait = (pet.wait || 0) + dt) > 14) { pet.told = 1; if (!load('dinomv', 0)) { save('dinomv', 1); if (Math.hypot(P.x - pet.x, P.z - pet.z) > 14 && !farOff()) talk(S.pet.lv ? '내 공룡은 이제 공룡 마을에 살아! 만나러 가 볼까?' : '공룡 마을에 내 공룡 알이 있어! 깨우러 가 볼까?') } }
+  if (!pet.told && started && !P.ride && !busy && !M.cur && (pet.wait = (pet.wait || 0) + dt) > 14) { pet.told = 1; if (!load('dinomv', 0)) { save('dinomv', 1); if (Math.hypot(P.x - pet.x, P.z - pet.z) > 14 && !farOff() && !onPu()) talk(S.pet.lv ? '내 공룡은 이제 공룡 마을에 살아! 만나러 가 볼까?' : '공룡 마을에 내 공룡 알이 있어! 깨우러 가 볼까?') } }
   if (!o) return petPut(); if (P.ride === o) { pet.out = 1; return petPut() }
-  if (!pet.g.visible) { const x = o.x ?? P.x, z = o.z ?? P.z, h = o.h || 0; petHome(); pet.x = x; pet.z = z; pet.h = h; pet.out = Math.hypot(x - PETAT[0], z - PETAT[1]) > 13; if (pet.out) talk('태워 줘서 재밌었지? 나는 이따가 공룡 마을로 돌아갈게!') } // 내린 자리에 잠깐 있다가, 멀어지면 공룡 마을로 돌아간다
+  if (!pet.g.visible) { const x = o.x ?? P.x, z = o.z ?? P.z, h = o.h || 0; petHome(); pet.x = x; pet.z = z; pet.h = h; pet.out = Math.hypot(x - PETAT[0], z - PETAT[1]) > 13; if (pet.out && Math.hypot(x - P.x, z - P.z) < 6) talk('태워 줘서 재밌었지? 나는 이따가 공룡 마을로 돌아갈게!') } // 내린 자리에 잠깐 있다가, 멀어지면 공룡 마을로 돌아간다
   const dx = P.x - pet.x, dz = P.z - pet.z, d = Math.hypot(dx, dz); if (pet.out && d > 24) petHome(); if (!$('petbar').hidden && d > 9) closePet();
   if (!pet.stay) {
     const open = !$('petbar').hidden, near = d < 4 + PS[S.pet.lv] * 3; let v = 0;
