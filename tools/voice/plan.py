@@ -10,7 +10,7 @@ key=lambda t:t.replace('\u2060','')
 static=set(json.load(open('static.json')))
 clips={}
 for t in L:
-    if t in static and '아준' not in t: clips[t]=1
+    if t in static and '아준' not in t: clips[key(t)]=1
 def have(t): # 게임(lib.js)의 찾기와 같은 규칙
     f=lambda x: x if x in clips else (x[:-1] if x[-1:] in '!' and x[:-1] in clips else x+'!' if x+'!' in clips else None)
     if f(t):return [f(t)]
