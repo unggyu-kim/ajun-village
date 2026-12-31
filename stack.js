@@ -11,12 +11,12 @@ const STK = {
 };
 BIG.stack = ['블럭쌓기', '#ffe1de', () => stackToy(), () => openStack()];
 const stackToy = () => { const g = grp(); [0, .3, -.2, .15].forEach((x, i) => { const b = STK.block[4](i); b.position.set(x, i * 1.25, 0); g.add(b) }); return g };
-function stackInit() { const g = V.build({ wall: '#ffe9e2', roof: '#ffb01f', name: '블럭쌓기', door: '#3f9df5', w: 8 }, STAT[0], STAT[1], '블럭쌓기', () => openStack()); g.userData.act.via = 1; const b = stackToy(); b.scale.setScalar(.62); b.position.set(-5.1, 0, 2); b.rotation.y = .25; g.add(b); V.obs.push({ x: STAT[0] - 5.1, z: STAT[1] + 2, r: 1.3 }) }
-const STAT = [3, 46];
+const STAT = [-11, -2.6]; // 놀이터 안
+function stackInit() { const g = grp(V.sc, STAT[0], 0, STAT[1]); add(g, cyl(1.7, 1.8, .16, 32), '#3f9df5', 0, .08); const b = stackToy(); b.scale.setScalar(.62); b.position.y = .16; b.rotation.y = .25; g.add(b); V.obs.push({ x: STAT[0], z: STAT[1], r: 1.6 }); V.act(g, '블럭쌓기', STAT[0], STAT[1] + 3, 1.2, () => openStack(), 4.6) }
 
 let stackM = null;
 function openStack() {
-  const A = 3.7, m = { sc: new T.Scene(), home: [STAT[0], STAT[1] + 6, '블럭 또 쌓자!'], lum: [2.4, 1.9, [5, 14, 12], 12] }, sc = m.sc, sky = [new T.Color('#8fd6f5'), new T.Color('#5a7fe0'), new T.Color('#1c2358')]; sc.background = sky[0].clone();
+  const A = 3.7, m = { sc: new T.Scene(), home: [STAT[0], STAT[1] + 3, '블럭 또 쌓자!'], lum: [2.4, 1.9, [5, 14, 12], 12] }, sc = m.sc, sky = [new T.Color('#8fd6f5'), new T.Color('#5a7fe0'), new T.Color('#1c2358')]; sc.background = sky[0].clone();
   // 땅, 높이마다 보이는 구름과 별과 달
   add(sc, new T.CircleGeometry(20, 60), '#8fd977', 0, -.02, 0, { r: [-1.57, 0, 0], s: [2.6, 1, 1], flat: 1 }); for (const [x, z, s] of [[-12, -11, 1.4], [-7, -14, 1.2], [8, -13, 1.3], [13, -10, 1.5]]) tree(sc, x, z, s); add(sc, cyl(2.6, 2.9, .4, 40), '#d99a5b', 0, .2);
   const puff = (p, x, y, z, s) => { const g = grp(p, x, y, z); for (const [a, b, r] of [[0, 0, 1], [1.1, -.15, .75], [-1.1, -.15, .8], [.4, .4, .7]]) add(g, ball(r, 16), mat('#fff', { emissive: '#dff2ff', emissiveIntensity: .35 }), a, b, 0, { s: [1, .75, .7], flat: 1 }); g.scale.setScalar(s); return g };
