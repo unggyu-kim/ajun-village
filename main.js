@@ -122,7 +122,7 @@ gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 let camX = 4.5;
 function go(x, z, act) { P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.way = null; const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 7) + Math.abs(x - 7) ? -7 : 7, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
 function showMark(x, z) { if (mode === 'town') { V.mark.visible = true; V.mark.position.set(x, .12, z); V.mark.t = 0 } }
-function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; showMark(x, z) }
+function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = JOY.on ? { x: P.x + JOY.x * JOY.m * 7, z: P.z + JOY.y * JOY.m * 7 } : groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; if (!JOY.on) showMark(x, z) }
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
@@ -132,17 +132,17 @@ function collide(r) {
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
-  const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (P.held && !drag) follow(); let sp = 0;
+  const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (P.held && (!drag || JOY.on)) follow(); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
-    if (P.air > 2) { let w = null; if (P.held) w = Math.atan2(ptr.x * cam.aspect, -ptr.y); else if (Math.hypot(P.x, P.z) > 72) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
+    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (P.held) w = Math.atan2(ptr.x * cam.aspect, -ptr.y); else if (Math.hypot(P.x, P.z) > 72) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
     o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h; o.b.rotation.z = lerp(o.b.rotation.z, -turn * .55, dt * 4); o.b.rotation.x = lerp(o.b.rotation.x, P.air > 1.3 && P.y < 11 ? -.22 : 0, dt * 3); if (Math.random() < dt * 9 && P.y > 2) { const m = add(V.sc, ball(.3, 10), mat('#ffffff', { transparent: true, opacity: .55 }), P.x - Math.sin(P.h) * 4.8 + rnd(-.5, .5), P.y + 1.4 + rnd(-.4, .4), P.z - Math.cos(P.h) * 4.5, { flat: 1 }); m.v = new T.Vector3(0, .3, 0); m.g = 0; m.life = 1.6; bits.push(m) } return o.v
   }
   if (P.tx !== null) {
     if (P.way) { const w = P.way[0]; if (w && Math.hypot(w[0] - P.x, w[1] - P.z) < (o ? 3 : 1)) P.way.shift(); if (P.way.length) [P.tx, P.tz] = P.way[0]; else { P.tx = P.gx; P.tz = P.gz; P.way = null } } else if (P.act && P.act.obj) { P.tx = P.act.x; P.tz = P.act.z } const dx = P.tx - P.x, dz = P.tz - P.z, d = Math.hypot(dx, dz), r = P.act ? (o ? P.act.r + 4 : P.act.r) : o ? 1.4 : .25; P.wait += dt;
     if ((!P.way && d < r) || (P.act && P.wait > (o ? 18 : 14))) { const a = P.act; P.tx = null; P.act = null; P.way = null; if (a) { if (o) dismount(); if (d > r && !o) place(a.x ?? P.x, a.z ?? P.z); P.h = Math.atan2(dx, dz); a.run() } }
     else {
-      const w = Math.atan2(dx, dz), da = angle(w - P.h); if (o) { P.h += clamp(da, -1, 1) * dt * 3; o.v = lerp(o.v, o.speed * clamp(Math.cos(da), .3, 1) * clamp(d / 5, .35, 1), dt * 3); sp = o.v; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt } else { P.h += da * Math.min(1, dt * 12); sp = mode === 'home' ? 5 : 7.5; P.x += dx / d * Math.min(d, sp * dt); P.z += dz / d * Math.min(d, sp * dt) }
+      const w = Math.atan2(dx, dz), da = angle(w - P.h); if (o) { P.h += clamp(da, -1, 1) * dt * 3; o.v = lerp(o.v, o.speed * clamp(Math.cos(da), .3, 1) * clamp(d / 5, .35, 1), dt * 3); sp = o.v; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt } else { P.h += da * Math.min(1, dt * 12); sp = (mode === 'home' ? 5 : 7.5) * (JOY.on ? JOY.m : 1); P.x += dx / d * Math.min(d, sp * dt); P.z += dz / d * Math.min(d, sp * dt) }
       const bx = P.x, bz = P.z; collide(o ? 1.7 : .6); if (!P.held && Math.hypot(P.x - bx, P.z - bz) > sp * dt * .8) { P.stuck += dt; if (P.stuck > .5) { const s = P.side ??= pick([-1, 1]); P.x += Math.cos(w) * s * sp * dt * 1.3; P.z -= Math.sin(w) * s * sp * dt * 1.3 } if (!P.act && P.stuck > 1.6) P.tx = null } else { P.stuck = Math.max(0, P.stuck - dt * .7); if (!P.stuck) P.side = null }
       if (!o && (P.foot = (P.foot || 0) + dt) > .32) { P.foot = 0; snd.step() }
     }

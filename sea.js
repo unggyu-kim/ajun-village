@@ -97,6 +97,7 @@ function boatHit() {
 function boatMove(dt) {
   const o = P.ride; SEA.boost = Math.max(0, SEA.boost - dt); let w = null; const push = SEA.boost > 0, G0 = SEA.goal;
   if (SEA.f) { SEA.goal = null; P.held = 0 }
+  else if (JOY.on) { SEA.goal = null; w = joyWay() }
   else if (P.held && !drag) { SEA.goal = null; ray.setFromCamera(ptr, cam); const g = groundAt(ptr), q = ray.ray.direction; w = g && Math.hypot(g.x - P.x, g.z - P.z) < 120 ? Math.atan2(g.x - P.x, g.z - P.z) : Math.atan2(q.x, q.z); if (g && Math.hypot(g.x - P.x, g.z - P.z) < 2.5) w = null }
   else if (G0) { const p = G0 === 'pier' ? DOCK : G0, d = Math.hypot(p.x - P.x, p.z - P.z); if (d < (G0 === 'pier' ? 5 : G0.r + 6) || (G0 === 'pier' && Math.abs(P.x - PIER.x) < 5.5 && P.z > 66 && P.z < PIER.z1 + 4)) { SEA.goal = null; seaOff(o); return 0 } w = headTo(p.x, p.z, G0) }
   if (w !== null) { const da = angle(w - P.h); P.h += clamp(da, -1, 1) * dt * 2.1; o.v = lerp(o.v, o.speed * (push ? 1.75 : 1) * clamp(Math.cos(da), .35, 1), dt * 1.8) } else o.v = lerp(o.v, push && !SEA.f ? o.speed * 1.2 : 0, dt * (push ? 1.8 : SEA.f ? 4 : 1.2));
