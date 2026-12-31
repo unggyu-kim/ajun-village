@@ -7,3 +7,5 @@
 Firebase 보안 규칙은 `database.rules.json`(게시할 때 `__PASSWORD__`를 실제 비밀번호로 바꾸며, 바꾼 파일은 공개 저장소에 올리지 않음), 버전별 수정사항은 `CHANGELOG.md`에 있습니다.
 
 3D: three.js 0.160.0 (MIT, `three-LICENSE.txt`)
+
+목소리: 게임이 읽어 주는 말은 사람이 녹음한 것이 아니라 AI로 만든 음성입니다. [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)의 내장 목소리로 만들었고, 만드는 방법은 `tools/voice/README.md`에 있습니다.
