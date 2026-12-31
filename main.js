@@ -153,7 +153,7 @@ const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
 function camera(k) {
   const tall = cam.aspect < 1 ? 1.7 : 1; cam.fov = 36;
   if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
-  else if (mode === 'lab') { const w = cam.aspect > 1; want.set(w ? 2 : 0, 3, w ? 12.4 : 16); look.set(w ? 2 : 0, w ? 1.75 : -.9, 0) }
+  else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
   else if (mode === 'home') { if (!edit) camX = clamp(P.x, -13, 13); want.set(camX, edit ? 6.6 : 4.9, 15.2 * tall); look.set(camX, edit ? 1.1 : 2.25, -.8) }
