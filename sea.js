@@ -68,7 +68,7 @@ function seaInit() {
   });
   monInit(); SEA.near = add(sc, ball(.32, 14), '#ff5a48', 0, -40, 0); add(SEA.near, dome(.33), W, 0, .01, 0); // 찌
 }
-const isOpen = is => !!is.mon || is.i < S.sea.open; // 몬스터 섬(hero.js)은 처음부터 열려 있다
+const isOpen = is => !!is.mon || !!is.calm || is.i < S.sea.open; // 몬스터 섬(hero.js)은 처음부터 열려 있다. calm 섬(garden.js)은 부모님 메뉴로만 가고, 배로는 내릴 수 없고 지도에도 없다
 function openIsle(n) { if (n <= S.sea.open) return; for (let i = S.sea.open; i < n; i++) { const m = SEA.isles[i].mist; if (m) m.fade = 1 } S.sea.open = n; seaSave() }
 
 /* ---------- 보물찾기 ---------- */
@@ -103,7 +103,7 @@ function boatMove(dt) {
   P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt; const hit = boatHit(); if (hit) o.v = Math.min(o.v, 6); const s = nearShore(7); if (!s) o.at = null; $('b-off').classList.toggle('hint', !!s && s !== o.at && !SEA.goal && !SEA.f);
   o.g.position.set(P.x, 0, P.z); o.g.rotation.y = P.h; o.x = P.x; o.z = P.z; P.y = 0; return o.v > .3 ? o.v : 0;
 }
-function shores() { return [{ s: 'pier', d: Math.hypot(P.x - DOCK.x, P.z - DOCK.z) - 2 }, ...SEA.isles.filter(isOpen).map(i => ({ s: i, d: Math.hypot(P.x - i.x, P.z - i.z) - i.r }))].sort((a, b) => a.d - b.d) }
+function shores() { return [{ s: 'pier', d: Math.hypot(P.x - DOCK.x, P.z - DOCK.z) - 2 }, ...SEA.isles.filter(i => isOpen(i) && !i.calm).map(i => ({ s: i, d: Math.hypot(P.x - i.x, P.z - i.z) - i.r }))].sort((a, b) => a.d - b.d) }
 const nearShore = m => { const q = shores()[0]; return q.d < m ? q.s : null };
 function park(s, a) { const o = V.boat; o.at = s; if (s === 'pier') Object.assign(o, DOCK); else { a ??= Math.atan2(DOCK.x - s.x, DOCK.z - s.z); o.x = s.x + Math.sin(a) * (s.r + 4); o.z = s.z + Math.cos(a) * (s.r + 4); o.h = a } o.v = 0; o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.h; o.act.x = o.x; o.act.z = o.z }
 function seaOff(o, cb) { // 가장 가까운 땅에 내린다
@@ -163,7 +163,7 @@ function fishStep(dt) {
 }
 const bookCard = (img, name, on, sub) => `<div class="fi ${on ? 'on' : ''}"><img alt="" src="${img}"><b>${on ? name : '?'}</b><span>${sub}</span></div>`;
 function openBook() { stopFish(); const n = FISH.filter((_, i) => S.sea.fish[i]).length; panel(`물고기 도감 ${n} / ${FISH.length}`, `<div class="book">${FISH.map((f, i) => bookCard(thumb('fish' + i, f[2]), f[0], S.sea.fish[i], S.sea.fish[i] ? S.sea.fish[i] + '마리' : f[1] === null ? '바다 어디나' : isOpen(SEA.isles[f[1]]) ? ISLES[f[1]][0] + ' 근처' : '먼 섬 근처')).join('')}${MEET.map(([m, f], i) => bookCard(thumb('meet' + i, () => f()), m, S.sea['m' + i], S.sea['m' + i] ? '만났어요' : '바다에서 만나요')).join('')}</div>`, 'sea'); say('물고기 도감') }
-function openSea() { stopFish(); panel('어디로 갈까?', `<div class="cards"><button data-sea="pier" style="background:#ffe9c7"><img alt="" src="${thumb('seahome', () => { const g = grp(); add(g, rbox(3, 2.2, 2.6, .15), '#fff1c9', 0, 1.1); add(g, cyl(.1, 2.6, 1.7, 4), '#e8482c', 0, 3, 0, { r: [0, .785, 0] }); add(g, rbox(.8, 1.3, .1, .05), '#3f7df0', 0, .7, 1.3); return g })}"><b>우리 마을</b></button>${SEA.isles.map(i => `<button data-sea="${i.i}" class="${isOpen(i) ? '' : 'shut'}" style="background:${i.col || ISLES[i.i][6]}"><img alt="" src="${thumb('isle' + i.i, () => i.mk ? i.mk() : makeIsle(i.i).g)}"><b>${isOpen(i) ? i.name : '???'}</b></button>`).join('')}<button data-sea="book" style="background:#cdeeff"><img alt="" src="${thumb('fish1', FISH[1][2])}"><b>물고기 도감</b></button></div>`, 'sea'); say('어디로 갈까?') }
+function openSea() { stopFish(); panel('어디로 갈까?', `<div class="cards"><button data-sea="pier" style="background:#ffe9c7"><img alt="" src="${thumb('seahome', () => { const g = grp(); add(g, rbox(3, 2.2, 2.6, .15), '#fff1c9', 0, 1.1); add(g, cyl(.1, 2.6, 1.7, 4), '#e8482c', 0, 3, 0, { r: [0, .785, 0] }); add(g, rbox(.8, 1.3, .1, .05), '#3f7df0', 0, .7, 1.3); return g })}"><b>우리 마을</b></button>${SEA.isles.filter(i => !i.calm).map(i => `<button data-sea="${i.i}" class="${isOpen(i) ? '' : 'shut'}" style="background:${i.col || ISLES[i.i][6]}"><img alt="" src="${thumb('isle' + i.i, () => i.mk ? i.mk() : makeIsle(i.i).g)}"><b>${isOpen(i) ? i.name : '???'}</b></button>`).join('')}<button data-sea="book" style="background:#cdeeff"><img alt="" src="${thumb('fish1', FISH[1][2])}"><b>물고기 도감</b></button></div>`, 'sea'); say('어디로 갈까?') }
 const seaCard = () => `<button data-sea="go" style="background:#c9eefc"><img alt="" src="${thumb('boat', () => makeBoat().g)}"><b>배 타고 바다로</b></button>`;
 $('pbody').addEventListener('click', e => {
   const k = e.target.closest('[data-sea]')?.dataset.sea; if (!k) return; snd.tap(); if (k === 'book') return openBook(); closePanel(true); const o = boatRide();
@@ -194,7 +194,7 @@ function seaStep(dt) {
     const v = o.kind === 'boat' ? o.v : Math.hypot(P.x - (SEA.px ?? P.x), P.z - (SEA.pz ?? P.z)) / Math.max(dt, .001); SEA.px = P.x; SEA.pz = P.z; if (v > 4 && (wakeT -= dt) < 0) { wakeT = .09; for (const s of [-1, 1]) { const m = add(V.sc, ball(.3, 8), mat('#ffffff', { transparent: true, opacity: .7 }), P.x - Math.sin(P.h) * 3 + Math.cos(P.h) * s, -.95, P.z - Math.cos(P.h) * 3 - Math.sin(P.h) * s, { flat: 1 }); m.v = new T.Vector3(Math.cos(P.h) * s * 1.6, .25, -Math.sin(P.h) * s * 1.6); m.g = 0; m.life = 1.3; bits.push(m) } }
     const n = SEA.isles[S.sea.open - 1]; if (o.kind === 'boat' && !SEA.f && !SEA.goal && !S.sea.done && !n.found && Math.hypot(P.x - n.x, P.z - n.z) > n.r + 9) { target({ x: n.x, z: n.z, kind: 1 }); V.arrow.position.y += 9 }
   } else {
-    const s = isleAt(P.x, P.z, 1), w = s || 'pier'; if (V.boat.at !== w && !busy) park(w); if (atSea()) for (const q of [...Object.values(FR).filter(f => f.join && !f.on).map(f => [f, 'px', 'pz']), ...(S.pet?.lv ? [[pet, 'x', 'z']] : [])]) { const [f, a, b] = q; if (s) { const dx = f[a] - s.x, dz = f[b] - s.z, d = Math.hypot(dx, dz) || .01; if (d > s.r - 1) { f[a] = s.x + dx / d * (s.r - 1); f[b] = s.z + dz / d * (s.r - 1) } } else if (f[b] > 66) { f[a] = clamp(f[a], PIER.x - 1, PIER.x + 1); f[b] = Math.min(f[b], PIER.z1 - 1) } }
+    const s = isleAt(P.x, P.z, 1), w = s && !s.calm ? s : 'pier'; if (V.boat.at !== w && !busy) park(w); if (atSea()) for (const q of [...Object.values(FR).filter(f => f.join && !f.on).map(f => [f, 'px', 'pz']), ...(S.pet?.lv ? [[pet, 'x', 'z']] : [])]) { const [f, a, b] = q; if (s) { const dx = f[a] - s.x, dz = f[b] - s.z, d = Math.hypot(dx, dz) || .01; if (d > s.r - 1) { f[a] = s.x + dx / d * (s.r - 1); f[b] = s.z + dz / d * (s.r - 1) } } else if (f[b] > 66) { f[a] = clamp(f[a], PIER.x - 1, PIER.x + 1); f[b] = Math.min(f[b], PIER.z1 - 1) } }
   }
   fishStep(dt); guests(dt);
 }
