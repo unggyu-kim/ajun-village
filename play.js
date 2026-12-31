@@ -86,7 +86,7 @@ const SHOP = [
   ['hat:pirate', '옷', 'hat', '해적 모자', 10], ['hat:wizard', '옷', 'hat', '마법사 모자', 10], ['hat:police', '옷', 'hat', '경찰 모자', 10], ['top:police', '옷', 'top', '경찰 옷', 10], ['top:tiger', '옷', 'top', '호랑이 옷', 10], ['acc:wings', '옷', 'acc', '천사 날개', 15],
   ['f:drum', '가구', 'f', '북', 8], ['f:aquarium', '가구', 'f', '어항', 10], ['f:xmas', '가구', 'f', '반짝 트리', 10], ['f:rocket', '가구', 'f', '로켓', 12], ['f:castle', '가구', 'f', '장난감 성', 15]
 ];
-const locked = k => SHOP.some(s => s[0] === k) && !has(k);
+const locked = k => (SHOP.some(s => s[0] === k) || GCRAFT.some(c => c[0] === k)) && !has(k); // GCRAFT: 직접 만들어야 생기는 것(grow.js)
 const shopPic = s => s[6] ? thumb('s' + s[0], s[6]) : s[2] === 'f' ? thumb('f' + s[0].slice(2), () => makeFurn(s[0].slice(2), FCOL[0])) : clothPic(s[2], s[0].split(':')[1]);
 function openShop() { snd.door(); panel('별가게', `<div class="goods">${SHOP.map((s, i) => `<button data-buy="${i}" ${has(s[0]) ? 'class="got"' : S.stars < s[4] ? 'class="far"' : ''}><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><span>${has(s[0]) ? ico('check') : ico('star') + s[4]}</span></button>`).join('')}</div>`, 'shop', true); say('어서 와! 별로 물건을 살 수 있어!') }
 function askBuy(i) { const s = SHOP[i]; if (has(s[0])) { snd.tap(); return say(topic(s[3]) + ' 벌써 샀어!') } snd.tap(); const ok = S.stars >= s[4]; $('pbody').insertAdjacentHTML('beforeend', `<div class="ask"><div><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><p>${ico('star')}${s[4]}</p>${ok ? '' : `<small>별이 ${s[4] - S.stars}개 더 필요해요</small>`}<div class="askrow"><button data-no aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-yes="${i}" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div></div>`); say(ok ? s[3] + '! 살까?' : `별이 ${s[4] - S.stars}개 더 있어야 해! 미션을 해 보자!`) }

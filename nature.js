@@ -60,7 +60,7 @@ function ntShake(t) {
   t.sh = 1; P.h = Math.atan2(t.x - P.x, t.z - P.z); kid.pose = 'work'; snd.step(); for (const d of [0, .18, .36]) noise(d, .16, 2600, .14, 1500);
   burst(V.sc, t.x, 3 * t.s, t.z, weather === 'snow' ? ['#fff', '#e6f4ff'] : ['#54c274', '#7bdc90', '#3fae67'], 14, 3); talk('흔들흔들!');
   chain([.75], [.01, () => {
-    kid.pose = 'stand'; const n = t.fr; if (n) { const l = t.m; t.m = []; t.fr = 0; t.grow = rnd(110, 170); l.forEach((g, i) => { g.getWorldPosition(v3); const x = v3.x, y = v3.y, z = v3.z; t.g.remove(g); V.sc.add(g); g.scale.setScalar(1.25); g.position.set(x, y, z); const a = Math.atan2(P.x - t.x, P.z - t.z) + (i - 1) * .85; ntDrop(g, t.f, t.x + Math.sin(a) * rnd(2, 2.7), t.z + Math.cos(a) * rnd(2, 2.7), t) }); t.got = 0 }
+    kid.pose = 'stand'; const n = t.fr; if (n) { const l = t.m; t.m = []; t.fr = 0; t.grow = rnd(110, 170); l.forEach((g, i) => { g.getWorldPosition(v3); const x = v3.x, y = v3.y, z = v3.z; t.g.remove(g); V.sc.add(g); g.scale.setScalar(1.25); g.position.set(x, y, z); const a = Math.atan2(P.x - t.x, P.z - t.z) + (i - 1) * .85; ntDrop(g, t.f, t.x + Math.sin(a) * rnd(2, 2.7), t.z + Math.cos(a) * rnd(2, 2.7), t) }); t.got = 0; if (Math.random() < .65) { const g = mk(woodM); g.scale.setScalar(1.2); g.position.set(t.x, 2.4 * t.s, t.z); V.sc.add(g); const a = Math.atan2(P.x - t.x, P.z - t.z) + 2.4; ntDrop(g, 'wood', t.x + Math.sin(a) * 2.1, t.z + Math.cos(a) * 2.1) } }
     const q = Math.random(), a = Math.atan2(P.x - t.x, P.z - t.z) + pick([-1, 1]) * 1.5, x = t.x + Math.sin(a) * 2.2, z = t.z + Math.cos(a) * 2.2;
     if (q < (n ? .34 : .16) || (n && !BUGS.some((b, i) => b[1] === 'tree' && S.nt.bug[i]) && q < .7)) { const l = BUGS.map((b, i) => i).filter(i => BUGS[i][1] === 'tree'); ntPut(ntPickOf(l), x, z, 3 * t.s); setTimeout(() => talk('나무에서 곤충이 떨어졌어! 살금살금 가 보자!'), 500) }
     else if (n && q > .88) { const g = mk(giftM); g.scale.setScalar(.34); g.position.set(t.x, 3 * t.s, t.z); V.sc.add(g); ntDrop(g, 'gift', x, z); setTimeout(() => talk('우와, 선물 상자도 떨어졌어!'), 500) }
@@ -70,7 +70,7 @@ function ntShake(t) {
 function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 120 }) }
 function ntTake(d) {
   V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(5); return talk('선물이다! 별 다섯 개!') }
-  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); const n = ++d.t.got; if (n < 3) return say(NUMK[n] + '!'); stars(2); cheer(); talk('세 개를 다 주웠어! 별 두 개!');
+  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk('나뭇가지를 주웠다!'); const n = ++d.t.got; if (n < 3) return say(NUMK[n] + '!'); stars(2); cheer(); talk('세 개를 다 주웠어! 별 두 개!');
 }
 
 /* ---------- 곤충 잡기 ---------- */
@@ -110,7 +110,7 @@ function ntBugs(dt) {
 }
 
 /* ---------- 화석 캐기: 날마다 세 곳이 반짝인다 ---------- */
-const DIGAT = [[-24, -33], [30, -36], [-39, -34], [18, 6], [-20, 24], [-24, 44], [37, 48], [-52, 14], [54, 14], [-1, -50], [36, 20], [-32, -4], [24, -52], [3, 53], [-33, 33], [16, -8]];
+const DIGAT = [[-24, -33], [30, -36], [-39, -34], [18, 6], [-20, 24], [-23, 30], [37, 48], [-52, 14], [54, 14], [-1, -50], [36, 20], [-32, -4], [24, -52], [3, 53], [-33, 33], [16, -8]];
 const ntDay = () => { const t = today(); if (S.nt.d !== t) { S.nt.d = t; S.nt.dug = [] } let h = +t.replace(/-/g, ''); const l = DIGAT.map((_, i) => i), o = []; for (let i = 0; i < 3; i++) o.push(l.splice(Math.floor(wxRand(h * 7 + i) * l.length), 1)[0]); return o };
 function ntCrack() { const g = grp(), m = mat('#6b4a2c', { roughness: 1 }); add(g, cyl(1.05, 1.05, .04, 26), '#c99b62', 0, .05, 0, { flat: 1 }); for (let i = 0; i < 5; i++) add(g, rbox(.17, .05, 1.5, .02), m, Math.sin(i * 1.2566) * .42, .08, Math.cos(i * 1.2566) * .42, { r: [0, i * 1.2566, 0], s: [1, 1, .6], flat: 1 }); g.sp = [0, 1, 2].map(i => add(g, starGeo(.16, .06), glow('#ffe27a', 1), 0, .5, 0, { flat: 1 })); return g }
 function ntSpots() { for (const s of NT.spots) { V.sc.remove(s.g); V.acts.splice(V.acts.indexOf(s.a), 1); V.picks.splice(V.picks.indexOf(s.g), 1) } NT.day = today(); NT.spots = ntDay().filter(i => !S.nt.dug.includes(i)).map(i => { const [x, z] = DIGAT[i], q = { x, z }; ntFree(q, 1.6); const g = ntCrack(); g.position.set(q.x, 0, q.z); V.sc.add(g); const s = { i, g }; s.a = V.act(g, '반짝이는 땅', q.x, q.z, 1.2, () => ntDig(s), 2.4); s.a.v = '파 보기'; return s }) }
@@ -171,7 +171,7 @@ function openMuseum() {
   m.peek = () => ({ at, q: q.length, L }); m.bar = 1; musM = m; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const d = e.target.closest('[data-mu]')?.dataset; if (d && MINI === musM) musM.hall(+d.mu) });
-BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { NT.find = 90; opMark('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
+BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { NT.find = 90; NT.go = null; opMark('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
 STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', makeMuseum)];
 
 /* ---------- 마을에 놓기 ---------- */
@@ -187,4 +187,4 @@ function ntStep(dt) {
   if (NT.day !== today()) ntSpots(); for (const s of NT.spots) s.g.sp.forEach((q, i) => { const k = (now * .5 + i / 3) % 1; q.position.set(Math.sin(i * 2.1 + 1) * .6, .2 + k * 1.3, Math.cos(i * 2.1 + 1) * .6); q.rotation.y = 1.57 + Math.sin(now * 3) * .6; q.scale.setScalar(Math.sin(k * 3.14) + .01) }); ntBugs(dt); ntNight(dt);
 }
 // 곤충 잡기를 골랐을 때: 가장 가까운 곤충까지 화살표로 알려 준다(playStep 끝에서 불린다)
-function ntGuide(dt) { if (!NT.find) return; if (M.cur || (NT.find -= dt) <= 0 || farOff() || onPu()) return void (NT.find = 0); const b = NT.bugs.reduce((a, q) => !a || Math.hypot(q.x - P.x, q.z - P.z) < Math.hypot(a.x - P.x, a.z - P.z) ? q : a, null); if (b) target({ x: b.x, z: b.z }); else NT.t = Math.min(NT.t, .2) }
+function ntGuide(dt) { if (NT.go) { if (M.cur || farOff() || onPu() || near(...NT.go, 4)) NT.go = null; else return target({ x: NT.go[0], z: NT.go[1], kind: 1 }) } if (!NT.find) return; if (M.cur || (NT.find -= dt) <= 0 || farOff() || onPu()) return void (NT.find = 0); const b = NT.bugs.reduce((a, q) => !a || Math.hypot(q.x - P.x, q.z - P.z) < Math.hypot(a.x - P.x, a.z - P.z) ? q : a, null); if (b) target({ x: b.x, z: b.z }); else NT.t = Math.min(NT.t, .2) }
