@@ -33,7 +33,7 @@ function mount(o) {
   ({ car: o.siren ? snd.siren : snd.engine, truck: snd.siren, amb: snd.siren, plane: snd.plane, dino: snd.roar, pet: snd.roar }[o.kind] || snd.yay)(); closePet(); talk(o.hello); hud();
 }
 function dismount(cb) {
-  const o = P.ride; if (!o || busy) return; if (o.kind === 'guest' && P.y > .5) return talk('친구가 땅에 내리면 내리자!');
+  const o = P.ride; if (!o || busy) return; if (boatRide()) return seaOff(o, cb); if (o.kind === 'guest' && P.y > .5) return talk('친구가 땅에 내리면 내리자!');
   const off = () => { P.ride = null; P.y = 0; o.x = P.x; o.z = P.z; o.h = P.h; o.v = 0; const s = o.kind === 'plane' ? 5.4 : 2.6; const c = [[Math.cos(P.h) * s, -Math.sin(P.h) * s], [-Math.cos(P.h) * s, Math.sin(P.h) * s]].map(d => [P.x + d[0], P.z + d[1]]).sort((a, b) => o.kind === 'plane' || Math.abs(a[1] - b[1]) < 1 ? Math.hypot(...a) - Math.hypot(...b) : b[1] - a[1])[0]; detach(...c, 0); o.act.x = o.x; o.act.z = o.z; collide(.6); hud(); cb?.() };
   if (o.kind !== 'plane' || P.y < .3) return off();
   talk('착륙합니다!'); snd.plane(); const x = P.x, y = P.y, z = P.z, far = clamp(Math.hypot(x - 44, z - 30) / 16, 1.6, 6); let px = x, pz = z;
@@ -43,7 +43,7 @@ function dismount(cb) {
 }
 function special() {
   const o = P.ride; if (!o) return; const f = (o.kind === 'truck' && aimWater()) || [Math.sin(P.h), Math.cos(P.h)];
-  if (o.kind === 'amb') snd.siren(); if (o.kind === 'art') { snd.yay(); burst(V.sc, P.x, 4, P.z, undefined, 30, 6) } if (o.kind === 'car') { o.siren ? snd.siren() : snd.horn(); burst(V.sc, P.x + f[0] * 2, 2, P.z + f[1] * 2, ['#ffd93b', '#fff'], 10, 5) }
+  if (o.kind === 'boat') { tone(150, 150, 0, .8, 'sawtooth', .1); tone(190, 190, 0, .8, 'sawtooth', .07); talk('뿌우우!') } if (o.kind === 'amb') snd.siren(); if (o.kind === 'art') { snd.yay(); burst(V.sc, P.x, 4, P.z, undefined, 30, 6) } if (o.kind === 'car') { o.siren ? snd.siren() : snd.horn(); burst(V.sc, P.x + f[0] * 2, 2, P.z + f[1] * 2, ['#ffd93b', '#fff'], 10, 5) }
   if (o.kind === 'truck') { snd.water(); for (let i = 0; i < 8; i++) setTimeout(() => { for (let j = 0; j < 7; j++) { const m = add(V.sc, ball(.16, 8), '#8fe3ff', P.x + f[0] * 2, 2.8, P.z + f[1] * 2, { flat: 1 }); m.v = new T.Vector3(f[0] * 13 + rnd(-1.2, 1.2), rnd(5, 7), f[1] * 13 + rnd(-1.2, 1.2)); m.life = 1.3; m.g = 12; bits.push(m) } }, i * 90) }
   if (o.kind === 'plane') { snd.yay(); burst(V.sc, P.x, P.y + 1, P.z, undefined, 46, 8, 5) }
   if (o.kind === 'dino' || o.kind === 'pet') { snd.roar(); burst(V.sc, P.x + f[0] * 3, 5.5, P.z + f[1] * 3, ['#5ccf76', '#ffd93b'], 16) }
@@ -110,7 +110,7 @@ const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersec
 let drag = null, pid = null; const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
   if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
-  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && playTap()) return;
+  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && (seaTap() || playTap())) return;
   if (edit) { const o = find(H.items.map(i => i.g), 'item'); pickItem(o || null); if (o) { const g = groundAt(ptr); drag = { o, dx: o.x - (g?.x ?? o.x), dz: o.z - (g?.z ?? o.z) }; snd.tap() } else drag = { pan: e.clientX, cx: camAt.x }; return }
   if (mode === 'home') { const o = find(H.picks, 'item'), f = !o && find(H.picks, 'fix'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (f) { go(6.2, -1, { run: HOMEACT.frame, r: 2 }); return } }
   else { const a = find(V.picks, 'act'); if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !((M.cur || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
@@ -122,17 +122,17 @@ gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 let camX = 4.5;
 function go(x, z, act) { P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.way = null; const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } showMark(x, z) }
 function showMark(x, z) { if (mode === 'town') { V.mark.visible = true; V.mark.position.set(x, .12, z); V.mark.t = 0 } }
-function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; showMark(x, z) }
+function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; showMark(x, z) }
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
   if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } P.x = clamp(P.x, -17.2, 17.2); P.z = clamp(P.z, -3.2, 3.6); return }
   for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { const d = Math.hypot(dx, dz) || .01, q = o.r + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
-  const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
+  if (seaWalk()) return; const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
-  const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (P.held && !drag) follow(); let sp = 0;
+  const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (P.held && !drag) follow(); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
     if (P.air > 2) { let w = null; if (P.held) w = Math.atan2(ptr.x * cam.aspect, -ptr.y); else if (Math.hypot(P.x, P.z) > 72) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
@@ -158,6 +158,7 @@ function camera(k) {
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
   else if (mode === 'home') { if (!edit) camX = clamp(P.x, -13, 13); want.set(camX, edit ? 6.6 : 4.9, 15.2 * tall); look.set(camX, edit ? 1.1 : 2.25, -.8) }
+  else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 25 : 21 : 16.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
 }
@@ -165,9 +166,9 @@ let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알
 function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
 
 function hud() {
-  const t = mode === 'town', o = P.ride; $('b-home').hidden = !t || !!o; $('b-out').hidden = mode !== 'home'; $('b-deco').hidden = mode !== 'home' || !!H.who; $('b-miss').hidden = !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !M.cur; $('b-off').hidden = !o; $('b-horn').hidden = !o; if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : 'horn'); document.body.dataset.ride = o ? o.kind : '';
+  const t = mode === 'town', o = P.ride; $('b-home').hidden = !t || !!o; $('b-out').hidden = mode !== 'home'; $('b-deco').hidden = mode !== 'home' || !!H.who; $('b-miss').hidden = !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !M.cur; $('b-off').hidden = !o; $('b-horn').hidden = !o || !!boatRide(); $('b-map').hidden = o?.kind !== 'boat'; $('b-fish').hidden = $('b-row').hidden = !boatRide(); if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : 'horn'); document.body.dataset.ride = boatRide() ? 'boat' : o ? o.kind : '';
 }
-$('b-home').onclick = () => !busy && enterHouse(); $('b-out').onclick = () => !busy && exitHouse(); $('b-deco').onclick = startEdit; $('b-off').onclick = () => { snd.tap(); dismount() }; $('b-horn').onclick = special; $('b-wear').onclick = () => { if (!busy && !(P.ride && P.y > .3)) openCloset(); else talk('먼저 땅에 내려 보자!') }; $('b-draw').onclick = () => openDraw(); $('b-phone').onclick = () => openPhone();
+$('b-home').onclick = () => !busy && enterHouse(); $('b-out').onclick = () => !busy && exitHouse(); $('b-deco').onclick = startEdit; $('b-off').onclick = () => { snd.tap(); boatRide() ? softOff() : dismount() }; $('b-horn').onclick = special; $('b-wear').onclick = () => { if (boatRide()) return talk('배에서 내려서 갈아입자!'); if (!busy && !(P.ride && P.y > .3)) openCloset(); else talk('먼저 땅에 내려 보자!') }; $('b-draw').onclick = () => openDraw(); $('b-phone').onclick = () => openPhone();
 const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-sound').onclick = () => { soundOn = !soundOn; save('sound', soundOn); rainSound(); if (!soundOn) { try { speechSynthesis.cancel() } catch { } stopSong() } else snd.tap(); showSound() };
 
 let last = 0, dtMax = .05;
@@ -179,7 +180,7 @@ function frame(ts) {
   if (sp && !P.ride && kid.pose === 'wave') kid.pose = 'stand'; kid.step(dt, P.ride ? 0 : sp); for (const o of V.rides) o === P.ride ? o.step(dt, sp) : mode === 'town' && o.step(dt, 0);
   if (mode === 'town') { for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !selfie; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 2.2); const k = Math.sin(o.hop * Math.PI * 2) * o.hop; o.m.scale.set(1 + k * .1, 1 - k * .16, 1 + k * .1); if (!o.hop) o.m.scale.set(1, 1, 1) } }
-  playStep(dt); friendStep(dt); busStep(dt); raceStep(dt); netStep(dt); moonStep(dt); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
+  playStep(dt); friendStep(dt); busStep(dt); raceStep(dt); netStep(dt); moonStep(dt); seaStep(dt); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
   stepBits(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2)));
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { L.position.set(camAt.x + L.off[0], L.off[1], L.off[2]); L.target.position.set(camAt.x, 0, 0) }
   R.render(scene(), cam); phoneFrame?.();
@@ -187,7 +188,7 @@ function frame(ts) {
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
   try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우'), new Promise(r => setTimeout(r, 2500))]) } catch { }
-  await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit();
+  await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); seaInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; introWho();
 }

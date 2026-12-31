@@ -7,7 +7,7 @@ function openMini(m) { if (P.ride && P.y > .3) return talk('먼저 땅에 내려
 function closeMini(x, z, t) { const m = MINI; snd.tap(); wipe(() => { m.stop?.(); MINI = null; $('minibar').hidden = true; if (busy) busy = null; setMode('town'); V.sc.add(kid.g); kid.g.scale.setScalar(1); kid.wear(S.wear); kid.pose = 'stand'; place(x, z, 0); petHome(); if (t) talk(t) }) }
 const BIG = { dig: ['공사장', '#ffe2bd', () => makeDigger().g, () => openDig()], fly: ['우주여행', '#d9d3ff', () => { const s = makeShip(); s.fire.visible = false; return s.g }, () => openFly()], doc: ['병원 놀이', '#d6f3e8', () => mk(TOOL.ear[1]), () => openDoc()] };
 const bigCards = () => Object.entries(BIG).map(([k, b]) => `<button data-big="${k}" style="background:${b[1]}"><img alt="" src="${thumb('B' + k, b[2])}"><b>${b[0]}</b></button>`).join('');
-$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-big]')?.dataset.big; if (!k) return; snd.tap(); closePanel(true); if (RC) endRace(); endMission(); if (mode === 'home') { exitHouse(); setTimeout(BIG[k][3], 1100) } else BIG[k][3]() });
+$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-big]')?.dataset.big; if (!k) return; snd.tap(); closePanel(true); if (RC) endRace(); endMission(); ashore(); if (mode === 'home') { exitHouse(); setTimeout(BIG[k][3], 1100) } else BIG[k][3]() });
 $('mini-x').onclick = () => MINI && !MINI.locked && closeMini(...MINI.home);
 const pic3 = (k, f) => thumb('t' + k, () => mk(f), null, 200);
 

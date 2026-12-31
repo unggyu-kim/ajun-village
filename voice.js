@@ -62,7 +62,7 @@ function peer(id, b, n) {
   return p;
 }
 function hang(id) { const p = VC.P[id]; if (!p) return; delete VC.P[id]; p.pc.onicecandidate = p.pc.ontrack = p.pc.onconnectionstatechange = null; p.pc.close(); if (p.el) { p.el.pause(); p.el.srcObject = null; p.el.remove() } const s = N.R[id]?.spk; if (s) s.visible = false }
-async function call(id) {
+async function dialUp(id) {
   const p = peer(id, VC.L[id].v, vId());
   try { p.send = p.pc.addTransceiver('audio', { direction: 'sendrecv' }).sender; if (VC.track) await p.send.replaceTrack(VC.track); await p.pc.setLocalDescription(await p.pc.createOffer()); if (VC.P[id] === p) tell(id, p, 'o', p.pc.localDescription) } catch (e) { console.warn('call', e.message); if (VC.P[id] === p) hang(id) }
 }
@@ -80,7 +80,7 @@ function vcTick() { // 화면에 보이는 친구하고만 연결한다
   VC.pend = VC.pend.filter(m => { if (m.b !== VC.v || t - m.at > 15000) return false; if (!N.R[m.f] || VC.L[m.f]?.v !== m.a) return true; hear(m); return false });
   for (const id in VC.P) { const p = VC.P[id], s = p.pc.connectionState; if (!N.R[id] || VC.L[id]?.v !== p.b || p.a !== VC.v || s === 'failed' || s === 'closed' || (p.bad && t - p.bad > 8000) || (!p.ok && t - p.at > 20000)) { hang(id); const lost = !p.ok && N.R[id] && VC.L[id]?.v === p.b; VC.fails[id] = p.ok ? 0 : (VC.fails[id] || 0) + (lost ? 1 : 0); if (VC.fails[id] === 2 && lost) talk(nmOf(N.R[id].d) + ' 목소리가 연결되지 않아. 인터넷을 확인해 줘!', true); VC.retry[id] = t + Math.min(60000, 1000 + 5000 * VC.fails[id]) } }
   hearAll();
-  for (const id in N.R) if (VC.L[id] && !VC.P[id] && N.uid < id && !(VC.retry[id] > t)) call(id);
+  for (const id in N.R) if (VC.L[id] && !VC.P[id] && N.uid < id && !(VC.retry[id] > t)) dialUp(id);
 }
 const hearAll = () => { for (const id in VC.P) { const el = VC.P[id].el; if (el?.paused) el.play().catch(() => { }) } }; // 아이폰이 소리를 막았으면 계속 다시 튼다
 const inCall = () => Object.values(VC.P).some(p => p.ok), voiceBusy = ms => inCall() && Date.now() - Math.max(VC.heard || 0, VC.said || 0) < ms;
