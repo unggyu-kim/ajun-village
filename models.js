@@ -60,7 +60,7 @@ function makeKid(wear) {
     k.w = { ...o }; const t = TOPS[o.top]; body.material = topMats[o.top] ??= topTex(o.top === 'stripe' ? '#fff' : t[1], t[3]); const p = PANTS[o.pants]; hip.material = mat(p[1]);
     for (const l of k.legs) { l.pant.material = mat(p[1]); l.pant.scale.set(1, p[2] ? 1.55 : 1, 1); l.pant.position.y = p[2] ? -.2 : -.1; l.shoe.material = mat(SHOES[o.shoes][1]) }
     for (const a of k.arms) a.sl.material = mat(t[1]); for (const h of k.hair) h.material = mat(HAIR[o.hair][1]);
-    hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat); k.hair.slice(1, 5).forEach(h => h.visible = !['cap', 'dino', 'fire', 'beanie'].includes(o.hat)); acc.clear(); ACCS[o.acc][1]?.(acc);
+    hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat); k.hair.slice(1, 5).forEach(h => h.visible = !['cap', 'dino', 'fire', 'beanie', 'safe', 'police'].includes(o.hat)); acc.clear(); ACCS[o.acc][1]?.(acc);
   };
   k.step = (dt, sp = 0) => {
     k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose;

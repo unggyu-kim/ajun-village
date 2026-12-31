@@ -7,7 +7,7 @@ const P = { x: -6, y: 0, z: -10, h: .4, tx: null, tz: null, held: 0, act: null, 
 let mode = 'town', started = false, busy = null, V, H, stage, kid, edit = null, sel = null, lastTown = [-14, -18.4], selfie = false, now = 0;
 const lights = {};
 function lightUp(sc, k, hemi, sun, pos, span) { const hemi0 = new T.HemisphereLight(k === 'town' ? '#eaf6ff' : '#ffffff', k === 'town' ? '#a8c98a' : '#f0d3ba', hemi); sc.add(hemi0); const d = new T.DirectionalLight('#fff0d4', sun); d.position.set(...pos); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); const c = d.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 110; d.shadow.bias = -.0006; d.shadow.normalBias = .05; d.shadow.radius = 4; sc.add(d, d.target); d.off = pos; lights[k] = d; d.hemi = hemi0 }
-const scene = () => mode === 'town' ? V.sc : mode === 'home' ? H.sc : mode === 'lab' ? labScene : mode === 'bus' ? BUS.sc : stage, onStage = () => ['stage', 'lab', 'bus'].includes(mode);
+const scene = () => mode === 'town' ? V.sc : mode === 'home' ? H.sc : mode === 'lab' ? labScene : mode === 'bus' ? BUS.sc : mode === 'mini' ? MINI.sc : stage, onStage = () => ['stage', 'lab', 'bus', 'mini'].includes(mode);
 
 /* ---------- 장면 진행 ---------- */
 const anim = (dur, fn, done) => { busy = { t: 0, dur, fn, done } };
@@ -22,7 +22,7 @@ function wipe(fn) { const w = $('wipe'); w.classList.add('on'); setTimeout(() =>
 function setMode(m) { mode = m; document.body.dataset.mode = m; P.held = 0; hud() }
 
 function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [FR[who].x, 38.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(4.6, 2.2, 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); talk(who ? FR[who].name + '네 집에 놀러 왔다!' : '우리 집에 왔다!') }) }
-function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }) }
+function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }) }
 let stageFrom = 'town';
 function openCloset() { if (P.ride) dismount(); snd.door(); stageFrom = mode; const at = [P.x, P.z]; wipe(() => { setMode('stage'); stage.add(kid.g); kid.pose = 'stand'; place(0, 0, 0); kid.g.position.y = .04; stageFrom = [stageFrom, at]; tab(curTab); talk('무슨 옷을 입을까?') }) }
 function closeCloset() { snd.tap(); wipe(() => { setMode(stageFrom[0]); scene().add(kid.g); place(stageFrom[1][0], stageFrom[1][1], 0); cheer(); talk('멋지다!') }) }
@@ -78,7 +78,7 @@ function pickItem(o) { sel = o; H.sel.visible = !!o; if (o) { H.sel.scale.setSca
 const roomAt = x => clamp(Math.round((x + 13.5) / 9), 0, 3);
 function deco(t) {
   decoTab = t; for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist');
-  if (t === 'item') box.innerHTML = Object.keys(FURN).filter(k => !locked('f:' + k)).map(k => `<button data-k="${k}" aria-label="${FURN[k][0]}"><img alt="" src="${thumb('f' + k, () => makeFurn(k, k === 'teddy' ? FCOL[7] : FCOL[['bed', 'sofa', 'fridge'].includes(k) ? 1 : Object.keys(FURN).indexOf(k) % 6]))}"><span>${FURN[k][0]}</span></button>`).join('');
+  if (t === 'item') box.innerHTML = Object.keys(FURN).filter(k => !FURN[k][3] && !locked('f:' + k)).map(k => `<button data-k="${k}" aria-label="${FURN[k][0]}"><img alt="" src="${thumb('f' + k, () => makeFurn(k, k === 'teddy' ? FCOL[7] : FCOL[['bed', 'sofa', 'fridge'].includes(k) ? 1 : Object.keys(FURN).indexOf(k) % 6]))}"><span>${FURN[k][0]}</span></button>`).join('');
   else { const L = t === 'wall' ? WALLS : FLOORS, f = t === 'wall' ? wallTex : floorTex; box.innerHTML = L.map((w, i) => `<button data-i="${i}" aria-label="${t === 'wall' ? '벽지' : '바닥'} ${i + 1}"><i style="background-image:url(${thumbs[t + i] ??= f(w).image.toDataURL('image/jpeg', .7)})"></i></button>`).join('') }
 }
 $('decotabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t) { snd.tap(); deco(t) } };
@@ -110,13 +110,13 @@ const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersec
 let drag = null, pid = null; const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
   if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
-  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); return } $('skies').hidden = true; if (busy) return; if (!edit && playTap()) return;
+  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && playTap()) return;
   if (edit) { const o = find(H.items.map(i => i.g), 'item'); pickItem(o || null); if (o) { const g = groundAt(ptr); drag = { o, dx: o.x - (g?.x ?? o.x), dz: o.z - (g?.z ?? o.z) }; snd.tap() } else drag = { pan: e.clientX, cx: camAt.x }; return }
   if (mode === 'home') { const o = find(H.picks, 'item'), f = !o && find(H.picks, 'fix'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (f) { go(6.2, -1, { run: HOMEACT.frame, r: 2 }); return } }
   else { const a = find(V.picks, 'act'); if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !((M.cur || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
   P.act = null; P.held = 1; follow(); if (!P.ride) snd.step();
 });
-gl.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (!drag) return; if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } else if (drag.o) { const g = groundAt(ptr); if (g) { const o = drag.o; o.x = clamp(g.x + drag.dx, -17.4, 17.4); o.z = clamp(g.z + drag.dz, -3.5 + Math.min(1, o.rad * .5), 3.4); o.g.position.set(o.x, .06, o.z); H.sel.position.set(o.x, .15, o.z) } } else if (drag.pan != null) { camX = clamp(drag.cx - (e.clientX - drag.pan) * .03, -13.5, 13.5) } });
+gl.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } else if (drag.o) { const g = groundAt(ptr); if (g) { const o = drag.o; o.x = clamp(g.x + drag.dx, -17.4, 17.4); o.z = clamp(g.z + drag.dz, -3.5 + Math.min(1, o.rad * .5), 3.4); o.g.position.set(o.x, .06, o.z); H.sel.position.set(o.x, .15, o.z) } } else if (drag.pan != null) { camX = clamp(drag.cx - (e.clientX - drag.pan) * .03, -13.5, 13.5) } });
 const up = e => { if (e.pointerId !== pid) return; pid = null; P.held = 0; if (drag?.o) { H.save(); snd.tap() } drag = null };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 let camX = 4.5;
@@ -152,7 +152,8 @@ function move(dt) {
 const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
 function camera(k) {
   const tall = cam.aspect < 1 ? 1.7 : 1; cam.fov = 36;
-  if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
+  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]) }
+  else if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
   else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
@@ -178,7 +179,7 @@ function frame(ts) {
   if (sp && !P.ride && kid.pose === 'wave') kid.pose = 'stand'; kid.step(dt, P.ride ? 0 : sp); for (const o of V.rides) o === P.ride ? o.step(dt, sp) : mode === 'town' && o.step(dt, 0);
   if (mode === 'town') { for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !selfie; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 2.2); const k = Math.sin(o.hop * Math.PI * 2) * o.hop; o.m.scale.set(1 + k * .1, 1 - k * .16, 1 + k * .1); if (!o.hop) o.m.scale.set(1, 1, 1) } }
-  playStep(dt); friendStep(dt); busStep(dt); raceStep(dt); netStep(dt); if (P.ride?.pet) P.ride.step(dt, sp);
+  playStep(dt); friendStep(dt); busStep(dt); raceStep(dt); netStep(dt); moonStep(dt); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
   stepBits(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2)));
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { L.position.set(camAt.x + L.off[0], L.off[1], L.off[2]); L.target.position.set(camAt.x, 0, 0) }
   R.render(scene(), cam); phoneFrame?.();
