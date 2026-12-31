@@ -10,8 +10,8 @@ python3 -m http.server 8123                # 저장소 폴더에서. enum.js가 
 mkdir work && cd work                      # 아래는 작업 폴더에서
 node ../tools/voice/enum.js                # data.json
 python3 ../tools/voice/lines.py ..         # lines.json: 대사 전체. 이름/숫자가 바뀌는 대사는 여기에 직접 적는다
-python3 ../tools/voice/plan.py             # clips.json: 실제로 녹음할 조각
-python3 ../tools/voice/gen.py 0 1 1        # w1/*.wav (조각번호, 나눌 수, 씨앗)
+python3 ../tools/voice/plan.py ..          # clips.json: 필요한 조각 전체, new.json: 아직 파일이 없는 조각
+python3 ../tools/voice/gen.py 0 1 1 new.json # w1/*.wav (조각번호, 나눌 수, 씨앗, 목록). 새 조각만 만든다
 python3 ../tools/voice/pack.py ..          # say/*.mp3, say-list.js
 ```
 

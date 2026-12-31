@@ -8,7 +8,7 @@ Object.assign(IC, {
 });
 S.own = load('own', []); S.food = load('food', {}); S.pet = load('pet', null); S.robot = load('robot', null); S.mycar = load('mycar', null); S.stick = load('stick', []);
 const has = k => S.own.includes(k), NUMK = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
-function stars(n) { S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
+function stars(n) { if (n > 0) gainXp(n); S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
 
 /* ---------- 큰 화면판 ---------- */
 let panelClose = null;
@@ -69,7 +69,7 @@ const MISS = {
 };
 function parcel(p, x, y, z, i) { const g = grp(p, x, y, z), c = ['#d9a066', '#ff9cc6', '#8fd6f5'][i % 3]; add(g, rbox(1.1, 1, 1, .08), c); add(g, rbox(1.13, 1.03, .22, .04), '#ff5a48'); add(g, rbox(.22, 1.03, 1.03, .04), '#ff5a48'); for (const s of [-1, 1]) add(g, torus(.17, .055), '#ff5a48', s * .17, .62, 0, { r: [0, .3, s * .6] }); return g }
 function eggM(p, x, z, i) { const g = grp(p, x, 0, z), c = ['#ffd9e8', '#cdeeff', '#fff0b3', '#d6f3cf', '#e6d8fb'][i % 5]; add(g, ball(.6), c, 0, .75, 0, { s: [.88, 1.2, .88] }); for (const [a, y] of [[.5, .9], [1.6, .6], [2.5, 1], [0, .45], [3.6, .7]]) add(g, ball(.13), '#ff9a3d', Math.sin(a) * .5, y, Math.cos(a) * .5, { s: [1, 1, .4], r: [0, a, 0] }); return g }
-function openMissions() { panel('오늘은 무슨 일을 할까?', `<div class="cards">${Object.entries(MISS).map(([k, m]) => `<button data-m="${k}" style="background:${m.c}"><img alt="" src="${thumb('m' + k, m.make)}"><b>${m.name}</b><span>${ico('star')}10</span></button>`).join('')}<button data-race="1" style="background:#e3e7f6"><img alt="" src="${thumb('mrace', () => makeMyCar({ body: 'rocket', wheel: 'normal', deco: 'flag', color: 1 }).g)}"><b>자동차 경주</b><span>${ico('star')}10</span></button>${seaCard()}${bigCards()}</div>`, 'miss'); say('무슨 일을 할까?') }
+function openMissions() { panel('오늘은 무슨 일을 할까?', `<div class="cards">${Object.entries(MISS).map(([k, m]) => `<button data-m="${k}" style="background:${m.c}"><img alt="" src="${thumb('m' + k, m.make)}"><b>${m.name}</b><span>${ico('star')}10</span></button>`).join('')}<button data-race="1" style="background:#e3e7f6"><img alt="" src="${thumb('mrace', () => makeMyCar({ body: 'rocket', wheel: 'normal', deco: 'flag', color: 1 }).g)}"><b>자동차 경주</b><span>${ico('star')}10</span></button>${seaCard()}${monCard()}${bigCards()}</div>`, 'miss'); say('무슨 일을 할까?') }
 function startMission(k) { closePanel(true); if (RC) endRace(); const go = () => { ashore(); if (P.ride) dismount(); endMission(); M.cur = k; M.i = -1; MISS[k].begin(); next() }; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'home') { exitHouse(); setTimeout(go, 1100) } else go() }
 function endMission() { V.fires.clear(); V.parcels.clear(); V.eggs.clear(); M.load?.parent?.remove(M.load); M.load = null; if (M.sick) { M.sick.g.parent?.remove(M.sick.g); M.sick = null } M.cur = null; $('chip').hidden = true; $('b-horn').classList.remove('hint') }
 const step = () => MISS[M.cur]?.steps[M.i], txt = s => typeof s.t === 'function' ? s.t() : s.t, chipText = () => { $('chiptext').textContent = txt(step()) + (M.cur === 'egg' ? ` ${M.n} / 5` : '') };

@@ -66,9 +66,9 @@ function seaInit() {
     is.chest = makeChest(); g.add(is.chest); is.chest.visible = false; hideChest(is);
     if (i >= S.sea.open) { const c = is.mist = grp(sc, x, 0, z), f = mat('#eef6ff', { transparent: true, opacity: .93 }); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, q = k % 2 ? r + 1 : r * .55; add(c, ball(k % 3 ? 5.5 : 7, 14), f, Math.cos(a) * q, 1.5 + k % 3 * 2.4, Math.sin(a) * q, { flat: 1 }).castShadow = false } add(c, ball(8, 14), f, 0, 6, 0, { flat: 1 }); c.userData.isle = is }
   });
-  SEA.near = add(sc, ball(.32, 14), '#ff5a48', 0, -40, 0); add(SEA.near, dome(.33), W, 0, .01, 0); // 찌
+  monInit(); SEA.near = add(sc, ball(.32, 14), '#ff5a48', 0, -40, 0); add(SEA.near, dome(.33), W, 0, .01, 0); // 찌
 }
-const isOpen = is => is.i < S.sea.open;
+const isOpen = is => !!is.mon || is.i < S.sea.open; // 몬스터 섬(hero.js)은 처음부터 열려 있다
 function openIsle(n) { if (n <= S.sea.open) return; for (let i = S.sea.open; i < n; i++) { const m = SEA.isles[i].mist; if (m) m.fade = 1 } S.sea.open = n; seaSave() }
 
 /* ---------- 보물찾기 ---------- */
@@ -109,7 +109,7 @@ function park(s, a) { const o = V.boat; o.at = s; if (s === 'pier') Object.assig
 function seaOff(o, cb) { // 가장 가까운 땅에 내린다
   stopFish(); SEA.goal = null; SEA.boost = 0; if (o.kind !== 'boat') { const q = isleAt(P.x, P.z, 13); if (q && !isOpen(q)) openIsle(q.i + 1) } const s = shores()[0].s, own = o.kind === 'boat'; P.ride = null; P.y = 0; P.tx = null; P.held = 0; $('b-off').classList.remove('hint');
   if (s === 'pier') { if (own) park(s); detach(PIER.x + (own ? .4 : -.4), PIER.z1 - (own ? 1.6 : 3), Math.PI) } else { const a = Math.atan2(P.x - s.x, P.z - s.z), b = a + (own ? 0 : .14); if (own) park(s, a); if (s.found) hideChest(s); detach(s.x + Math.sin(b) * (s.r - 1.3), s.z + Math.cos(b) * (s.r - 1.3), a + Math.PI) }
-  collide(.6); snapSea(); hud(); snd.water(); if (s === 'pier') talk('마을에 도착! 재미있었다!'); else { snd.yay(); talk(`${s.name}에 도착! 빨간 표시를 파 보자!`) } cb?.();
+  collide(.6); snapSea(); hud(); snd.water(); if (s === 'pier') talk('마을에 도착! 재미있었다!'); else if (s.mon) { snd.yay(); landMon() } else { snd.yay(); talk(`${s.name}에 도착! 빨간 표시를 파 보자!`) } cb?.();
 }
 const snapSea = () => { SEA.cam = P.h };
 function sailTo(s) { stopFish(); if (s !== 'pier' && !isOpen(s)) { snd.no(); return talk(`안개가 가득해! ${ISLES[S.sea.open - 1][0]}에서 지도 조각을 먼저 찾자!`) } SEA.goal = s; talk(s === 'pier' ? '마을로 돌아가자!' : s.name + '으로 출발!') }
@@ -163,7 +163,7 @@ function fishStep(dt) {
 }
 const bookCard = (img, name, on, sub) => `<div class="fi ${on ? 'on' : ''}"><img alt="" src="${img}"><b>${on ? name : '?'}</b><span>${sub}</span></div>`;
 function openBook() { stopFish(); const n = FISH.filter((_, i) => S.sea.fish[i]).length; panel(`물고기 도감 ${n} / ${FISH.length}`, `<div class="book">${FISH.map((f, i) => bookCard(thumb('fish' + i, f[2]), f[0], S.sea.fish[i], S.sea.fish[i] ? S.sea.fish[i] + '마리' : f[1] === null ? '바다 어디나' : isOpen(SEA.isles[f[1]]) ? ISLES[f[1]][0] + ' 근처' : '먼 섬 근처')).join('')}${MEET.map(([m, f], i) => bookCard(thumb('meet' + i, () => f()), m, S.sea['m' + i], S.sea['m' + i] ? '만났어요' : '바다에서 만나요')).join('')}</div>`, 'sea'); say('물고기 도감') }
-function openSea() { stopFish(); panel('어디로 갈까?', `<div class="cards"><button data-sea="pier" style="background:#ffe9c7"><img alt="" src="${thumb('seahome', () => { const g = grp(); add(g, rbox(3, 2.2, 2.6, .15), '#fff1c9', 0, 1.1); add(g, cyl(.1, 2.6, 1.7, 4), '#e8482c', 0, 3, 0, { r: [0, .785, 0] }); add(g, rbox(.8, 1.3, .1, .05), '#3f7df0', 0, .7, 1.3); return g })}"><b>우리 마을</b></button>${SEA.isles.map(i => `<button data-sea="${i.i}" class="${isOpen(i) ? '' : 'shut'}" style="background:${ISLES[i.i][6]}"><img alt="" src="${thumb('isle' + i.i, () => makeIsle(i.i).g)}"><b>${isOpen(i) ? i.name : '???'}</b></button>`).join('')}<button data-sea="book" style="background:#cdeeff"><img alt="" src="${thumb('fish1', FISH[1][2])}"><b>물고기 도감</b></button></div>`, 'sea'); say('어디로 갈까?') }
+function openSea() { stopFish(); panel('어디로 갈까?', `<div class="cards"><button data-sea="pier" style="background:#ffe9c7"><img alt="" src="${thumb('seahome', () => { const g = grp(); add(g, rbox(3, 2.2, 2.6, .15), '#fff1c9', 0, 1.1); add(g, cyl(.1, 2.6, 1.7, 4), '#e8482c', 0, 3, 0, { r: [0, .785, 0] }); add(g, rbox(.8, 1.3, .1, .05), '#3f7df0', 0, .7, 1.3); return g })}"><b>우리 마을</b></button>${SEA.isles.map(i => `<button data-sea="${i.i}" class="${isOpen(i) ? '' : 'shut'}" style="background:${i.col || ISLES[i.i][6]}"><img alt="" src="${thumb('isle' + i.i, () => i.mk ? i.mk() : makeIsle(i.i).g)}"><b>${isOpen(i) ? i.name : '???'}</b></button>`).join('')}<button data-sea="book" style="background:#cdeeff"><img alt="" src="${thumb('fish1', FISH[1][2])}"><b>물고기 도감</b></button></div>`, 'sea'); say('어디로 갈까?') }
 const seaCard = () => `<button data-sea="go" style="background:#c9eefc"><img alt="" src="${thumb('boat', () => makeBoat().g)}"><b>배 타고 바다로</b></button>`;
 $('pbody').addEventListener('click', e => {
   const k = e.target.closest('[data-sea]')?.dataset.sea; if (!k) return; snd.tap(); if (k === 'book') return openBook(); closePanel(true); const o = boatRide();
