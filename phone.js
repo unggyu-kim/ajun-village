@@ -65,4 +65,4 @@ const keyAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.
 $('keys').addEventListener('pointerdown', e => { e.preventDefault(); try { $('keys').setPointerCapture(e.pointerId) } catch { } press(keyAt(e), e.pointerId) }); $('keys').addEventListener('pointermove', e => { if (down.has(e.pointerId)) { const k = keyAt(e); if (k) press(k, e.pointerId) } }); for (const n of ['pointerup', 'pointercancel']) $('keys').addEventListener(n, e => press(null, e.pointerId));
 $('psongs').onclick = e => { const k = e.target.dataset.s; if (!k) return; guide = parse(k); gi = 0; hint(); talk(SONGS[k][0] + '! 반짝이는 건반을 눌러 봐!') };
 function openPiano() { stopSong(); $('piano').hidden = false; document.body.classList.add('cover'); pid = null; soundOn ? talk('피아노를 쳐 보자!') : talk('소리가 꺼져 있어! 스피커 버튼을 켜 줘!') } $('p-x').onclick = () => { $('piano').hidden = true; document.body.classList.remove('cover'); guide = null; hint(); snd.tap(); cheer() };
-boot();
+

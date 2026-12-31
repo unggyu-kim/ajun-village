@@ -1,4 +1,5 @@
 // 집 안: 방 네 개, 가구 놓기, 벽지와 바닥
+const wearKey = () => 'wear' + (load('me', 0) || '');
 const ROOMS = [['화장실', -13.5], ['침실', -4.5], ['거실', 4.5], ['부엌', 13.5]];
 const WALLS = [['#cdeefa', 'drop'], ['#d9d3ff', 'star'], ['#ffe6b3', 'stripe'], ['#d6f3cf', 'dot'], ['#ffd6df', 'heart'], ['#bfe3ff', 'cloud'], ['#f6f1e4', 'plain'], ['#2f3a6b', 'star']];
 const FLOORS = [['#eef6fa', 'tile'], ['#dba877', 'wood'], ['#b87c50', 'wood'], ['#ffe9c7', 'tile'], ['#bfe6c4', 'check'], ['#ffc9d6', 'check'], ['#c3d4ff', 'tile'], ['#8b93b8', 'wood']];

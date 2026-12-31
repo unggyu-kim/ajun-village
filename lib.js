@@ -52,9 +52,9 @@ const snd = {
 };
 function say(t) {
   if (!soundOn || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; speechSynthesis.speak(u) } catch { }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(mine(t)); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; speechSynthesis.speak(u) } catch { }
 }
-let toastT; function talk(t, silent) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); if (!silent) say(t) }
+let toastT; function talk(t, silent) { $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); if (!silent) say(t) }
 
 /* ---------- 3D 모양 ---------- */
 const mats = {};
