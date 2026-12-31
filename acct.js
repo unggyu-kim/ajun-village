@@ -1,6 +1,6 @@
 // 구글 계정에 기록 쌓기: 로그인한 기기는 캐릭터마다 별, 레벨, 장비, 옷을 계정에 저장한다. 그림과 사진은 기기에만 남는다
 // 게임은 전처럼 익명 접속을 쓰고, 구글 로그인은 "이 기기는 이 계정 것"이라고 한 번 이어 주는 데만 쓴다(그래서 아이폰과 아이패드가 함께 들어와도 섞이지 않는다)
-const SY = raw('sync', {}), CHG = new Set(), ACK = ['home', 'hide']; // SY[캐릭터] = { r: 서버 판 번호, d: 아직 못 올린 변경 }
+const SY = raw('sync', {}), CHG = new Set(), ACK = ['home', 'hide', 'fno']; // SY[캐릭터] = { r: 서버 판 번호, d: 아직 못 올린 변경 }
 let syncT = 0, syncOn = 0, syncMsg = '', devOn = 0;
 const syncKeep = () => rawSave('sync', SY), lsKeys = p => { const l = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('tt-' + p)) l.push(k.slice(3)) } return l };
 const blobOf = c => c === 'acc' ? Object.fromEntries(ACK.map(k => [k, raw(k)]).filter(q => q[1] != null)) : Object.fromEntries(lsKeys(`@${c}:`).sort().map(k => [k.slice(c.length + 2), raw(k)]));
@@ -16,7 +16,7 @@ function merge(a, b) { const o = { ...a, ...Object.fromEntries(Object.entries(b)
 const saveRef = () => N.db.ref('save/' + ACCT.g + '/c'), isNo = e => /permission/i.test(e?.code || e?.message);
 async function netUp() { netUp.p ??= connect().catch(e => { netUp.p = null; throw e }); return netUp.p }
 function take(c, v) { let d; try { d = JSON.parse(v.d) } catch { return } const s = SY[c] ??= { r: 0 }; if (v.r === s.r) return; if (s.d) { setBlob(c, merge(blobOf(c), d)); s.r = v.r; s.d++ } else { setBlob(c, d); s.r = v.r } }
-async function acctPull() { if (!ACCT) return; await netUp(); const all = (await slow(saveRef().once('value'))).val() || {}; for (const c in all) if (c === 'acc' || /^\d$/.test(c) || CID.test(c)) take(c, all[c]); for (const c of ['acc', ...new Set(lsKeys('@').map(k => k.slice(1).split(':')[0]))]) if (!all[c] && Object.keys(blobOf(c)).length) { SY[c] = { r: 0, d: 1 } } syncKeep(); acctPull.ok = 1; live(); if (Object.values(SY).some(s => s.d)) syncSoon() }
+async function acctPull() { if (!ACCT) return; await netUp(); const all = (await slow(saveRef().once('value'))).val() || {}; for (const c in all) if (c === 'acc' || /^\d$/.test(c) || CID.test(c)) take(c, all[c]); for (const c of ['acc', ...new Set(lsKeys('@').map(k => k.slice(1).split(':')[0]))]) if (!all[c] && Object.keys(blobOf(c)).length) { SY[c] = { r: 0, d: 1 } } syncKeep(); acctPull.ok = 1; live(); cardSync(); if (Object.values(SY).some(s => s.d)) syncSoon() }
 const syncSoon = () => { clearTimeout(syncT); syncT = setTimeout(syncUp, 800) };
 async function syncUp() {
   if (!ACCT || syncOn || !Object.values(SY).some(s => s.d)) return; syncOn = 1; let bad = '';
@@ -84,7 +84,7 @@ function moveIn(n) { const old = {}; for (const k of PERCH) if (raw(k) != null) 
 async function done1() { for (let i = 0; i < 7; i++) { const w = raw(i ? 'wear' + i : 'wear'); if (w && raw(`@${i}:wear`) == null) { rawSave(`@${i}:wear`, w); syncMark(String(i)) } } acctView('기록을 올리고 있어요'); if (syncOn) await new Promise(ok => setTimeout(ok, 1500)); await syncUp(); saveOff = 1; acctView('다 됐어요! 게임을 다시 열게요'); if (N.on) drop(); setTimeout(() => location.reload(), 1400) }
 async function logout() {
   acctView('기록을 마저 올리고 있어요'); await syncUp(); if (Object.values(SY).some(s => s.d)) return acctView('아직 올리지 못한 기록이 있어요. 인터넷을 확인하고 다시 눌러 주세요.'); saveOff = 1; try { await slow(N.db.ref('dev/' + N.uid).remove()) } catch { saveOff = 0; return acctView(GERR.net) }
-  for (const k of lsKeys('@')) rawSave(k, null); for (const k of ['acct', 'sync', 'mych', 'chp', 'me']) rawSave(k, null); sessionStorage.removeItem('guest'); location.reload();
+  for (const k of lsKeys('@')) rawSave(k, null); for (const k of ['acct', 'sync', 'mych', 'chp', 'me', 'cards', 'fno']) rawSave(k, null); sessionStorage.removeItem('guest'); location.reload();
 }
 function acctBtn() { const b = $('b-acct'); b.innerHTML = ico('cloud') + `<span>${!ACCT ? '구글로 기록 저장' : ACCT.stale ? '다시 로그인' : syncMsg ? '인터넷 기다리는 중' : '기록 저장 중'}</span>` }
 $('b-acct').onclick = () => { snd.tap(); if (ACCT?.stale) { const a = ACCT; ACCT = null; openAcct(`${a.e || ''} 계정으로 다시 로그인해 주세요.`).then(() => { }) } else openAcct() }; $('b-login').onclick = () => { snd.tap(); nonce ? gLogin() : openAcct() }; $('b-nolog').onclick = () => { snd.tap(); nonce ? openLink() : openAcct() }; $('b-new').onclick = () => { snd.tap(); openEdit() }; $('b-fam').onclick = () => { snd.tap(); openFam() };
