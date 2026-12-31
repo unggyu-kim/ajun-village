@@ -5,10 +5,10 @@ Object.assign(IC, {
 });
 function openMenu() {
   const t = mode === 'town', card = (k, i, n, c) => `<button data-menu="${k}" style="background:${c}"><i>${ico(i)}</i><b>${n}</b></button>`;
-  panel('메뉴', `<div class="menu"><div class="mgrid">${card('phone', 'phone', '핸드폰', '#d9f0ff')}${card('wear', 'shirt', '옷 갈아입기', '#ffe1dc')}${card('draw', 'pencil', '그림 그리기', '#fff0c4')}${card('lv', 'sword', '레벨과 장비', '#e6dcff')}${t ? card('sky', weather, '날씨 바꾸기', '#dff5d8') : ''}<button data-menu="sound" style="background:#ffe9c7"><i class="${soundOn ? '' : 'mute'}">${ico('sound')}</i><b>${soundOn ? '소리 끄기' : '소리 켜기'}</b></button></div>${t || mode === 'home' ? `<div class="mpar"><span>부모님</span><button data-menu="pu">${ico('lock')}<b>푸의 꽃동산 가기</b></button></div>` : ''}</div>`, 'menu');
+  panel('메뉴', `<div class="menu"><div class="mgrid">${card('phone', 'phone', '핸드폰', '#d9f0ff')}${card('wear', 'shirt', '옷 갈아입기', '#ffe1dc')}${card('draw', 'pencil', '그림 그리기', '#fff0c4')}${card('lv', 'sword', '내 장비', '#e6dcff')}${t ? card('sky', weather, '날씨 바꾸기', '#dff5d8') : ''}<button data-menu="sound" style="background:#ffe9c7"><i class="${soundOn ? '' : 'mute'}">${ico('sound')}</i><b>${soundOn ? '소리 끄기' : '소리 켜기'}</b></button></div>${t || mode === 'home' ? `<div class="mpar"><span>부모님</span><button data-menu="pu">${ico('lock')}<b>푸의 꽃동산 가기</b></button><button data-menu="par">${ico('clock')}<b>부모님 설정</b></button></div>` : ''}</div>`, 'menu');
 }
 $('b-menu').onclick = () => { snd.tap(); if (!$('skies').hidden) return void ($('skies').hidden = true); if (!busy) openMenu() };
 $('pbody').addEventListener('click', e => {
   const k = e.target.closest('[data-menu]')?.dataset.menu; if (!k) return; if (k === 'sound') { $('b-sound').click(); return openMenu() }
-  if (k === 'pu') { snd.tap(); return puAsk() } closePanel(true); if (k === 'sky') { snd.tap(); $('skies').hidden = false } else $('b-' + k).click();
+  if (k === 'pu') { snd.tap(); return puAsk() } if (k === 'par') { snd.tap(); return ptGate() } closePanel(true); if (k === 'sky') { snd.tap(); $('skies').hidden = false } else $('b-' + k).click();
 });
