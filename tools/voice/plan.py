@@ -1,4 +1,5 @@
-import json,re
+# 사용: plan.py 저장소폴더. clips.json(전체), new.json(아직 목소리 파일이 없는 것)
+import json,re,sys,os
 L=json.load(open('lines.json'));D=json.load(open('data.json'))
 sent=lambda t:[x.strip() for x in re.findall(r'[^!?.]+[!?.]*',t)]
 def mine(t,i):
@@ -32,3 +33,10 @@ allk=sorted({key(mine(t,i)) for t in L for i in range(7)})
 assert all(have(k) for k in allk)
 C=list(clips);print(len(allk),len(C),sum(map(len,C)))
 json.dump(C,open('clips.json','w'),ensure_ascii=False,indent=0);json.dump(allk,open('all.json','w'),ensure_ascii=False)
+def num(t):
+    h=2166136261
+    for c in t.encode():h=((h^c)*16777619)&0xffffffff
+    s=''
+    while h:s='0123456789abcdefghijklmnopqrstuvwxyz'[h%36]+s;h//=36
+    return s.rjust(7,'0')
+new=[c for c in C if not os.path.exists(f'{sys.argv[1]}/say/{num(c)}.mp3')];print('new',len(new));json.dump(new,open('new.json','w'),ensure_ascii=False,indent=0)

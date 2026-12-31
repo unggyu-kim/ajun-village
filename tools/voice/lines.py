@@ -1,9 +1,9 @@
 # 말하는 대사 전체 목록. 숫자와 이름이 바뀌는 대사는 가능한 값을 모두 넣는다.
 import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
-UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!".split('|'))
+UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!".split('|'))
 skipped=[]
-for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num".split():
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=m.group(1) or m.group(2) or ''
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -52,4 +52,10 @@ for a in range(1,13):
         if a+b<=10: add(f'맞았어! {S[a]} 더하기 {D["NJ"][b]} {S[a+b]}!')
         if b<=a: add(f'맞았어! {S[a]} 빼기 {D["NJ"][b]} {S[a-b]}!')
 add('모두 몇 대일까? 다시 골라 봐!','남은 사과는 몇 개일까? 다시 골라 봐!')
+# 레벨, 장비, 몬스터 섬
+for g,cost,lv in D['HGEAR']:
+    add(f'{g}!',f'{g}! '+('샀다!' if cost else '선물이야!'))
+    if lv>1: add(f'레벨 {lv}부터 살 수 있어!')
+    if cost: add(f'{g}! 살까?')
+for i in range(2,D['LVMAX']+1): add(f'레벨 {i}! 우와, 더 강해졌어!')
 L=list(dict.fromkeys(L)); json.dump(L,open('lines.json','w'),ensure_ascii=False); print(len(L)); print('SKIPPED',' | '.join(dict.fromkeys(skipped)))

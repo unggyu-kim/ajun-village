@@ -175,7 +175,7 @@ let last = 0, dtMax = .05;
 function frame(ts) {
   requestAnimationFrame(frame); size(); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; now += dt; if (document.body.classList.contains('cover')) return;
   let sp = 0; if (busy) { const b = busy; b.t += dt; const k = Math.min(1, b.t / b.dur); b.fn?.(k); if (k >= 1 && busy === b) { busy = null; b.done?.() } if (!P.ride && kid.g.parent === scene()) sp = kid.pose === 'stand' ? 5 : 0; if (P.ride) sp = 10 } else if (started && !edit && !onStage()) sp = move(dt);
-  if (!P.ride && kid.g.parent === scene() && !onStage()) { kid.g.position.set(P.x, P.y, P.z); if (!busy) kid.g.rotation.y += angle(P.h - kid.g.rotation.y) * Math.min(1, dt * 14) ; if (selfie) kid.g.rotation.y = P.h = 0 }
+  if (mode === 'mini') sp = MINI.sp ?? sp; if (!P.ride && kid.g.parent === scene() && !onStage()) { kid.g.position.set(P.x, P.y, P.z); if (!busy) kid.g.rotation.y += angle(P.h - kid.g.rotation.y) * Math.min(1, dt * 14) ; if (selfie) kid.g.rotation.y = P.h = 0 }
   if (mode === 'stage') { spin += spinV * dt; spinV *= .94; kid.g.rotation.y = spin; if (!drag && Math.abs(spinV) < .3) { spin = angle(spin); spin = lerp(spin, 0, dt * .8) } }
   if (sp && !P.ride && kid.pose === 'wave') kid.pose = 'stand'; kid.step(dt, P.ride ? 0 : sp); for (const o of V.rides) o === P.ride ? o.step(dt, sp) : mode === 'town' && o.step(dt, 0);
   if (mode === 'town') { for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !selfie; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
@@ -187,7 +187,7 @@ function frame(ts) {
 }
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
-  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳'), new Promise(r => setTimeout(r, 2500))]) } catch { }
+  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); seaInit(); numInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
