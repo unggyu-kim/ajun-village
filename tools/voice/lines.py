@@ -3,7 +3,7 @@ import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!".split('|'))
 skipped=[]
-for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town next school joy yard fun dino".split():
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town next school joy yard fun dino errand".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -77,4 +77,12 @@ add(*D['MOVES'],'다시 찾아볼까?','어떤 글자로 시작할까?','어느 
 for w in D['ENGK']: add(f'{w}! 다시 찾아볼까?',f'맞았어! {w}!',f'다 맞췄다! {w}!')
 for w in [*D['NUM'][1:10],*D['TRL']]: add(f'{w}! 반짝이는 점을 따라가 봐!',f'{w}! 정말 잘 썼어!')
 for w in D['TOYS']: add(f'{w}! 깜짝 선물이 나왔다! 별 세 개!')
+# 가족 심부름
+iga=lambda w:w+('이' if (ord(w[-1])-44032)%28 else '가')
+for n in [*NN[:7],'가족']: add(f'{iga(n)} 부탁이 있대!',f'{n}한테 가져다주자!',f'{n}한테 가자!')
+for x in D['ERI']:
+    add(f'{x}! 오늘은 다른 걸 찾아보자!')
+    for i in range(1,11): add(f'{x} {C[i]} 개 사다 줄래?')
+for i in range(1,11): add(f'{C[i]} 개를 담자!')
+add('치즈, 어디 있니? 찾아보자!','크림, 어디 있니? 찾아보자!','우리 집으로 가져가자!','우리 집으로 가자!','가족에게 가져다주자!','가족에게 가자!','심부름 끝! 정말 잘했어! 별 열 개!')
 L=list(dict.fromkeys(L)); json.dump(L,open('lines.json','w'),ensure_ascii=False); print(len(L)); print('SKIPPED',' | '.join(dict.fromkeys(skipped)))
