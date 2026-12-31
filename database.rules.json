@@ -5,8 +5,8 @@
     "rooms": {
       "$room": {
         "meta": {
-          ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
-          ".write": "auth != null && !data.exists() && $room.matches(/^[a-p]{6}$/) && newData.child('host').val() === auth.uid && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+          ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
+          ".write": "auth != null && !data.exists() && $room.matches(/^[a-p]{6}$/) && newData.child('host').val() === auth.uid && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
           "host": {
             ".validate": "newData.val() === auth.uid"
           },
@@ -19,13 +19,13 @@
         },
         "members": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/meta/host').exists() && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/meta/host').exists() && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
             ".validate": "newData.val() === true"
           }
         },
         "race": {
-          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
-          ".write": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
+          ".write": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
           "by": {
             ".validate": "newData.val() === auth.uid"
           },
@@ -37,9 +37,9 @@
           }
         },
         "p": {
-          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
             "x": {
               ".validate": "newData.isNumber()"
             },
@@ -94,9 +94,9 @@
           }
         },
         "voice": {
-          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
             ".validate": "newData.hasChildren(['v', 'm'])",
             "v": {
               ".validate": "newData.isNumber()"
@@ -114,7 +114,7 @@
             ".read": "auth != null && auth.uid === $to",
             ".write": "auth != null && auth.uid === $to && !newData.exists()",
             "$id": {
-              ".write": "auth != null && ((!data.exists() && newData.child('f').val() === auth.uid && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('secret/pass').exists() && root.child('pass/' + auth.uid).val() === ('' + root.child('secret/pass').val())) || (auth.uid === $to && !newData.exists()))",
+              ".write": "auth != null && ((!data.exists() && newData.child('f').val() === auth.uid && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__') || (auth.uid === $to && !newData.exists()))",
               ".validate": "newData.hasChildren(['f', 'a', 'b', 'n', 'k', 'd'])",
               "f": {
                 ".validate": "newData.val() === auth.uid"
@@ -172,7 +172,7 @@
     },
     "pass": {
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('gate/m/u').val() === auth.uid && root.child('gate/g').val() === newData.val() && root.child('secret/pass').exists() && newData.val() === ('' + root.child('secret/pass').val())"
+        ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('gate/m/u').val() === auth.uid && root.child('gate/g').val() === newData.val() && newData.val() === '__PASSWORD__'"
       }
     }
   }

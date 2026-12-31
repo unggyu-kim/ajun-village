@@ -137,4 +137,8 @@ body[data-mode=mini] #toast{top:calc(14px + var(--st));left:auto;right:calc(16px
 .gate{display:grid;justify-items:center;align-content:center;margin:auto;gap:6px}.gate .dots{color:#fff;font-size:34px;letter-spacing:10px;min-height:44px}.pad{display:grid;grid-template-columns:repeat(3,minmax(72px,110px));gap:10px}.pad button{background:var(--paper);border-radius:22px;height:clamp(40px,9vh,72px);font-size:30px;display:grid;place-items:center}.pad svg{height:34px;width:34px}.gate .netrow{margin-top:10px}
 @media(max-height:500px) and (orientation:landscape){.gate{gap:2px}.gate .dots{font-size:22px;min-height:28px}.pad{grid-template-columns:repeat(6,minmax(56px,84px));gap:8px}.pad button{height:46px;font-size:24px}}
 .pad [data-pw=del] path{stroke:var(--ink)}.room{align-items:flex-start}.room .mem{align-content:start}
-@media(orientation:portrait) and (max-width:600px){#who{gap:8px}#who button{width:29vw}}
+#who button:nth-child(4){background:#ffd9e8}#who button:nth-child(5){background:#d6f3cf}#who button:nth-child(6){background:#e6dcff}#who button:nth-child(7){background:#ffe0f0}
+#who{flex-wrap:wrap;gap:clamp(7px,1.3vw,18px)}#who button{width:min(21vh,calc((100vw - 40px - 9vw)/7))!important;min-width:0;font-size:clamp(17px,2.4vw,30px)}
+@media(orientation:portrait){#who button{width:min(20vh,calc((100vw - 76px)/4))!important}}
+@media(max-height:500px) and (orientation:landscape){#who button{width:min(27vh,calc((100vw - 40px - 9vw)/7))!important}}
+#ver{bottom:auto;top:calc(8px + var(--st))}
