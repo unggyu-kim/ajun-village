@@ -32,6 +32,11 @@ const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) =>
 function readRoom(L) { try { if (typeof L === 'string') L = JSON.parse(L); const n = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0; return { w: [0, 1, 2, 3].map(i => n(L.w[i], WALLS.length)), f: [0, 1, 2, 3].map(i => n(L.f[i], FLOORS.length)), items: (L.items || []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0]) && i.slice(1, 4).every(Number.isFinite)).slice(0, 47).map(i => [i[0], clamp(i[1], -17.4, 17.4), clamp(i[2], -3.5, 3.4), i[3], n(i[4], FCOL.length)]) } } catch { return null } }
 let TOWN = readTown(raw('town')), MY = raw('mych', []).filter(k => TOWN[k]), PEND = raw('chp', {}), HL = raw('hl', {}), HPEND = raw('hlp', {}), HIDE = raw('hide', []), ED = null, TUP = 0;
 { const m = raw('me'); if (typeof m === 'string' && (!TOWN[m] || !MY.includes(m))) rawSave('me', null) }
+// 전에 캐릭터끼리 같이 쓰던 그림과 사진은 한 캐릭터에게 옮긴다(별을 옮겨 받은 캐릭터, 없으면 아준이, 아준이도 없으면 지금 노는 캐릭터). 이미 제 것이 있으면 사진첩만 합친다
+function picsTo(c) {
+  for (const k of PICS) { const v = localStorage.getItem('tt-' + k), q = `@${c}:${k}`; if (v == null) continue; const old = raw(q); if (old != null && k !== 'album') continue; localStorage.removeItem('tt-' + k); if (!rawSave(q, old ? [...old, ...JSON.parse(v)].slice(0, 14) : JSON.parse(v))) try { localStorage.setItem('tt-' + k, v) } catch { } }
+}
+if (ACCT) { const c = PERCH.some(k => raw('@0:' + k) != null) ? 0 : raw('me'); if (c != null) picsTo(c) }
 const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : TOWN[n], keepTown = () => { rawSave('town', TOWN); rawSave('mych', MY); rawSave('chp', PEND) };
 const isMine = k => MY.includes(k), whoIs = n => typeof n === 'string' ? TOWN[n]?.nm || '친구' : NAMES[n]?.[0] || '친구';
 const callOf = n => { if (typeof n !== 'string') return NAMES[n]?.[1] || '친구야'; const c = TOWN[n], w = c?.nm || '친구'; if (c && SIZES[c.z][1] > 1.1) return w; return w.length > 2 && w.endsWith('이') && hasB(w.slice(0, -1)) ? w.slice(0, -1) + '아' : w + (hasB(w) ? '아' : '야') };
