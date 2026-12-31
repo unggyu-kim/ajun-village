@@ -98,7 +98,7 @@ function familyStep(dt) {
     bodyOf(f); const g = f.k.g, show = town || at === 'home'; g.visible = show; if (!show) continue; if (g.parent !== scene()) scene().add(g);
     const d = Math.hypot(P.x - f.x, P.z - f.z); f.hold = Math.max(0, (f.hold || 0) - dt); let sp = 0;
     if (f.hold) faceMe(f, dt); else sp = town ? dogTown(f, dt) : strollHome(f, dt); if (town) { dodge(f, dt); outOf(f, .4) } else inRoom(f, .4);
-    g.position.set(f.x, 0, f.z); g.rotation.y = f.h; f.k.step(dt, sp > .35 ? sp : 0); f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride;
+    g.position.set(f.x, 0, f.z); g.rotation.y = f.h; f.k.step(dt, sp > .35 ? sp : 0); f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride && !GD.sit;
   }
 }
 const folkOnRoad = (x, z) => Object.values(FR).some(f => !f.away && f.leg && now - f.pw < .5 && CROSS.has(f.node + f.leg) && Math.hypot(f.px - x, f.pz - z) < 6.5); // 버스가 멈출 때 쓴다
