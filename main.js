@@ -164,9 +164,9 @@ function camera(k) {
   else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
-  else if (mode === 'home') { if (!edit) camX = clamp(P.x, -13, 13); want.set(camX, edit ? 6.6 : 4.9, 15.2 * tall); look.set(camX, edit ? 1.1 : 2.25, -.8) }
+  else if (mode === 'home') { if (!edit) camX = clamp(P.x, cam.aspect < 1 ? -16 : -13, cam.aspect < 1 ? 16 : 13); want.set(camX, edit ? 6.6 : 5.2, (edit ? 15.2 : 17.2) * tall); look.set(camX, edit ? 1.1 : 2.25, -.8) }
   else if (boatRide()) seaCam(tall);
-  else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 25 : 21 : 16.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
+  else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
 }
 let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알려 주므로 매 순간 실제 크기를 확인한다
