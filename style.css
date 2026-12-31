@@ -142,3 +142,9 @@ body[data-mode=mini] #toast{top:calc(14px + var(--st));left:auto;right:calc(16px
 @media(orientation:portrait){#who button{width:min(20vh,calc((100vw - 76px)/4))!important}}
 @media(max-height:500px) and (orientation:landscape){#who button{width:min(27vh,calc((100vw - 40px - 9vw)/7))!important}}
 #ver{bottom:auto;top:calc(8px + var(--st))}
+/* 화면 끝까지 채우기: body를 기준 상자로 삼아 안의 고정된 것들이 모두 실제 화면 높이를 따른다 */
+html,body{height:var(--full,100%)}body{position:relative;transform:translateZ(0)}
+#intro{padding:calc(3vh + var(--st)) calc(20px + var(--sr)) calc(3vh + var(--sb)) calc(20px + var(--sl))}
+@media(orientation:landscape){#who button{width:min(21vh,calc((100vw - 40px - var(--sl) - var(--sr) - 9vw)/7))!important}}
+@media(max-height:500px) and (orientation:landscape){#intro{padding-top:2vh;padding-bottom:calc(6px + var(--sb))}#who button{width:min(27vh,calc((100vw - 40px - var(--sl) - var(--sr) - 9vw)/7))!important}}
+@media(orientation:portrait){#intro{padding-bottom:calc(34px + var(--sb))}#ver{top:auto;bottom:calc(8px + var(--sb))}}
