@@ -19,7 +19,7 @@ function attach(par, x, y, z, pose, rot = [0, 0, 0]) { par.add(kid.g); kid.g.pos
 function detach(x, z, h = 0) { scene().add(kid.g); kid.pose = 'stand'; kid.g.scale.setScalar(1); place(x, z, h) }
 function snapCam() { camera(1) }
 function wipe(fn) { const w = $('wipe'); w.classList.add('on'); setTimeout(() => { fn(); snapCam(); w.classList.remove('on') }, 380) }
-function setMode(m) { mode = m; document.body.dataset.mode = m; P.held = 0; hud() }
+function setMode(m) { JOY.end(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() }
 
 function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = HOUSES[who] ? [HOUSES[who].x, HOUSES[who].z + 6.4] : who ? [FR[who].x, 38.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(4.6, 2.2, 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); talk(who ? houseOf(who).name + '네 집에 놀러 왔다!' : '우리 집에 왔다!') }) }
 function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }) }
@@ -110,19 +110,26 @@ const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersec
 let drag = null, pid = null; const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
   if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
-  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && (seaTap() || playTap())) return;
+  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && SEA.f && boatRide()) return fishTap();
   if (edit) { const o = find(H.items.map(i => i.g), 'item'); pickItem(o || null); if (o) { const g = groundAt(ptr); drag = { o, dx: o.x - (g?.x ?? o.x), dz: o.z - (g?.z ?? o.z) }; snd.tap() } else drag = { pan: e.clientX, cx: camAt.x }; return }
-  if (mode === 'home') { const o = find(H.picks, 'item'), f = !o && find(H.picks, 'fix'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (f) { go(6.2, -1, { run: HOMEACT.frame, r: 2 }); return } }
-  else { const a = find(V.picks, 'act'); if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
-  P.act = null; P.held = 1; follow(); if (!P.ride) snd.step();
+  if (P.ride?.kind !== 'guest') { P.act = null; P.tx = null; P.way = null; JOY.start(e) } else tapAt();
 });
-gl.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } else if (drag.o) { const g = groundAt(ptr); if (g) { const o = drag.o; o.x = clamp(g.x + drag.dx, -17.4, 17.4); o.z = clamp(g.z + drag.dz, -3.5 + Math.min(1, o.rad * .5), 3.4); o.g.position.set(o.x, .06, o.z); H.sel.position.set(o.x, .15, o.z) } } else if (drag.pan != null) { camX = clamp(drag.cx - (e.clientX - drag.pan) * .03, -13.5, 13.5) } });
-const up = e => { if (e.pointerId !== pid) return; pid = null; P.held = 0; if (drag?.o) { H.save(); snd.tap() } drag = null };
+gl.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } else if (drag.o) { const g = groundAt(ptr); if (g) { const o = drag.o; o.x = clamp(g.x + drag.dx, -17.4, 17.4); o.z = clamp(g.z + drag.dz, -3.5 + Math.min(1, o.rad * .5), 3.4); o.g.position.set(o.x, .06, o.z); H.sel.position.set(o.x, .15, o.z) } } else if (drag.pan != null) { camX = clamp(drag.cx - (e.clientX - drag.pan) * .03, -13.5, 13.5) } });
+const up = e => { if (e.pointerId !== pid) return; pid = null; P.held = 0; const t = JOY.end(); if (t && e.type === 'pointerup' && !busy && !edit && (mode === 'town' || mode === 'home')) { v2.set(t.x, t.y); ptr.copy(v2); tapAt() } if (drag?.o) { H.save(); snd.tap() } drag = null };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
+// 콕 누르기: 가까이 있는 것만 만진다. 멀리 있으면 걸어가지 않고 가까이 가 보자고 알려 준다
+let tapping = 0;
+function tapAt() {
+  tapping = 1; try { tapDo() } finally { tapping = 0 }
+}
+function tapDo() {
+  if (seaTap() || playTap()) return; if (mode === 'home') { const o = find(H.picks, 'item'), f = !o && find(H.picks, 'fix'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (f) { go(6.2, -1, { run: HOMEACT.frame, r: 2 }); return } }
+  else { const a = find(V.picks, 'act'); if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
+}
 let camX = 4.5;
-function go(x, z, act) { P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.lim = 0; P.way = null; const over = mode === 'town' && nextWay(x, z); if (over) { P.way = over; P.lim = 26; P.gx = x; P.gz = z; return showMark(x, z) } const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 7) + Math.abs(x - 7) ? -7 : 7, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
+function go(x, z, act) { if (tapping && Math.hypot(x - P.x, z - P.z) > (act?.r || 1) + (P.ride ? 7 : 4.5)) return talk('조금 더 가까이 가 보자!'); P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.lim = 0; P.way = null; const over = mode === 'town' && nextWay(x, z); if (over) { P.way = over; P.lim = 26; P.gx = x; P.gz = z; return showMark(x, z) } const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 7) + Math.abs(x - 7) ? -7 : 7, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
 function showMark(x, z) { if (mode === 'town') { V.mark.visible = true; V.mark.position.set(x, .12, z); V.mark.t = 0 } }
-function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = JOY.on ? { x: P.x + JOY.x * JOY.m * 7, z: P.z + JOY.y * JOY.m * 7 } : groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && P.z > -48 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; if (!JOY.on) showMark(x, z) }
+function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY.on) return; let x = P.x + JOY.x * JOY.m * 7, z = P.z + JOY.y * JOY.m * 7; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && P.z > -48 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z }
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
@@ -132,10 +139,10 @@ function collide(r) {
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
-  const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (P.held && (!drag || JOY.on)) follow(); let sp = 0;
+  const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (JOY.on) follow(); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
-    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (P.held) w = Math.atan2(ptr.x * cam.aspect, -ptr.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > 50) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
+    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > 50) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
     o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h; o.b.rotation.z = lerp(o.b.rotation.z, -turn * .55, dt * 4); o.b.rotation.x = lerp(o.b.rotation.x, P.air > 1.3 && P.y < 11 ? -.22 : 0, dt * 3); if (Math.random() < dt * 9 && P.y > 2) { const m = add(V.sc, ball(.3, 10), mat('#ffffff', { transparent: true, opacity: .55 }), P.x - Math.sin(P.h) * 4.8 + rnd(-.5, .5), P.y + 1.4 + rnd(-.4, .4), P.z - Math.cos(P.h) * 4.5, { flat: 1 }); m.v = new T.Vector3(0, .3, 0); m.g = 0; m.life = 1.6; bits.push(m) } return o.v
   }
   if (P.tx !== null) {
@@ -180,7 +187,7 @@ function frame(ts) {
   if (sp && !P.ride && kid.pose === 'wave') kid.pose = 'stand'; kid.step(dt, P.ride ? 0 : sp); for (const o of V.rides) o === P.ride ? o.step(dt, sp) : mode === 'town' && o.step(dt, 0);
   if (mode === 'town') { for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !selfie; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 2.2); const k = Math.sin(o.hop * Math.PI * 2) * o.hop; o.m.scale.set(1 + k * .1, 1 - k * .16, 1 + k * .1); if (!o.hop) o.m.scale.set(1, 1, 1) } }
-  playStep(dt); friendStep(dt); familyStep(dt); busStep(dt); raceStep(dt); netStep(dt); moonStep(dt); seaStep(dt); eventStep(dt); weatherStep(); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
+  if (JOY.id !== null && JOY.id !== pid) JOY.end(); nearStep(); playStep(dt); friendStep(dt); familyStep(dt); busStep(dt); raceStep(dt); netStep(dt); moonStep(dt); seaStep(dt); eventStep(dt); weatherStep(); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
   stepBits(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2)));
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { L.position.set(camAt.x + L.off[0], L.off[1], L.off[2]); L.target.position.set(camAt.x, 0, 0) }
   R.render(scene(), cam); phoneFrame?.();
@@ -188,9 +195,10 @@ function frame(ts) {
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
   try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기학교유치원옆동네빵가나다ABC123'), new Promise(r => setTimeout(r, 2500))]) } catch { }
+  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); // 느린 인터넷에서도 나머지 파일이 다 온 다음 시작
   await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
 }
-const begin = () => { try { ac() } catch { } started = true; $('intro').classList.add('gone'); document.body.classList.add('play'); snd.yay(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 2500); talk('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!'); setTimeout(sayWarm, 2500); autoNet(); $('b-miss').classList.add('hint'); setTimeout(() => $('b-miss').classList.remove('hint'), 9000) };
+const begin = () => { try { ac() } catch { } started = true; $('intro').classList.add('gone'); document.body.classList.add('play'); snd.yay(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 2500); talk('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!'); setTimeout(sayWarm, 2500); JOY.hint(); setTimeout(() => JOY.used || busy || mode !== 'town' || talk('화면을 누르고 밀면 걸어갈 수 있어!'), 6500); autoNet(); $('b-miss').classList.add('hint'); setTimeout(() => $('b-miss').classList.remove('hint'), 9000) };
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());

@@ -1,15 +1,28 @@
-// 조이스틱: 왼쪽 아래 동그라미를 밀면 그쪽으로 간다. 화면을 눌러 움직이는 것도 그대로 된다
-const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0 }; // x: 오른쪽, y: 화면 아래쪽(-1~1), m: 민 세기, press: 새로 눌렀는지(전투용)
+// 움직이기: 화면을 누른 자리에 연한 조이스틱이 생기고, 밀면 그쪽으로 간다. 콕 누르기는 가까이 있는 것에 인사하거나 만질 때만 쓴다
+const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null }; // x: 오른쪽, y: 화면 아래쪽(-1~1), m: 민 세기, press: 새로 밀기 시작했는지(전투용), tap: 콕 누른 것인지 가리는 중
 {
-  const el = $('joy'), knob = el.firstElementChild; let cx = 0, cy = 0, r = 1;
-  const push = e => { let x = (e.clientX - cx) / r, y = (e.clientY - cy) / r; const d = Math.hypot(x, y), k = d > 1 ? 1 / d : 1; x *= k; y *= k; knob.style.transform = `translate(${x * r}px,${y * r}px)`; const m = Math.min(1, d), on = m > .22 ? 1 : 0; if (JOY.on && !on) halt(); JOY.on = on; if (on) { JOY.x = x / m; JOY.y = y / m; JOY.m = .45 + m * .55 } };
-  const halt = () => { P.held = 0; P.tx = null; P.way = null };
-  const drop0 = () => { if (JOY.id === null) return; if (JOY.on) halt(); JOY.id = null; JOY.on = 0; el.classList.remove('on'); knob.style.transform = '' };
-  el.addEventListener('pointerdown', e => { e.preventDefault(); if (JOY.id !== null || !started) return; JOY.id = e.pointerId; JOY.press = 1; try { el.setPointerCapture(e.pointerId) } catch { } const b = el.getBoundingClientRect(); cx = b.left + b.width / 2; cy = b.top + b.height / 2; r = b.width * .34; el.classList.add('on'); $('skies').hidden = true; push(e) });
-  el.addEventListener('pointermove', e => { if (e.pointerId === JOY.id) push(e) });
-  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, e => { if (e.pointerId === JOY.id) drop0() });
-  addEventListener('blur', drop0); document.addEventListener('visibilitychange', () => { if (document.hidden) drop0() });
-  new MutationObserver(() => { if (JOY.id !== null && getComputedStyle(el).display === 'none') drop0() }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-mode', 'data-ride'] }); // 창이 열려 가려지면 멈춘다
+  const el = $('joy'), knob = el.firstElementChild; let cx = 0, cy = 0, r = 50;
+  const put = () => { el.style.left = cx + 'px'; el.style.top = cy + 'px' }, halt = () => { P.held = 0; P.tx = null; P.way = null };
+  JOY.start = e => { JOY.id = e.pointerId; JOY.on = 0; JOY.tap = { t: performance.now(), x: ptr.x, y: ptr.y }; r = el.offsetWidth * .36 || 45; cx = e.clientX; cy = e.clientY; put(); knob.style.transform = ''; el.classList.add('on') };
+  JOY.push = e => {
+    let x = e.clientX - cx, y = e.clientY - cy, d = Math.hypot(x, y); if (d > r * 1.5) { const k = (d - r * 1.5) / d; cx += x * k; cy += y * k; put(); x -= x * k; y -= y * k; d = r * 1.5 } // 손가락이 멀리 가면 동그라미가 따라온다
+    const m = Math.min(1, d / r), k = d ? m * r / d : 0; knob.style.transform = `translate(${x * k}px,${y * k}px)`; const on = m > .24 ? 1 : 0; if (on && JOY.tap) { JOY.tap = null; JOY.press = 1; JOY.used = 1; el.classList.remove('teach') } if (JOY.on && !on) halt(); JOY.on = on; if (on) { JOY.x = x / d; JOY.y = y / d; JOY.m = .45 + m * .55 }
+  };
+  JOY.end = () => { if (JOY.id === null) return null; if (JOY.on) halt(); const t = JOY.tap; JOY.id = null; JOY.on = 0; JOY.tap = null; el.classList.remove('on'); knob.style.transform = ''; return t && performance.now() - t.t < 600 ? t : null };
+  addEventListener('blur', JOY.end); document.addEventListener('visibilitychange', () => { if (document.hidden) JOY.end() });
+  JOY.hint = () => { if (JOY.used) return; el.style.left = el.style.top = ''; el.classList.add('teach'); setTimeout(() => el.classList.remove('teach'), 12000) }; // 처음에는 어떻게 움직이는지 잠깐 보여 준다
 }
 // 조이스틱으로 갈 방향: 배에서는 화면이 배를 따라 돌기 때문에 보이는 쪽을 기준으로 삼는다
 const joyWay = () => { const a = Math.atan2(camAt.x - cam.position.x, camAt.z - cam.position.z), s = Math.sin(a), c = Math.cos(a); return Math.atan2(-s * JOY.y - c * JOY.x, -c * JOY.y + s * JOY.x) };
+
+/* ---------- 가까이 가면 뜨는 단추: 건물은 들어가기, 탈것은 타기, 나머지는 해 보기 ---------- */
+let nearBy = null;
+function nearest1() {
+  if (!started || busy || edit || selfie || tag || TGO || N.tag || RC || (mode !== 'town' && mode !== 'home')) return null; const o = P.ride; let best = null, bd = 9;
+  if (mode === 'home') { if (o) return null; for (const i of H.items) { if (!HOMEACT[i.t]) continue; const [x, z] = back(i), d = Math.min(Math.hypot(i.x - P.x, i.z - P.z) - i.rad, Math.hypot(x - P.x, z - P.z)); if (d < 1.15 && d < bd) { bd = d; best = { key: i, name: FURN[i.t][0], v: '해 보기', i: 'hand', run: () => { hop(i); go(x, z, { run: () => HOMEACT[i.t](i), r: .7 }) } } } } return best }
+  if (o && (o.kind === 'plane' || o.kind === 'guest' || boatRide() || P.y > .3)) return null;
+  for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 2.4 && d < bd) { bd = d; const c = V.rides.some(r => r.act === a); best = { key: a, name: a.name, v: c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기', i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) } } }
+  return best;
+}
+function nearStep() { const n = nearest1(); if (n?.key === nearBy?.key) { if (n) nearBy = n; return } nearBy = n; const b = $('b-go'); b.hidden = !n; if (n) { b.innerHTML = `${ico(n.i)}<span><small>${n.name}</small><b>${n.v}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v) } }
+$('b-go').onclick = () => { if (busy || !nearBy) return; snd.tap(); nearBy.run() };
