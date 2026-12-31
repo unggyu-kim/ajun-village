@@ -11,7 +11,7 @@ function ptTick() {
   if (left > 60) { if (ptSaid > 3 && !saying.length) { ptSaid = 3; talk('조금 있으면 해가 져! 하던 놀이를 마저 하자!') } return }
   if (mode === 'town' && !busy && !RC && !$('wipe').classList.contains('on')) { WX.hold = nowS() + 60000; if (weather !== 'night') wxFade('night') } if (left > 0) { if (ptSaid > 1 && !saying.length) { ptSaid = 1; talk('해가 지고 있어! 이제 곧 잘 시간이야!') } return }
   // 하던 놀이는 2분까지 마저 하게 두고, 그다음에는 끝낸다
-  if (left > -120 && (busy || edit || M.cur || RC || CALL || !['town', 'home'].includes(mode) || !['panel', 'draw', 'piano', 'phone'].every(i => $(i).hidden) || !$('lvup').hidden)) return; ptFinish();
+  if (left > -120 && (busy || $('wipe').classList.contains('on') || edit || M.cur || RC || CALL || !['town', 'home'].includes(mode) || !['panel', 'draw', 'piano', 'phone'].every(i => $(i).hidden) || !$('lvup').hidden)) return; ptFinish();
 }
 function ptFinish() { // 해가 지고 인사한 다음 첫 화면으로 돌아간다. 새로 열면서 친구 접속과 목소리도 함께 끊긴다
   ptEnd = 1; ptSave(); stopSong(); hush(); ptBye(1); talk('오늘은 여기까지! 내일 또 만나!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, 3 + i * .5, .7, 'sine', .1)); try { if (Object.values(SY).some(s => s.d)) syncUp() } catch { }
@@ -25,7 +25,7 @@ $('bye').addEventListener('click', e => { if (e.target.closest('#b-byepar')) { s
 function ptGate(msg = '') { ptQ = [rnd(6, 10) | 0, rnd(6, 10) | 0]; panel('부모님 확인', `<div class="gp"><p class="note big">${ptQ[0]} × ${ptQ[1]} = ?</p><input id="ptq" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답"><p class="note" role="status">${msg || '부모님이 답을 넣어 주세요.'}</p><div class="netrow"><button data-pt="x">다음에</button><button data-pt="ans" class="ok">확인</button></div></div>`, 'par') }
 function ptPanel() {
   const left = ptLeft(), b = (k, v, on, n) => `<button data-pt="${k}" data-v="${v}" aria-pressed="${!!on}">${n}</button>`, who = N.me === null ? '' : whoIs(N.me);
-  panel('부모님 설정', `<div class="ptset"><section><h3>하루 놀이 시간</h3><div class="ptrow">${[0, 10, 20, 30, 45, 60].map(m => b('m', m, PT.m === m, m ? m + '분' : '끄기')).join('')}</div><p>${PT.m ? `오늘 ${Math.floor(PT.u / 60)}분 놀았고, ${left > 0 ? `${Math.ceil(left / 60)}분 남았어요` : '정한 시간이 다 됐어요'}. 이 기기에서만 세고 새벽 4시에 다시 시작해요.` : '시간을 정하면 끝나기 3분 전부터 해가 지고, 인사한 다음 게임이 끝나요.'}</p>${PT.m ? `<div class="ptrow">${b('x', 10, 0, '오늘만 10분 더')}</div>` : ''}</section>${who ? `<section><h3>${who}의 놀이</h3><div class="ptrow">${b('o', 0, !opAll(), '하나씩 열기')}${b('o', 1, opAll(), '모두 열기')}</div><p>하나씩 열기를 누르면 네 가지부터 다시 시작해서 별을 모을 때마다 하나씩 열려요. 모은 별과 선물은 그대로예요.</p></section>` : ''}</div>`, 'par');
+  panel('부모님 설정', `<div class="ptset"><section><h3>하루 놀이 시간</h3><div class="ptrow">${[0, 10, 20, 30, 45, 60].map(m => b('m', m, PT.m === m, m ? m + '분' : '끄기')).join('')}</div><p>${PT.m ? `오늘 ${Math.floor(PT.u / 60)}분 놀았고, ${left > 0 ? `${Math.ceil(left / 60)}분 남았어요` : '정한 시간이 다 됐어요'}. 이 기기에서만 세고 새벽 4시에 다시 시작해요.` : '시간을 정하면 끝나기 3분 전부터 해가 지고, 인사한 다음 게임이 끝나요.'}</p>${PT.m ? `<div class="ptrow">${b('x', 10, 0, '오늘만 10분 더')}</div>` : ''}</section>${who ? `<section><h3>${who}의 놀이</h3><div class="ptrow">${b('o', 0, !opAll(), '하나씩 열기')}${b('o', 1, opAll(), '모두 열기')}</div><p>하나씩 열기를 누르면 처음 놀이 몇 가지부터 다시 시작해서 별을 모을 때마다 하나씩 열려요. 모은 별과 선물은 그대로예요.</p></section>` : ''}</div>`, 'par');
 }
 $('pbody').addEventListener('keydown', e => { if (e.target.id === 'ptq' && e.key === 'Enter') $('pbody').querySelector('[data-pt=ans]').click() });
 $('pbody').addEventListener('click', e => {

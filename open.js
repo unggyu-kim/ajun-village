@@ -1,4 +1,4 @@
-// 놀이 하나씩 열기: 처음에는 네 가지만 보여 주고, 별을 모을 때마다 하나씩 더 열린다. 마을을 걷다가 직접 찾아간 놀이는 그때부터 열린다
+// 놀이 하나씩 열기: 처음에는 몇 가지만 보여 주고, 별을 모을 때마다 하나씩 더 열린다. 마을을 걷다가 직접 찾아간 놀이는 그때부터 열린다
 Object.assign(IC, { clock: '<circle cx="24" cy="24" r="18" fill="#fff" stroke="#6a5be0" stroke-width="4.500"/><path d="M24 13v12l8 5" fill="none" stroke="#ff5a48" stroke-width="4.500"/>', gift: '<path d="M7 21h34v21H7z" fill="#ff7a9c"/><path d="M4 13h40v10H4z" fill="#ff5a80"/><path d="M20 13h8v29h-8z" fill="#ffd93b"/><path d="M24 13Q8 13 12 5q6-4 12 8Q30 1 36 5q4 8-12 8z" fill="none" stroke="#ffc52e" stroke-width="4"/>' });
 // [놀이, 지금까지 받은 별이 이만큼이면 열림]. 별을 써도 줄지 않는다. 여기에 없는 놀이는 늘 열려 있다
 const OPENS = [['fire', 0], ['egg', 0], ['stack', 0], ['car', 0], ['amb', 10], ['kinder', 20], ['race', 35], ['tub', 50], ['box', 65], ['party', 80], ['doc', 100], ['egg2', 120], ['sea', 140], ['dig', 160], ['num', 180], ['brush', 200], ['fly', 225], ['school', 250], ['mon', 280]], ONEED = Object.fromEntries(OPENS);
