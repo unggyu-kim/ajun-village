@@ -40,7 +40,10 @@ const myHouse = () => { const h = homeOf(N.me ?? 0); return HOUSES[h] ? h : unde
 const headOf = k => { const l = liveIn(k), f = l.filter(c => !l.includes(TOWN[c].to)); return HL[k]?.by && l.includes(HL[k].by) ? HL[k].by : f[0] || l[0] }; // 문패에 쓸 사람
 const lookSig = n => { const c = typeof n === 'string' && lookOf(n); return c ? `${n}-${c.s}${c.z}${c.k}` : n }, faceFor = (n, w, f = [1.75, 1.75]) => thumb('nf' + lookSig(n) + wearCode(w), () => makeKid(w, n).g, f);
 const wearFor = n => typeof n === 'string' ? { ...wearOf(TOWN[n]?.w || '0.0.0.0.0.0'), ...(isMine(n) ? load('wear' + n, {}) : {}) } : { ...WEAR0, ...NWEAR[n], ...load(n ? 'wear' + n : 'wear', {}) };
-const pickList = () => { const l = [...[0, 1, 2, 3, 4, 5, 6].filter(i => !HIDE.includes(i)), ...MY]; return l.length ? l : [0] };
+// 로그인하면 계정에 기록이 있는 캐릭터만 나온다. 로그인하지 않은 기기는 첫 화면에서 로그인부터 한다(GUEST: 로그인이 안 되는 날에만 그냥 놀기)
+let GUEST = !!sessionStorage.getItem('guest');
+const needLogin = () => !ACCT && !GUEST, inAcct = i => PERCH.some(k => raw(`@${i}:${k}`) != null), shown = i => !HIDE.includes(i) && (!ACCT || inAcct(i));
+const pickList = () => [...[0, 1, 2, 3, 4, 5, 6].filter(shown), ...MY];
 
 /* ---------- 집 ---------- */
 function townHouses(V, build, strip) {
@@ -101,7 +104,7 @@ function townUp() { // 비밀번호를 넣은 기기만 볼 수 있다. 새 규�
 
 /* ---------- 우리 가족 화면: 관계도 ---------- */
 function groups() {
-  const all = new Set([...[0, 1, 2, 3, 4, 5, 6].filter(i => !HIDE.includes(i)), ...Object.keys(TOWN)]); for (const n of [...all]) { const r = relOf(n); if (r) all.add(r[0]) } const link = new Map([...all].map(n => [n, []])); for (const n of all) { const r = relOf(n); if (r && all.has(r[0])) { link.get(n).push([r[0], -RELS[r[1]]]); link.get(r[0]).push([n, RELS[r[1]]]) } }
+  const all = new Set([...pickList(), ...Object.keys(TOWN)]); for (const n of [...all]) { const r = relOf(n); if (r) all.add(r[0]) } const link = new Map([...all].map(n => [n, []])); for (const n of all) { const r = relOf(n); if (r && all.has(r[0])) { link.get(n).push([r[0], -RELS[r[1]]]); link.get(r[0]).push([n, RELS[r[1]]]) } }
   const gen = new Map(), out = []; for (const n of all) if (!gen.has(n)) { gen.set(n, 0); const g = [n]; for (let i = 0; i < g.length; i++) for (const [m, d] of link.get(g[i])) if (!gen.has(m)) { gen.set(m, gen.get(g[i]) + d); g.push(m) } const rows = {}; for (const m of g) (rows[gen.get(m)] ??= []).push(m); out.push(Object.keys(rows).map(Number).sort((a, b) => b - a).map(k => rows[k])) } return out.sort((a, b) => b.flat().length - a.flat().length);
 }
 const famCard = n => `<button data-fam="see" data-n="${n}" class="${isMine(n) ? 'mine' : ''}"><img alt="" src="${faceFor(n, wearFor(n))}"><b>${whoIs(n)}</b><small>${relText(n) || '&nbsp;'}</small></button>`;
@@ -109,7 +112,7 @@ function openFam() { panel('우리 가족과 이웃', `<div class="tree">${group
 function openSee(n) {
   if (typeof n !== 'string') return hiddenList(); const c = TOWN[n]; if (!c) return openFam(); panel(c.nm, `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">${relText(n) || '아직 가족을 정하지 않았어요'}</p><p class="note">${c.h ? `${houseName(c.h)}에 살아요` : '아직 집이 없어요'}</p><div class="netrow"><button data-fam="list">가족 보기</button>${isMine(n) ? `<button data-fam="edit" data-n="${n}">고치기</button><button data-fam="del" data-n="${n}">지우기</button><button data-fam="play" data-n="${n}" class="ok">이 캐릭터로 놀기</button>` : ''}</div></div>`, 'fam');
 }
-function hiddenList() { panel('첫 화면에 나올 캐릭터', `<div class="famask"><p class="note">누르면 첫 화면에서 빠지거나 다시 나와요. 기록은 지워지지 않아요.</p><div class="opts">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button data-fam="hid" data-n="${i}" aria-pressed="${!HIDE.includes(i)}"><img alt="" src="${faceFor(i, wearFor(i))}"><span>${whoIs(i)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="list">가족 보기</button></div></div>`, 'fam') }
+function hiddenList() { panel('첫 화면에 나올 캐릭터', `<div class="famask"><p class="note">누르면 첫 화면에서 빠지거나 다시 나와요. 기록은 지워지지 않아요.</p><div class="opts">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button data-fam="hid" data-n="${i}" aria-pressed="${shown(i)}"><img alt="" src="${faceFor(i, wearFor(i))}"><span>${whoIs(i)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="list">가족 보기</button></div></div>`, 'fam') }
 
 /* ---------- 캐릭터 꾸미기 ---------- */
 const ETABS = [['hair', '머리'], ['body', '키와 피부'], ['wear', '옷'], ['fam', '가족'], ['house', '집']];
@@ -121,7 +124,7 @@ function edBody() {
   const e = ED; if (e.tab === 'hair') return `<div class="opts">${Object.keys(STYLES).map(s => opt('s:' + s, +s === e.s, stylePic(+s), STYLES[s])).join('')}</div><div class="opts dots2">${Object.keys(HAIR).map(k => opt('w:hair:' + k, e.wr.hair === k, 0, '', HAIR[k][1])).join('')}</div>`;
   if (e.tab === 'body') return `<div class="opts chips">${Object.keys(SIZES).map(z => opt('z:' + z, z === e.z, 0, SIZES[z][0])).join('')}</div><div class="opts dots2">${SKINS.map((c, i) => opt('k:' + i, i === e.k, 0, '', c)).join('')}</div>`;
   if (e.tab === 'wear') { const L = SLOTS[e.slot][1]; return `<div class="opts chips">${['top', 'pants', 'shoes', 'hat', 'acc'].map(s => opt('slot:' + s, s === e.slot, 0, SLOTS[s][0])).join('')}</div><div class="opts">${Object.keys(L).filter(k => !locked(e.slot + ':' + k) || e.wr[e.slot] === k).map(k => opt(`w:${e.slot}:${k}`, e.wr[e.slot] === k, k === 'none' ? 0 : clothPic(e.slot, k), k === 'none' ? '없음' : '')).join('')}</div>` }
-  if (e.tab === 'fam') { const l = [...new Set([...pickList(), ...(e.to !== null ? [e.to] : []), ...Object.keys(TOWN)])].filter(n => n !== e.id && (typeof n !== 'string' || TOWN[n])); return `<p class="lead">누구의 가족이에요?</p><div class="opts faces">${opt('to:', e.to === null, 0, '아직 몰라요')}${l.map(n => opt('to:' + n, n === e.to, faceFor(n, wearFor(n)), whoIs(n))).join('')}</div>${e.to === null ? '' : `<p class="lead">${whoIs(e.to)}의 무엇이에요?</p><div class="opts chips">${Object.keys(RELS).map(r => opt('as:' + r, r === e.as, 0, r)).join('')}</div>`}` }
+  if (e.tab === 'fam') { const l = [...new Set([0, ...pickList(), ...(e.to !== null ? [e.to] : []), ...Object.keys(TOWN)])].filter(n => n !== e.id && (typeof n !== 'string' || TOWN[n])); return `<p class="lead">누구의 가족이에요?</p><div class="opts faces">${opt('to:', e.to === null, 0, '아직 몰라요')}${l.map(n => opt('to:' + n, n === e.to, faceFor(n, wearFor(n)), whoIs(n))).join('')}</div>${e.to === null ? '' : `<p class="lead">${whoIs(e.to)}의 무엇이에요?</p><div class="opts chips">${Object.keys(RELS).map(r => opt('as:' + r, r === e.as, 0, r)).join('')}</div>`}` }
   const cur = N.me, ok = k => { const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => isMine(c) || c === e.to || TOWN[c].to === e.id || (e.to !== null && TOWN[c].to === e.to)) }; return `<p class="lead">어느 집에서 살까요?</p><div class="opts houses">${opt('h:', !e.h, 0, '나중에 고르기')}${opt('h:home', e.h === 'home', housePic('home'), '아준이네 집')}${Object.keys(HOUSES).filter(ok).map(k => { const l = liveIn(k).filter(c => c !== e.id); return opt('h:' + k, e.h === k, housePic(k), l.length ? whoIs(l[0]) + '네 집' : HOUSES[k].name + ' (빈집)') }).join('')}</div>`;
 }
 function drawEdit() { const top = $('pbody').querySelector('.edr')?.scrollTop || 0; panel(ED.id ? '캐릭터 고치기' : '새 캐릭터 만들기', `<div class="editor"><div class="edl"><img alt="" src="${edPic()}"><input id="ednm" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off" value="${cleanName(ED.nm)}"><p class="rel">${ED.as ? `${whoIs(ED.to)}의 ${ED.as}` : ''}</p><button data-ed="ok" class="ok">${ico('check')} 완성</button></div><div class="edm"><div class="tabs2">${ETABS.map(([k, n]) => `<button data-ed="tab:${k}" aria-pressed="${k === ED.tab}">${n}</button>`).join('')}</div><div class="edr">${edBody()}</div></div></div>`, 'fam'); $('pbody').querySelector('.edr').scrollTop = drawEdit.tab === ED.tab ? top : 0; drawEdit.tab = ED.tab; $('ednm').oninput = e => { ED.nm = e.target.value }; $('ednm').onkeydown = e => { if (e.key === 'Enter') e.target.blur() } }
@@ -135,10 +138,10 @@ function finishEdit() {
   if (HOUSES[e.h] && e.h !== was && liveIn(e.h).length === 1) { HL[e.h] = { by: id, L: JSON.parse(JSON.stringify(HOUSES[e.h].home)) }; HPEND[e.h] = id; rawSave('hl', HL); rawSave('hlp', HPEND); if (homes[e.h] && H !== homes[e.h]) delete homes[e.h] }
   save('wear' + id, e.wr); if (N.me === id) { S.wear = { ...e.wr }; kid.who(id); kid.wear(S.wear) } ED = null; chPush(id); snd.yay(); townSeen(); hud(); openSee(id); say(fresh ? '새 캐릭터 완성!' : '예쁘게 바뀌었다!');
 }
-function dropCh(id) { MY = MY.filter(k => k !== id); delete TOWN[id]; chPush(id); if (N.me === id) return goAs(pickList()[0], 1); townSeen(); openFam(); snd.tap() }
+function dropCh(id) { MY = MY.filter(k => k !== id); delete TOWN[id]; chPush(id); if (N.me === id) return goAs(pickList()[0] ?? 0, 1); townSeen(); openFam(); snd.tap() }
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; if (b.dataset.ed !== undefined) return doEdit(b.dataset.ed); const a = b.dataset.fam, n = /^\d+$/.test(b.dataset.n) ? +b.dataset.n : b.dataset.n; if (!a) return; snd.tap();
   if (a === 'new') openEdit(null, b.dataset.h); if (a === 'list') openFam(); if (a === 'see') openSee(n); if (a === 'edit') openEdit(n); if (a === 'hide') hiddenList(); if (a === 'no') closePanel(true); if (a === 'claim') { closePanel(true); claim(b.dataset.h) } if (a === 'play') { closePanel(true); choose(n) }
-  if (a === 'hid') { HIDE = HIDE.includes(n) ? HIDE.filter(i => i !== n) : [...HIDE, n]; save('hide', HIDE); if (!started) introWho(); hiddenList() }
+  if (a === 'hid') { if (shown(n)) HIDE = [...HIDE, n]; else { HIDE = HIDE.filter(i => i !== n); if (ACCT && !inAcct(n)) { rawSave(`@${n}:stars`, 0); syncMark(String(n)) } } save('hide', HIDE); if (!started) introWho(); hiddenList() }
   if (a === 'del') panel(TOWN[n].nm, `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">정말 지울까요?</p><p class="note">다른 기기에서도 사라지고, 되돌릴 수 없어요.</p><div class="netrow"><button data-fam="see" data-n="${n}">그만두기</button><button data-fam="del2" data-n="${n}">지우기</button></div></div>`, 'fam'); if (a === 'del2') dropCh(n);
 });
