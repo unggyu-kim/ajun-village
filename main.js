@@ -169,7 +169,7 @@ function hud() {
   const t = mode === 'town', o = P.ride; $('b-home').hidden = !t || !!o; $('b-out').hidden = mode !== 'home'; $('b-deco').hidden = mode !== 'home' || !!H.who; $('b-miss').hidden = !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !M.cur; $('b-off').hidden = !o; $('b-horn').hidden = !o || !!boatRide(); $('b-map').hidden = o?.kind !== 'boat'; $('b-fish').hidden = $('b-row').hidden = !boatRide(); if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : 'horn'); document.body.dataset.ride = boatRide() ? 'boat' : o ? o.kind : '';
 }
 $('b-home').onclick = () => !busy && enterHouse(); $('b-out').onclick = () => !busy && exitHouse(); $('b-deco').onclick = startEdit; $('b-off').onclick = () => { snd.tap(); boatRide() ? softOff() : dismount() }; $('b-horn').onclick = special; $('b-wear').onclick = () => { if (boatRide()) return talk('배에서 내려서 갈아입자!'); if (!busy && !(P.ride && P.y > .3)) openCloset(); else talk('먼저 땅에 내려 보자!') }; $('b-draw').onclick = () => openDraw(); $('b-phone').onclick = () => openPhone();
-const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-sound').onclick = () => { soundOn = !soundOn; save('sound', soundOn); rainSound(); if (!soundOn) { try { speechSynthesis.cancel() } catch { } stopSong() } else snd.tap(); showSound() };
+const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-sound').onclick = () => { soundOn = !soundOn; save('sound', soundOn); rainSound(); if (!soundOn) { hush(); stopSong() } else snd.tap(); showSound() };
 
 let last = 0, dtMax = .05;
 function frame(ts) {
@@ -190,7 +190,7 @@ async function boot() {
   try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); seaInit(); numInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
-  $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; introWho();
+  $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
 }
-const begin = () => { try { ac() } catch { } started = true; $('intro').classList.add('gone'); document.body.classList.add('play'); snd.yay(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 2500); talk('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!'); autoNet(); $('b-miss').classList.add('hint'); setTimeout(() => $('b-miss').classList.remove('hint'), 9000) };
+const begin = () => { try { ac() } catch { } started = true; $('intro').classList.add('gone'); document.body.classList.add('play'); snd.yay(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 2500); talk('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!'); setTimeout(sayWarm, 2500); autoNet(); $('b-miss').classList.add('hint'); setTimeout(() => $('b-miss').classList.remove('hint'), 9000) };
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());

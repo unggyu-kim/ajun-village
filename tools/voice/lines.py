@@ -1,0 +1,55 @@
+# 말하는 대사 전체 목록. 숫자와 이름이 바뀌는 대사는 가능한 값을 모두 넣는다.
+import re,json,sys
+G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
+UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!".split('|'))
+skipped=[]
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num".split():
+    for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
+        t=m.group(1) or m.group(2) or ''
+        if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
+        if re.match(r'^[ ,:!]',t) or re.match(r'^(는|에|네|입니다|랑|한테|으로)( |도|집|로|으|\.)',t): skipped.append(t); continue
+        if t in UI: skipped.append(t); continue
+        if re.search(r'[!?.]$',t) or t in('저장 공간이 꽉 찼어',): add(t)
+        else: skipped.append(t)
+# 이름표처럼 짧게 읽는 말
+add(*D['FURN'],*D['TPL'],*D['CN'],*D['TOOLS'],*D['LABN'],*D['P2'],*D['SLOTS'],*D['NUM'],'물고기 도감','시작!')
+add(*[x+'!' for x in D['NK'][1:13]],*D['NK'][1:11],'일','이','삼','사','오',*[f'하나{x}' for x in ()])
+json.dump(L,open('static.json','w'),ensure_ascii=False)
+N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
+for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
+for n,c in D['FR']:
+    add(f'{n}네 집에 놀러 왔다!',f'{c}, 같이 춤추자!',f'{c}, 받아!',f'{c}, 같이 가자! 차도 같이 타자!',f'{c}, 이따가 또 만나자!',f'{n}랑 같이 영차, 영차!')
+for i in range(10,501,10): add(f'우와! 별을 {i}개 모았어!')
+add('별을 아주 많이 모았어!')
+for f in D['foods']: add(f'{f}! 냠냠냠!')
+MX=max(s[2] for s in D['SHOP'])
+for i in range(1,MX+1): add(f'별이 {i}개 더 있어야 해! 미션을 해 보자!')
+for k,n,_ in D['SHOP']: add(f'{tp(n)} 벌써 샀어!',f'{n}! 살까?',f'{n}! 샀다! '+('옷장에 있어!' if k=='옷' else '집 꾸미기에서 놓아 보자!' if k=='가구' else '마을에 나가 보자!'))
+for f in D['FOOD']: add(f'{f}! 오늘은 다른 걸 찾아보자!',f'{tp(f)} 다 담았어!')
+import itertools
+for r,ks in D['RECIPE']:
+    add(f'{r} 완성! 별 세 개!')
+    for c in itertools.product(('한','두','세'),repeat=len(ks)): add(f'오늘은 {r} 재료를 사자! '+', '.join(f'{k} {q} 개' for k,q in zip(ks,c)))
+for p in ('로봇 친구','우리 집','공룡 공원','그림방','병원'): add(f'{p}에 배달하자!',f'{p}에도 배달하자!')
+for e in ('불을 다 껐어! 최고의 소방관!','공룡이 다 나았어! 고마워!','택배 배달 끝! 정말 잘했어!','알 다섯 개를 다 찾았어!'): add(e+' 별 열 개!')
+for s in D['SONGS']: add(f'{s}! 반짝이는 건반을 눌러 봐!')
+for b in D['BUILDS']: add(f'이제 크레인으로 {b}! 짓자!',f'{b}! 완성! 별 열 개!')
+for n in N[:7]: add(n+'!')
+for n in NN: add(f'{n}가 놀러 왔어!',f'{n}, 다음에 또 만나!',f'{n} 술래야! 멀리 떨어지고 시작!',f'{n} 경주하재! 같이 할까?',f'{n}한테 전화 왔어!')
+add('로봇 경주하재! 같이 할까?')
+add('일등이다! 별 10개!'); 
+for r in range(2,11): add(f'{r}등! 정말 잘 달렸어! 별 {[10,7,5][r-1] if r<4 else 5}개!')
+I=D['ISLES']
+for s in I: add(f'보물이다! 지도 조각을 찾았어! {s}이 열렸어!',f'안개가 가득해! {s}에서 지도 조각을 먼저 찾자!',f'{s}에 도착! 빨간 표시를 파 보자!',f'{s}으로 출발!')
+for f in D['FISH']: add(f'{f}, 또 만났네!',f'{f}! 새 물고기를 잡았다!')
+C,S=D['NC'],D['NS']
+for a in range(6,11): add(f'다 맞혔어! 이제 {a}까지 해 보자! 별 다섯 개!')
+for a in range(1,13):
+    add(f'{C[a]} 마리가 더 탔었네! 이제 {C[min(a,10)]} 마리야. 출발을 눌러 봐!',f'지금 {C[a]} 마리야. {C[min(a,10)]} 마리까지 더 태우자!')
+    if a>10: continue
+    add(f'공룡 {C[a]} 마리를 버스에 태워 줘!',f'{C[a]} 마리 출발! 정말 잘 셌어!',f'{C[a]} 마리까지 더 태우자!',f'자동차 {C[a]} 대가 있어!',f'{C[a]} 대가 더 왔어!',f'사과가 {C[a]} 개 있어!',f'공룡이 {C[a]} 개를 냠냠 먹었어!')
+    for b in range(1,11):
+        if a+b<=10: add(f'맞았어! {S[a]} 더하기 {D["NJ"][b]} {S[a+b]}!')
+        if b<=a: add(f'맞았어! {S[a]} 빼기 {D["NJ"][b]} {S[a-b]}!')
+add('모두 몇 대일까? 다시 골라 봐!','남은 사과는 몇 개일까? 다시 골라 봐!')
+L=list(dict.fromkeys(L)); json.dump(L,open('lines.json','w'),ensure_ascii=False); print(len(L)); print('SKIPPED',' | '.join(dict.fromkeys(skipped)))
