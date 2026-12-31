@@ -232,6 +232,52 @@
         }
       }
     },
+    "garden": {
+      ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
+      "o": {
+        ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && !data.exists() && newData.val() === root.child('dev/' + auth.uid + '/g').val()",
+        ".validate": "newData.isString()"
+      },
+      "p": {
+        "$i": {
+          ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && $i.matches(/^p[0-6]$/) && ((root.child('garden/o').isString() && root.child('garden/o').val() === root.child('dev/' + auth.uid + '/g').val()) || ($i === 'p0' && !data.exists() && !root.child('garden/o').exists()))",
+          ".validate": "newData.hasChildren(['d', 't'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().length < 150000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "b": {
+        "$b": {
+          ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && $b.matches(/^[-_A-Za-z0-9]{20}$/) && root.child('dev/' + auth.uid + '/g').isString() && ((!data.exists() && newData.child('o').val() === root.child('dev/' + auth.uid + '/g').val()) || (data.exists() && !newData.exists() && (data.child('o').val() === root.child('dev/' + auth.uid + '/g').val() || root.child('garden/o').val() === root.child('dev/' + auth.uid + '/g').val())))",
+          ".validate": "newData.hasChildren(['o', 'n', 'm', 't'])",
+          "o": {
+            ".validate": "newData.isString()"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
     "gate": {
       "m": {
         ".read": "auth != null",
