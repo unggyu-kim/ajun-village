@@ -4,6 +4,7 @@ const EVS = { fire: ['불이야! 도와줘!', '다른 소방관이 불을 껐대
 // 다른 놀이, 통화, 대화, 창이 열려 있는 동안에는 일어나지 않는다
 const evFree = () => started && mode === 'town' && !busy && !edit && !selfie && !M.cur && !RC && !CALL && !tag && !TGO && !N.tag && !boatRide() && !farOff() && P.y < .3 && P.ride?.kind !== 'guest' && P.ride?.kind !== 'plane' && !(P.act && !P.ride) && ['phone', 'panel', 'draw', 'piano', 'petbar', 'invite', 'ring'].every(i => $(i).hidden);
 function suddenly(k) {
+  if (k === 'err') { EV.last = 'err'; EV.t = rnd(140, 220); return erRing() }
   EV.k = EV.last = k; EV.age = 0; EV.told = 0; evT = Math.max(evT, 40); endMission(); M.cur = k; M.i = -1; MISS[k].begin(); next(); if (k === 'amb') { snd.siren(); const s = EV.sos = new T.Sprite(new T.SpriteMaterial({ depthTest: false, map: canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.fillStyle = '#ff5a48'; c.fillRect(50, 24, 28, 80); c.fillRect(24, 50, 80, 28) }) })); s.scale.setScalar(1.8); s.renderOrder = 9; V.sc.add(s) }
   if (P.ride && step()?.at() === P.ride) return; talk(EVS[k][0]); $('chip').classList.add('hint'); setTimeout(() => $('chip').classList.remove('hint'), 4000); setTimeout(() => M.cur === k && EV.k === k && M.i === 0 && talk(txt(step())), 2600);
 }
@@ -14,6 +15,6 @@ function eventStep(dt) {
   if (EV.k && M.i === 0) { // 아직 소방차나 구급차에 안 탔을 때
     if (atSea() || boatRide()) return endMission(); if (mode === 'town') EV.age += dt; if (EV.age > 30 && !EV.told && evIdle()) { EV.told = 1; say(txt(step())) } if (EV.age > 80) { const t = EVS[EV.k][1]; endMission(); if (mode === 'town') talk(t) } return
   }
-  if (started && mode === 'town' && !M.cur && (EV.t -= dt) < 0) { if (evFree()) suddenly(EV.last === 'fire' ? 'amb' : EV.last ? 'fire' : pick(['fire', 'amb'])); else EV.t = 4 }
+  if (started && mode === 'town' && !M.cur && (EV.t -= dt) < 0) { if (evFree()) suddenly(EV.last !== 'err' ? 'err' : (EV.was = EV.was === 'fire' ? 'amb' : 'fire')); else EV.t = 4 }
 }
 const evIdle = () => !CALL && !busy && $('phone').hidden;

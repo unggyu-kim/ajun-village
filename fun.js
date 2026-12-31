@@ -60,7 +60,7 @@ function openWash(id) {
     if (hit) { idle = 0; if (now - snT > .11) { snT = now; phase === 'rub' ? noise(0, .09, 2600, .1) : noise(0, .13, 1500, .09, 700) } }
     if (phase === 'rub' && spots.every(s => !s.d)) { phase = 'wait'; t = .7; m.nx = () => { phase = 'rinse'; idle = 0; setTool('water'); talk(C.rinse) } } else if (phase === 'rinse' && spots.every(s => !s.f)) done()
   };
-  const done = () => { phase = 'wait'; t = 4.2; m.nx = () => { phase = 'menu'; kid.pose = 'wave'; cards(1); talk('또 해 볼까?') }; sc.remove(tool); tool = null; snd.yay(); stars(3); kid.pose = 'cheer'; ob.joy = 1; ob.happy?.(); bye = 1; for (let i = 0; i < 5; i++) setTimeout(() => MINI === m && burst(sc, rnd(-3.5, 3.5), rnd(3, 5.5), 1.5, ['#fff', '#cdeeff', '#ffd93b', '#ff9cc6'], 20, 5, 6), i * 320); talk(C.end) };
+  const done = () => { phase = 'wait'; t = 4.2; m.nx = () => { phase = 'menu'; kid.pose = 'wave'; cards(1); talk('또 해 볼까?') }; sc.remove(tool); tool = null; snd.yay(); stars(3); if (id === 'car') ER.got = 1; kid.pose = 'cheer'; ob.joy = 1; ob.happy?.(); bye = 1; for (let i = 0; i < 5; i++) setTimeout(() => MINI === m && burst(sc, rnd(-3.5, 3.5), rnd(3, 5.5), 1.5, ['#fff', '#cdeeff', '#ffd93b', '#ff9cc6'], 20, 5, 6), i * 320); talk(C.end) };
   m.down = () => { held = 1; rub(.34) }; m.move = () => { held = 1; rub(.075) };
   m.step = dt => {
     kid.g.position.set(cam.aspect > 1 ? -4.9 : -3.9, 0, cam.aspect > 1 ? .6 : 2.6); ob?.step?.(dt); if (pid === null) held = 0; if (phase === 'wait' && (t -= dt) <= 0) { const f = m.nx; phase = 'x'; f() }

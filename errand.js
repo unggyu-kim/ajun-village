@@ -1,0 +1,84 @@
+// 가족 심부름: 가족이 전화로 부탁하면 가게에 가서 숫자만큼 담아 와 가져다준다. 접속한 가족이 없어도 된다. 접속한 부모님은 친구 단추 줄에서 직접 부탁할 수 있다
+Object.assign(IC, { basket: '<path d="M12 20Q24-4 36 20" fill="none" stroke="#a5673f" stroke-width="4.500"/><path d="M5 19h38l-5 23H10z" fill="#e0a45e"/><path d="M9 27h30M10 34h28M18 20l2 21M30 20l-2 21" stroke="#a5673f" stroke-width="2.500"/><circle cx="19" cy="15" r="6" fill="#ff4b3e"/><circle cx="29" cy="15" r="6" fill="#ffd93b"/>' });
+S.errand = load('errand', { n: 0 }); // n: 끝낸 심부름 수. 많이 할수록 큰 수를 부탁한다
+const ER = { q: null, got: 0, ok: 0, away: 0, last: '' };
+const breadM = g => { add(g, rbox(1.25, .75, .8, .2), '#e2a35c', 0, .4); for (const x of [-.32, .32]) add(g, ball(.36, 18), '#d9924a', x, .78, 0, { s: [1, .75, 1.05] }) }, donutM = g => { add(g, torus(.46, .25), '#e2a35c', 0, .3, 0, { r: [1.57, 0, 0] }); add(g, torus(.46, .23), '#ff9cc6', 0, .38, 0, { r: [1.57, 0, 0] }); for (let i = 0; i < 9; i++) add(g, capsule(.035, .09), ['#fff', '#58a6ff', '#ffd93b'][i % 3], Math.sin(i * .7) * .46, .61, Math.cos(i * .7) * .46, { r: [1.57, 0, i], flat: 1 }) }, cookieM = g => { const q = grp(g, 0, .5, 0); q.rotation.x = 1.1; add(q, cyl(.52, .52, .16, 28), '#dba05a'); for (const [x, z] of [[.18, .2], [-.22, .06], [.08, -.24], [-.1, .32], [.3, -.05]]) add(q, ball(.085, 10), '#5a3522', x, .09, z, { flat: 1 }) };
+const plasterM = g => { const q = grp(g, 0, .5, 0); q.rotation.set(1.25, 0, .5); add(q, rbox(1.4, .1, .5, .05), '#ffc08a'); add(q, rbox(.46, .12, .5, .03), '#ffe8cf'); for (const x of [-.48, .48]) for (const z of [-.1, .1]) add(q, ball(.035, 8), '#d98a54', x, .05, z, { flat: 1 }) }, vitaM = g => { add(g, cyl(.42, .42, .9, 28), '#ffb01f', 0, .45); add(g, cyl(.46, .46, .22, 28), W, 0, 1); add(g, cyl(.425, .425, .4, 28), W, 0, .42); add(g, ball(.15, 14), '#ff9a2e', 0, .42, .37, { s: [1, 1, .5] }) }, maskM = g => { add(g, ball(.6, 24), W, 0, .5, 0, { s: [1, .72, .4] }); for (const y of [.36, .5, .64]) add(g, rbox(.8, .03, .06, .01), '#cfe6f7', 0, y, .22, { flat: 1 }); for (const s of [-1, 1]) add(g, torus(.22, .03), '#cfe6f7', s * .62, .5, 0) };
+// 살 수 있는 것: [이름, 가게, 모양]
+const ERI = {
+  bread: ['빵', '빵집', breadM], donut: ['도넛', '빵집', donutM], cookie: ['쿠키', '빵집', cookieM],
+  apple: ['사과', '마트', FOOD.apple[1]], banana: ['바나나', '마트', FOOD.banana[1]], berry: ['딸기', '마트', FOOD.berry[1]], carrot: ['당근', '마트', FOOD.carrot[1]], egg: ['달걀', '마트', FOOD.egg[1]],
+  plaster: ['반창고', '병원', plasterM], vita: ['비타민', '병원', vitaM], mask: ['마스크', '병원', maskM]
+};
+// 사는 것 말고 하는 일
+const ERJ = { wash: ['세차', '자동차를 깨끗하게 씻겨 줄래?', '#d3e8ff'], cheese: ['치즈 찾기', '치즈를 찾아서 데려와 줄래?', '#fff0b3'], cream: ['크림 찾기', '크림을 찾아서 데려와 줄래?', '#ffe1ef'] };
+const ERKEY = [...Object.keys(ERI), ...Object.keys(ERJ)]; // 다른 기기에 번호로 보내므로 순서를 바꾸지 말고 뒤에만 더한다
+const erGo = { 빵집: '옆동네 빵집에 가자!', 마트: '마트에 가자!', 병원: '병원에 가자!' };
+const erPic = k => ERI[k] ? thumb('er' + k, () => mk(ERI[k][2])) : k === 'wash' ? thumb('Bcar', BIG.car[2]) : thumb('dogp' + k, () => makeDog(DOGS.find(d => d.id === k)).g), erAsk = q => ERI[q.k] ? `${ERI[q.k][0]} ${NC[q.n]} 개 사다 줄래?` : ERJ[q.k][1];
+const basketM = g => { add(g, cyl(.62, .46, .55, 22), '#e0a45e', 0, .28); for (const y of [.12, .32, .52]) add(g, torus(.5 + y * .24, .05), '#a5673f', 0, y, 0, { r: [1.57, 0, 0] }); add(g, torus(.56, .05, Math.PI), '#a5673f', 0, .5, 0) };
+
+/* ---------- 누가 부탁할까: 접속한 가족, 마을에 사는 가족, 아무도 없으면 엄마나 아빠가 전화로 ---------- */
+const isFam = n => { const me = N.me ?? 0; if (n === me) return false; if (typeof n !== 'string') return [3, 4, 5, 6].includes(n) || (N.me && n === 0) || kinB().includes(n); if (!TOWN[n]) return false; const a = relOf(n), b = relOf(me); return isMine(n) || kinCh(n) || (a && a[0] === me && a[1] !== '친구') || (b && b[0] === n && b[1] !== '친구') };
+function erWho() { const on = Object.values(N.R).filter(r => isFam(r.d.n)); if (on.length) { const r = pick(on); return { who: r.d.n, id: r.id } } const f = Object.values(FR).filter(f => isFam(f.id) && !f.away); if (f.length) return { who: pick(f).id }; return { who: pick([3, 4].filter(n => n !== (N.me ?? 0))) } }
+const erMax = () => S.errand.n < 3 ? 3 : S.errand.n < 8 ? 5 : 10;
+function erNew() { let k; do k = pick(ERKEY); while (k === ER.last || (S.errand.n < 1 && !['apple', 'banana', 'berry', 'carrot'].includes(k))); ER.last = k; return { k, n: ERI[k] ? 1 + Math.random() * erMax() | 0 : 0, ...erWho() } } // 첫 심부름은 가까운 마트부터
+const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), erFace = q => q.id && N.R[q.id] ? remoteFace(N.R[q.id]) : faceFor(q.who, wearFor(q.who)), erSay = q => (typeof q.who === 'number' ? iga(erName(q)) : '가족이') + ' 부탁이 있대! ' + erAsk(q);
+// 물건은 그림을 숫자만큼 늘어놓아 글을 몰라도 알 수 있다
+const erShow = q => `<span class="ern${q.n < 4 ? " big" : ""}">${Array.from({ length: q.n || 1 }, () => `<img alt="" src="${erPic(q.k)}">`).join('')}</span>`;
+let erT = 0;
+function erRing(q = erNew()) {
+  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q)), 900);
+  const end = () => { clearInterval(erT); erT = 0; $('invite').hidden = true }; erT = setInterval(() => { if (--left < 0) end() }, 1000);
+  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q)); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; ER.ok = 1; startMission('errand') };
+}
+
+/* ---------- 심부름 한 번 ---------- */
+const erAt = n => { const a = V.acts.find(a => a.name === n); return a ? { x: a.x, z: a.z } : { x: 0, z: 9 } };
+// 다리를 건너야 하는 곳은 다리부터 가리킨다
+const erVia = p => { if (P.ride?.kind === 'plane') return p; const w = nextWay(p.x, p.z)?.find(q => Math.hypot(q[0] - P.x, q[1] - P.z) > 5); return w ? { x: w[0], z: w[1] } : p };
+const erFolk = () => { const q = ER.q, r = q.id && N.R[q.id]; if (r) return r.d.m === 0 && r.py < 1 && !atSea() ? { r, x: r.px, z: r.pz } : null; const f = FR[q.who]; return f && !f.away && !f.on ? { f, x: f.px, z: f.pz } : null };
+const erTo = () => { const f = ER.q.id || typeof ER.q.who === 'string' ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
+function erBack(end) {
+  const who = () => typeof ER.q.who === 'number' && ER.q.id ? hante(erName(ER.q)) + ' 가져다주자!' : ER.q.id || FR[ER.q.who] ? '가족에게 가져다주자!' : '우리 집으로 가져가자!';
+  return { t: ERI[ER.q.k] ? who : () => who().replace('가져다주자', '가자').replace('가져가자', '가자'), pic: () => erFace(ER.q), at: () => { const p = erTo(); if (p.f && near(p.x, p.z, 14)) { p.f.stay = 1; p.f.quiet = 4 } return erVia(p) }, ok: () => { const p = erTo(); return P.y < 1 && near(p.x, p.z, P.ride ? 7 : 3.2) }, done: erDone };
+}
+const hante = w => w + '한테';
+MISS.errand = {
+  name: '가족 심부름', c: '#ffe9d2', make: () => mk(g => { basketM(g); for (const [k, x, z] of [['apple', -.25, .1], ['bread', .22, -.12]]) { const q = grp(g, x, .5, z); q.scale.setScalar(.5); ERI[k][2](q) } }), ask: () => { ER.ok = 0; erRing() }, end: '심부름 끝! 정말 잘했어!', steps: [],
+  begin() {
+    const q = ER.q ??= erNew(), k = q.k, I = ERI[k]; ER.ok = 0; ER.got = 0; ER.away = 0; clearInterval(erT);
+    if (I) { const at = erAt(I[1]); this.steps = [{ t: erGo[I[1]], pic: () => erPic(k), at: () => erVia(at), ok: () => P.y < 1 && near(at.x, at.z, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && erShop(1), 60) }, { t: () => `${NC[q.n]} 개를 담자!`, pic: () => erPic(k), at: () => erVia(at), ok: () => { if (ER.got) return true; if (!near(at.x, at.z, 8)) ER.away = 1; else if (ER.away && $('panel').hidden && near(at.x, at.z, P.ride ? 6 : 2.6)) erShop(); return false } }, erBack()] }
+    else if (k === 'wash') this.steps = [{ t: '세차장에 가자!', pic: () => erPic(k), at: () => ({ x: WASHAT[0], z: WASHAT[1] }), ok: () => P.y < 1 && near(...WASHAT, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && !MINI && openWash('car'), 60) }, { t: '자동차를 깨끗하게 씻자!', pic: () => erPic(k), at: () => ({ x: WASHAT[0], z: WASHAT[1] }), ok: () => ER.got }, erBack()];
+    else { const f = ER.dog = DOGS.find(d => d.id === k), [x, z] = pick([[19, -9], [-20.5, 12.5], [5, 40.5], [17, 20], [-22, 25]].filter(p => !near(...p, 14))); f.x = x; f.z = z; f.hold = 1e6; this.steps = [{ t: `${DOGS.find(d => d.id === k).name}, 어디 있니? 찾아보자!`, pic: () => erPic(k), at: () => ({ x: f.x, z: f.z }), ok: () => { f.hold = 1e6; return P.y < 1 && near(f.x, f.z, P.ride ? 4.5 : 2.6) }, done() { f.hold = 0; f.fan = 1e6; f.k.happy = 3; bark(f.pitch); burst(V.sc, f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 16, 4, 3) } }, erBack()] }
+  },
+  off() { ER.bag?.parent?.remove(ER.bag); ER.bag = null; if (ER.dog) { ER.dog.hold = 0; ER.dog.fan = 5; ER.dog = null } if (!$('panel').hidden && $('panel').className.startsWith('mart er')) closePanel(true); ER.q = null }
+};
+function erBag() { ER.bag?.parent?.remove(ER.bag); const g = ER.bag = grp(kid.b, .62, .55, .3), { k, n } = ER.q; g.scale.setScalar(.62); basketM(g); for (let i = 0; i < Math.min(n, 5); i++) { const q = grp(g, Math.sin(i * 1.9) * .26, .42 + (i > 2 ? .22 : 0), Math.cos(i * 1.9) * .26); q.scale.setScalar(.36); ERI[k][2](q) } }
+
+/* ---------- 가게: 부탁받은 것을 숫자만큼 담는다 ---------- */
+function erShop(first) {
+  const q = ER.q; if (!q || ER.got || !ERI[q.k] || busy) return; if (P.ride) return dismount(() => erShop(first)); ER.away = 0; snd.door(); ER.in = 0; const shop = ERI[q.k][1], l = shuf([q.k, ...shuf(Object.keys(ERI).filter(k => k !== q.k && ERI[k][1] === shop)).slice(0, 2)]);
+  panel(shop, `<div class="shelf">${l.map(k => `<button data-erf="${k}" aria-label="${ERI[k][0]}"><img alt="" src="${erPic(k)}"></button>`).join('')}</div><div class="martrow"><div class="erl"><img class="fc" alt="" src="${erFace(q)}"><span class="ern">${Array.from({ length: q.n }, () => `<img alt="" src="${erPic(q.k)}">`).join('')}</span></div><button data-erpay class="ok" aria-label="다 담았어요" disabled>${ico('check')}</button></div>`, 'mart er'); if (first !== 1) say(`${NC[q.n]} 개를 담자!`);
+}
+$('pbody').addEventListener('click', e => {
+  const b = e.target.closest('[data-erf],[data-erpay]'), q = ER.q; if (!b || !q || ER.got) return; const im = $('pbody').querySelectorAll('.ern img');
+  if ('erpay' in b.dataset) { ER.got = 1; snd.yay(); closePanel(true); erBag(); cheer(1.4); return }
+  const k = b.dataset.erf; if (k !== q.k) { snd.no(); b.classList.remove('nono'); void b.offsetWidth; b.classList.add('nono'); return say(`${ERI[k][0]}! 오늘은 다른 걸 찾아보자!`) } if (ER.in >= q.n) { snd.no(); return say('다 담았어! 초록 단추를 눌러 봐!') }
+  const i = ER.in++; snd.star(); say(NUMK[i + 1] + '!'); flyTo(b.firstChild, im[i], () => im[i].classList.add('on')); if (ER.in === q.n) { const p = $('pbody').querySelector('[data-erpay]'); p.disabled = false; p.classList.add('hint'); setTimeout(() => ER.q === q && !ER.got && !$('panel').hidden && say('다 담았어! 초록 단추를 눌러 봐!'), 1100) }
+});
+function erDone() {
+  const q = ER.q, p = erTo(), f = p.f; if (P.ride && P.y < 1) dismount(); S.errand = { n: S.errand.n + 1 }; save('errand', S.errand); if (q.id && N.R[q.id]) emote(21, q.id); if (f) { f.stay = 5; f.quiet = 7; f.k.pose = 'cheer'; f.pt = 4 } burst(V.sc, p.x, 2.6, p.z, ['#ff5a80', '#ff9cc6', '#ffd93b'], 30, 5, 5);
+  const t = $('erthx'); t.innerHTML = `<div><img alt="" src="${erFace(q)}"><i>${ico('heart')}</i><b>고마워!</b></div>`; t.hidden = false; clearTimeout(erDone.t); erDone.t = setTimeout(() => t.hidden = true, 4200);
+}
+
+/* ---------- 부모님이 직접 부탁하기: 가까이 있는 친구의 단추 줄에서 ---------- */
+let erRq = null;
+NB.push(['err', 'basket', '심부름 부탁']);
+function openErAsk(id) { erRq = { id }; panel('무엇을 부탁할까요?', `<div class="cards">${ERKEY.map(k => `<button data-erq="${k}" style="background:${ERJ[k]?.[2] || '#fff3e0'}"><img alt="" src="${erPic(k)}"><b>${ERI[k]?.[0] || ERJ[k][0]}</b></button>`).join('')}</div>`, 'miss'); say('무엇을 부탁할까?') }
+const erSend = () => { const { id, k, n } = erRq, r = N.R[id]; closePanel(true); if (!r) return talk('친구가 나갔나 봐!'); emote(1000 + ERKEY.indexOf(k) * 20 + n, id); snd.star(); talk('부탁을 보냈어!') };
+$('pbody').addEventListener('click', e => { const b = e.target.closest('[data-erq],[data-ern]'); if (!b || !erRq) return; snd.tap(); if (b.dataset.ern) { erRq.n = +b.dataset.ern; return erSend() } const k = erRq.k = b.dataset.erq; erRq.n = 0; if (!ERI[k]) return erSend(); panel(`${ERI[k][0]} 몇 개?`, `<div class="erns">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-ern="${n}">${n}</button>`).join('')}</div>`, 'miss'); say('몇 개?') });
+// 다른 기기에서 온 신호: 21 가져다줬다, 22 다음에, 23 좋아, 1000부터 부탁. 처리했으면 true
+function erGot(r, k) {
+  if (k === 21) { snd.yay(); burst(V.sc, P.x, 3, P.z, ['#ff5a80', '#ff9cc6'], 26, 4, 3); talk(iga(nmOf(r.d)) + ' 심부름을 해 줬어!', true); say('심부름을 해 줬어!'); return true } if (k === 22) { talk('다음에 한대!'); return true } if (k === 23) { snd.star(); talk('심부름을 간대!'); return true }
+  if (!(k >= 1000 && k < 1000 + ERKEY.length * 20)) return false; const key = ERKEY[(k - 1000) / 20 | 0], n = (k - 1000) % 20; if (ERI[key] ? n < 1 || n > 10 : n) return true; if (!started || M.cur || RC || CALL || onStage() || boatRide() || atSea() || !$('invite').hidden || !$('draw').hidden) { emote(22, r.id); return true } if (!$('panel').hidden) closePanel(true); if (!$('phone').hidden) closePhone(); erRing({ k: key, n, who: r.d.n, id: r.id }); return true;
+}
