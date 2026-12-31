@@ -248,3 +248,10 @@ body[data-mode=mini] #joy.teach{display:none}
 .erns button{background:#fff3e0;border-radius:26px;font-size:clamp(34px,9vh,70px);padding:2vh 0}
 @media(orientation:portrait) and (max-width:600px){#invite>.erc{grid-template-columns:1fr;padding:18px 20px}.erl{width:100%}.er .shelf img{width:min(100%,16vh)}.ern{max-width:280px}#invite .ern img,.ern img{width:46px;height:46px}#invite .big img{width:84px;height:84px}.erl{padding:8px;gap:6px}.erl .fc{width:56px}.erl .ern img{width:38px;height:38px}}
 @media(max-height:500px) and (orientation:landscape){#chip>img{width:36px;height:36px}#invite>.erc{padding:12px 24px;gap:8px 18px}}
+
+/* 메뉴와 정리한 버튼 (1.28.0) */
+.left{gap:0!important;background:var(--paper);border-radius:28px;box-shadow:0 5px 0 #0002,0 8px 18px #2f355033;min-height:var(--btn)}#starbox{background:none;box-shadow:none;padding-right:12px}#hud #b-lv{position:static;box-shadow:none;background:none;min-width:104px;padding:4px 18px 6px 14px;border-radius:0 28px 28px 0;border-left:2px solid #eee6d3}
+.menu{margin:auto;width:min(100%,860px);display:grid;gap:clamp(12px,3vh,26px)}.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.4vh,20px)}.mgrid button{border-radius:30px;padding:clamp(8px,2.4vh,22px) 8px clamp(8px,1.8vh,16px);display:grid;justify-items:center;gap:6px;box-shadow:0 7px 0 #0002;font-size:clamp(17px,2.4vw,26px)}.mgrid i{width:clamp(44px,12vh,92px);aspect-ratio:1}.mgrid svg{width:100%;height:100%}.menu b{font-weight:400}.mgrid .mute .on{display:none}.mgrid .mute .off{display:inline}
+.mpar{display:flex;align-items:center;justify-content:center;gap:14px;font-size:18px;color:#fff}.mpar button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 22px 6px 14px;border-radius:99px;background:#fffdf6;color:var(--ink);font-size:19px}.mpar svg{width:28px;height:28px}
+@media(max-height:500px) and (orientation:landscape){#hud #b-lv{min-width:92px;padding:3px 14px 5px 11px}.mgrid button{border-radius:22px;font-size:17px;gap:2px}}
+@media(orientation:portrait){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
