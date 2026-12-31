@@ -1,5 +1,5 @@
-// 푸의 꽃동산: 조용히 쉬어 가는 곳. 긴 의자에 앉으면 강아지들이 곁으로 오고 잔잔한 음악이 흐른다. 말소리와 폭죽은 일부러 넣지 않았다
-const GD = { x: -38, z: -38.6, sit: 0, tune: 0, i: 0, ph: {}, o: null, on: 0, err: 0, big: null }, GMAX = 40, GPIC = 7; // 사진 0번은 한가운데 큰 액자, 1~6번은 옆 사진 걸이
+// 푸의 꽃동산: 메뉴에서 부모님 확인을 지나야 가는 조용한 섬. 긴 의자에 앉으면 강아지들이 곁으로 오고 잔잔한 음악이 흐른다. 말소리와 폭죽은 일부러 넣지 않았다
+const GD = { x: -116, z: 60, r: 12, sit: 0, tune: 0, i: 0, ph: {}, o: null, on: 0, err: 0, big: null }, GMAX = 40, GPIC = 7; // 사진 0번은 한가운데 큰 액자, 1~6번은 옆 사진 걸이
 S.garden = load('garden', 0); // 심은 꽃의 수. 캐릭터마다 따로 쌓인다
 const GPOS = (() => { const l = []; for (let y = 1.5; y > -1.6; y -= .3) for (let x = -1.8; x <= 1.8; x += .36) { const q = x / 1.35, w = -y / 1.2 + .22, k = q * q + w * w - 1; if (k * k * k - q * q * w * w * w < -.03 && !(Math.hypot(x, y - .05) < .72)) l.push([x + Math.sin(y * 9 + x * 5) * .06, y + Math.sin(x * 7) * .05]) } return l.sort((a, b) => Math.sin(a[0] * 91 + a[1] * 37) - Math.sin(b[0] * 91 + b[1] * 37)) })();
 const GCOL = ['#7db4ff', '#ffffff', '#a9cbff', '#fff0b3', '#ffc4dc', '#5f98f0', '#d9c8ff'];
@@ -19,11 +19,34 @@ function gMain(img) {
   m.map = m.emissiveMap = canvasTex(img ? img.width : 256, img ? img.height : 256, (c, W0, H0) => { if (img) return c.drawImage(img, 0, 0, W0, H0); c.fillStyle = '#dcebff'; c.fillRect(0, 0, W0, H0); c.fillStyle = '#8bb8f5'; pawAt(c, 128, 134, 84) }); m.needsUpdate = true;
   f.m.scale.set(w, h, 1); f.fr.scale.set(w + .36, h + .36, 1); f.m.position.y = f.fr.position.y = h / 2; f.top.position.y = h + .2;
 }
+// 섬 바탕. 보물도 안개도 없고, 배로는 내릴 수 없다
+function gIsleM() { const g = grp(), r = GD.r; add(g, cyl(r, r + 3.2, 1.7, 48), '#ffecc9', 0, -1); add(g, cyl(r * .76, r * .8, .3, 44), '#93d97a', 0, -.14); return g }
+function gIsleCard() { const g = gIsleM(); add(g, cyl(.6, .8, 5, 12), '#8f6248', 0, 2.5, -3); for (const [x, y, z, r] of [[0, 7.4, -3, 3], [2.7, 6.2, -2.8, 2.2], [-2.7, 6.2, -2.8, 2.2]]) add(g, ball(r, 16), '#ffc3d8', x, y, z); for (let i = 0; i < 9; i++) flowerM(g, (i % 5 - 2) * 2.6, 2 + (i > 4 ? 3 : 0), GCOL[i % 7], 3.4); return g }
+function gIsle() {
+  const m = gIsleM(), is = GD.is = { i: SEA.isles.length, name: '푸의 꽃동산', x: GD.x, z: GD.z, r: GD.r, calm: 1, col: '#dcebff', marks: [], chest: { visible: false }, g: m, mk: gIsleCard }; m.position.set(GD.x, 0, GD.z); m.userData.isle = is; V.sc.add(m); SEA.isles.push(is);
+  const foam = [2.6, 4.4].map((q, k) => add(m, new T.RingGeometry(GD.r + q, GD.r + q + .6, 56), mat('#ffffff', { transparent: true, opacity: .75 - k * .3 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 })); V.steps.push(() => { if (m.visible) for (const f of foam) f.scale.setScalar(1 + Math.sin(now + f.id) * .012) });
+  for (const [x, z, s] of [[-7.4, -5.2, .8], [6.9, -5.8, .9], [-8.6, .4, .6]]) { bush(m, x, z, '#79cc85', s); V.obs.push({ x: GD.x + x, z: GD.z + z, r: s }) }
+  for (let i = 0; i < 20; i++) { const a = .5 + i * .27, q = 8.1 + Math.sin(i * 3.1) * .7; flowerM(m, Math.sin(a) * q, Math.cos(a) * q, GCOL[i % 7], 1.15) }
+}
+const onPu = (x = P.x, z = P.z) => Math.hypot(x - GD.x, z - GD.z) < GD.r + 1;
+const puDogs = () => DOGS.forEach((f, i) => { const a = Math.atan2(GD.x - P.x, GD.z - P.z) + (i - 1) * .7; f.x = P.x + Math.sin(a) * 2.6; f.z = P.z + Math.cos(a) * 2.6; f.h = a + Math.PI; f.fan = 9 }); // 강아지들도 같이 온다
+/* ---------- 가고 오기 ---------- */
+const PUAT = [GD.x + .3, GD.z + 8.6], puNew = () => [rnd(6, 10) | 0, rnd(6, 10) | 0];
+function puAsk(msg = '') { GB.q ??= puNew(); panel('부모님 확인', `<div class="gp"><p class="note big">${GB.q[0]} × ${GB.q[1]} = ?</p><input id="gbq" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답"><p class="note" role="status">${msg || '부모님이 답을 넣어 주세요.'}</p><div class="netrow"><button data-pu="back">뒤로</button><button data-pu="go" class="ok">가기</button></div></div>`, 'gpics') }
+$('pbody').addEventListener('click', e => {
+  const k = e.target.closest('[data-pu]')?.dataset.pu; if (!k) return; snd.tap(); if (k === 'back') return openMenu(); const ok = +$('gbq').value === GB.q[0] * GB.q[1]; GB.q = null; if (!ok) return puAsk('답이 달라요. 다시 넣어 주세요.'); GB.ok = 1; closePanel(true); goPu();
+});
+function goPu() {
+  if (mode === 'town' && onPu()) return; if (RC) endRace(); endMission(); const land = () => { puDogs(); for (const c of ['b-off', 'b-miss']) $(c).classList.remove('hint'); hud(); talk('푸의 꽃동산이에요', true) };
+  if (mode === 'home') { lastTown = [...PUAT]; exitHouse(); return void setTimeout(() => { P.h = Math.PI; land() }, 620) }
+  wipe(() => { if (P.ride) dismount(); place(...PUAT, Math.PI); land() });
+}
+function leavePu() { gStand(); GB.ok = 0; wipe(() => { place(-14, -16, 0); hud(); talk('마을로 돌아왔어요', true) }) }
 function gardenInit() {
-  const sc = V.sc, g = GD.g = grp(sc, GD.x, 0, GD.z), O = (x, z, r) => V.obs.push({ x: GD.x + x, z: GD.z + z, r });
+  gIsle(); const sc = V.sc, g = GD.g = grp(sc, GD.x, 0, GD.z), O = (x, z, r) => V.obs.push({ x: GD.x + x, z: GD.z + z, r });
   GD.lawn = add(g, cyl(6.7, 6.7, .04, 60), '#a5e08a', 0, .02, 0, { flat: 1 });
-  // 디딤돌 길: 마을 길 끝에서 꽃밭까지
-  for (const [x, z, r] of [[15, 4.3, .75], [13.3, 4.6, .8], [11.5, 4.5, .72], [9.8, 4.1, .8], [8.1, 3.9, .74], [6.4, 3.7, .82], [4.7, 3.5, .74], [3, 3.2, .8], [1.4, 2.9, .72]]) add(g, cyl(r, r + .05, .09, 20), '#efe6d2', x, .045, z, { s: [1, 1, .8], r: [0, x, 0], flat: 1 });
+  // 디딤돌 길: 남쪽 물가에서 꽃밭까지
+  for (const [x, z, r] of [[.3, 10.3, .8], [-.25, 8.8, .74], [.2, 7.3, .82], [-.15, 5.8, .74], [.2, 4.4, .8], [0, 3, .72]]) add(g, cyl(r, r + .05, .09, 20), '#efe6d2', x, z > 9 ? -.1 : .045, z, { s: [1, 1, .8], r: [0, z, 0], flat: 1 });
   // 벚나무
   { const t = grp(g, -.4, 0, -5.4); t.scale.setScalar(1.14); add(t, G('gtrunk', () => tube([[0, 0, 0], [.12, 1.2, 0], [-.1, 2.4, .1], [.1, 3.6, 0]], [.52, .36, .32, .2], 24, 14)), '#8f6248'); add(t, G('gbr1', () => tube([[0, 0, 0], [.8, .8, .1], [1.6, 1.3, .1]], [.2, .15, .08], 14, 10)), '#8f6248', 0, 2.2); add(t, G('gbr2', () => tube([[0, 0, 0], [-.8, .7, .1], [-1.5, 1.1, .1]], [.2, .15, .08], 14, 10)), '#8f6248', 0, 2.3);
     for (const [x, y, z, r, c] of [[0, 4.9, 0, 1.6, 0], [1.6, 4.2, .1, 1.2, 1], [-1.6, 4.1, .1, 1.25, 1], [.8, 5.6, -.2, 1.1, 2], [-.9, 5.5, -.1, 1.15, 1], [2.4, 3.7, .2, .8, 2], [-2.4, 3.5, .2, .85, 0], [.2, 4.2, .95, 1.05, 2], [-.9, 4.6, .8, .8, 0], [1.1, 4.9, .8, .8, 0]]) add(t, ball(r, 18), ['#ffd3e2', '#ffc3d8', '#ffe3ec'][c], x, y, z); O(-.4, -5.4, 1) }
@@ -44,7 +67,7 @@ function gardenInit() {
   // 한마디 책
   { const p = GD.book = grp(g, -4.2, 0, 3.4); p.rotation.y = .35; add(p, cyl(.1, .14, 1, 12), '#fffdf6', 0, .5); add(p, cyl(.4, .45, .1, 20), '#fffdf6', 0, .05); const q = grp(p, 0, 1.08, 0); q.rotation.x = .5; add(q, rbox(1.5, .1, 1.05, .04), '#6f9fe8'); for (const s of [-1, 1]) { const m = add(q, rbox(.68, .1, .92, .04), '#fffdf6', s * .35, .08, 0, { r: [0, 0, s * .08] }); for (let i = 0; i < 4; i++) add(q, rbox(.46, .01, .035, .004), '#b9c8e6', s * .35, .14 + .003 * i, -.27 + i * .17, { r: [0, 0, s * .08], flat: 1 }) } add(q, rbox(.07, .015, 1.15, .005), '#ff9cbf', 0, .13, .08, { flat: 1 }); O(-4.2, 3.4, .75) }
   // 이름표와 등불
-  { const s = grp(g, 7.3, 0, 1.7); add(s, cyl(.09, .11, 1.7, 10), '#c69467', 0, .8); sign(s, '푸의 꽃동산', '#6f9fe8', 2.7, 0, 1.75, .12); O(7.3, 1.7, .4) }
+  { const s = grp(g, 7, 0, 3.6); add(s, cyl(.09, .11, 1.7, 10), '#c69467', 0, .8); sign(s, '푸의 꽃동산', '#6f9fe8', 2.7, 0, 1.75, .12); O(7, 3.6, .4) }
   for (const [x, z] of [[-5.4, 1.9], [2.1, -4.4], [-2.9, -4], [5.6, -3]]) { const l = grp(g, x, 0, z); add(l, cyl(.05, .07, 1.1, 8), '#fffdf6', 0, .55); add(l, ball(.2, 14), mat('#fff3c4', { emissive: '#ffe28a', emissiveIntensity: .5 }), 0, 1.25, 0, { flat: 1 }); add(l, cyl(.02, .24, .16, 12), '#fffdf6', 0, 1.48); const m = V.pools.children[0].clone(); m.scale.setScalar(.75); m.position.set(GD.x + x, .16, GD.z + z); V.pools.add(m) }
   // 천천히 떨어지는 꽃잎, 나비, 밤의 반딧불
   GD.pet = Array.from({ length: 16 }, (_, i) => { const m = add(g, G('gpet', () => new T.CircleGeometry(.11, 8).scale(1, .65, 1)), mat('#ffd3e2', { side: 2 }), 0, 0, 0, { flat: 1 }); m.p = i / 16; m.a = i * 2.4; return m });
@@ -64,7 +87,7 @@ function gSit() { GD.sit = 1; GD.tune = 1.2; GD.i = 0; for (const f of DOGS) f.f
 function gStand() { if (!GD.sit) return; GD.sit = 0; if (kid.pose === 'sit') kid.pose = 'stand' }
 const GTUNE = [[659, 0], [784, 1], [988, 2], [880, 3.5], [784, 4], [659, 5], [587, 6], [659, 8], [784, 9], [880, 10], [784, 11.5], [659, 12], [587, 13], [523, 14], [587, 16], [659, 17], [784, 18], [659, 19.5], [587, 20], [494, 21], [523, 22]], GBASS = [262, 220, 175, 196, 262, 220, 175, 196, 220, 196, 175, 262];
 function gardenStep(dt, t) {
-  const near = Math.hypot(P.x - GD.x, P.z - GD.z) < 48; GD.g.visible = near || P.y > 3 || !started || Math.hypot(P.x - GD.x, P.z - GD.z) < 90; if (!near) return gStand(); GD.lawn.visible = weather !== 'snow'; GD.main.m.material.emissiveIntensity = weather === 'night' ? .55 : .12; if (started) gWatch();
+  const near = Math.hypot(P.x - GD.x, P.z - GD.z) < 48; GD.g.visible = near || Math.hypot(P.x - GD.x, P.z - GD.z) < 115; if (!near) return gStand(); GD.lawn.visible = weather !== 'snow'; GD.main.m.material.emissiveIntensity = weather === 'night' ? .55 : .12; if (started) gWatch();
   for (const m of GD.pet) { m.p = (m.p + dt * .07) % 1; const a = m.a + m.p * 2.5; m.position.set(-.4 + Math.sin(a) * (1.6 + m.p * 1.6), 4.6 - m.p * 4.5, -4 + Math.cos(a) * 1.3 + m.p * 1.8); m.rotation.set(t * .9 + m.a, m.a, t * .7) }
   const dark = weather === 'night', dry = weather === 'sun'; for (const b of GD.fly) { b.visible = dry; const a = t * .35 + b.i * 2.1; b.position.set(Math.sin(a) * (2.2 + b.i * .5), 1.3 + Math.sin(t * 1.3 + b.i) * .35, -.4 + Math.cos(a * 1.3) * 1.8); b.rotation.y = a + 1.57; b.w.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * (.2 + Math.abs(Math.sin(t * 7 + b.i)) * .9)) }
   for (const m of GD.bug) { m.visible = dark; m.position.set(Math.sin(t * .23 + m.i * 1.9) * 5, 1 + Math.sin(t * .6 + m.i * 2.3) * .7, Math.cos(t * .19 + m.i * 2.7) * 4 - .5); m.scale.setScalar(.6 + Math.sin(t * 2 + m.i * 1.7) * .4) }
