@@ -9,6 +9,7 @@ let soundOn = load('sound', true), AC;
 // 아이폰: 무음 스위치가 켜져 있어도 소리가 나게 하고, 음성 안내나 다른 앱 때문에 끊긴 소리는 손을 뗄 때 되살린다
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch { }
 const ac = () => { AC ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (AC.state !== 'running') AC.resume().catch(() => { }); return AC };
+const out = c => { if (!c.out) { c.out = c.createGain(); c.out.gain.value = gameVol; c.out.connect(c.destination) } return c.out }; let gameVol = 1; // 게임 소리는 모두 여기를 지나고, 친구와 말할 때 작아진다(voice.js)
 let quietEl = null, badT = 0;
 function wake() {
   if (!soundOn) return;
@@ -25,7 +26,7 @@ function tone(f, to = f, at = 0, len = .2, type = 'sine', vol = .16) {
     const c = ac(), o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
     o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + len);
     g.gain.setValueAtTime(.0008, s); g.gain.linearRampToValueAtTime(vol, s + .015); g.gain.exponentialRampToValueAtTime(.0008, s + len);
-    o.connect(g).connect(c.destination); o.start(s); o.stop(s + len);
+    o.connect(g).connect(out(c)); o.start(s); o.stop(s + len);
   } catch { }
 }
 function noise(at = 0, len = .5, freq = 900, vol = .15, to = freq) {
@@ -35,7 +36,7 @@ function noise(at = 0, len = .5, freq = 900, vol = .15, to = freq) {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = b; f.type = 'bandpass';
     f.frequency.setValueAtTime(freq, s); f.frequency.exponentialRampToValueAtTime(to, s + len);
-    g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.0008, s + len); n.connect(f).connect(g).connect(c.destination); n.start(s);
+    g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.0008, s + len); n.connect(f).connect(g).connect(out(c)); n.start(s);
   } catch { }
 }
 const pianoNote = (f, at = 0, len = 1.3) => { tone(f, f, at, len, 'triangle', .26); tone(f * 2, f * 2, at, len * .5, 'sine', .07); tone(f * 3, f * 3, at, len * .25, 'sine', .03) };
@@ -51,8 +52,8 @@ const snd = {
   shutter() { noise(0, .05, 3000, .3); noise(.09, .07, 1800, .3) }, engine() { tone(70, 130, 0, .7, 'sawtooth', .1) }
 };
 function say(t) {
-  if (!soundOn || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(mine(t)); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; speechSynthesis.speak(u) } catch { }
+  if (!soundOn || !window.speechSynthesis || voiceBusy(3000)) return; // 누가 말하는 중이면 글자로만 보여 준다
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(mine(t)); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall()) u.volume = .5; speechSynthesis.speak(u) } catch { }
 }
 let toastT; function talk(t, silent) { $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); if (!silent) say(t) }
 

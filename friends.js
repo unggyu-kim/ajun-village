@@ -31,11 +31,27 @@ $('palbar').onclick = e => {
   if (k === 'dance') { together(f, 'cheer', 7); talk(f.call + ', 같이 춤추자!'); playSong('bell'); setTimeout(() => song === 'bell' && app !== 'music' && stopSong(), 7000); for (let i = 0; i < 5; i++) setTimeout(() => burst(sc, mid()[0], 3, mid()[1], undefined, 14, 5), i * 1300); chain([7]) }
   if (k === 'ball') { const b = add(sc, ball(.34), '#ff9a3d'); add(b, torus(.34, .045), W); talk(f.call + ', 받아!'); let n = -1; chain([4.8, q => { const t = q * 6, i = Math.min(5, t | 0), w = t - i, a = i % 2 ? 1 - w : w; if (i !== n) { n = i; snd.tap(); (i % 2 ? f.k : kid).pose = 'work'; (i % 2 ? kid : f.k).pose = 'cheer'; f.pt = 1 } b.position.set(lerp(P.x, f.px, a), 1.5 + Math.sin(w * 3.14) * 1.9, lerp(P.z, f.pz, a) + .3); b.rotation.x += .2 }], [.01, () => { sc.remove(b); together(f, 'cheer', 1.6); snd.yay(); talk('잘 받는다! 또 하자!') }]) }
   if (k === 'snack') { const gs = [kid, f.k].map(q => { const g = grp(q.b, 0, 1.45, .85); foods[0][1](g); q.pose = 'work'; return g }); f.pt = 3; talk('같이 먹으니까 더 맛있다!'); setTimeout(snd.bite, 500); chain([2, q => gs.forEach(g => g.scale.setScalar(1 - q * .85))], [.01, () => { gs.forEach(g => g.parent.remove(g)); together(f, 'cheer', 1.6); burst(sc, mid()[0], 3, mid()[1], ['#ff5a80', '#ffd93b'], 18, 4) }]) }
-  if (k === 'tag') { if (mode !== 'town') return talk('술래잡기는 밖에 나가서 하자!'); tag = { f, t: 0, c: 0 }; closePal(3); f.join = 0; talk('술래잡기 하자! 나 잡아 봐라!') }
+  if (k === 'tag') { if (mode !== 'town') return talk('술래잡기는 밖에 나가서 하자!'); tag = { f, t: 0, c: 0, x0: f.px, z0: f.pz }; [tag.x, tag.z] = backOff(f.px, f.pz, P.x, P.z, true); tagReady(f.px, f.pz, nowS() + 4600, () => talk('나 잡아 봐라!')); closePal(3); f.join = 0; talk('술래잡기 하자! 멀리 떨어지고 시작!') }
   if (k === 'join') { f.join = !f.join; talk(f.join ? f.call + ', 같이 가자! 차도 같이 타자!' : f.call + ', 이따가 또 만나자!'); closePal(f.join ? 6 : 9); together(f, 'cheer', 1.4) }
 };
 const seatOf = o => { const s = o.seat; return o.kind === 'art' ? [.7, s[1], s[2]] : o.ufo ? [0, 1.15, -1] : o.kind === 'plane' ? [0, .95, -1.6] : o.kind === 'dino' || o.kind === 'pet' ? [0, s[1] - .15, s[2] - 1.05] : [0, s[1] + .42, s[2] - 1.35] };
+/* 술래잡기 준비: 서로 떨어진 뒤 3, 2, 1을 세고 시작한다. at은 시작 시각(서버 시계라 두 기기가 같이 센다) */
+let TGO = null;
+const openAt = (x, z) => V.obs.every(o => o.r ? Math.hypot(x - o.x, z - o.z) > o.r + .9 : Math.abs(x - o.x) > o.w + .9 || Math.abs(z - o.z) > o.d + .9);
+function backOff(x, z, ox, oz, near) { // 상대에게서 멀어지는, 막히지 않은 자리
+  const a = Math.atan2(x - ox, z - oz), inn = (u, w) => near ? Math.hypot(u, w - 2) < 17 && Math.abs(w - 2) < 12 : Math.hypot(u, w) < 60;
+  for (const d of [8, 6.5, 5]) for (const q of [0, .5, -.5, 1, -1, 1.5, -1.5, 2.1, -2.1]) { const u = x + Math.sin(a + q) * d, w = z + Math.cos(a + q) * d; if (inn(u, w) && Math.hypot(u - ox, w - oz) > 6 && [.3, .65, 1].every(k => openAt(lerp(x, u, k), lerp(z, w, k)))) return [u, w] } return [x, z];
+}
+function tagReady(ox, oz, at, go) { const [x, z] = P.ride ? [P.x, P.z] : backOff(P.x, P.z, ox, oz); TGO = { x0: P.x, z0: P.z, x, z, t0: nowS(), at, go, shown: 0, h: Math.atan2(ox - x, oz - z) } }
+function tagStep() {
+  const g = TGO; if (!g) return; const n = nowS(), left = g.at - n, c = $('count'); g.k = clamp((n - g.t0) / 1000, 0, 1);
+  if (mode !== 'town' || RC) { TGO = null; tag = N.tag = null; c.hidden = true; return }
+  P.tx = null; P.act = null; P.held = 0; if (!P.ride) { P.x = lerp(g.x0, g.x, g.k); P.z = lerp(g.z0, g.z, g.k); P.h = g.h }
+  if (left <= 0) { TGO = null; c.textContent = '시작!'; c.hidden = false; tone(880, 880, 0, .5, 'square', .08); setTimeout(() => { if (!TGO && !RC) c.hidden = true }, 700); return g.go() }
+  const s = Math.ceil(left / 1000); if (s <= 3 && s !== g.shown) { g.shown = s; c.hidden = false; c.textContent = s; tone(440, 440, 0, .25, 'square', .08); say(['', '하나', '둘', '셋'][s]) }
+}
 function friendStep(dt) {
+  tagStep();
   const ok = mode === 'town' || mode === 'home', free = started && !busy && !edit; let best = null, bd = 9;
   for (const k in FR) {
     const f = FR[k], g = f.k.g, sc = scene(); f.quiet = Math.max(0, f.quiet - dt); f.pt = Math.max(0, (f.pt || 0) - dt); if (!f.pt && f.k.pose !== 'sit' && f.k.pose !== 'stand') f.k.pose = 'stand';
@@ -46,7 +62,8 @@ function friendStep(dt) {
     if (f.on) { f.k.step(dt, 0); continue }
     const here = !f.away && !f.racing && (mode === 'town' || f.join || H.who === k); g.visible = here; if (!here) continue; if (g.parent !== sc) { sc.add(g); if (mode === 'home') { f.px = f.join ? P.x + 1.8 : 6.6; f.pz = f.join ? P.z : 1.4; if (!f.join) f.met = 0 } else if (f.join) { f.px = P.x + 1.8; f.pz = P.z + .8 } else [f.px, f.pz] = f.path(f.t) }
     const dx = P.x - f.px, dz = P.z - f.pz, d = Math.hypot(dx, dz); let tx = null, tz, sp = 0, v = 3; const run = tag?.f === f;
-    if (run) { tag.t += dt; if (tag.c <= 0 && d < 1.7 && !P.ride) { snd.star(); tag.t = 99 } const a = Math.atan2(f.pz, f.px) , q = f.t; if (d < 6.5) { tx = f.px - dx / d * 6; tz = f.pz - dz / d * 6; if (Math.hypot(tx, tz - 2) > 17 || Math.abs(tz - 2) > 12) { tx = f.px + -dz / d * 7 * (f.side ??= pick([-1, 1])); tz = f.pz + dx / d * 7 * f.side; if (Math.hypot(tx, tz - 2) > 17) { tx = f.px * .5; tz = f.pz * .5 } } v = 5.4 } if (tag.t > 30) { const won = tag.t >= 99; tag = null; f.side = null; together(f, 'cheer', 2.6); if (won) { stars(2); snd.yay(); burst(V.sc, f.px, 3, f.pz, undefined, 40, 7); talk('잡았다! 별 두 개! 아준이 정말 빠르다!') } else talk('헥헥, 재밌었다! 또 하자!') } }
+    if (run && TGO) { const k = TGO.k || 0; f.px = lerp(tag.x0, tag.x, k); f.pz = lerp(tag.z0, tag.z, k); sp = k < 1 ? 6 : 0 }
+    else if (run) { tag.t += dt; if (tag.c <= 0 && d < 1.7 && !P.ride) { snd.star(); tag.t = 99 } const a = Math.atan2(f.pz, f.px) , q = f.t; if (d < 6.5) { tx = f.px - dx / d * 6; tz = f.pz - dz / d * 6; if (Math.hypot(tx, tz - 2) > 17 || Math.abs(tz - 2) > 12) { tx = f.px + -dz / d * 7 * (f.side ??= pick([-1, 1])); tz = f.pz + dx / d * 7 * f.side; if (Math.hypot(tx, tz - 2) > 17) { tx = f.px * .5; tz = f.pz * .5 } } v = 5.4 } if (tag.t > 30) { const won = tag.t >= 99; tag = null; f.side = null; together(f, 'cheer', 2.6); if (won) { stars(2); snd.yay(); burst(V.sc, f.px, 3, f.pz, undefined, 40, 7); talk('잡았다! 별 두 개! 아준이 정말 빠르다!') } else talk('헥헥, 재밌었다! 또 하자!') } }
     else if (f.come && mode === 'town') { tx = P.x; tz = P.z; v = 6; if (d < 2.6 || P.ride) { f.come = 0; if (!P.ride) { f.met = 0; f.quiet = 0 } } }
     else if (f.join) { if (d > 2.4) { tx = P.x; tz = P.z; v = clamp(d * 2.4, 3, 9) } if (d > 26) { f.px = P.x - 2.5; f.pz = P.z + 1.5 } }
     else if (f.stay > 0) f.stay -= dt; else if (mode === 'town' && d > 3.6 && pal !== f) { f.t += dt * (d < 5 ? .3 : 1); [tx, tz] = f.path(f.t); v = 2.6 }
