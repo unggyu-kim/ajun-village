@@ -1,7 +1,7 @@
 // 가족 심부름: 가족이 전화로 부탁하면 가게에 가서 숫자만큼 담아 와 가져다준다. 접속한 가족이 없어도 된다. 접속한 부모님은 친구 단추 줄에서 직접 부탁할 수 있다
 Object.assign(IC, { basket: '<path d="M12 20Q24-4 36 20" fill="none" stroke="#a5673f" stroke-width="4.500"/><path d="M5 19h38l-5 23H10z" fill="#e0a45e"/><path d="M9 27h30M10 34h28M18 20l2 21M30 20l-2 21" stroke="#a5673f" stroke-width="2.500"/><circle cx="19" cy="15" r="6" fill="#ff4b3e"/><circle cx="29" cy="15" r="6" fill="#ffd93b"/>' });
 S.errand = load('errand', { n: 0 }); // n: 끝낸 심부름 수. 많이 할수록 큰 수를 부탁한다
-const ER = { q: null, got: 0, ok: 0, away: 0, last: '' };
+const ER = { q: null, got: 0, away: 0, last: '' };
 const breadM = g => { add(g, rbox(1.25, .75, .8, .2), '#e2a35c', 0, .4); for (const x of [-.32, .32]) add(g, ball(.36, 18), '#d9924a', x, .78, 0, { s: [1, .75, 1.05] }) }, donutM = g => { add(g, torus(.46, .25), '#e2a35c', 0, .3, 0, { r: [1.57, 0, 0] }); add(g, torus(.46, .23), '#ff9cc6', 0, .38, 0, { r: [1.57, 0, 0] }); for (let i = 0; i < 9; i++) add(g, capsule(.035, .09), ['#fff', '#58a6ff', '#ffd93b'][i % 3], Math.sin(i * .7) * .46, .61, Math.cos(i * .7) * .46, { r: [1.57, 0, i], flat: 1 }) }, cookieM = g => { const q = grp(g, 0, .5, 0); q.rotation.x = 1.1; add(q, cyl(.52, .52, .16, 28), '#dba05a'); for (const [x, z] of [[.18, .2], [-.22, .06], [.08, -.24], [-.1, .32], [.3, -.05]]) add(q, ball(.085, 10), '#5a3522', x, .09, z, { flat: 1 }) };
 const plasterM = g => { const q = grp(g, 0, .5, 0); q.rotation.set(1.25, 0, .5); add(q, rbox(1.4, .1, .5, .05), '#ffc08a'); add(q, rbox(.46, .12, .5, .03), '#ffe8cf'); for (const x of [-.48, .48]) for (const z of [-.1, .1]) add(q, ball(.035, 8), '#d98a54', x, .05, z, { flat: 1 }) }, vitaM = g => { add(g, cyl(.42, .42, .9, 28), '#ffb01f', 0, .45); add(g, cyl(.46, .46, .22, 28), W, 0, 1); add(g, cyl(.425, .425, .4, 28), W, 0, .42); add(g, ball(.15, 14), '#ff9a2e', 0, .42, .37, { s: [1, 1, .5] }) }, maskM = g => { add(g, ball(.6, 24), W, 0, .5, 0, { s: [1, .72, .4] }); for (const y of [.36, .5, .64]) add(g, rbox(.8, .03, .06, .01), '#cfe6f7', 0, y, .22, { flat: 1 }); for (const s of [-1, 1]) add(g, torus(.22, .03), '#cfe6f7', s * .62, .5, 0) };
 // 살 수 있는 것: [이름, 가게, 모양]
@@ -29,7 +29,7 @@ let erT = 0;
 function erRing(q = erNew()) {
   if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q)), 900);
   const end = () => { clearInterval(erT); erT = 0; $('invite').hidden = true }; erT = setInterval(() => { if (--left < 0) end() }, 1000);
-  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q)); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; ER.ok = 1; startMission('errand') };
+  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q)); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
 }
 
 /* ---------- 심부름 한 번 ---------- */
@@ -44,9 +44,9 @@ function erBack(end) {
 }
 const hante = w => w + '한테';
 MISS.errand = {
-  name: '가족 심부름', c: '#ffe9d2', make: () => mk(g => { basketM(g); for (const [k, x, z] of [['apple', -.25, .1], ['bread', .22, -.12]]) { const q = grp(g, x, .5, z); q.scale.setScalar(.5); ERI[k][2](q) } }), ask: () => { ER.ok = 0; erRing() }, end: '심부름 끝! 정말 잘했어!', steps: [],
+  name: '가족 심부름', c: '#ffe9d2', make: () => mk(g => { basketM(g); for (const [k, x, z] of [['apple', -.25, .1], ['bread', .22, -.12]]) { const q = grp(g, x, .5, z); q.scale.setScalar(.5); ERI[k][2](q) } }), ask: () => erRing(), end: '심부름 끝! 정말 잘했어!', steps: [],
   begin() {
-    const q = ER.q ??= erNew(), k = q.k, I = ERI[k]; ER.ok = 0; ER.got = 0; ER.away = 0; clearInterval(erT);
+    const q = ER.q ??= erNew(), k = q.k, I = ERI[k]; this.set = 0; ER.got = 0; ER.away = 0; clearInterval(erT);
     if (I) { const at = erAt(I[1]); this.steps = [{ t: erGo[I[1]], pic: () => erPic(k), at: () => erVia(at), ok: () => P.y < 1 && near(at.x, at.z, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && erShop(1), 60) }, { t: () => `${NC[q.n]} 개를 담자!`, pic: () => erPic(k), at: () => erVia(at), ok: () => { if (ER.got) return true; if (!near(at.x, at.z, 8)) ER.away = 1; else if (ER.away && $('panel').hidden && near(at.x, at.z, P.ride ? 6 : 2.6)) erShop(); return false } }, erBack()] }
     else if (k === 'wash') this.steps = [{ t: '세차장에 가자!', pic: () => erPic(k), at: () => ({ x: WASHAT[0], z: WASHAT[1] }), ok: () => P.y < 1 && near(...WASHAT, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && !MINI && openWash('car'), 60) }, { t: '자동차를 깨끗하게 씻자!', pic: () => erPic(k), at: () => ({ x: WASHAT[0], z: WASHAT[1] }), ok: () => ER.got }, erBack()];
     else { const f = ER.dog = DOGS.find(d => d.id === k), [x, z] = pick([[19, -9], [-20.5, 12.5], [5, 40.5], [17, 20], [-22, 25]].filter(p => !near(...p, 14))); f.x = x; f.z = z; f.hold = 1e6; this.steps = [{ t: `${DOGS.find(d => d.id === k).name}, 어디 있니? 찾아보자!`, pic: () => erPic(k), at: () => ({ x: f.x, z: f.z }), ok: () => { f.hold = 1e6; return P.y < 1 && near(f.x, f.z, P.ride ? 4.5 : 2.6) }, done() { f.hold = 0; f.fan = 1e6; f.k.happy = 3; bark(f.pitch); burst(V.sc, f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 16, 4, 3) } }, erBack()] }
