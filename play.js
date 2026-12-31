@@ -18,7 +18,7 @@ $('panel-x').onclick = () => closePanel();
 
 /* ---------- 마을에 더 짓기 (makeVillage에서 부른다) ---------- */
 function moreTown(V, { sc, build, act, strip, ride }) {
-  Object.assign(V, { act, ride });
+  Object.assign(V, { act, ride, build });
   build({ wall: '#fff3c4', roof: '#7a5be0', name: '별가게', door: '#ffb01f', kind: 'flat', w: 7.6 }, -28.5, -25, '별가게', () => openShop()); strip(-28.5, -20, 2.4, 4, '#f3e3bd');
   { const g = build({ wall: '#ffffff', roof: '#58b8f5', name: '병원', door: '#5ccf76', kind: 'flat', w: 8 }, 42, -31, '병원', () => openDoc()); redCross(g, 0, 6.9, 3.2, 0, 1.3); }
   for (const [o, x, n, f] of [[{ wall: '#d9f7d0', roof: '#ff8a3d', name: '마트', door: '#e8392c', w: 8.4 }, -11, '마트', () => openMart()], [{ wall: '#dfe4f5', roof: '#ff5a48', name: '공작소', door: '#ffc52e', kind: 'flat', w: 8.4 }, 11, '공작소', () => openLab()]]) build(o, x, 32, n, f).userData.act.via = 32;
