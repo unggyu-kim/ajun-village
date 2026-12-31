@@ -1,9 +1,10 @@
-// 친구 접속: 그림 비밀번호를 아는 친구만 같은 마을에서 만난다. 글자·사진·목소리는 보내지 않는다
+// 친구 접속: 들어오면 바로 같은 마을에서 만난다. 글자·사진·목소리는 보내지 않는다
 const FB = { apiKey: 'AIzaSyBClgpQfB-t2T174mFwMI5mmcxL0lzqWWc', authDomain: 'ajun-village.firebaseapp.com', databaseURL: 'https://ajun-village-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'ajun-village', appId: '1:859568269562:web:94a282a482de8ca6850143' };
 Object.assign(IC, { net: '<circle cx="16" cy="16" r="8" fill="#ff9a3d"/><path d="M3 41q0-15 13-15t13 15z" fill="#ff9a3d"/><circle cx="33" cy="18" r="7" fill="#3f9df5"/><path d="M22 41q0-13 11-13t12 13z" fill="#3f9df5"/>', jump: '<path d="M24 6l12 14h-7v11H19V20h-7z" fill="#5ccf76"/><path d="M9 40h30" stroke="#5ccf76" stroke-width="5"/>' });
 const NAMES = [['아준이', '아준아'], ['해찬이', '해찬아'], ['주우', '주우야'], ['엄마', '엄마'], ['아빠', '아빠']], NWEAR = [WEAR0, FR.haechan.wear, FR.juwoo.wear, { ...WEAR0, top: 'dots', pants: 'red', hair: 'brown' }, { ...WEAR0, top: 'hoodie', acc: 'glasses', hair: 'black' }];
 const nmOf = d => { const n = NAMES[d?.n]?.[0] || '친구'; return n.replace('아준', '아\u2060준') }; // 다른 친구 이름은 내 이름으로 바뀌지 않게
-const N = { on: 0, uid: null, code: load('room', null), me: load('me', null), R: {}, off: 0, last: {}, t: 0 };
+const CH = ['kidoma', 'kidomb', 'kidomc', 'kidomd'], FULL = 10; // 마을 채널: 열 명이 차면 다음 마을로
+const N = { on: 0, uid: null, code: null, solo: load('solo', 0), me: load('me', null), R: {}, off: 0, last: {}, t: 0 };
 const ME = () => ({ name: NAMES[N.me ?? 0][0], call: NAMES[N.me ?? 0][1] }), nowS = () => Date.now() + N.off, myFace = () => thumb('me' + wearCode(S.wear), () => makeKid(S.wear).g, [1.75, 1.75]);
 const mine = t => N.me ? t.replace(/아준이가(?=\s)/g, ME().name.replace(/이$/, '이') + '가').replace(/아준이(?!네)/g, ME().name).replace(/아준아/g, ME().call) : t;
 const SL = ['hat', 'top', 'pants', 'shoes', 'acc', 'hair'], wearCode = w => SL.map(s => Object.keys(SLOTS[s][1]).indexOf(w[s])).join('.'), wearOf = c => Object.fromEntries(SL.map((s, i) => { const k = Object.keys(SLOTS[s][1]); return [s, k[+c.split('.')[i]] ?? k[0]] }));
@@ -13,40 +14,37 @@ function rideCode(o) { if (!o || o.kind === 'guest') return [0, 0]; if (o === V.
 
 /* ---------- 화면: 누구인지, 비밀번호, 방 ---------- */
 const PIC = [['공룡', () => faceOf('dino')], ['티라노', () => faceOf('rex')], ['로봇', () => faceOf('robot')], ['자동차', () => faceOf('car')], ['소방차', () => faceOf('truck')], ['비행기', () => thumb('bp', () => makePlane().g)], ['사과', () => foodPic('apple')], ['바나나', () => foodPic('banana')], ['딸기', () => foodPic('berry')], ['당근', () => foodPic('carrot')], ['물고기', () => foodPic('fish')], ['버섯', () => foodPic('mushroom')], ['케이크', () => dishPic('cake')], ['풍선', () => thumb('fballoon', () => makeFurn('balloon', FCOL[0]))], ['곰', () => thumb('fteddy', () => makeFurn('teddy', FCOL[7]))], ['로켓', () => thumb('frocket', () => makeFurn('rocket', FCOL[0]))]];
-const cidx = c => [...c].map(q => q.charCodeAt(0) - 97), picRow = c => `<div class="code">${Array.from({ length: 6 }, (_, i) => c[i] ? `<span><img alt="${PIC[cidx(c)[i]][0]}" src="${PIC[cidx(c)[i]][1]()}"><small>${PIC[cidx(c)[i]][0]}</small></span>` : '<span></span>').join('')}</div>`; let typed = '';
-function openNet() { snd.tap(); if (N.me === null) return askWho(); N.on ? showRoom() : N.code ? join(N.code) : askCode() }
+function openNet() { snd.tap(); if (N.me === null) return askWho(); showRoom(); if (!N.on && !N.solo) enterTown() }
 function askWho() { panel('나는 누구?', `<div class="cards who5">${NAMES.map((n, i) => `<button data-who="${i}" style="background:${['#ffe2bd', '#cfe6ff', '#fff0b8', '#ffd9e8', '#d6f3cf'][i]}"><img alt="" src="${thumb('nw' + i, () => makeKid(NWEAR[i]).g, [1.75, 1.75])}"><b>${n[0]}</b></button>`).join('')}</div>`, 'net'); say('나는 누구일까?') }
-function askCode() { typed = ''; panel('친구랑 놀기', `<div class="cards two2"><button data-net="make" style="background:#ffe2bd"><img alt="" src="${thumb('nh', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 방', w: 9 }))}"><b>방 만들기</b></button><button data-net="type" style="background:#d6f3cf"><img alt="" src="${PIC[0][1]()}"><b>비밀번호 넣기</b></button></div><p class="note">비밀번호를 아는 친구만 들어올 수 있어요. 글자, 사진, 목소리는 보내지 않아요.</p>`, 'net'); say('방을 만들까, 친구 방에 들어갈까?') }
-function askPics() { panel('그림 비밀번호', `<div id="typed">${picRow(typed)}</div><div class="pics">${PIC.map((p, i) => `<button data-pic="${i}" aria-label="${p[0]}"><img alt="" src="${p[1]()}"></button>`).join('')}</div>`, 'net'); say('친구가 알려 준 그림을 차례대로 눌러 봐!') }
-function showRoom() { const l = Object.values(N.R); panel('친구랑 놀기', `<p class="note big">우리 방 비밀번호</p>${picRow(N.code)}<div class="room"><div class="mem"><img alt="" src="${myFace()}"><b>${ME().name}</b></div>${l.map(r => `<div class="mem"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div>`).join('')}${l.length ? '' : '<p class="note">친구를 기다리는 중이에요</p>'}</div><div class="netrow"><button data-net="copy">초대 글 복사</button>${l.length ? `<button data-race="1">${ico('race')} 경주하기</button>` : ''}<button data-net="who">이름 바꾸기</button><button data-net="leave">나가기</button></div>`, 'net') }
-const inviteText = () => `아준이네 마을에서 같이 놀자!\n${location.origin + location.pathname}#join-${N.code}\n그림 비밀번호: ${cidx(N.code).map(i => PIC[i][0]).join(' → ')}`;
+function showRoom() { const l = Object.values(N.R); panel('마을 친구들', `<div class="room"><div class="mem"><img alt="" src="${myFace()}"><b>${ME().name}</b></div>${l.map(r => `<div class="mem"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div>`).join('')}</div><p class="note big">${N.solo ? '혼자 놀기 중이에요' : !N.on ? '친구 마을에 연결하는 중이에요' : l.length ? '' : '지금은 나 혼자 있어요. 친구가 들어오면 바로 만나요!'}</p><p class="note">글자, 사진, 목소리는 보내지 않아요.</p><div class="netrow">${l.length ? `<button data-race="1">${ico('race')} 경주하기</button>` : ''}<button data-net="copy">친구 초대하기</button><button data-net="who">이름 바꾸기</button><button data-net="solo">${N.solo ? '친구랑 놀기' : '혼자 놀기'}</button></div>`, 'net') }
+const inviteText = () => `아준이네 마을에서 같이 놀자!\n${location.origin + location.pathname}`;
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.who) { setWho(+d.who); snd.star(); say(ME().name + '!'); if (N.on) { N.last = {}; showRoom() } else N.code ? join(N.code) : askCode() }
-  if (d.net) snd.tap(); if (d.net === 'make') { const a = new Uint32Array(6); crypto.getRandomValues(a); create([...a].map(q => String.fromCharCode(97 + q % 16)).join('')) } if (d.net === 'type') askPics(); if (d.net === 'who') askWho(); if (d.net === 'leave') { leave(); askCode() }
+  if (d.who) { setWho(+d.who); snd.star(); say(ME().name + '!'); N.last = {}; showRoom() }
+  if (d.net) snd.tap(); if (d.net === 'who') askWho(); if (d.net === 'solo') { N.solo = N.solo ? 0 : 1; save('solo', N.solo); if (N.solo) { drop(); say('혼자 놀기!') } else { say('친구 마을로 가자!'); enterTown() } showRoom() }
   if (d.net === 'copy') { const t = inviteText(), done = () => { b.textContent = '복사했어요!' }; (navigator.clipboard?.writeText(t) || Promise.reject()).then(done).catch(() => { const a = document.createElement('textarea'); a.value = t; a.readOnly = true; a.className = 'invite'; b.closest('.netrow').after(a); a.select(); b.textContent = '아래 글을 길게 눌러 복사하세요' }) }
-  if (d.pic && typed.length < 6) { typed += String.fromCharCode(97 + +d.pic); snd.star(); say(PIC[d.pic][0]); $('typed').innerHTML = picRow(typed); if (typed.length === 6) setTimeout(() => join(typed), 500) }
-  if (e.target.closest('#typed')) { }
 });
-$('pbody').addEventListener('click', e => { if (e.target.closest('#typed') && typed) { typed = typed.slice(0, -1); snd.no(); $('typed').innerHTML = picRow(typed) } });
 
 /* ---------- 연결 ---------- */
 let sdk = null; const loadSdk = () => sdk ??= ['app', 'auth', 'database'].reduce((p, n) => p.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `firebase-${n}-compat.js`; s.onload = ok; s.onerror = () => { sdk = null; no(Error('sdk')) }; document.head.append(s) })), window.firebase ? Promise.resolve([]).then(() => { throw 'have' }) : Promise.resolve()).catch(e => { if (e !== 'have') throw e }).then(() => { firebase.apps.length || firebase.initializeApp(FB) });
 async function connect() { await loadSdk(); const c = await firebase.auth().signInAnonymously(); N.uid = c.user.uid; N.db = firebase.database(); N.db.ref('.info/serverTimeOffset').on('value', s => N.off = s.val() || 0) }
-const wait = t => panel('친구랑 놀기', `<div class="waiting"><img alt="" src="${PIC[0][1]()}"><p>${t}</p></div>`, 'net');
 const slow = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('timeout')), 15000))]);
-function oops(e) { console.warn('net', e?.code || e?.message || e); N.fail = 1; const c = String(e?.code || e?.message || '') + String(e?.message || ''), t = /operation-not-allowed|configuration-not-found|admin-restricted/i.test(c) ? 'Firebase에서 익명 로그인을 켜 주세요.' : /permission/i.test(c) ? 'Firebase 규칙 탭에 보안 규칙을 넣고 게시해 주세요.' : /noroom/.test(c) ? '그런 방이 없어요. 비밀번호를 다시 확인해 주세요.' : /full/.test(c) ? '방이 꽉 찼어요. 여섯 명까지 놀 수 있어요.' : '연결이 안 돼요. 인터넷을 확인하고 다시 해 주세요.'; snd.no(); panel('앗!', `<div class="waiting"><p>${t}</p><button data-net="${/noroom/.test(c) ? 'type' : 'leave'}">다시 하기</button></div>`, 'net'); say(/noroom/.test(c) ? '그런 방이 없어! 다시 해 보자!' : '지금은 친구를 만날 수 없어.') }
-async function create(code) { wait('방을 만드는 중...'); try { await slow(connect()); await slow(N.db.ref(`rooms/${code}/meta`).set({ host: N.uid, made: firebase.database.ServerValue.TIMESTAMP })); await enter(code); showRoom(); say('방을 만들었어! 친구에게 그림을 알려 줘!') } catch (e) { oops(e) } }
-async function join(code) { wait('친구를 찾는 중...'); try { await slow(connect()); const m = await slow(N.db.ref(`rooms/${code}/meta`).once('value')); if (!m.exists()) { if (N.code === code) { N.code = null; save('room', null) } throw Error('noroom') } await enter(code); showRoom(); say('들어왔다! 친구를 찾아보자!') } catch (e) { oops(e) } }
+let joining = 0, retryT = 0;
+async function enterTown() { // 자리 있는 마을을 찾아 들어간다. 안 되면 혼자 놀다가 조금 뒤 다시 시도
+  if (joining || N.on || N.solo) return; joining = 1; clearTimeout(retryT);
+  try { await slow(connect()); for (const c of CH) { const meta = N.db.ref(`rooms/${c}/meta`); if (!(await slow(meta.once('value'))).exists()) await slow(meta.set({ host: N.uid, made: firebase.database.ServerValue.TIMESTAMP })).catch(() => { }); try { await enter(c); break } catch (e) { if (!/full/.test(e.message)) throw e } } N.tries = 0; if (N.solo) drop() }
+  catch (e) { console.warn('net', e?.code || e?.message || e); if (!N.tries) talk('지금은 혼자 놀기야. 곧 다시 연결해 볼게!', true); N.tries = (N.tries || 0) + 1; retryT = setTimeout(enterTown, Math.min(90000, 15000 * N.tries)) }
+  joining = 0; if (!$('panel').hidden && $('panel').className === 'net' && $('pbody').querySelector('.room')) showRoom();
+}
 async function enter(code) {
-  await slow(N.db.ref(`rooms/${code}/members/${N.uid}`).set(true)); const all = N.db.ref(`rooms/${code}/p`), snap = await slow(all.once('value')); let n = 0; snap.forEach(s => { if (s.key !== N.uid && nowS() - (s.val().t || 0) < 30000) n++ }); if (n >= 5) throw Error('full');
-  drop(); N.code = code; N.fail = 0; save('room', code); N.on = 1; N.last = {}; N.all = all; N.mineRef = all.child(N.uid); N.con = N.db.ref('.info/connected'); N.con.on('value', s => { if (s.val() && N.on) { N.mineRef.onDisconnect().remove(); N.last = {} } });
+  await slow(N.db.ref(`rooms/${code}/members/${N.uid}`).set(true)); const all = N.db.ref(`rooms/${code}/p`), snap = await slow(all.once('value')); let n = 0; snap.forEach(s => { if (s.key !== N.uid && nowS() - (s.val().t || 0) < 30000) n++ }); if (n >= FULL) throw Error('full');
+  drop(); N.code = code; N.on = 1; N.last = {}; N.all = all; N.mineRef = all.child(N.uid); N.con = N.db.ref('.info/connected'); N.con.on('value', s => { if (s.val() && N.on) { N.mineRef.onDisconnect().remove(); N.last = {} } });
   const got = s => { if (s.key !== N.uid) remote(s.key, s.val()) }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => bye(s.key)); N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge();
 }
 function drop() { if (N.all) { N.all.off(); N.race.off(); N.con.off(); N.mineRef.onDisconnect().cancel(); N.mineRef.remove().catch(() => { }) } for (const k in N.R) bye(k, 1); N.on = 0; N.all = null; badge() }
-function leave() { if (P.ride?.kind === 'guest') dismount(); drop(); N.code = null; N.fail = 0; save('room', null) }
 const badge = () => { const n = Object.keys(N.R).length; $('b-net').classList.toggle('live', !!N.on); $('netn').textContent = n; $('netn').hidden = !n };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && N.on) N.last = {} });
+setInterval(() => started && !document.hidden && publish(.17), 165); // 가게나 그림판을 열고 있어도 연결은 이어진다
+document.addEventListener('visibilitychange', () => { if (!N.on) return; N.last = {}; if (document.hidden) N.mineRef.remove().catch(() => { }) });
 
 /* ---------- 친구 캐릭터 ---------- */
 const remoteFace = r => thumb('rf' + r.d.w, () => makeKid(wearOf(r.d.w)).g, [1.75, 1.75]);
@@ -65,7 +63,7 @@ function publish(dt) {
   const u = {}; let any = 0; for (const k in c) if (c[k] !== (N.last[k] ?? null)) { u[k] = c[k]; any = 1 } if (!any && now - (N.beat || 0) < 6) return; N.beat = now; Object.assign(N.last, c); u.t = firebase.database.ServerValue.TIMESTAMP; N.mineRef.update(u).catch(e => { console.warn('send', e.code || e.message); N.last = {} })
 }
 function netStep(dt) {
-  publish(dt); const m = where(); let best = null, bd = 3.8;
+  const m = where(); let best = null, bd = 3.8;
   for (const id in N.R) {
     const r = N.R[id], d = r.d, k = r.k; if (now - r.seen > 40 && (d.t ? nowS() - d.t > 40000 : 1)) { bye(id); continue }
     const q = Math.min(1, dt * 7), far = Math.hypot(d.x - r.px, d.z - r.pz) > 14; r.px = far ? d.x : lerp(r.px, d.x, q); r.py = far ? d.y : lerp(r.py, d.y || 0, q); r.pz = far ? d.z : lerp(r.pz, d.z, q); r.h += angle(d.h - r.h) * q; const sp = Math.hypot(d.x - r.px, d.z - r.pz) * 7;
@@ -91,12 +89,10 @@ function guestMove() { const r = N.R[P.ride.from]; if (!r) { P.y = 0; dismount()
 function callRace() { closeBar(); if (!N.on) return startRace(); const at = Math.round(nowS() + 9000); N.race.set({ by: N.uid, at }).then(() => startRace(at)).catch(() => startRace()) }
 let asked = 0; function invited(v) { if (!v || v.by === N.uid || v.at === asked || v.at - nowS() < 1500) return; asked = v.at; const n = nmOf(N.R[v.by]?.d); if (!started || mode === 'bus' || mode === 'lab' || mode === 'stage') return; $('invite').innerHTML = `<div><img alt="" src="${N.R[v.by] ? remoteFace(N.R[v.by]) : PIC[3][1]()}"><b>${n} 경주하재!</b><div class="askrow"><button data-i0 aria-label="다음에">${ico('x')}</button><button data-i1 class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; snd.horn(); say(n + ' 경주하재! 같이 할까?'); const end = () => $('invite').hidden = true; setTimeout(end, v.at - nowS() - 800); $('invite').onclick = e => { if (e.target.closest('[data-i1]')) { end(); if (!$('panel').hidden) closePanel(true); if (!$('draw').hidden) $('d-x').click(); if (!$('piano').hidden) $('p-x').click(); if (v.at - nowS() > 700) startRace(v.at) } else if (e.target.closest('[data-i0]')) { end(); snd.tap() } } }
 
-/* 초대 링크로 열었을 때 */
-const hj = location.hash.match(/^#join-([a-p]{6})$/); if (hj) { N.code = hj[1]; save('room', N.code); N.auto = 1; try { history.replaceState(null, '', location.pathname + location.search) } catch { } }
 $('b-net').onclick = openNet;
-/* 첫 화면: 누구로 놀지 고르고, 비밀번호가 저장돼 있으면 바로 친구들과 연결된다 */
+/* 첫 화면: 누구로 놀지 고르고, 고르는 순간 친구들과 연결된다 */
 function setWho(i) { N.me = i; save('me', i); S.wear = { ...WEAR0, ...NWEAR[i], ...load(wearKey(), {}) }; kid.wear(S.wear); whoChanged() }
 function introWho() { const f = (i, w) => thumb('iw' + i + wearCode(w), () => { const k = makeKid(w); k.pose = 'wave'; for (let q = 0; q < 30; q++) k.step(.05); return k.g }, [1.25, 2.85], 360); $('who').innerHTML = NAMES.slice(0, 3).map((n, i) => `<button data-i="${i}"><img alt="" src="${f(i, { ...NWEAR[i], ...load(i ? 'wear' + i : 'wear', {}) })}"><b>${n[0]}</b></button>`).join(''); $('who').hidden = false; whoChanged() }
 $('who').onclick = e => { const b = e.target.closest('button'); if (!b || started) return; setWho(+b.dataset.i); begin() };
-function autoNet() { if (N.auto) return setTimeout(openNet, 1500); if (N.code) quietJoin(); else setTimeout(() => $('b-net').classList.add('hint'), 9500) , setTimeout(() => $('b-net').classList.remove('hint'), 18000) }
-async function quietJoin() { try { await slow(connect()); const m = await slow(N.db.ref(`rooms/${N.code}/meta`).once('value')); if (!m.exists()) throw Error('noroom'); await enter(N.code); talk('친구 마을에 연결됐어!', true) } catch (e) { console.warn('net', e?.code || e?.message || e); N.fail = 1; talk('지금은 혼자 놀기야. 친구 버튼을 누르면 다시 연결해!', true) } }
+function autoNet() { enterTown() }
+addEventListener('online', () => started && enterTown());
