@@ -3,7 +3,7 @@ import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!".split('|'))
 skipped=[]
-for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family".split():
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family next school".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -63,4 +63,12 @@ for i in range(2,D['LVMAX']+1): add(f'레벨 {i}! 우와, 더 강해졌어!')
 for n in range(1,31): add(D['STN'][n]+'!')
 for n in range(1,30): add(f"{D['STC'][n]} 개 쌓았어!")
 add('와르르!','새 기록이야!','딱 맞았다!','흔들흔들!','조심조심!','우와, 정말 높다!','별 다섯 개!')
+# 학교와 유치원: 그림 낱말, 영어 낱말(gen.py가 영어로 읽는다), 모양과 색
+for w,_ in D['EDU']: add(w+'!')
+for w in D['HANW']: add(f'{w}! 어떤 글자로 시작할까?',f'{w[0]}! 다시 찾아볼까?',f'맞았어! {w}!')
+for en in D['ENGW']: add(f'{en}! 어느 그림일까?',f'{en}! 다시 찾아볼까?',f'맞았어! {en}!')
+for s in D['SHP']:
+    add(f'{s} 찾아봐!')
+    for c in D['SHC']: add(f'{c} {s} 찾아봐!')
+add(*D['MOVES'],'다시 찾아볼까?','어떤 글자로 시작할까?','어느 그림일까?','맞았어!')
 L=list(dict.fromkeys(L)); json.dump(L,open('lines.json','w'),ensure_ascii=False); print(len(L)); print('SKIPPED',' | '.join(dict.fromkeys(skipped)))

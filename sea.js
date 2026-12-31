@@ -9,7 +9,7 @@ const PIER = { x: -1, z0: 61, z1: 79 }, DOCK = { x: 2.9, z: 78.5, h: 0 };
 const SEA = { isles: [], goal: null, cam: 0, boost: 0, rowed: -9, f: null, pod: null, whale: null, slot: 0, warn: 0 };
 S.sea = Object.assign({ open: 1, fish: {}, done: 0 }, load('sea', {}));
 const seaSave = () => save('sea', S.sea), boatRide = () => P.ride && (P.ride.kind === 'boat' || P.ride.boat) ? P.ride : null, boatOf = o => o.boat || o;
-const isleAt = (x, z, m = 0) => SEA.isles.find(i => Math.hypot(x - i.x, z - i.z) < i.r + m), atSea = () => mode === 'town' && Math.hypot(P.x, P.z) > 70 && P.y < 3;
+const isleAt = (x, z, m = 0) => SEA.isles.find(i => Math.hypot(x - i.x, z - i.z) < i.r + m), atSea = () => mode === 'town' && Math.hypot(P.x, P.z) > 70 && P.y < 3 && (P.z > -50 || !!boatRide());
 
 /* ---------- 배 ---------- */
 function makeBoat() {
@@ -85,12 +85,12 @@ function dig(is, a) {
 /* ---------- 배 몰기 ---------- */
 function headTo(gx, gz, skip) { // 마을이나 다른 섬이 길을 막으면 옆으로 돌아간다
   let best = null, bd = 1e9; const dx = gx - P.x, dz = gz - P.z, L = Math.hypot(dx, dz) || .01;
-  for (const c of [{ x: 0, z: 0, R: 80, pier: 1 }, ...SEA.isles.map(i => ({ x: i.x, z: i.z, R: i.r + (isOpen(i) ? 5 : 11), i }))]) { if (c.i && c.i === skip) continue; const cx = c.x - P.x, cz = c.z - P.z, D = Math.hypot(cx, cz), al = (cx * dx + cz * dz) / L, off = (cx * dz - cz * dx) / L; if (al < 0 || al > L + (c.pier ? -4 : 0) || Math.abs(off) > c.R - .5 || D > bd) continue; if (c.pier && skip === 'pier' && L < 12) continue; bd = D; const s = off > 0 ? -1 : 1; best = Math.atan2(cx, cz) + s * (D > c.R ? Math.asin(c.R / D) : 1.65) }
+  for (const c of [{ x: 0, z: 0, R: 80, pier: 1 }, { x: N2.x, z: N2.z, R: N2.r + 8 }, ...SEA.isles.map(i => ({ x: i.x, z: i.z, R: i.r + (isOpen(i) ? 5 : 11), i }))]) { if (c.i && c.i === skip) continue; const cx = c.x - P.x, cz = c.z - P.z, D = Math.hypot(cx, cz), al = (cx * dx + cz * dz) / L, off = (cx * dz - cz * dx) / L; if (al < 0 || al > L + (c.pier ? -4 : 0) || Math.abs(off) > c.R - .5 || D > bd) continue; if (c.pier && skip === 'pier' && L < 12) continue; bd = D; const s = off > 0 ? -1 : 1; best = Math.atan2(cx, cz) + s * (D > c.R ? Math.asin(c.R / D) : 1.65) }
   return best ?? Math.atan2(dx, dz);
 }
 function boatHit() {
   const push = (x, z, q) => { const dx = P.x - x, dz = P.z - z, d = Math.hypot(dx, dz) || .01; if (d >= q) return false; P.x = x + dx / d * q; P.z = z + dz / d * q; return true }; let hit = null;
-  if (push(0, 0, 76.5)) hit = 'pier'; { const dx = P.x - PIER.x; if (Math.abs(dx) < 3.4 && P.z > 60 && P.z < PIER.z1 + 1.6) { if (P.z > PIER.z1 && Math.abs(dx) < 2) P.z = PIER.z1 + 1.6; else P.x = PIER.x + (Math.sign(dx) || 1) * 3.4; hit = 'pier' } }
+  if (push(N2.x, N2.z, N2.r + 5)) hit = 'pier'; if (push(0, 0, 76.5)) hit = 'pier'; { const dx = P.x - PIER.x; if (Math.abs(dx) < 3.4 && P.z > 60 && P.z < PIER.z1 + 1.6) { if (P.z > PIER.z1 && Math.abs(dx) < 2) P.z = PIER.z1 + 1.6; else P.x = PIER.x + (Math.sign(dx) || 1) * 3.4; hit = 'pier' } }
   for (const i of SEA.isles) if (push(i.x, i.z, isOpen(i) ? i.r + 4 : i.r + 9)) { hit = i; if (!isOpen(i)) { SEA.goal = null; if (now - SEA.warn > 6) { SEA.warn = now; snd.no(); talk(`안개가 가득해! ${ISLES[S.sea.open - 1][0]}에서 지도 조각을 먼저 찾자!`) } } }
   const d = Math.hypot(P.x, P.z); if (d > 212) { P.x *= 212 / d; P.z *= 212 / d; if (now - SEA.warn > 6) { SEA.warn = now; talk('여기부터는 너무 먼 바다야! 돌아가자!') } } return hit;
 }
@@ -123,7 +123,7 @@ function seaWalk() { // 걸어 다닐 때: 섬에서는 섬 안에, 선착장에
   const s = isleAt(P.x, P.z, 5); if (s) { const dx = P.x - s.x, dz = P.z - s.z, d = Math.hypot(dx, dz); if (d > s.r - .9) { P.x = s.x + dx / d * (s.r - .9); P.z = s.z + dz / d * (s.r - .9) } return true }
   if (!P.ride && P.z > 0 && Math.abs(P.x - PIER.x) < 3.2 && Math.hypot(P.x, P.z) > 66.5) { P.x = clamp(P.x, PIER.x - 1.2, PIER.x + 1.2); P.z = Math.min(P.z, PIER.z1 - .6); return true } return false;
 }
-const seaGround = (x, z) => !!isleAt(x, z) || (!P.ride && z > 0 && Math.abs(x - PIER.x) < 3 && z < PIER.z1 + 2);
+const seaGround = (x, z) => !!isleAt(x, z) || nextGround(x, z) || (!P.ride && z > 0 && Math.abs(x - PIER.x) < 3 && z < PIER.z1 + 2);
 function seaCam(tall) { const o = P.ride, d = 21 * (tall > 1 ? 1.3 : 1); SEA.cam += angle(P.h - SEA.cam) * .02; const s = Math.sin(SEA.cam), c = Math.cos(SEA.cam); want.set(P.x - s * d, d * .4 + 1.5, P.z - c * d); look.set(P.x + s * 7, 1.2, P.z + c * 7) }
 function ashore() { if (boatRide()) dismount(); if (atSea()) { place(PIER.x, 57, Math.PI); collide(.6) } }
 
@@ -184,7 +184,7 @@ function guests(dt) { // 같은 배에 탄 두 화면에서 같은 때에 나타
   const w = SEA.whale; if (w?.on) { w.t += dt; const k = clamp(Math.min(w.t / 1.8, (9 - w.t) / 1.8), 0, 1), e = k * k * (3 - 2 * k); w.g.position.y = -5.2 + e * 4.6 + Math.sin(now * 1.4) * .15; w.g.rotation.x = (1 - e) * .35; if (w.t > 2 && w.t < 6.5 && Math.random() < dt * 30) for (let i = 0; i < 3; i++) { const m = add(V.sc, ball(.22, 8), pick(['#d9f4ff', '#fff', '#a8e4ff']), w.g.position.x + Math.sin(w.h) * 1.5, w.g.position.y + 2.9, w.g.position.z + Math.cos(w.h) * 1.5, { flat: 1 }); m.v = new T.Vector3(rnd(-2, 2), rnd(8, 11), rnd(-2, 2)); m.life = 1.7; m.g = 11; bits.push(m) } if (w.t > 2 && !w.said) { w.said = 1; snd.water(); tone(180, 320, 0, 1.2, 'sine', .16); tone(320, 210, 1.2, 1, 'sine', .14) } if (w.t > 9) { w.on = 0; w.g.visible = false } }
 }
 function callPod(s) { const p = SEA.pod ??= { l: [0, 1, 2].map(() => { const g = makeDolphin(); g.userData.dol = 1; V.sc.add(g); return g }) }; Object.assign(p, { on: 1, t: 0, s, hi: 0 }); meet(0); tone(1800, 2600, 0, .12, 'sine', .08); tone(2300, 3000, .16, .12, 'sine', .08); tone(2000, 2800, .34, .16, 'sine', .08); talk(pick(['우와! 돌고래다!', '돌고래들이 같이 놀자고 해!', '돌고래가 폴짝폴짝 뛰어!'])) }
-function callWhale(s) { const f = Math.sin(P.h), c = Math.cos(P.h), x = P.x + f * 27 + c * s * 11, z = P.z + c * 27 - f * s * 11; if (Math.hypot(x, z) < 92 || isleAt(x, z, 13)) return callPod(s); const w = SEA.whale ??= { g: makeWhale() }; V.sc.add(w.g); Object.assign(w, { on: 1, t: 0, said: 0, h: P.h - s * 1.9 }); w.g.visible = true; w.g.position.set(x, -6, z); w.g.rotation.set(0, w.h, 0, 'YXZ'); meet(1); talk('저기 봐! 커다란 고래다!') }
+function callWhale(s) { const f = Math.sin(P.h), c = Math.cos(P.h), x = P.x + f * 27 + c * s * 11, z = P.z + c * 27 - f * s * 11; if (Math.hypot(x, z) < 92 || Math.hypot(x - N2.x, z - N2.z) < N2.r + 14 || isleAt(x, z, 13)) return callPod(s); const w = SEA.whale ??= { g: makeWhale() }; V.sc.add(w.g); Object.assign(w, { on: 1, t: 0, said: 0, h: P.h - s * 1.9 }); w.g.visible = true; w.g.position.set(x, -6, z); w.g.rotation.set(0, w.h, 0, 'YXZ'); meet(1); talk('저기 봐! 커다란 고래다!') }
 
 let wakeT = 0;
 function seaStep(dt) {

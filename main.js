@@ -3,7 +3,7 @@ const gl = $('gl'), R = new T.WebGLRenderer({ canvas: gl, antialias: true, power
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping;
 const cam = new T.PerspectiveCamera(36, 1, .5, 420), camAt = new T.Vector3(), ray = new T.Raycaster(), floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0), v3 = new T.Vector3(), v2 = new T.Vector2();
 const S = { wear: { ...WEAR0, ...load(wearKey(), {}) }, stars: load('stars', 0) };
-const P = { x: -6, y: 0, z: -10, h: .4, tx: null, tz: null, held: 0, act: null, wait: 0, ride: null, stuck: 0 };
+const P = { x: -6, y: 0, z: -10, h: .4, tx: null, tz: null, held: 0, act: null, wait: 0, lim: 0, ride: null, stuck: 0 };
 let mode = 'town', started = false, busy = null, V, H, stage, kid, edit = null, sel = null, lastTown = [-14, -18.4], selfie = false, now = 0;
 const lights = {};
 function lightUp(sc, k, hemi, sun, pos, span) { const hemi0 = new T.HemisphereLight(k === 'town' ? '#eaf6ff' : '#ffffff', k === 'town' ? '#a8c98a' : '#f0d3ba', hemi); sc.add(hemi0); const d = new T.DirectionalLight('#fff0d4', sun); d.position.set(...pos); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); const c = d.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 110; d.shadow.bias = -.0006; d.shadow.normalBias = .05; d.shadow.radius = 4; sc.add(d, d.target); d.off = pos; lights[k] = d; d.hemi = hemi0 }
@@ -21,7 +21,7 @@ function snapCam() { camera(1) }
 function wipe(fn) { const w = $('wipe'); w.classList.add('on'); setTimeout(() => { fn(); snapCam(); w.classList.remove('on') }, 380) }
 function setMode(m) { mode = m; document.body.dataset.mode = m; P.held = 0; hud() }
 
-function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = HOUSES[who] ? [HOUSES[who].x, -33.6] : who ? [FR[who].x, 38.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(4.6, 2.2, 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); talk(who ? houseOf(who).name + '네 집에 놀러 왔다!' : '우리 집에 왔다!') }) }
+function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = HOUSES[who] ? [HOUSES[who].x, HOUSES[who].z + 6.4] : who ? [FR[who].x, 38.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(4.6, 2.2, 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); talk(who ? houseOf(who).name + '네 집에 놀러 왔다!' : '우리 집에 왔다!') }) }
 function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }) }
 let stageFrom = 'town';
 function openCloset() { if (P.ride) dismount(); snd.door(); stageFrom = mode; const at = [P.x, P.z]; wipe(() => { setMode('stage'); stage.add(kid.g); kid.pose = 'stand'; place(0, 0, 0); kid.g.position.y = .04; stageFrom = [stageFrom, at]; tab(curTab); talk('무슨 옷을 입을까?') }) }
@@ -120,27 +120,27 @@ gl.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; ptr.c
 const up = e => { if (e.pointerId !== pid) return; pid = null; P.held = 0; if (drag?.o) { H.save(); snd.tap() } drag = null };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 let camX = 4.5;
-function go(x, z, act) { P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.way = null; const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 7) + Math.abs(x - 7) ? -7 : 7, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
+function go(x, z, act) { P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.lim = 0; P.way = null; const over = mode === 'town' && nextWay(x, z); if (over) { P.way = over; P.lim = 26; P.gx = x; P.gz = z; return showMark(x, z) } const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 7) + Math.abs(x - 7) ? -7 : 7, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
 function showMark(x, z) { if (mode === 'town') { V.mark.visible = true; V.mark.position.set(x, .12, z); V.mark.t = 0 } }
-function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = JOY.on ? { x: P.x + JOY.x * JOY.m * 7, z: P.z + JOY.y * JOY.m * 7 } : groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; if (!JOY.on) showMark(x, z) }
+function follow() { P.way = null; if (P.ride?.kind === 'plane') return; const g = JOY.on ? { x: P.x + JOY.x * JOY.m * 7, z: P.z + JOY.y * JOY.m * 7 } : groundAt(ptr); if (!g) return; let { x, z } = g; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && P.z > -48 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z; if (!JOY.on) showMark(x, z) }
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
   if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } P.x = clamp(P.x, -17.2, 17.2); P.z = clamp(P.z, -3.2, 3.6); return }
   for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { const d = Math.hypot(dx, dz) || .01, q = o.r + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
-  if (seaWalk()) return; const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
+  if (seaWalk()) return; if (P.z < -48) return nextClamp(); const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
   const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (P.held && (!drag || JOY.on)) follow(); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
-    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (P.held) w = Math.atan2(ptr.x * cam.aspect, -ptr.y); else if (Math.hypot(P.x, P.z) > 72) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
+    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (P.held) w = Math.atan2(ptr.x * cam.aspect, -ptr.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > 50) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
     o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h; o.b.rotation.z = lerp(o.b.rotation.z, -turn * .55, dt * 4); o.b.rotation.x = lerp(o.b.rotation.x, P.air > 1.3 && P.y < 11 ? -.22 : 0, dt * 3); if (Math.random() < dt * 9 && P.y > 2) { const m = add(V.sc, ball(.3, 10), mat('#ffffff', { transparent: true, opacity: .55 }), P.x - Math.sin(P.h) * 4.8 + rnd(-.5, .5), P.y + 1.4 + rnd(-.4, .4), P.z - Math.cos(P.h) * 4.5, { flat: 1 }); m.v = new T.Vector3(0, .3, 0); m.g = 0; m.life = 1.6; bits.push(m) } return o.v
   }
   if (P.tx !== null) {
     if (P.way) { const w = P.way[0]; if (w && Math.hypot(w[0] - P.x, w[1] - P.z) < (o ? 3 : 1)) P.way.shift(); if (P.way.length) [P.tx, P.tz] = P.way[0]; else { P.tx = P.gx; P.tz = P.gz; P.way = null } } else if (P.act && P.act.obj) { P.tx = P.act.x; P.tz = P.act.z } const dx = P.tx - P.x, dz = P.tz - P.z, d = Math.hypot(dx, dz), r = P.act ? (o ? P.act.r + 4 : P.act.r) : o ? 1.4 : .25; P.wait += dt;
-    if ((!P.way && d < r) || (P.act && P.wait > (o ? 18 : 14))) { const a = P.act; P.tx = null; P.act = null; P.way = null; if (a) { if (o) dismount(); if (d > r && !o) place(a.x ?? P.x, a.z ?? P.z); P.h = Math.atan2(dx, dz); a.run() } }
+    if ((!P.way && d < r) || (P.act && P.wait > (o ? 18 : 14) + P.lim)) { const a = P.act; P.tx = null; P.act = null; P.way = null; if (a) { if (o) dismount(); if (d > r && !o) place(a.x ?? P.x, a.z ?? P.z); P.h = Math.atan2(dx, dz); a.run() } }
     else {
       const w = Math.atan2(dx, dz), da = angle(w - P.h); if (o) { P.h += clamp(da, -1, 1) * dt * 3; o.v = lerp(o.v, o.speed * clamp(Math.cos(da), .3, 1) * clamp(d / 5, .35, 1), dt * 3); sp = o.v; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt } else { P.h += da * Math.min(1, dt * 12); sp = (mode === 'home' ? 5 : 7.5) * (JOY.on ? JOY.m : 1); P.x += dx / d * Math.min(d, sp * dt); P.z += dz / d * Math.min(d, sp * dt) }
       const bx = P.x, bz = P.z; collide(o ? 1.7 : .6); if (!P.held && Math.hypot(P.x - bx, P.z - bz) > sp * dt * .8) { P.stuck += dt; if (P.stuck > .5) { const s = P.side ??= pick([-1, 1]); P.x += Math.cos(w) * s * sp * dt * 1.3; P.z -= Math.sin(w) * s * sp * dt * 1.3 } if (!P.act && P.stuck > 1.6) P.tx = null } else { P.stuck = Math.max(0, P.stuck - dt * .7); if (!P.stuck) P.side = null }
@@ -187,8 +187,8 @@ function frame(ts) {
 }
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
-  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기'), new Promise(r => setTimeout(r, 2500))]) } catch { }
-  await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); numInit(); stackInit();
+  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기학교유치원옆동네빵가나다ABC123'), new Promise(r => setTimeout(r, 2500))]) } catch { }
+  await new Promise(r => setTimeout(r, 30)); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
 }
