@@ -1,12 +1,12 @@
 // 마을 식구들: 아무도 고르지 않은 등장인물은 스스로 돌아다닌다. 자기 집과 마을을 오가고, 말티즈 푸, 치즈, 크림은 식구를 따라다닌다
-/* 새로 지은 두 집 (마을 북쪽 풀밭) */
+/* 새로 지은 두 집: 이모네는 마을 북쪽 풀밭, 미미네는 옆동네(next.js) */
 const HOUSES = {
-  aunt: { name: '이모', x: -7, wall: '#e6dcff', roof: '#9a63e0', door: '#ff86b5', home: { w: [6, 1, 4, 3], f: [6, 1, 5, 3], items: [['bath', -15.4, -2.2, 0, 5], ['toilet', -12.2, -2.5, 0, 4], ['sink', -10.2, -2.9, 0, 5], ['bed', -7, -1.4, 0, 5], ['wardrobe', -3.6, -2.9, 0, 4], ['lamp', -1.4, -2.9, 0, 2], ['rug', 4.6, .5, 0, 4], ['tv', 2, -2.9, 0, 4], ['sofa', 6, -2.5, 0, 5], ['plant', 8.3, -2.9, 0, 0], ['stove', 11.4, -2.8, 0, 5], ['fridge', 14.9, -2.7, 0, 4], ['table', 14.6, .4, 0, 5], ['chair', 12.5, .7, 1.2, 4], ['plant', 17, -2.9, 0, 1]] } },
-  mimi: { name: '미미', x: 7, wall: '#ffe9d2', roof: '#d9824f', door: '#2f9e6e', home: { w: [0, 6, 2, 6], f: [0, 2, 1, 2], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 3], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 3], ['shelf', -3.6, -2.9, 0, 2], ['plant', -1.4, -2.9, 0, 1], ['rug', 4.6, .5, 0, 3], ['tv', 2, -2.9, 0, 3], ['sofa', 6, -2.5, 0, 2], ['teddy', 7.9, .9, -.4, 7], ['stove', 11.4, -2.8, 0, 3], ['fridge', 14.9, -2.7, 0, 1], ['table', 14.6, .4, 0, 3], ['chair', 12.5, .7, 1.2, 3], ['lamp', 17, -2.9, 0, 4]] } }
+  aunt: { name: '이모', x: -7, z: -40, wall: '#e6dcff', roof: '#9a63e0', door: '#ff86b5', home: { w: [6, 1, 4, 3], f: [6, 1, 5, 3], items: [['bath', -15.4, -2.2, 0, 5], ['toilet', -12.2, -2.5, 0, 4], ['sink', -10.2, -2.9, 0, 5], ['bed', -7, -1.4, 0, 5], ['wardrobe', -3.6, -2.9, 0, 4], ['lamp', -1.4, -2.9, 0, 2], ['rug', 4.6, .5, 0, 4], ['tv', 2, -2.9, 0, 4], ['sofa', 6, -2.5, 0, 5], ['plant', 8.3, -2.9, 0, 0], ['stove', 11.4, -2.8, 0, 5], ['fridge', 14.9, -2.7, 0, 4], ['table', 14.6, .4, 0, 5], ['chair', 12.5, .7, 1.2, 4], ['plant', 17, -2.9, 0, 1]] } },
+  mimi: { name: '미미', x: -12, z: -104, wall: '#ffe9d2', roof: '#d9824f', door: '#2f9e6e', home: { w: [0, 6, 2, 6], f: [0, 2, 1, 2], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 3], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 3], ['shelf', -3.6, -2.9, 0, 2], ['plant', -1.4, -2.9, 0, 1], ['rug', 4.6, .5, 0, 3], ['tv', 2, -2.9, 0, 3], ['sofa', 6, -2.5, 0, 2], ['teddy', 7.9, .9, -.4, 7], ['stove', 11.4, -2.8, 0, 3], ['fridge', 14.9, -2.7, 0, 1], ['table', 14.6, .4, 0, 3], ['chair', 12.5, .7, 1.2, 3], ['lamp', 17, -2.9, 0, 4]] } }
 };
-const HOUSEZ = -40, houseOf = k => FR[k] || HOUSES[k];
+const houseOf = k => FR[k] || HOUSES[k];
 function familyHouses(build, strip) {
-  for (const k in HOUSES) { const h = HOUSES[k]; build({ wall: h.wall, roof: h.roof, name: k === 'aunt' ? '이모네 집' : '미미네 집', door: h.door, w: 8.6 }, h.x, HOUSEZ, h.name + '네 집', () => enterHouse(k)).userData.act.back = 1; strip(h.x, -27.3, 2.4, 17, '#f3e3bd') }
+  for (const k in HOUSES) { const h = HOUSES[k]; build({ wall: h.wall, roof: h.roof, name: k === 'aunt' ? '이모네 집' : '미미네 집', door: h.door, w: 8.6 }, h.x, h.z, h.name + '네 집', () => enterHouse(k)).userData.act.back = k === 'aunt' } for (const x of [-7, 7]) strip(x, -27.3, 2.4, 17, '#f3e3bd');
   strip(0, -34.4, 16.4, 2.4, '#f3e3bd', .025);
 }
 
@@ -81,10 +81,11 @@ const DOGS = [
 const WALK = {
   ps: [0, 11.2], pw: [-7, 2.5], pn: [0, -5], pe: [7.2, 0], a1: [-12, -9.5], a2: [12, -9.5], b1: [-12, -19.2], b2: [12, -19.2], c1: [-12, 13], c2: [12, 13], d1: [-12, 25.5], d2: [12, 26.2], m0: [0, 26.3], m1: [20, 26.3], s0: [0, 38.8], s1: [20, 38.8], s2: [11, 38.8], s3: [-11, 38.8], s4: [36, 38.8],
   e1: [14, 44], e2: [14, 53], e3: [-8.6, 55], e4: [-8.6, 44], w1: [-24, 24.2], w2: [-34.5, 22.5], w3: [-34.5, 15], w4: [-36.2, 6], n1: [-7, -20], n2: [7, -20], n3: [-7, -33.8], n4: [7, -33.8], n5: [-15.5, -35.5], n6: [15.5, -35.5],
-  home: [-14, -19.4], aunt: [-7, -35.2], mimi: [7, -35.2], haechan: [29, 37.4], juwoo: [43, 37.4], s5: [29, 38.8], s6: [43, 38.8]
+  n7: [7, -46], n8: [7, -59], r1: [7, -70], r2: [7, -82], t0: [7, -91], t1: [7, -99], t2: [-3, -98.6], t3: [16, -101.4], t4: [7, -112], field: [15.6, -96], pond: [-4, -92], bread: [26, -100.8], school: [7, -121], kg: [26, 52], kg2: [30.4, 52.4],
+  home: [-14, -19.4], aunt: [-7, -35.2], mimi: [-12, -98.4], haechan: [29, 37.4], juwoo: [43, 37.4], s5: [29, 38.8], s6: [43, 38.8]
 };
 const WALKTO = {}, CROSS = new Set(['a1b1', 'b1a1', 'a2b2', 'b2a2', 'c1d1', 'd1c1', 'c2d2', 'd2c2']);
-for (const e of 'ps-pw pw-pn pn-pe pe-ps ps-c1 ps-c2 pn-a1 pn-a2 a1-b1 a2-b2 c1-d1 c2-d2 d1-m0 m0-d2 d2-m1 m0-s0 m1-s1 s0-s3 s0-s2 s2-s1 s1-s5 s5-s4 s4-s6 s2-e1 e1-e2 e2-e3 e3-e4 e4-s0 d1-w1 w1-w2 w2-w3 w3-w4 b1-home b1-n1 b2-n2 n1-n3 n2-n4 n3-n4 n3-n5 n4-n6 n3-aunt n4-mimi s5-haechan s6-juwoo'.split(' ')) { const [a, b] = e.split('-');(WALKTO[a] ??= []).push(b);(WALKTO[b] ??= []).push(a) }
+for (const e of 'ps-pw pw-pn pn-pe pe-ps ps-c1 ps-c2 pn-a1 pn-a2 a1-b1 a2-b2 c1-d1 c2-d2 d1-m0 m0-d2 d2-m1 m0-s0 m1-s1 s0-s3 s0-s2 s2-s1 s1-s5 s5-s4 s4-s6 s2-e1 e1-e2 e2-e3 e3-e4 e4-s0 d1-w1 w1-w2 w2-w3 w3-w4 b1-home b1-n1 b2-n2 n1-n3 n2-n4 n3-n4 n3-n5 n4-n6 n3-aunt n4-n7 n7-n8 n8-r1 r1-r2 r2-t0 t0-t1 t1-t2 t1-t3 t1-t4 t0-field t3-field t0-pond t2-pond t3-bread t4-school e2-kg kg-kg2 t2-mimi s5-haechan s6-juwoo'.split(' ')) { const [a, b] = e.split('-');(WALKTO[a] ??= []).push(b);(WALKTO[b] ??= []).push(a) }
 function route(from, to) { const prev = { [from]: from }, q = [from]; while (q.length) { const a = q.shift(); if (a === to) break; for (const b of WALKTO[a]) if (!prev[b]) { prev[b] = a; q.push(b) } } const l = []; for (let a = to; a !== from; a = prev[a]) l.unshift(a); return l }
 const strolls = Object.keys(WALK).filter(k => !['home', 'aunt', 'mimi', 'haechan', 'juwoo'].includes(k)), nearNode = (x, z) => Object.keys(WALK).reduce((a, b) => Math.hypot(WALK[a][0] - x, WALK[a][1] - z) <= Math.hypot(WALK[b][0] - x, WALK[b][1] - z) ? a : b);
 
@@ -115,7 +116,7 @@ function strollTown(f, dt) {
   f.till -= dt; if (f.s < 1) f.s = Math.min(1, f.s + dt * 2);
   if (!f.way.length) {
     if (f.goHome && f.node === f.at) { f.out = false; f.goHome = 0; f.till = f.at === 'home' ? rnd(40, 90) : rnd(80, 160); return 0 }
-    if ((f.rest -= dt) > 0) return 0; const l = f.till < 0 && !f.stayOut ? [f.at] : strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - f.x, WALK[k][1] - f.z) < 34); f.goHome = l[0] === f.at; f.way = route(f.node, pick(l)); f.rest = rnd(2, 6); if (!f.way.length) return 0;
+    if ((f.rest -= dt) > 0) return 0; const l = f.till < 0 && !f.stayOut ? [f.at] : f.id === 'ajun' ? [kidPick(f)] : strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - f.x, WALK[k][1] - f.z) < 34); f.goHome = l[0] === f.at; f.way = route(f.node, pick(l)); f.rest = rnd(2, 6); if (!f.way.length) return 0;
   }
   const n = f.way[0]; if (f.leg !== n) { if (CROSS.has(f.node + n) && busy2(n)) return 0; f.leg = n } const [x, z] = WALK[n], sp = stepTo(f, x + f.off[0], z + f.off[1], f.v, dt); if (Math.hypot(x + f.off[0] - f.x, z + f.off[1] - f.z) < .5) { f.node = n; f.way.shift(); f.leg = null } return sp;
 }
@@ -151,7 +152,7 @@ function familyStep(dt) {
     if (!f.dog && !f.out && town) { g.visible = false; continue } g.position.set(f.x, 0, f.z); g.rotation.y = f.h; g.scale.setScalar(f.s); f.k.step(dt, sp > .35 ? sp : 0); f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride;
   }
 }
-const folkOnRoad = (x, z) => PEOPLE.some(f => f.out && !f.away && f.leg && CROSS.has(f.node + f.leg) && Math.hypot(f.x - x, f.z - z) < 6.5); // 버스가 멈출 때 쓴다
+const folkOnRoad = (x, z) => PEOPLE.some(f => f.out && !f.away && f.leg && CROSS.has(f.node + f.leg) && Math.hypot(f.x - x, f.z - z) < 6.5) || Object.values(FR).some(f => !f.away && f.leg && now - f.pw < .5 && CROSS.has(f.node + f.leg) && Math.hypot(f.px - x, f.pz - z) < 6.5); // 버스가 멈출 때 쓴다
 
 /* ---------- 누르면 인사 ---------- */
 function greet(f) {

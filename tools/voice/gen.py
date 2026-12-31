@@ -25,9 +25,9 @@ if __name__=='__main__':
         if k%n!=i:continue
         f=f'w{seed}/'+__import__('hashlib').md5(c.encode()).hexdigest()[:12]+'.wav'
         if os.path.exists(f):continue
-        np.random.seed(seed*1000+7);x=norm(c)
+        np.random.seed(seed*1000+7);x=norm(c);en=not re.search('[가-힣]',x)
         if not re.search(r'[!?.]$',x):x+='.'
-        w,_=t.synthesize(x,voice_style=v,lang='ko',total_steps=10);w=np.asarray(w).reshape(-1);sr=t.sample_rate
+        w,_=t.synthesize(x,voice_style=v,lang='en' if en else 'ko',total_steps=10);w=np.asarray(w).reshape(-1);sr=t.sample_rate
         h=sr//100;e=np.sqrt(np.convolve(w**2,np.ones(h)/h,'same'));on=np.where(e>max(e.max()*.02,.002))[0]
         w=w[max(0,on[0]-int(.03*sr)):on[-1]+int(.08*sr)];fade=int(.02*sr);w[-fade:]*=np.linspace(1,0,fade)
         fr=e[e>e.max()*.1];g=.13/np.sqrt((fr**2).mean());w=w*g;p=abs(w).max();w=w*min(1,.95/p)
