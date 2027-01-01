@@ -542,6 +542,7 @@ const SAY_LIST = `
 04ia3op
 04isncj
 04jvn8n
+04k07kj
 04k0hgz
 04k1lup
 04kvyej
@@ -1177,6 +1178,7 @@ const SAY_LIST = `
 0atx04d
 0ausqwq
 0av0v3r
+0av6qlq
 0avmdig
 0avtjwp
 0avzlll
@@ -1629,6 +1631,7 @@ const SAY_LIST = `
 0esucuj
 0etbo5f
 0ethksa
+0ethux0
 0etqlgt
 0eu1jvo
 0eu7ttw
@@ -2243,6 +2246,7 @@ const SAY_LIST = `
 0kaaa8p
 0kahb7h
 0katzz2
+0kb6lhf
 0kbatru
 0kd90z1
 0kdbkdz
@@ -2415,6 +2419,7 @@ const SAY_LIST = `
 0lwy8li
 0lx2hcz
 0lxj9vk
+0lxll0o
 0lxppso
 0lxqjg2
 0ly04ql
@@ -2749,6 +2754,7 @@ const SAY_LIST = `
 0p03vcd
 0p0f7f8
 0p1brae
+0p1dx87
 0p1huwc
 0p2727v
 0p27nu0
@@ -3145,6 +3151,7 @@ const SAY_LIST = `
 0smyc8z
 0sn8wxm
 0snk84a
+0snmpua
 0snrboy
 0sp786b
 0spsy0z
@@ -3432,6 +3439,7 @@ const SAY_LIST = `
 0vj5hra
 0vjq2vm
 0vkimdu
+0vkljz0
 0vkukuc
 0vkv308
 0vl06o3
@@ -4433,6 +4441,7 @@ const SAY_LIST = `
 14f4r5g
 14fpdfx
 14fr11k
+14g33jw
 14gc4bu
 14h8sw1
 14hvo68
@@ -4867,6 +4876,7 @@ const SAY_LIST = `
 18ga9op
 18gffbp
 18ghbr2
+18gv8bl
 18gv9qf
 18h3kve
 18h9l8s
@@ -5159,6 +5169,7 @@ const SAY_LIST = `
 1auiahk
 1aulic2
 1aup5cm
+1auru2r
 1av7jvd
 1avw7hx
 1avx4j4
@@ -5329,6 +5340,7 @@ const SAY_LIST = `
 1crlyc5
 1crshng
 1cry33v
+1csaj06
 1csdp02
 1csdsbw
 1csgcxs
@@ -6366,6 +6378,7 @@ const SAY_LIST = `
 1mk0aza
 1mk2qqv
 1mk91kq
+1mlhb9p
 1mlvyor
 1mm4hqs
 1mmagcr
@@ -7505,6 +7518,7 @@ const SAY_LIST = `
 1wwuo64
 1wxz116
 1wz7ti6
+1wzhjm7
 1wzi050
 1wzkc2p
 1x03qg4
@@ -7659,6 +7673,7 @@ const SAY_LIST = `
 1yazaf0
 1ybcedk
 1ybjw3a
+1ybshgp
 1ybv0gk
 1ycdaw6
 1yclar5

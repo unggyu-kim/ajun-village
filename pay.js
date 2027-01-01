@@ -60,7 +60,7 @@ const FIG = {
   m: [['티라노', () => makeRex().g], ['소방차', () => makeTruck().g], ['로봇', () => makeRobot().g], ['비행기', () => makePlane().g], ['초록 공룡', () => makeBrachio().g], ['경찰차', () => makePolice().g], ['우주선', () => makeUfo().g], ['구급차', () => makeAmb().g]],
   r: [...['bam', 'chum', 'dubu', 'gil'].map(k => [ANIM[k][0], () => makeAnim(k).g]), ...DOGS.slice(0, 3).map(d => [d.name, () => makeDog(d).g]), ['무지개', () => makeRainbow()]],
   s: ['꽃게', '문어', '아기 거북이', '아기 상어', '분홍 해파리', '해마', '무지개 물고기', '복어'].map(n => [n, () => FISH.find(f => f[0] === n)[2]()])
-}, GACHA = { m: [-3.8, 35.2, '#ff5a48'], r: [-2, -117, '#b98af0'], s: [138.5, 24.2, '#3f9df5'] };
+}, /* m은 처음에 아준이네 마을에 있던 기계. 공룡 마을로 옮겼고, 모은 장난감이 이 글자로 저장되어 있어서 이름은 그대로 둔다 */ GACHA = { m: [-51.5, 8, '#ff5a48'], r: [-2, -117, '#b98af0'], s: [138.5, 24.2, '#3f9df5'] };
 const CAPC = ['#ff5a80', '#ffd93b', '#58a6ff', '#5ccf76', '#b98af0', '#ff9a3d'], GOLDM = () => mat('#ffc52e', { metalness: .35, roughness: .3, emissive: '#ff9d00', emissiveIntensity: .25 });
 // 장난감: 모양을 작게 줄여 동그란 받침에 세운다. 두 번째로 모은 것은 금색
 function figM(s, i, gold) {
@@ -110,7 +110,7 @@ function rockDino() { // 타는 공룡은 삼각형이 3만 개라서, 놀이차
   for (let i = 0; i < 6; i++) B(.52 - i * .03, 0, 2.1 + i * .42, 1 + Math.sin(i * .42) * .5 + i * .05, [1, 1, 1], c, 9); B(.62, 0, 4.55, 1.85, [.9, .82, 1.15]); B(.4, 0, 4.4, 2.35, [1, .75, .9]); for (const s of [-1, 1]) { B(.13, s * .42, 4.75, 2.15, [1, 1.2, 1], K, 10); B(.1, s * .46, 4.42, 2.3, [1, .7, 1], '#ff9cc6', 8); for (const z of [-1, .6]) add(b, cyl(.3, .36, 1.2, 14), c, s * .6, .6, z) }
   for (let i = 0; i < 5; i++) B(.6 - i * .11, 0, 1.6 - i * .1, -1.5 - i * .5, [1, 1, 1.2], c, 9); for (let i = 0; i < 4; i++) add(b, cyl(0, .2, .42, 8), '#ffd93b', 0, [4, 3.2, 1.95, 1.6][i], [1.1, .75, -2.1, -2.9][i], { r: [-.5, 0, 0] }); add(b, loB(1.15, .24, 1, .1), '#ff7a59', 0, 2.72, -.3); return { g, b, seat: [0, 2.3, -.25] };
 }
-const ROCK = { m: [3.6, 35.4, () => makeCar('#ffb01f'), .5, '#58a6ff', '흔들흔들 자동차'], r: [-2.6, -87.9, rockDino, .4, '#ff9cc6', '흔들흔들 공룡'], s: [199.8, 26.2, () => makeBoat(), .52, '#5ccf76', '흔들흔들 배'] };
+const ROCK = { m: [-195.6, 34.4, () => makeCar('#ffb01f'), .5, '#58a6ff', '흔들흔들 자동차'], r: [-37.7, 24.4, rockDino, .4, '#ff9cc6', '흔들흔들 공룡'], s: [199.8, 26.2, () => makeBoat(), .52, '#5ccf76', '흔들흔들 배'] };
 function rockM(k) { const [x, z, f, s, col, name] = ROCK[k], g = grp(V.sc, x, 0, z), base = grp(g), o = f(), sw = grp(g, 0, 1.1, 0); add(base, loB(2.9, .6, 2.3, .22), col, 0, .3); add(base, loB(2.5, .12, 1.9, .05), W, 0, .63); add(base, cyl(.2, .26, .6, 16), '#5b6180', 0, .9); add(base, loB(.6, 1.1, .5, .12), '#ffd93b', 1.75, .55, .7); add(base, loB(.1, .3, .05, .02), K, 1.75, .85, .96, { flat: 1 }); add(base, starGeo(.17, .06), '#ff7a59', 1.75, .5, .97, { r: [0, 1.57, 0], flat: 1 }); bake([base], stillMat); base.traverse(q => { q.castShadow = false }); const o0 = (o.b || o.g.children[0]).position.clone(); bake([o.g]); o.g.traverse(q => { q.castShadow = false }); o.g.scale.setScalar(s); o.g.position.y = k === 's' ? .52 : .05; o.g.rotation.y = Math.PI / 2.6; sw.add(o.g); V.obs.push({ x, z, w: 1.6, d: 1.15 }); const a = V.act(g, name, x, z + 2.3, 1.2, () => openRock(k), 4); a.v = '타 보기'; a.cost = 1; return { g, o, o0, sw, s, x, z, name } }
 function openRock(k) {
   const r = ROCKS[k]; if (!r) return; const again = () => askPay({ name: r.name, pic: thumb('rock' + k, () => { const o = ROCK[k][2](); o.g.rotation.y = .6; return o.g }, null, 440), n: 1, q: '탈까?', then: () => payOpen(1, [r.x + 1.75, .9, r.z + 1], () => rideRock(k, r)) }); again();
@@ -131,7 +131,7 @@ const SNACK = {
   star: ['별사탕', '#fff3b8', g => { add(g, cyl(.05, .05, 1.1, 8), W, 0, .3); add(g, starGeo(.55, .2), '#ffd93b', 0, 1.15, 0, { r: [0, 1.57, 0] }) }, ['#ffd93b', '#fff3b8'], '걸을 때마다 별이 나와!'],
   heart: ['하트 솜사탕', '#ffe1ef', g => { add(g, cyl(.05, .05, 1.1, 8), W, 0, .3); for (const s of [-1, 1]) { add(g, ball(.36, 18), '#ff9cc6', s * .24, 1.28); add(g, ball(.3, 18), '#ff9cc6', s * .12, 1, 0) } add(g, ball(.24, 16), '#ff9cc6', 0, .82) }, ['#ff5a80', '#ff9cc6'], '걸을 때마다 하트가 나와!'],
   bow: ['무지개 주스', '#d3e8ff', g => { ['#ff4b3e', '#ffb01f', '#ffe24a', '#5ccf76', '#58a6ff'].forEach((c, i) => add(g, cyl(.36 + i * .03, .33 + i * .03, .2, 24), c, 0, .1 + i * .2)); add(g, cyl(.04, .04, 1, 8), W, .12, 1.2, 0, { r: [0, 0, -.2] }) }, ['#ff4b3e', '#ffb01f', '#ffe24a', '#5ccf76', '#58a6ff', '#9a63e0'], '걸을 때마다 무지개가 나와!']
-}, SC = 2, TRAIL = { t: 0, c: null, x: 0, z: 0 }, CARTS = { m: [14.4, 10.6], s: [212.4, 28] };
+}, SC = 2, TRAIL = { t: 0, c: null, x: 0, z: 0 }, CARTS = { c: [-130.6, -97], s: [212.4, 28] };
 const snackPic = k => thumb('snk' + k, () => mk(SNACK[k][2]));
 function cartM(x, z) { const g = grp(V.sc, x, 0, z), b = grp(g); add(b, loB(3.2, 1.3, 1.6, .2), '#ff86b5', 0, 1.1); add(b, loB(3.5, .18, 1.9, .07), W, 0, 1.84); for (const s of [-1, 1]) { add(b, cyl(.5, .5, .16, 26), '#5b6180', s * 1.05, .5, .88, { r: [1.57, 0, 0] }); add(b, cyl(.2, .2, .2, 18), '#ffd93b', s * 1.05, .5, .9, { r: [1.57, 0, 0] }); add(b, cyl(.07, .07, 2.3), W, s * 1.5, 3, 0) } for (let i = 0; i < 7; i++) add(b, loB(.52, .2, 2.3, .09), i % 2 ? W : '#ff5a80', -1.56 + i * .52, 4.2, 0, { r: [.12, 0, 0] }); Object.keys(SNACK).forEach((k, i) => { const q = grp(b, i - 1, 1.95, .2); q.scale.setScalar(.72); SNACK[k][2](q) }); bake([b], stillMat); V.obs.push({ x, z, w: 1.8, d: 1 }); const a = V.act(g, '간식 수레', x, z + 2.5, 1.2, openSnack, 5.2); a.v = '사 먹기'; a.cost = SC }
 function openSnack() { panel('간식 수레', `<div class="cards snks">${Object.entries(SNACK).map(([k, s]) => `<button data-snk="${k}" style="background:${s[1]}"><img alt="" src="${snackPic(k)}"><b>${s[0]}</b><span>${starTag(SC)}</span></button>`).join('')}</div>`, 'bus', true); say('무엇을 먹을까? 하나에 별 2개!') }
@@ -143,7 +143,7 @@ function eatSnack(k) {
 function trailStep(dt) { if (TRAIL.t <= 0) return; TRAIL.t -= dt; const d = Math.hypot(P.x - TRAIL.x, P.z - TRAIL.z); if (d < 1.1) return; TRAIL.x = P.x; TRAIL.z = P.z; if (d < 12) burst(V.sc, P.x - Math.sin(P.h) * .5, P.y + .7, P.z - Math.cos(P.h) * .5, TRAIL.c, P.ride ? 7 : 4, 4, 7) }
 
 /* ================= 불꽃놀이: 밤하늘을 누르면 그 자리에서 불꽃이 터진다 ================= */
-const FX = -1, FZ = 46.5, FC = 10, FN = 10;
+const FX = -163, FZ = 36, SKX = -170, FAR = 76, FC = 10, FN = 10; // 놀이공원 문 밖 바닷가. SKX: 불꽃이 퍼지는 하늘의 가운데
 function shellM(x, y, z, kind) { // 불꽃 하나: 점 백여 개가 사방으로 퍼지며 떨어진다. 그리는 묶음은 하나
   const n = 240, g = new T.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), d = [], pal = [['#ff5a80', '#ffd6e4'], ['#ffd93b', '#fff6c8'], ['#58c6ff', '#e0f6ff'], ['#7dff9b', '#f0ffe8'], ['#c79bff', '#ffd6ff'], ['#ff5a48', '#ffd93b', '#58a6ff', '#5ccf76', '#ff9cc6']][kind % 6], q = new T.Color();
   for (let i = 0; i < n; i++) { const a = i / n * TAU; let v; if (kind % 4 === 1) { const s = Math.abs(((a / TAU * 5) % 1) - .5) * 2, r = lerp(.48, 1.15, s); v = [Math.sin(a) * r, Math.cos(a) * r, rnd(-.1, .1)] } else if (kind % 4 === 2) v = [16 * Math.sin(a) ** 3 / 15, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 15, rnd(-.1, .1)]; else { const u = rnd(-1, 1), b = rnd(0, TAU), w = Math.sqrt(1 - u * u), r = i % 3 ? 1 : .55; v = [Math.cos(b) * w * r, u * r, Math.sin(b) * w * r] } d.push(v); q.set(pick(pal)); c.set([q.r, q.g, q.b], i * 3) }
@@ -154,13 +154,13 @@ let dot = null; const DOT = () => dot ??= canvasTex(64, 64, x => { const g = x.c
 function askFire() { askPay({ name: '불꽃놀이', pic: thumb('firew', () => mk(rocketsM)), n: FC, q: '할까?', then: () => payOpen(FC, [FX, 1.6, FZ], openFire) }) }
 const rocketsM = g => [[-.75, '#ff5a80', 0], [0, '#58a6ff', .5], [.75, '#ffd93b', .1]].forEach(([x, c, y], i) => { add(g, cyl(.045, .045, 2.2, 8), '#a5673f', x, 1.1 + y, 0); add(g, cyl(.26, .26, 1, 20), c, x, 2.1 + y, .1); add(g, cyl(.02, .36, .6, 20), W, x, 2.9 + y, .1); add(g, cyl(.27, .27, .16, 20), W, x, 1.9 + y, .1) });
 function openFire() {
-  const was = weather, m = { home: [FX, FZ + 2.6, '불꽃이 정말 예뻤다!'], eye: [FX + .5, 3.2, 62.4, FX + .5, 12, 92, 62] }, up = [], sh = [], FAR = 101; let n = 0, t = 0, fin = 0, out = 0;
-  const show = () => info(`불꽃놀이 ${n} / ${FN}`), shoot = (x, y) => { const o = add(V.sc, ball(.3, 10), glow('#fff3b8', 1), FX + (x - FX) * .3, 1, FAR, { flat: 1 }); up.push({ o, x0: o.position.x, x, y, t: 0, k: n + fin }); tone(500, 1700, 0, .75, 'sine', .07); noise(0, .6, 900, .05, 2600) };
-  m.start = () => { WX.hold = nowS() + 300000; setWeather('night'); show(); V.sc.add(kid.g); kid.g.position.set(FX - .5, 0, 69.5); kid.g.rotation.set(0, .2, 0); kid.pose = 'stand'; talk('깜깜한 밤하늘이야! 하늘을 콕 누르면 불꽃이 올라가!') };
+  const was = weather, m = { home: [FX, FZ + 2.6, '불꽃이 정말 예뻤다!'], eye: [SKX + .5, 3.2, 37.4, SKX + .5, 12, 67, 62] }, up = [], sh = []; let n = 0, t = 0, fin = 0, out = 0;
+  const show = () => info(`불꽃놀이 ${n} / ${FN}`), shoot = (x, y) => { const o = add(V.sc, ball(.3, 10), glow('#fff3b8', 1), SKX + (x - SKX) * .3, 1, FAR, { flat: 1 }); up.push({ o, x0: o.position.x, x, y, t: 0, k: n + fin }); tone(500, 1700, 0, .75, 'sine', .07); noise(0, .6, 900, .05, 2600) };
+  m.start = () => { WX.hold = nowS() + 300000; setWeather('night'); show(); V.sc.add(kid.g); kid.g.position.set(SKX - .5, 0, 44.5); kid.g.rotation.set(0, .2, 0); kid.pose = 'stand'; talk('깜깜한 밤하늘이야! 하늘을 콕 누르면 불꽃이 올라가!') };
   m.stop = () => { for (const u of up) V.sc.remove(u.o); for (const s of sh) s.end(); WX.hold = nowS() + 20000; setWeather(was) };
-  m.down = () => { if (n >= FN || up.length > 4) return; const [x, y] = onPlane(FAR); n++; show(); shoot(clamp(x, FX - 30, FX + 30), clamp(y, 9, 31)); if (n === FN) setTimeout(() => MINI === m && finale(), 1500) };
-  const finale = () => { talk('마지막이야! 펑펑 터진다!'); for (let i = 0; i < 9; i++) setTimeout(() => { if (MINI !== m) return; fin++; shoot(FX + [-20, 20, -10, 10, 0, -24, 24, -12, 12][i], [20, 20, 26, 26, 29, 13, 13, 17, 17][i]) }, 500 + i * 330); wait(m, 6.6, () => { if (!m.out) { m.out = 1; closeMini(...m.home) } }) };
-  m.how = () => n < FN ? [onSky(n)] : null; const onSky = i => [FX + [0, -12, 12][i % 3], 20, FAR];
+  m.down = () => { if (n >= FN || up.length > 4) return; const [x, y] = onPlane(FAR); n++; show(); shoot(clamp(x, SKX - 30, SKX + 30), clamp(y, 9, 31)); if (n === FN) setTimeout(() => MINI === m && finale(), 1500) };
+  const finale = () => { talk('마지막이야! 펑펑 터진다!'); for (let i = 0; i < 9; i++) setTimeout(() => { if (MINI !== m) return; fin++; shoot(SKX + [-20, 20, -10, 10, 0, -24, 24, -12, 12][i], [20, 20, 26, 26, 29, 13, 13, 17, 17][i]) }, 500 + i * 330); wait(m, 6.6, () => { if (!m.out) { m.out = 1; closeMini(...m.home) } }) };
+  m.how = () => n < FN ? [onSky(n)] : null; const onSky = i => [SKX + [0, -12, 12][i % 3], 20, FAR];
   m.step = dt => {
     t += dt; kid.step(dt, 0); for (const u of [...up]) { u.t += dt * 1.25; const k = Math.min(1, u.t), e = 1 - (1 - k) ** 2; u.o.position.set(lerp(u.x0, u.x, e), lerp(1, u.y, e), FAR); if (Math.random() < .7) burst(V.sc, u.o.position.x, u.o.position.y - .5, FAR, ['#ffd93b', '#fff3b8'], 1, 1, 5); if (k === 1) { V.sc.remove(u.o); up.splice(up.indexOf(u), 1); const s = shellM(u.x, u.y, FAR, u.k); V.sc.add(s); sh.push(s); noise(0, .9, 220, .45, 70); noise(.1, .9, 3600, .07, 1600); tone(90, 40, 0, .4, 'sine', .35); kid.pose = 'cheer'; kid.feel(u.k % 2 ? 'joy' : 'wow', 1.6); if (n === 3) say('우와! 정말 예쁘다!') } }
     for (const s of [...sh]) if (!s.tick(dt)) { s.end(); sh.splice(sh.indexOf(s), 1) }
@@ -169,7 +169,7 @@ function openFire() {
 }
 
 /* ================= 별나무: 꾹 누르고 있으면 별이 나무로 쏟아진다. 별을 먹을수록 커지고 새로운 것이 생긴다 ================= */
-const TX = -14.6, TZ = -41.6, GROW = [5, 10, 10, 15, 20, 20, 25, 30, 30, 35], FULL = GROW.reduce((a, b) => a + b), RAIN = 20;
+const TX = -37, TZ = -151, GROW = [5, 10, 10, 15, 20, 20, 25, 30, 30, 35], FULL = GROW.reduce((a, b) => a + b), RAIN = 20;
 const GSAY = ['나무가 쑥 자랐다!', '잎이 몽글몽글 자랐다!', '꽃이 활짝 피었다!', '등불이 반짝반짝 켜졌다!', '그네가 생겼다!', '무지개가 떴다!', '작은 집이 생겼다!', '별 열매가 열렸다!', '반짝이 띠를 둘렀다!', '꼭대기에 왕별이 떴다! 별나무가 다 자랐다!'];
 const stageOf = n => { let i = 0, a = 0; while (i < GROW.length && n >= a + GROW[i]) a += GROW[i++]; return [i, n - a] }, TR = { g: null, top: null, s: -1 };
 function starTree(s) { // s: 자란 만큼 0~10
@@ -187,6 +187,7 @@ function starTree(s) { // s: 자란 만큼 0~10
 }
 function treeShow() { const [s] = stageOf(S.pay.tree); if (TR.s === s) return; TR.s = s; if (TR.g) TR.at.remove(TR.g); TR.g = starTree(s); TR.at.add(TR.g) }
 function openTree() {
+  if (!TR.g) townNow(TX, TZ);
   const m = { home: [TX, TZ + 4.6, '별나무야, 또 올게!'] }; let held = false, tk = 0, n = 0, grow = 0, idle = 0, next = false, rain = 0;
   const eye = () => { const h = TR.g.yy; return [TX + .4, 2.2 + h * .25, TZ + 9.5 + h * 1.35, TX, h * .62 + .5, TZ, 50] }, need = () => { const [s, q] = stageOf(S.pay.tree); return s < GROW.length ? [q, GROW[s]] : [(S.pay.tree - FULL) % RAIN, RAIN] }, show = () => { const [a, b] = need(); info(`별나무 ${a} / ${b}`); gauge(a / b, '#ffd93b') };
   m.eye = eye(); const ask = () => talk(S.stars ? '화면을 꾹 누르면 별나무가 별을 먹어!' : '별이 다 떨어졌어! 별을 더 모아서 오자!');
@@ -207,13 +208,20 @@ function openTree() {
 
 /* ---------- 마을에 놓기 ---------- */
 function gachaAt(s) { const [x, z, c] = GACHA[s], g = grp(V.sc, x, 0, z), o = gachaM(c, 1); g.add(o.g); o.g.scale.setScalar(.82); bake([o.g], stillMat); o.g.traverse(q => { if (q.isMesh) q.castShadow = false }); V.obs.push({ x, z, w: 1.2, d: 1 }); const a = V.act(g, '뽑기 기계', x, z + 2.3, 1.2, () => openGacha(s), 5.8); a.v = '뽑아 보기'; a.cost = GC }
+// 별 쓰는 곳은 마을마다 나누어 둔다. 공룡 마을은 아준이네 마을과 이어진 땅이라 처음부터 짓고, 나머지는 그 마을을 지을 때 짓는다
 function payInit() {
-  gachaAt('m'); ROCKS.m = rockM('m'); cartM(...CARTS.m); TWN.rain.todo.push(() => { gachaAt('r'); ROCKS.r = rockM('r') }); TWN.sun.todo.push(() => { gachaAt('s'); ROCKS.s = rockM('s'); cartM(...CARTS.s) });
-  { const g = grp(V.sc, FX, 0, FZ), b = grp(g); add(b, rbox(3.4, 1.1, 1.5, .18), '#3f4fa8', 0, .6); add(b, rbox(3.7, .16, 1.8, .06), '#ffd93b', 0, 1.2); const q = grp(b, 0, 1.1, 0); q.scale.setScalar(.72); rocketsM(q); for (const s of [-1, 1]) add(b, cyl(.08, .08, 4.2), W, s * 1.6, 2.1, -.5); bake([b], stillMat); sign(g, '불꽃놀이', '#3f4fa8', 3.4, 0, 4.2, -.4); V.obs.push({ x: FX, z: FZ, w: 1.9, d: .95 }); const a = V.act(g, '불꽃놀이', FX, FZ + 2.5, 1.2, askFire, 5.6); a.v = '해 보기'; a.cost = FC }
-  TR.at = grp(V.sc, TX, 0, TZ); treeShow(); V.obs.push({ x: TX, z: TZ, r: 2 }); const a = V.act(TR.at, '별나무', TX, TZ + 3.7, 1.4, openTree, 7); a.v = '별 주기';
-  V.steps.push((dt, t) => { TR.g.top.rotation.y += dt * 1.3; TR.g.top.position.y += Math.sin(t * 2.4) * dt * .25; if (P.ride?.paid) P.ride.paid = now; trailStep(dt) });
+  gachaAt('m'); ROCKS.r = rockM('r'); TWN.sun.todo.push(() => { gachaAt('s'); ROCKS.s = rockM('s'); cartM(...CARTS.s) }); TWN.candy.todo.push(() => { cartM(...CARTS.c); townStars([[-150, -104], [-141, -119], [-159, -119]]) });
+  TWN.park.todo.push(() => {
+    ROCKS.m = rockM('m'); townStars([[-178, 24], [-190, 41], [-168, 41]]);
+    const g = grp(V.sc, FX, 0, FZ), b = grp(g); add(b, rbox(3.4, 1.1, 1.5, .18), '#3f4fa8', 0, .6); add(b, rbox(3.7, .16, 1.8, .06), '#ffd93b', 0, 1.2); const q = grp(b, 0, 1.1, 0); q.scale.setScalar(.72); rocketsM(q); for (const s of [-1, 1]) add(b, cyl(.08, .08, 4.2), W, s * 1.6, 2.1, -.5); bake([b], stillMat); sign(g, '불꽃놀이', '#3f4fa8', 3.4, 0, 4.2, -.4); V.obs.push({ x: FX, z: FZ, w: 1.9, d: .95 }); const a = V.act(g, '불꽃놀이', FX, FZ + 2.5, 1.2, askFire, 5.6); a.v = '해 보기'; a.cost = FC
+  });
+  TWN.rain.todo.push(() => {
+    gachaAt('r'); TR.at = grp(V.sc, TX, 0, TZ); treeShow(); V.obs.push({ x: TX, z: TZ, r: 2 }); const a = V.act(TR.at, '별나무', TX, TZ + 3.7, 1.4, openTree, 7); a.v = '별 주기'; V.steps.push((dt, t) => { TR.g.top.rotation.y += dt * 1.3; TR.g.top.position.y += Math.sin(t * 2.4) * dt * .25 })
+  });
+  V.steps.push(dt => { if (P.ride?.paid) P.ride.paid = now; trailStep(dt) });
 }
-MPL.main.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], ['뽑기 기계', GACHA.m[0], GACHA.m[1] + 2.4, GACHA.m[1], () => thumb('mpgac', () => gachaM(GACHA.m[2]).g)], ['흔들흔들 자동차', ROCK.m[0], ROCK.m[1] + 2.5, ROCK.m[1], () => thumb('mprock', () => makeCar('#ffb01f').g)], ['간식 수레', CARTS.m[0], CARTS.m[1] + 2.5, CARTS.m[1], () => snackPic('heart')], ['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))]);
-MPL.rain.push(['뽑기 기계', GACHA.r[0], GACHA.r[1] + 2.4, GACHA.r[1], () => thumb('mpgacr', () => gachaM(GACHA.r[2]).g)]); MPL.sun.push(['뽑기 기계', GACHA.s[0], GACHA.s[1] + 2.4, GACHA.s[1], () => thumb('mpgacs', () => gachaM(GACHA.s[2]).g)]);
+const mpGac = s => ['뽑기 기계', GACHA[s][0], GACHA[s][1] + 2.4, GACHA[s][1], () => thumb('mpgac' + s, () => gachaM(GACHA[s][2]).g)], mpRock = k => [ROCK[k][5], ROCK[k][0], ROCK[k][1] + 2.5, ROCK[k][1], () => thumb('mprock' + k, () => ROCK[k][2]().g)], mpCart = k => ['간식 수레', CARTS[k][0], CARTS[k][1] + 2.5, CARTS[k][1], () => snackPic('heart')];
+MPL.rain.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], mpGac('r')); MPL.sun.push(mpGac('s'), mpRock('s'), mpCart('s')); MPL.dino.push(mpGac('m'), mpRock('r')); MPL.candy.push(mpCart('c'));
+MPL.park.push(['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))], mpRock('m'));
 share({ FIG, openGacha, rideRock, openFire, openTree, SNACK, payLines: () => [...Object.values(FIG).flat().flatMap(([n]) => [n + '!', `반짝반짝 황금 ${n}!`]), ...Object.values(ROCK).map(r => r[5] + '!'), ...Object.values(SNACK).flatMap(s => [s[0] + '!', s[4]]), ...GSAY.flatMap(s => s.match(/[^!]+!/g).map(q => q.trim()))] });
 })();
