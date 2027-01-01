@@ -20,13 +20,13 @@ const byKey = (k, at) => ({ n: CHWHO[k][0], c: CHWHO[k][1], pic: CHWHO[k][2], z:
 const MOODS = [['sleep', /하암|졸려|잘 자|쿨쿨/], ['yum', /냠냠|맛있|배불러/], ['sad', /미안|슬퍼|아야|무서|속상|아파|못 찾/], ['wow', /우와|깜짝|세상에|헉|어머|크앙|크아앙/], ['joy', /고마|좋아|좋다|신나|신난|재밌|재미있|최고|사랑|축하|하하|헤헤|반가|마음에 들|예쁘|맛있|친구|잘했|성공/]], moodOf = t => MOODS.find(m => m[1].test(t))?.[0] || '';
 
 const CHAT = { on: 0, t: 0, n: 0, zoom: null }, chBox = document.createElement('button'); chBox.id = 'chat'; chBox.hidden = true; chBox.setAttribute('aria-live', 'polite'); document.body.append(chBox);
-chBox.innerHTML = `<span class="cf"><img alt=""></span><b class="cn"></b><span class="ct"><span></span><i></i></span><svg class="cs" viewBox="0 0 48 48" aria-hidden="true">${IC.star}</svg>`;
+chBox.innerHTML = `<span class="cf"><img alt=""></span><b class="cn"></b><span class="ct"><span></span><i></i></span><svg class="cs" viewBox="0 0 48 48" aria-hidden="true">${IC.star}</svg><span class="cr" aria-label="다시 듣기">${ico('sound')}</span>`;
 // 대화창을 띄울 수 없는 때(무언가 타는 중, 경주, 꾸미기, 미니게임, 다른 창)에는 작은 알림으로 나온다
 const chOk = () => started && !edit && !RC && !P.ride && !selfie && ['town', 'home', 'bus'].includes(mode) && !document.body.classList.contains('cover') && ['panel', 'phone', 'draw', 'piano', 'invite', 'ring'].every(i => $(i).hidden);
 // o.say: 글과 다르게 읽을 말(false면 읽지 않는다), o.alt: 작은 알림으로 나올 때의 글, o.next: 다 말하면 이어서 할 일
 function chat(w, t, o = {}) {
   const v = o.say ?? t; if (!chOk()) { talk(o.alt || t, true); if (v) say(v); return }
-  $('toast').classList.remove('on'); clearTimeout(toastT); const s = mine(t), q = chBox.querySelectorAll('.ct>*'), md = moodOf(s); Object.assign(CHAT, { on: 1, t: 0, n: 0, s: [...s], q, next: o.next, mode, zoom: w.at || null, hold: Math.max(2.3, s.length * .1 + 1.5) });
+  $('toast').classList.remove('on'); clearTimeout(toastT); const s = mine(t), q = chBox.querySelectorAll('.ct>*'), md = moodOf(s); Object.assign(CHAT, { on: 1, t: 0, n: 0, s: [...s], q, next: o.next, mode, zoom: w.at || null, v: v || t, hold: Math.max(2.3, s.length * .1 + 1.5) });
   chBox.style.setProperty('--w', w.c); chBox.querySelector('.cn').textContent = w.n; const im = chBox.querySelector('img'); im.style.scale = w.z || 1; im.style.transform = ''; Object.assign(CHAT, { m: w.m, md, pics: null }); try { CHAT.pics = [w.pic(md, 0), w.pic(md, 1)]; im.src = CHAT.pics[0] } catch { im.removeAttribute('src') }
   { const m = w.m?.(); if (m?.feel) { m.feel(md, CHAT.hold); if (md === 'wow') m.act('wow'); else if (md === 'joy' && m.pose === 'stand') m.act(/하하|헤헤|재밌/.test(s) ? 'laugh' : 'hop') } }
   chDraw(); chBox.hidden = false; chBox.classList.remove('full', 'in'); void chBox.offsetWidth; chBox.classList.add('in'); document.body.classList.add('chat'); if (v) say(v);
@@ -44,7 +44,7 @@ function chStep(dt) {
 function chNext() { const f = CHAT.next; CHAT.next = null; if (f) f(); else chatOff() }
 function chatOff() { if (!CHAT.on) return; CHAT.on = 0; CHAT.zoom = CHAT.next = null; clearInterval(CHAT.iv); CHAT.iv = null; chBox.hidden = true; document.body.classList.remove('chat') }
 // 누르면 글이 한 번에 다 나오고, 다 나온 뒤에 누르면 넘어간다
-chBox.onclick = () => { if (!CHAT.on || CHAT.t < .25) return; snd.tap(); if (CHAT.n < CHAT.s.length) { CHAT.n = CHAT.s.length; chDraw(); chBox.classList.add('full') } else chNext() };
+chBox.onclick = e => { if (!CHAT.on || CHAT.t < .25) return; if (e.target.closest('.cr')) { CHAT.hold = CHAT.t + Math.max(2.3, CHAT.s.length * .1 + 1.5); return say(CHAT.v, { must: 1 }) } snd.tap(); if (CHAT.n < CHAT.s.length) { CHAT.n = CHAT.s.length; chDraw(); chBox.classList.add('full') } else chNext() };
 // 이야기하는 동안 카메라가 둘 사이로 다가간다. 걷기 시작하면 바로 물러난다
 function chatCam(tall) {
   if (!CHAT.on || !CHAT.zoom || mode !== 'town' || JOY.on || P.ride || tag || TGO || N.tag || GD.sit) return false; const [x, z] = CHAT.zoom(), e = Math.hypot(x - P.x, z - P.z); if (e > 7) return false;

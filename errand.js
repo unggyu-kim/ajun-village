@@ -29,15 +29,15 @@ const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), 
 const erShow = q => `<span class="ern${q.n < 4 ? " big" : ""}">${Array.from({ length: q.n || 1 }, () => `<img alt="" src="${erPic(q.k)}">`).join('')}</span>`;
 let erT = 0;
 function erRing(q = erNew()) {
-  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q)), 900);
+  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q), { keep: 1, must: 1 }), 900);
   const end = () => { clearInterval(erT); erT = 0; $('invite').hidden = true }; erT = setInterval(() => { if (--left < 0) end() }, 1000);
-  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q)); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
+  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q), { must: 1 }); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
 }
 
 /* ---------- 심부름 한 번 ---------- */
 const erAt = n => { const a = V.acts.find(a => a.name === n); return a ? { x: a.x, z: a.z } : { x: 0, z: 9 } };
-// 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 놀러가기 표지판부터 가리킨다
-const erVia = p => { if (P.ride?.kind === 'plane') return p; const s = goSign(p); if (s) return s; const l = nextWay(p.x, p.z), w = l?.find((q, i) => { const d = Math.hypot(q[0] - P.x, q[1] - P.z), n = l[i + 1]; return d > 5 && !(n && Math.hypot(n[0] - P.x, n[1] - P.z) < Math.hypot(n[0] - q[0], n[1] - q[1])) }); /* 이미 지나온 길목은 건너뛰어, 화살표가 뒤를 가리키지 않는다 */ return w ? { x: w[0], z: w[1] } : p };
+// 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 지도 단추가 반짝인다
+const erVia = p => { if (P.ride?.kind === 'plane') return p; if (mapTip(p)) return null; const l = nextWay(p.x, p.z), w = l?.find((q, i) => { const d = Math.hypot(q[0] - P.x, q[1] - P.z), n = l[i + 1]; return d > 5 && !(n && Math.hypot(n[0] - P.x, n[1] - P.z) < Math.hypot(n[0] - q[0], n[1] - q[1])) }); /* 이미 지나온 길목은 건너뛰어, 화살표가 뒤를 가리키지 않는다 */ return w ? { x: w[0], z: w[1] } : p };
 const erFolk = () => { const q = ER.q, r = q.id && N.R[q.id]; if (r) return r.d.m === 0 && r.py < 1 && !atSea() ? { r, x: r.px, z: r.pz } : null; const f = FR[q.who]; return f && !f.away && !f.on ? { f, x: f.px, z: f.pz } : null };
 const erTo = () => { const f = ER.q.id || FR[ER.q.who] ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
 function erBack(end) {

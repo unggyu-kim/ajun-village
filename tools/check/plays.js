@@ -31,12 +31,14 @@ const HELP = () => {
       const a = V.acts.find(a => Math.hypot(a.x - t.x, a.z - t.z) < 1.5 && !a.still); if (a && !P.ride && M.cur === 'errand') a.run(); return true;
     }
   };
-  EV.t = 1e9;
+  EV.t = 1e9; S.park.n = 1; S.park.d = today(); S.park.ref = 1; // 놀이공원 표가 있어야 놀이기구가 열린다
+  // 화면에 나온 글 가운데 목소리 파일이 없어서 기계 음성으로 읽게 될 것을 모은다
+  window.DUMB = new Set(); setInterval(() => { for (const i of ['panel', 'invite', 'palbar', 'petbar', 'netbar', 'minibar', 'lfbar', 'mini', 'chip', 'toast', 'b-go', 'catch', 'skies', 'deco', 'closet', 'lab', 'numq', 'tpls', 'psongs', 'screen', 'chat']) { const e = $(i); if (e && !e.hidden) for (const q of readAll(e)) if (!sayCan(q.t)) DUMB.add(q.t) } }, 400);
 };
 
 async function main() {
-  const t0 = Date.now(), srv = await serve(), br = await launch(), fail = [], done = [];
-  const fresh = async (o = {}) => { const g = await open(br, srv.url, { save: OLD, draw: 'pic', ...o }); await g.page.evaluate(HELP); return g };
+  const t0 = Date.now(), srv = await serve(), br = await launch(), fail = [], done = [], dumb = new Set();
+  const fresh = async (o = {}) => { const g = await open(br, srv.url, { save: OLD, draw: 'pic', ...o }); await g.page.evaluate(HELP); g.page.on('console', m => { const t = m.text().match(/^목소리 없음: ([\s\S]*)/); if (t) dumb.add(t[1]) }); return g };
   const home = async g => { for (let i = 0; i < 70; i++) { if (await g.page.evaluate(() => CHK.out())) return true; await g.run(500) } return false };
   const poke = async (g, n, ms = 350) => { for (let i = 0; i < n; i++) { await g.page.evaluate(() => CHK.poke()); await g.run(ms) } };
   const began = async (g, f, a) => { const was = await g.page.evaluate(() => CHK.sig()); await g.page.evaluate(f, a); await g.run(1500); if (await g.page.evaluate(() => CHK.sig()) === was) throw Error('눌러도 아무 일이 없음') };
@@ -50,11 +52,12 @@ async function main() {
     for (let i = 0; i < 70; i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
-  for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (k === 'sun') await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
+  for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (k === 'sun' || k === 'park') await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
   for (const k of L.homes) jobs.push(['house:' + (k || 'home'), async g => { await g.page.evaluate(k => enterHouse(k || undefined), k); await g.run(2000); if (await g.page.evaluate(() => mode) !== 'home') throw Error('집에 들어가지 못함'); await poke(g, 14) }]);
   for (const k of L.anim) jobs.push(['anim:' + k, async g => { await g.page.evaluate(k => { if (!makeAnim(k).g) throw Error('모양이 없음') }, k) }]);
   for (const k of L.menu) jobs.push(['menu:' + k, async g => { await began(g, k => { openMenu(); document.querySelector(`[data-menu="${k}"]`).click() }, k); await poke(g, 16) }]);
-  for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
+  for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
+  for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
   jobs.push(['deco', async g => { await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => startEdit()); await g.run(1000); if (!await g.page.evaluate(() => !!edit)) throw Error('꾸미기가 열리지 않음'); for (let i = 0; i < 9; i++) { await g.page.evaluate(i => $('decotabs').children[i].click(), i); await g.run(300); await poke(g, 8, 200) } }]);
   const chunk = (l, n) => l.reduce((a, x, i) => (i % n ? a.at(-1).push(x) : a.push([x]), a), []);
   for (const l of chunk(L.acts, 8)) jobs.push(['acts:' + l.join('·'), async (g, sub) => { for (const k of l) { await g.page.evaluate(k => { const a = V.acts.find(a => a.name === k); if (!a) return; place(a.x, a.z); a.run() }, k); await g.run(1500); await poke(g, 3); if (!await home(g)) throw Error(k + '에서 마을로 돌아오지 못함'); sub(k) } }]);
@@ -76,12 +79,13 @@ async function main() {
     let job; while (job = q.shift()) {
       const [name, f] = job, t = Date.now(), n0 = g?.bad.length || 0; let err = '';
       try { g ??= await fresh(); await f(g, () => { }); if (!await home(g)) throw Error('마을로 돌아오지 못함: ' + await g.page.evaluate(() => CHK.sig())) } catch (e) { err = e.message.split('\n')[0] }
-      const bad = [...new Set(g ? g.bad.slice(n0) : [])]; if (err) bad.unshift(err); done.push(name); console.log(`${bad.length ? '✗' : '✓'} ${name} (${((Date.now() - t) / 1000).toFixed(1)}초)`); for (const b of bad) console.log('    ' + b.slice(0, 600));
+      const bad = [...new Set(g ? g.bad.slice(n0) : [])]; if (g) for (const t of await g.page.evaluate(() => [...DUMB]).catch(() => [])) dumb.add(t); if (err) bad.unshift(err); done.push(name); console.log(`${bad.length ? '✗' : '✓'} ${name} (${((Date.now() - t) / 1000).toFixed(1)}초)`); for (const b of bad) console.log('    ' + b.slice(0, 600));
       if (bad.length) { fail.push([name, bad]); await g?.close().catch(() => { }); g = null } // 고장 난 놀이가 다음 놀이를 망치지 않게 새로 연다
     }
     await g?.close().catch(() => { });
   };
   await Promise.all(Array.from({ length: WORK }, (_, i) => worker(i ? null : g0)));
-  await br.close(); srv.close(); console.log(`\n놀이 ${total}묶음 가운데 ${fail.length}묶음에서 문제. ${((Date.now() - t0) / 1000).toFixed(0)}초`); if (fail.length || !total) process.exit(1);
+  await br.close(); srv.close(); if (process.env.DUMB) fs.writeFileSync(process.env.DUMB, JSON.stringify([...dumb].sort(), null, 1)); if (dumb.size) console.log(`\n목소리 파일이 없는 글 ${dumb.size}개(기계 음성으로 읽음, tools/voice/README.md): ` + [...dumb].sort().slice(0, 60).join(' | '));
+  console.log(`\n놀이 ${total}묶음 가운데 ${fail.length}묶음에서 문제. ${((Date.now() - t0) / 1000).toFixed(0)}초`); if (fail.length || !total) process.exit(1);
 }
 main().catch(e => { console.error(e); process.exit(1) });

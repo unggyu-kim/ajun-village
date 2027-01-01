@@ -1,7 +1,7 @@
 // 집 꾸미기 화면: 가구를 끌어 놓고, 벽에 걸고, 크기를 바꾸고, 방을 늘리고, 2층을 만든다. 집의 모양과 저장은 house.js
 let decoTab = 'item', HIST = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ startEdit, endEdit, stash, deco, decoDown, decoMove, decoUp, decoStep, decoCam, hangArt });
+share({ startEdit, endEdit, stash, deco, decoDown, decoMove, decoUp, decoStep, decoCam, hangArt, putNew });
 let EC = { x: 0, z: 0, d: 1 }, CELL = [2, 0], marks = null, cellBox = null;
 const FPT = new Map(); let pinch = null, moved = 0;
 Object.assign(IC, {

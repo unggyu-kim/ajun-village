@@ -12,6 +12,6 @@ function openMenu() {
 $('b-menu').onclick = () => { snd.tap(); if (!$('skies').hidden) return void ($('skies').hidden = true); if (!busy) openMenu() };
 $('pbody').addEventListener('click', e => {
   const k = e.target.closest('[data-menu]')?.dataset.menu; if (!k) return; if (k === 'sound') { $('b-sound').click(); return openMenu() }
-  if (k === 'visit') { snd.tap(); return openTowns() } if (k === 'pu') { snd.tap(); return puAsk() } if (k === 'par') { snd.tap(); return ptGate() } closePanel(true); if (k === 'sky') { snd.tap(); $('skies').hidden = false } else $('b-' + k).click();
+  if (k === 'visit') { snd.tap(); return openMap() } if (k === 'pu') { snd.tap(); return puAsk() } if (k === 'par') { snd.tap(); return ptGate() } closePanel(true); if (k === 'sky') { snd.tap(); $('skies').hidden = false } else $('b-' + k).click();
 });
 })();
