@@ -130,8 +130,15 @@ function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY
 /* ---------- 움직이기 ---------- */
 function collide(r) {
   if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } gapStop(P, .45); [P.x, P.z] = inHome(P.x, P.z); return }
-  for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { const d = Math.hypot(dx, dz) || .01, q = o.r + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
+  // 걸을 때는 기둥, 가로등, 팻말처럼 가는 것에 걸리지 않고, 나무는 줄기만큼만 막는다
+  const foot = r < 1; if (foot) r = .4; for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { if (foot && o.r <= .5) continue; const d = Math.hypot(dx, dz) || .01, q = (foot && o.r === .8 ? .4 : o.r) + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
   if (seaWalk()) return; if (P.z < -48) return nextClamp(); const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
+}
+// 조이스틱으로 걷다가 무엇에 부딪히면 멈추지 않고 가까운 쪽으로 돌아간다. 집 문 앞에서는 멈춰야 들어갈 수 있다
+function skirt(bx, bz, l) {
+  const px = P.x - bx, pz = P.z - bz, d = Math.hypot(px, pz); if (d < l * .25) { if (now - P.skT > .4) P.sk = 0; return }
+  const tx = -pz / d, tz = px / d, a = tx * JOY.x + tz * JOY.y; if (!P.sk) { const b = V.obs.find(o => !o.r && Math.abs(bx - o.x) < o.w + .7 && Math.abs(bz - o.z) < o.d + .7); if (b && b.w > 3 && bz > b.z && pz > 0 && Math.abs(bx - b.x) < 1.8) return; const q = b && Math.abs(a) < .5 ? tx * (bx - b.x) + tz * (bz - b.z) : a; P.sk = q < 0 ? -1 : 1 }
+  P.skT = now; if (a * P.sk > .75) return; const k = Math.min(1, d / l) * l * .85 * P.sk; P.x += tx * k; P.z += tz * k; collide(.6)
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
@@ -146,7 +153,7 @@ function move(dt) {
     if ((!P.way && d < r) || (P.act && P.wait > (o ? 18 : 14) + P.lim)) { const a = P.act; P.tx = null; P.act = null; P.way = null; if (a) { if (o) dismount(); if (d > r && !o) place(a.x ?? P.x, a.z ?? P.z); P.h = Math.atan2(dx, dz); a.run() } }
     else {
       const [mx, mz] = !o && mode === 'home' && !JOY.on ? gapWay(P.x, P.z, P.tx, P.tz) : [P.tx, P.tz], ex = mx - P.x, ez = mz - P.z, e = Math.hypot(ex, ez) || .01, w = Math.atan2(ex, ez), da = angle(w - P.h); if (o) { P.h += clamp(da, -1, 1) * dt * 3; o.v = lerp(o.v, o.speed * clamp(Math.cos(da), .3, 1) * clamp(d / 5, .35, 1), dt * 3); sp = o.v; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt } else { P.h += da * Math.min(1, dt * 12); sp = (mode === 'home' ? 5 : AUTO ? 10.5 : 7.5) * (JOY.on ? JOY.m : 1) * (CO?.held ? .62 : 1); P.x += ex / e * Math.min(e, sp * dt); P.z += ez / e * Math.min(e, sp * dt) }
-      const bx = P.x, bz = P.z; collide(o ? 1.7 : .6); if ((!P.held || (!o && mode === 'town' && isleAt(P.x, P.z, -1.5))) && Math.hypot(P.x - bx, P.z - bz) > sp * dt * .8) { P.stuck += dt; if (P.stuck > .5) { const s = P.side ??= pick([-1, 1]); P.x += Math.cos(w) * s * sp * dt * 1.3; P.z -= Math.sin(w) * s * sp * dt * 1.3 } if (!P.act && P.stuck > 1.6) P.tx = null } else { P.stuck = Math.max(0, P.stuck - dt * .7); if (!P.stuck) P.side = null }
+      const bx = P.x, bz = P.z; collide(o ? 1.7 : .6); if (!o && JOY.on && mode === 'town') skirt(bx, bz, sp * dt); if ((!P.held || (!o && mode === 'town' && isleAt(P.x, P.z, -1.5))) && Math.hypot(P.x - bx, P.z - bz) > sp * dt * .8) { P.stuck += dt; if (P.stuck > .5) { const s = P.side ??= pick([-1, 1]); P.x += Math.cos(w) * s * sp * dt * 1.3; P.z -= Math.sin(w) * s * sp * dt * 1.3 } if (!P.act && P.stuck > 1.6) P.tx = null } else { P.stuck = Math.max(0, P.stuck - dt * .7); if (!P.stuck) P.side = null }
       if (!o && (P.foot = (P.foot || 0) + dt) > .32) { P.foot = 0; snd.step() }
     }
   } else if (o) { o.v = lerp(o.v, 0, dt * 5); sp = o.v > .3 ? o.v : 0; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt; collide(1.7) }
