@@ -74,7 +74,7 @@ openWash = function (id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바�
   };
   m.peek = () => ({ phase, left: spots.filter(s => phase === 'rinse' ? s.f : s.d).length, at: spots.filter(s => phase === 'rinse' ? s.f : s.d).map(s => { s.g.getWorldPosition(v3).project(cam); return [v3.x, v3.y] }) }); m.bar = 1; washM = m; openMini(m);
 };
-const WASHAT = [17, 5.4];
+const WASHAT = [47, -136.8]; // 무지개마을 동쪽 찻길 옆
 for (const [k, c] of [['brush', '#e6d8fb'], ['tub', '#ffe1ef'], ['car', '#d3e8ff']]) BIG[k] = [WASH[k].n, c, { brush: () => mk(g => { const m = bigMouth('#b98af0', '#8a55cf'); m.teeth.forEach(t => t.material = mat(W)); g.add(m.g) }), tub: () => mk(g => { const d = makeDog(DOGS[0]).g; d.scale.setScalar(2.4); d.rotation.y = .4; d.position.y = .5; g.add(d); add(g, rbox(3.6, 1.1, 2, .35), '#7fc8f5', 0, .5, .2); for (let i = 0; i < 7; i++) { const f = foamM(.3); f.position.set(-1.4 + i * .47, 1.15, .9); g.add(f) } }), car: () => washArch() }[k], () => openWash(k), 1];
 // 집 안: 세면대와 욕조에서 고르기
 {
@@ -154,9 +154,11 @@ openEgg = function () {
 BIG.egg2 = ['깜짝 알', '#fff3d6', () => mk(g => { const [e, geo] = eggsM(g); add(e, geo, '#fff3d6'); for (const [a, y, c] of [[0, .5, '#ff86b5'], [.7, -.3, '#58a6ff'], [-.7, -.2, '#5ccf76'], [.1, -.8, '#ffc52e']]) add(e, ball(.26, 14), c, Math.sin(a) * 1.1, y, Math.cos(a) * 1.1, { s: [1, 1, .4], flat: 1 }) }), () => openEgg(), 1];
 
 /* 마을에 놓기: 세차장, 공룡 마을의 알 둥지 */
+function washTown() {
+  const Z = WASHAT[1] - 4.2; const g = grp(V.sc, WASHAT[0], 0, Z); add(V.sc, rbox(6.6, .06, 6.6, .03), '#b9c3da', WASHAT[0], .014, Z - .2, { flat: 1 }); const w = washArch(); w.scale.setScalar(.78); g.add(w); const c = makeCar('#3f9df5'); c.g.scale.setScalar(.8); c.g.position.set(0, 0, .5); g.add(c.g); for (let i = 0; i < 9; i++) { const f = foamM(.26 + i % 3 * .07); f.position.set((i % 3 - 1) * .7, 1.05 + i % 2 * .35, .2 + (i / 3 | 0) * .75); g.add(f) } bake([g], stillMat); for (const s of [-1, 1]) V.obs.push({ x: WASHAT[0] + s * 2.3, z: Z, r: .5 }); V.obs.push({ x: WASHAT[0], z: Z + .4, r: 1.6 }); V.act(g, '세차장', ...WASHAT, 1.2, () => openWash('car'), 5.4);
+}
 function funInit() {
-  const g = grp(V.sc, WASHAT[0], 0, 1.2); add(V.sc, rbox(6.6, .06, 6.6, .03), '#b9c3da', WASHAT[0], .014, 1, { flat: 1 }); const w = washArch(); w.scale.setScalar(.78); g.add(w); const c = makeCar('#3f9df5'); c.g.scale.setScalar(.8); c.g.position.set(0, 0, .5); g.add(c.g); for (let i = 0; i < 9; i++) { const f = foamM(.26 + i % 3 * .07); f.position.set((i % 3 - 1) * .7, 1.05 + i % 2 * .35, .2 + (i / 3 | 0) * .75); g.add(f) } bake([g], stillMat); for (const s of [-1, 1]) V.obs.push({ x: WASHAT[0] + s * 2.3, z: 1.2, r: .5 }); V.obs.push({ x: WASHAT[0], z: 1.6, r: 1.6 }); V.act(g, '세차장', ...WASHAT, 1.2, () => openWash('car'), 5.4);
   const a = V.acts.find(q => q.name === '공룡 알'); if (a) { a.name = '깜짝 알'; a.run = openEgg }
 }
-share({ funCam, today, cameFrom, funRoom, foamM, sized, WASH, WASHAT, dishCard, partyCake, TOYS });
+share({ washTown, funCam, today, cameFrom, funRoom, foamM, sized, WASH, WASHAT, dishCard, partyCake, TOYS });
 })();
