@@ -2,7 +2,7 @@
 let decoTab = 'item', HIST = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ startEdit, endEdit, stash, deco, decoDown, decoMove, decoUp, decoStep, decoCam, hangArt, putNew });
-const HY = 2.4; // EC: 보는 곳의 가운데. 바닥을 따라 가다가(z) 뒷벽에 닿으면 벽을 타고 올라간다(y). h: 벽걸이 칸에서 보는 높이, d: 거리
+const HY = 2.4; // EC: 보는 곳의 가운데. 바닥을 따라 가다가(z) 뒷벽에 닿으면 벽을 타고 올라간다(y). h: 벽걸이 칸에서 보는 높이, d: 거리, s: 옆벽을 볼 때 벽을 따라간 자리(z)
 let EC = { x: 0, z: 0, d: 1, y: 0, h: HY }, CELL = [2, 0], marks = null, cellBox = null;
 const FPT = new Map(); let pinch = null, moved = 0;
 Object.assign(IC, {
@@ -38,34 +38,43 @@ const two = () => H.p[1].some(Boolean), wide = p => p.every(d => !d || d === RMA
 
 /* ---------- 열고 닫기, 되돌리기 ---------- */
 function startEdit() {
-  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; swOn = true; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1, y: 0, h: HY }; eTilt = 0; swOn = !small(); fold(0); hvReset(); kid.g.visible = false; marks = grp(H.sc);
+  if (busy || !H.p || !H.mine || !lockFree()) return; lockOn(); JOY.end(); pid = null; drag = null; edit = 1; sel = null; swOn = true; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1, y: 0, h: HY }; eTilt = 0; swOn = !small(); fold(0); hvReset(); kid.g.visible = false; marks = grp(H.sc);
   const m = mat('#ffc52e', { emissive: '#ffc52e', emissiveIntensity: .6 }); cellBox = grp(H.sc); for (const s of [-1, 1]) { add(cellBox, rbox(RW - .1, .12, .16, .05), m, 0, .12, s * (RD / 2 - .12), { flat: 1 }); add(cellBox, rbox(.16, .12, RD - .1, .05), m, s * (RW / 2 - .12), .12, 0, { flat: 1 }) }
   ecFit(); deco('item'); undoShow(); talk(load('roomhint', 0) ? '가구를 콕 누르고 끌어 봐!' : '가구를 콕 누르고 끌어 봐! 방 단추를 누르면 집이 넓어져!'); save('roomhint', 1)
 }
-function endEdit() { edit = null; WS = FS = null; let dn = 0; H.L.p.forEach((p, i) => { const a = wallArr(H.L.wl[i]), n = wallDoors(p, a); if (n) { H.L.wl[i] = wallStr(a); buildWalls(H, i); dn += n } }); kid.g.visible = true; for (const g of HID) g.visible = true; HID.clear(); drag = null; pinch = null; FPT.clear(); pickItem(null); outHide(); H.sc.remove(marks, cellBox); cam.clearViewOffset(); lift = 0; document.body.classList.remove('edit', 'dragging', 'fold'); H.save(); storeys(); [P.x, P.z] = inHome(P.x, P.z); collide(.6); kid.g.position.set(P.x, 0, P.z); snd.yay(); cheer(); hud(); if (dn) talk('문이 없는 방에 문을 달아 줬어!') }
+function endEdit() { edit = null; lockOff(); WS = FS = null; let dn = 0; H.L.p.forEach((p, i) => { const a = wallArr(H.L.wl[i]), n = wallDoors(p, a); if (n) { H.L.wl[i] = wallStr(a); buildWalls(H, i); dn += n } }); if (dn) hangOff(); kid.g.visible = true; for (const g of HID) g.visible = true; HID.clear(); drag = null; pinch = null; FPT.clear(); pickItem(null); outHide(); H.sc.remove(marks, cellBox); cam.clearViewOffset(); lift = 0; document.body.classList.remove('edit', 'dragging', 'fold'); H.save(); storeys(); [P.x, P.z] = inHome(P.x, P.z); collide(.6); kid.g.position.set(P.x, 0, P.z); snd.yay(); cheer(); hud(); if (dn) talk('문이 없는 방에 문을 달아 줬어!') }
 const mark0 = () => { HIST.push(JSON.stringify(H.data())); if (HIST.length > 40) HIST.shift(); undoShow() }, undoShow = () => $('e-undo').disabled = !HIST.length;
 function undoDeco() { const s = HIST.pop(), x = $('decolist').scrollLeft; if (!s) return; pickItem(null); H.open(JSON.parse(s), 1); H.save(); undoShow(); snd.no(); ecFit(); deco(decoTab); $('decolist').scrollLeft = x }
 $('e-undo').onclick = undoDeco; $('deco-ok').onclick = endEdit;
 $('e-zoom').onclick = () => { snd.tap(); EC.d > 1.3 ? (EC.d = 1, ecFit()) : whole() }; $('e-floor').onclick = () => { snd.tap(); toFloor(1 - H.fl) };
 // 치울 수 없는 것: 계단, 은우, 꽃동산 액자. 방이 없어지면 남은 방으로 옮기고, 고른 채로 층 단추를 누르면 같이 간다
-const STAY = t => ['stairs', 'stairdn', BABY, GFRAME].includes(t), stayMove = (o, fl) => { o.fl = fl; [o.x, o[o.hang ? 'y' : 'z']] = H.free(o.t, o.x, o.hang ? o.y : o.z, fl); H.put(o) };
+const STAY = t => ['stairs', 'stairdn', BABY, GFRAME].includes(t), stayMove = (o, fl) => { o.fl = fl; if (o.hang) { o.w = ''; o.r = 0; o.z = WALLZ } [o.x, o[o.hang ? 'y' : 'z']] = H.free(o.t, o.x, o.hang ? o.y : o.z, fl); H.put(o) };
 function toFloor(fl) { const b = (sel?.t === BABY || sel?.t === GFRAME) && sel; if (b) { mark0(); stayMove(b, fl) } pickItem(null); H.go(fl); if (b) { [EC.x, EC.z] = [b.x, b.z]; H.save() } ecFit(); deco(decoTab); if (b) pickItem(b); say(b ? b.t === BABY ? '은우도 같이 왔어!' : '액자도 같이 왔어!' : H.fl ? '이층!' : '일층!') }
 function whole() { EC.y = 0; EC.h = HY; const b = H.box[H.fl], w = b.x1 - b.x0, d = b.z1 - RZ0, a = cam.aspect; EC.x = (b.x0 + b.x1) / 2; EC.z = (RZ0 + b.z1) / 2 - 1 - d * .06; EC.d = clamp(Math.max((w + 6) / (a < 1 ? 13.5 * a : 11 * a), (d + 11) / 12), 1, 5) }
 // 화면 한 점이 집에서 얼마만 한지(per), 아래 판과 위 단추에 가리지 않는 곳의 반(up, dn). 벽 위쪽 끝과 방 앞쪽 끝까지 볼 수 있게 한다
 const FREE = { f: .4, k: .98 }; // 아래 판의 높이, 거리. decoCam이 고쳐 적는다
-const low = () => decoTab === 'hang', pitch = () => low() ? .28 : ePitch() || .731, dist = () => (low() ? 17.6 : 19.5) * EC.d * (cam.aspect < 1 ? 1.7 : 1) * FREE.k;
+/* 벽걸이 칸에서 마주 보는 벽. null이면 뒷벽. 각도 단추로 왼쪽, 오른쪽, 안쪽 벽을 차례로 본다 */
+let WF = null; const yaw = () => WF?.w === 'l' ? .95 : WF?.w === 'r' ? -.95 : 0;
+function wallTurn() {
+  const l = facesOf(H, H.fl), near = (w, d) => l.filter(f => f.w === w).sort((a, b) => (d * (EC.x - a.at) < 0) - (d * (EC.x - b.at) < 0) || Math.abs(a.at - EC.x) - Math.abs(b.at - EC.x) || a.s - b.s)[0], L = [null, near('l', 1), near('r', -1), ...[...new Set(l.filter(f => f.w === 'h').map(f => f.at))].map(z => l.filter(f => f.w === 'h' && f.at === z).sort((a, b) => Math.abs(a.s + a.e - 2 * EC.x) - Math.abs(b.s + b.e - 2 * EC.x))[0])].filter(f => f !== undefined);
+  const key = f => f ? f.w + f.at : '', i = L.findIndex(f => key(f) === key(WF)); WF = L[(i + 1) % L.length]; if (WF && yaw()) EC.s = (WF.s + WF.e) / 2; pickItem(null); ecFit(); say(WF ? { l: '왼쪽 벽!', r: '오른쪽 벽!', h: '안쪽 벽!' }[WF.w] : '앞쪽 벽!');
+}
+// 벽걸이 칸에서 보는 벽을 가리는 벽은 낮춘다
+function hangLow(g) { const { x, z } = g.position; if (!g.userData.v) return z > (WF?.w === 'h' ? WF.at : yaw() ? EC.s : RZ0) + .3; return yaw() > 0 ? x > WF.at + .4 : yaw() < 0 ? x < WF.at - .4 : false }
+const hangOff = () => hangCheck(o => STAY(o.t) ? stayMove(o, o.fl) : stash(o));
+const low = () => decoTab === 'hang', pitch = () => low() ? yaw() ? .42 : .28 : ePitch() || .731, dist = () => (low() ? 17.6 : 19.5) * EC.d * (cam.aspect < 1 ? 1.7 : 1) * FREE.k;
 function area() { const h = gl.clientHeight, per = .65 * dist() / h, half = h * (1 - FREE.f) / 2, bar = $('editbar').offsetTop + $('editbar').offsetHeight; return { per, mid: half, up: (half - bar) * per, dn: half * per } }
 function ecFit() {
-  const b = H.box[H.fl], p = pitch(), s = Math.sin(p), c = Math.cos(p), a = area(); EC.x = clamp(EC.x, b.x0 + 1, b.x1 - 1); EC.h = clamp(EC.h, Math.min(HY, a.dn / c - .5), Math.max(HY, 6.1 - a.up / c)); if (low()) return;
+  const b = H.box[H.fl], p = pitch(), s = Math.sin(p), c = Math.cos(p), a = area(); EC.x = clamp(EC.x, b.x0 + 1, b.x1 - 1); if (low() && WF) { const k = hangSide(WF.w) ? 's' : 'x'; EC[k] = clamp(EC[k], WF.s + .6, WF.e - .6) } EC.h = clamp(EC.h, Math.min(HY, a.dn / c - .5), Math.max(HY, 6.1 - a.up / c)); if (low()) return;
   const lo = Math.min(3 * s, a.up - 6.1 * c), u = clamp(ecU(), lo, Math.max(lo, (b.z1 - 3 - RZ0) * s, (b.z1 + .6 - RZ0) * s - a.dn)); ecSet(u);
 }
 // 바닥과 벽을 이어진 하나의 길로 보고 그 위의 자리를 수 하나로 나타낸다. 0보다 크면 바닥, 작으면 벽
 const ecU = () => EC.y > 0 ? -EC.y * Math.cos(pitch()) : (EC.z - RZ0) * Math.sin(pitch()), ecSet = u => { EC.y = Math.max(0, -u / Math.cos(pitch())); EC.z = RZ0 + Math.max(0, u / Math.sin(pitch())) };
-function pan(dx, dy) { EC.x += dx; if (low()) EC.h -= dy / Math.cos(pitch()); else ecSet(ecU() + dy); ecFit() }
+function pan(dx, dy) { if (low() && yaw()) EC.s -= dx / Math.sin(yaw()); else EC.x += dx; if (low()) EC.h -= dy / Math.cos(pitch()); else ecSet(ecU() + dy); ecFit() }
 
 /* ---------- 고른 가구 ---------- */
 const box3 = new T.Box3();
-function selRing() { if (!sel) return; if (!sel.rad) { box3.setFromObject(sel.g); box3.getSize(v3) } H.sel.scale.setScalar(Math.max(.9, sel.rad || Math.min(v3.x, v3.z) / 2)); H.sel.renderOrder = 9; H.sel.material.depthTest = false; H.sel.material.transparent = true; sel.hang ? (H.sel.position.set(sel.x, sel.y, WALLZ + .3), H.sel.rotation.x = 0) : (H.sel.position.set(sel.x, .15 + sel.y, sel.z), H.sel.rotation.x = Math.PI / 2) }
+function selRing() { if (!sel) return; if (!sel.rad) { box3.setFromObject(sel.g); box3.getSize(v3) } H.sel.scale.setScalar(Math.max(.9, sel.rad || Math.min(v3.x, v3.z) / 2)); H.sel.renderOrder = 9; H.sel.material.depthTest = false; H.sel.material.transparent = true; H.sel.rotation.y = sel.hang ? sel.r : 0; sel.hang ? (H.sel.position.set(sel.x + Math.sin(sel.r) * .44, sel.y, sel.z + Math.cos(sel.r) * .44), H.sel.rotation.x = 0) : (H.sel.position.set(sel.x, .15 + sel.y, sel.z), H.sel.rotation.x = Math.PI / 2) }
 function pickItem(o) { if (o !== sel) SP = 0; sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = STAY(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = st; $('i-size').hidden = st && o.t !== GFRAME }
 // 치운 가구는 색과 크기 그대로 창고에 들어간다. 예순 가지가 넘으면 가장 오래된 것부터 비운다
 function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s && (q[4] || 0) === o.c2), e = i < 0 ? [o.t, o.c, o.s, 0, ...(o.c2 ? [o.c2] : [])] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); vaseBack(o); if (o.t === 'trainset') railTidy(o); H.del(o) }
@@ -87,13 +96,13 @@ $('i-size').onclick = act0(o => { o.s = (o.s + 1) % SIZE.length; H.make(o); tone
 $('i-del').onclick = () => { if (!sel) return; mark0(); burst(H.sc, sel.x, sel.y + 1.5, sel.z, ['#fff', '#cfd3df']); stash(sel); pickItem(null); snd.no(); say('창고에 넣었어!'); H.save() };
 $('i-copy').onclick = () => sel && putNew(sel.t, sel.c, sel.s, sel.r, sel.x, sel.hang ? sel.y : sel.z, sel.c2);
 function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z, c2 = 0) {
-  if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const fit = kitPut(t, s, x, z), [a, b] = fit || H.free(t, x, z), o = H.add([t, a, b, fit ? fit[2] : r, c, s, H.fl, c2]); H.settle(); o.hop = 1; snd.star(); pickItem(o); const near = EC.d < .8 ? 1 : .7; EC.x = lerp(EC.x, a, near); if (!o.hang) { EC.y = 0; EC.z = lerp(EC.z, b, near) } else if (low()) EC.h = lerp(EC.h, b, near); ecFit(); say(FURN[t][0]); H.save(); return o
+  if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const f = HANG.has(t) && (low() ? WF : sel?.w ? faceAt(facesOf(H, H.fl), sel.w, sel.x, sel.z) : null), sd = f?.w; let a, b, d = '', fit = null; if (sd) { const q = hangPlace(f, t, low() ? hangSide(sd) ? EC.s : EC.x : hangAlong(sel), z), v = { hang: true, x: 0, z: 0, rad: FURN[t][1] }; hangSet(v, f, ...q); a = v.x; b = v.y; d = hangStr(v) } else { fit = kitPut(t, s, x, z); [a, b] = fit || H.free(t, x, z) } const o = H.add([t, a, b, fit ? fit[2] : r, c, s, H.fl, c2, ...(d ? [d] : [])]); H.settle(); o.hop = 1; snd.star(); pickItem(o); const near = EC.d < .8 ? 1 : .7; if (low() && hangSide(sd)) EC.s = lerp(EC.s, o.z, near); else EC.x = lerp(EC.x, a, near); if (!o.hang) { EC.y = 0; EC.z = lerp(EC.z, b, near) } else if (low()) EC.h = lerp(EC.h, b, near); ecFit(); say(FURN[t][0]); H.save(); return o
 }
 
 /* ---------- 아래 판 ---------- */
 const cellAt = (x, z) => { const p = H.p[H.fl]; let b = null, bd = 1e9; p.forEach((n, c) => { for (let r = 0; r < n; r++) { const d = Math.hypot(Math.max(0, Math.abs(x - colX(c)) - RW / 2), Math.max(0, Math.abs(z - rowZ(r)) - RD / 2)) * 9 + Math.hypot(x - colX(c), z - rowZ(r)) * .01; if (d < bd) { bd = d; b = [c, r] } } }); return b };
 function deco(t) {
-  const far = q => q === 'room' || q === 'build' || q === 'floor'; if (far(t) && !far(decoTab)) whole(); else if (!far(t) && far(decoTab)) EC.d = 1; if (t === 'hang' && decoTab !== t) EC.h = HY; decoTab = t; pickItem(null); for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist'); document.body.dataset.deco = t; t === 'out' ? outShow() : outHide(); $('e-floor').hidden = !two() || t === 'out'; $('e-zoom').hidden = t === 'out'; $('e-floor').innerHTML = ico(H.fl ? 'down' : 'up') + `<b>${H.fl + 1}층</b>`;
+  const far = q => q === 'room' || q === 'build' || q === 'floor'; if (far(t) && !far(decoTab)) whole(); else if (!far(t) && far(decoTab)) EC.d = 1; if (t === 'hang' && decoTab !== t) { EC.h = 9; WF = null } decoTab = t; pickItem(null); for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist'); document.body.dataset.deco = t; t === 'out' ? outShow() : outHide(); $('e-floor').hidden = !two() || t === 'out'; $('e-zoom').hidden = t === 'out'; $('e-floor').innerHTML = ico(H.fl ? 'down' : 'up') + `<b>${H.fl + 1}층</b>`;
   if (['item', 'toy', 'hang'].includes(t)) { box.innerHTML = furnList(t); lazyPics(box) }
   else if (t === 'out') box.innerHTML = outList();
   else if (t === 'build') box.innerHTML = wallList();
@@ -122,7 +131,7 @@ function showMarks() {
 }
 // 방 모양을 바꾼 다음: 다시 그리고, 없어진 방의 가구는 치우고, 계단은 남은 방으로 옮긴다
 function reshape(p, fl = H.fl) {
-  H.L.p[fl] = p; const onP = o => { const c = clamp(Math.floor((o.x - RX0) / RW), 0, 3); return o.hang ? p[c] > 0 : o.z < RZ0 + RD * p[c] }; H.build(); for (const o of H.all.filter(o => o.fl === fl && !onP(o))) STAY(o.t) ? stayMove(o, fl) : stash(o); H.settle();
+  H.L.p[fl] = p; const onP = o => { if (o.w) return true; const c = clamp(Math.floor((o.x - RX0) / RW), 0, 3); return o.hang ? p[c] > 0 : o.z < RZ0 + RD * p[c] }; H.build(); for (const o of H.all.filter(o => o.fl === fl && !onP(o))) STAY(o.t) ? stayMove(o, fl) : stash(o); hangOff(); H.settle();
 }
 function done(t) { H.go(H.fl); H.save(); storeys(); snd.yay(); talk(t); deco('room') }
 const newWin = (c, fl) => H.add(['window', colX(c), 4.4, 0, 1 + c, 1, fl]);
@@ -160,11 +169,12 @@ function decoDown(e) {
 const mids = () => { const [a, b] = [...FPT.values()]; return { s: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] } };
 // 고른 가구를 손가락만큼 끌었을 때부터 들린다
 function liftItem(e) {
-  const o = drag.o, g = spotAt(o), v = o.hang ? o.y : o.z; moved = 1; Object.assign(drag, { y: o.y, t: now, dx: g ? o.x - g[0] : 0, dz: g ? v - g[1] : 0, p: [ptr.x, ptr.y], was: JSON.stringify(H.data()), from: [o.x, v, o.r], kids: carry(o).map(q => [q, q.x - o.x, q.z - o.z]) });
+  const o = drag.o, g = o.hang ? null : spotAt(o), v = o.hang ? o.y : o.z; moved = 1; if (o.hang) { ray.setFromCamera(ptr, cam); const h = hangHit(ray.ray, drag.f = o.w ? faceAt(facesOf(H, H.fl), o.w, o.x, o.z) : facesOf(H, H.fl).find(f => !f.w)); if (h && h.f.w === drag.f?.w && h.f.at === drag.f.at) { drag.da = hangAlong(o) - h.v; drag.dy = o.y - h.y } } Object.assign(drag, { y: o.y, t: now, dx: g ? o.x - g[0] : 0, dz: g ? v - g[1] : 0, p: [ptr.x, ptr.y], was: JSON.stringify(H.data()), from: [o.x, v, o.z, o.w, o.r], kids: carry(o).map(q => [q, q.x - o.x, q.z - o.z]) });
   document.body.classList.add('dragging'); grabFx(o.m);
 }
 function slide() {
-  const o = drag.o, g = spotAt(o); if (!g) return; const x = g[0] + drag.dx, z = g[1] + drag.dz; if (o.hang) { o.x = clampIn(H.p[H.fl], x, 0, .4 + o.rad * .5)[0]; o.y = clamp(z, .8, 5.3) } else { let at = null; if (isSmall(o.t)) for (const q of H.items) { const t = q !== o && TOPH[q.t], k = SIZE[q.s]; if (!t || (at && at[2] > t[0] * k)) continue; upPlane.constant = -(t[0] * k + .06); const h = ray.ray.intersectPlane(upPlane, v3); if (!h) continue; const X = h.x + drag.dx, Z = h.z + drag.dz, a = (X - q.x) * Math.cos(q.r) - (Z - q.z) * Math.sin(q.r), b = (X - q.x) * Math.sin(q.r) + (Z - q.z) * Math.cos(q.r); if (Math.abs(a) < t[1] * k && Math.abs(b) < t[2] * k) at = [X, Z, t[0] * k] } [o.x, o.z] = at || clampIn(H.p[H.fl], x, z, .6, .5 + Math.min(1, o.rad * .5), .8); kitSnap(o, drag.kids); for (const [q, a, b] of drag.kids) { q.x = o.x + a; q.z = o.z + b } }
+  const o = drag.o; if (o.hang) { ray.setFromCamera(ptr, cam); const h = hangHit(ray.ray, drag.f); if (!h) return; const was = drag.f, same = was && h.f.w === was.w && h.f.at === was.at; if (!same) { drag.da = 0; drag.dy = 0; snd.tap() } drag.f = h.f; hangSet(o, h.f, h.v + (drag.da || 0), h.y + (drag.dy || 0)); H.put(o); return selRing() }
+  const g = spotAt(o); if (!g) return; const x = g[0] + drag.dx, z = g[1] + drag.dz; { let at = null; if (isSmall(o.t)) for (const q of H.items) { const t = q !== o && TOPH[q.t], k = SIZE[q.s]; if (!t || (at && at[2] > t[0] * k)) continue; upPlane.constant = -(t[0] * k + .06); const h = ray.ray.intersectPlane(upPlane, v3); if (!h) continue; const X = h.x + drag.dx, Z = h.z + drag.dz, a = (X - q.x) * Math.cos(q.r) - (Z - q.z) * Math.sin(q.r), b = (X - q.x) * Math.sin(q.r) + (Z - q.z) * Math.cos(q.r); if (Math.abs(a) < t[1] * k && Math.abs(b) < t[2] * k) at = [X, Z, t[0] * k] } [o.x, o.z] = at || clampIn(H.p[H.fl], x, z, .6, .5 + Math.min(1, o.rad * .5), .8); kitSnap(o, drag.kids); for (const [q, a, b] of drag.kids) { q.x = o.x + a; q.z = o.z + b } }
   H.put(o); for (const [q] of drag.kids) H.put(q); selRing(); // 지나가는 자리의 다른 가구는 건드리지 않는다
 }
 function decoMove(e) {
@@ -178,8 +188,8 @@ function decoMove(e) {
 }
 // 내려놓기. back: 두 손가락으로 보려다 살짝 끌렸거나 기기가 끊은 것이라 있던 자리로 돌려놓는다
 function dropItem(back) {
-  const d = drag; document.body.classList.remove('dragging'); if (!d?.o || !moved) return; const o = d.o; if (back) { kitTurn(o, d.from[2], d.kids); o.x = d.from[0]; o[o.hang ? 'y' : 'z'] = d.from[1]; for (const [q, a, b] of d.kids) { q.x = o.x + a; q.z = o.z + b } H.settle(); return selRing() }
-  H.settle(); selRing(); if (o.x !== d.from[0] || o[o.hang ? 'y' : 'z'] !== d.from[1]) { HIST.push(d.was); if (HIST.length > 40) HIST.shift(); undoShow(); H.save() } dropFx(o.m);
+  const d = drag; document.body.classList.remove('dragging'); if (!d?.o || !moved) return; const o = d.o; if (back) { if (!o.hang) kitTurn(o, d.from[4], d.kids); o.x = d.from[0]; o[o.hang ? 'y' : 'z'] = d.from[1]; if (o.hang) [o.z, o.w, o.r] = d.from.slice(2); for (const [q, a, b] of d.kids) { q.x = o.x + a; q.z = o.z + b } H.settle(); return selRing() }
+  H.settle(); selRing(); if (o.x !== d.from[0] || o.z !== (o.hang ? d.from[2] : d.from[1]) || (o.hang && o.y !== d.from[1])) { HIST.push(d.was); if (HIST.length > 40) HIST.shift(); undoShow(); H.save() } dropFx(o.m);
 }
 function decoUp(e) {
   if (!FPT.delete(e.pointerId)) return; if (pinch) { if (!FPT.size) pinch = null; return } if (e.pointerId !== pid) return; pid = null; const d = drag; dropItem(e.type !== 'pointerup'); drag = null; if (d?.wall) return wallUp(e.type === 'pointerup'); if (d?.floor) return floorUp(e.type === 'pointerup'); if (!d || d.rot != null || moved || e.type !== 'pointerup') return;
@@ -198,7 +208,7 @@ function decoStep(dt) {
 let lift = 0;
 function decoCam(tall) {
   const h = gl.clientHeight, f = Math.min(.5, $('deco').offsetHeight / h), D = dist(), p = pitch(); FREE.f = f; if (!document.body.classList.contains('fold')) FREE.k = .62 + f * .9;
-  if (decoTab === 'out') outCam(tall * (.62 + f * .9), tall); else { look.set(EC.x, low() ? EC.h : .4 + EC.y, low() ? RZ0 : EC.z); want.set(look.x, look.y + Math.sin(p) * D, look.z + Math.cos(p) * D) }
+  if (decoTab === 'out') outCam(tall * (.62 + f * .9), tall); else { const a = low() ? yaw() : 0; if (a) look.set(WF.at, EC.h, EC.s); else look.set(EC.x, low() ? EC.h : .4 + EC.y, low() ? WF?.at ?? RZ0 : EC.z); want.set(look.x + Math.sin(a) * Math.cos(p) * D, look.y + Math.sin(p) * D, look.z + Math.cos(a) * Math.cos(p) * D) }
   lift = lerp(lift, f * h / 2, .2); cam.setViewOffset(gl.clientWidth, h, 0, lift, gl.clientWidth, h);
 }
 
@@ -215,5 +225,5 @@ Object.assign(HOMEACT, { stairs: climb, stairdn: climb, toybox: o => { snd.star(
   wallclock: o => { hop(o); [0, .5, 1, 1.5].forEach((t, i) => tone(i % 2 ? 900 : 1200, i % 2 ? 900 : 1200, t, .06, 'square', .1)); talk('똑딱똑딱! 시계가 간다!') }, starlight: o => { hop(o); snd.star(); burst(H.sc, o.x, o.y, o.z + .5, ['#ffd93b', '#fff2b8'], 18, 4); talk('반짝반짝 별이다!') }, dinopic: o => { hop(o); snd.roar(); talk('공룡이다! 크앙!') } });
 Object.assign(HOMEACT, bathAct); // 거울, 샤워기, 수건걸이(bath.js)
 const HVERB = { stairs: ['계단', '올라가기'], stairdn: ['계단', '내려가기'] };
-share({ SWORD, TOYF, SHELF, shelfOf, furnPic, lazyPic, lazyPics, firstCol, mark0, undoShow, wallPlane, upPlane, HVERB });
+share({ wallTurn, hangLow, hangOff, SWORD, TOYF, SHELF, shelfOf, furnPic, lazyPic, lazyPics, firstCol, mark0, undoShow, wallPlane, upPlane, HVERB });
 })();

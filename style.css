@@ -469,6 +469,8 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 @media(max-height:500px) and (orientation:landscape){.payask{display:grid;grid-template-columns:auto auto;column-gap:70px;align-items:center;justify-items:center}.payask>img{grid-row:1/4;width:min(56vh,240px);margin:0}.payask .pr{align-self:end}.payask .note{font-size:17px}.payask .askrow{align-self:start}.figs{width:min(100%,calc((100vh - 118px)*2.55));gap:6px}.figs>div{gap:6px}}
 /* 휴대폰에서 꾸밀 때 아래 판 접기 (deco.js) */
 #d-fold{display:none}@media(max-height:500px) and (orientation:landscape){#d-fold{display:block;position:absolute;right:calc(14px + var(--sr));top:4px;width:50px;height:38px;border-radius:99px;background:#efe9da;padding:5px 12px}#d-fold svg{width:100%;height:100%}.fold #d-fold svg{transform:rotate(180deg)}#decotabs{margin-right:58px}.fold .decorow{display:none!important}}
+/* 다른 가족이 꾸미는 중 (turn.js) */
+#b-deco.locked{position:relative}#b-deco.locked>svg{opacity:.35}#b-deco .lk{position:absolute;right:-8px;bottom:-8px;width:62%;height:62%;object-fit:contain;border-radius:50%;background:#fff;border:3px solid var(--sun)}
 
 /* 나무 흔들기 게이지(gather.js) */
 #fgauge .ff{display:none}.shaking #fgauge :is(.fh,.fs){display:none}.shaking #fgauge .ff{display:block;position:absolute;right:-8%;top:50%;translate:0 -50%;height:190%;filter:drop-shadow(0 3px 0 #0003)}.shaking #fgauge.full .ff{animation:now .35s infinite alternate ease-in-out}.shaking #fgauge{background:#2f6b45cc;left:46%;width:min(34vw,420px)}.shaking #now{font-size:clamp(30px,7vh,52px)}
