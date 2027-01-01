@@ -49,7 +49,8 @@ const ISLES = [
 ];
 const hop3 = o => { o.hp = 1 };
 function makeIsle(i) { const [, , , r, sand, green, , deco] = ISLES[i], g = grp(); add(g, cyl(r, r + 3.2, 1.7, 48), sand, 0, -1); add(g, cyl(r * .72, r * .76, .3, 40), green, 0, -.14); return { g, play: deco(g) } }
-const showAct = (a, on) => { for (const [l, v] of [[V.acts, a], [V.picks, a.obj]]) { const i = l.indexOf(v); if (on && i < 0) l.push(v); if (!on && i >= 0) l.splice(i, 1) } a.obj.visible = on };
+// 할 일을 켜고 끈다. 끄면 보이지 않고, 단추도 뜨지 않고, 눌리지도 않는다. 날씨나 때에 따라 나오는 것은 visible만 바꾸지 말고 이것을 쓴다
+const showAct = (a, on, v0 = V) => { for (const [l, v] of [[v0.acts, a], [v0.picks, a.obj]]) { const i = l.indexOf(v); if (on && i < 0) l.push(v); if (!on && i >= 0) l.splice(i, 1) } a.obj.visible = on };
 function mound() { const g = grp(); add(g, ball(1, 20), '#e9b96a', 0, -.12, 0, { s: [1.15, .5, 1.15] }); for (const q of [-1, 1]) add(g, rbox(1.25, .1, .3, .05), '#e8392c', 0, .44, 0, { r: [0, q * .78, 0], flat: 1 }); return g }
 function makeChest() { const g = grp(); add(g, rbox(1.9, .95, 1.25, .1), '#a5673f', 0, .5); for (const x of [-.7, .7]) add(g, rbox(.2, 1, 1.32, .05), '#ffcf2e', x, .5); add(g, ball(.6, 16), glow('#ffcf2e', .5), 0, .85, 0, { s: [1.3, .5, .85] }); const lid = grp(g, 0, 1, -.62); add(lid, rbox(1.95, .5, 1.3, .2), '#b97a4a', 0, .2, .65); for (const x of [-.7, .7]) add(lid, rbox(.2, .54, 1.36, .1), '#ffcf2e', x, .2, .65); add(lid, rbox(.36, .42, .14, .05), '#ffcf2e', 0, 0, 1.32); g.lid = lid; return g }
 const MARKS = [[-4.5, 4], [4.5, 5], [0, 8], [6.8, -1.5]], JUNK = ['조개껍데기가 나왔어!', '꽃게가 까꿍! 다른 곳을 파 보자!', '빈 병이다! 다른 곳을 파 보자!', '반짝이는 돌이다! 다른 곳도 파 보자!'];
@@ -174,5 +175,5 @@ function seaStep(dt) {
   }
   fishStep(dt); guests(dt);
 }
-share({ PIER, SEA, seaSave, boatRide, isleAt, atSea, bush, ISLES, hop3, isOpen, onPier, seaGround, seaCard });
+share({ PIER, SEA, seaSave, boatRide, isleAt, atSea, bush, ISLES, hop3, isOpen, onPier, seaGround, seaCard, showAct });
 })();

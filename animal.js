@@ -70,11 +70,11 @@ const EVT = {
 const EVP = [-29.5, -16.5], EVX = { k: '', g: null, sw: 0 };
 const evNow = () => Object.keys(EVT).find(k => EVT[k][1](SEAD())) || '';
 function evPlay() {
-  const [, , , line, col, it] = EVT[EVX.k], k = EVX.k, first = S.nt.ev !== k + today(); P.h = Math.atan2(EVP[0] - P.x, EVP[1] - P.z); kid.pose = k === 'seollal' ? 'work' : 'wave'; EVX.sw = 3; if (k === 'newyear') { tone(392, 380, 0, 2.2, 'sine', .3); tone(784, 780, 0, 1.4, 'sine', .1) } else snd.star();
+  if (!EVX.k) return; const [, , , line, col, it] = EVT[EVX.k], k = EVX.k, first = S.nt.ev !== k + today(); P.h = Math.atan2(EVP[0] - P.x, EVP[1] - P.z); kid.pose = k === 'seollal' ? 'work' : 'wave'; EVX.sw = 3; if (k === 'newyear') { tone(392, 380, 0, 2.2, 'sine', .3); tone(784, 780, 0, 1.4, 'sine', .1) } else snd.star();
   chain([.5, () => {}], [.01, () => { talk(line); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => mode === 'town' && burst(V.sc, EVP[0] + rnd(-4, 4), rnd(4, 8), EVP[1] + rnd(-3, 1), col, 26, 6, 5), i * 330) }], [3.4, () => {}], [.01, () => { kid.pose = 'stand'; if (!first) return; S.nt.ev = k + today(); S.nt.it[it] = (S.nt.it[it] || 0) + 2; ntSave(); stars(5); cheer(); talk(`${GIT[it][0]} 두 개를 받았어! 별 다섯 개!`) }]);
 }
 function evShow() {
-  const k = evNow(); if (k === EVX.k) return; if (EVX.g) { V.sc.remove(EVX.g); V.acts.splice(V.acts.indexOf(EVX.a), 1); V.obs.splice(V.obs.indexOf(EVX.o), 1); nearBy = null } EVX.k = k; EVX.g = null; if (!k) return;
+  const k = evNow(); if (k === EVX.k) return; if (EVX.g) { V.sc.remove(EVX.g); showAct(EVX.a, false); V.obs.splice(V.obs.indexOf(EVX.o), 1); nearBy = null } EVX.k = k; EVX.g = null; if (!k) { delete BIG.evt; if (NT.k === 'evt') ntStop(); return } // 특별한 날이 지나면 할 일과 안내도 없앤다
   const g = EVX.g = grp(V.sc, EVP[0], 0, EVP[1]); EVT[k][6](g); EVX.free = bake(g.bell ? [g, g.bell] : [g]); EVX.o = { x: EVP[0], z: EVP[1], r: 1.9 }; V.obs.push(EVX.o); EVX.a = V.act(g, EVT[k][0], EVP[0], EVP[1] + .6, 2.4, evPlay, 4.4); EVX.a.v = EVT[k][2];
 }
 if (evNow()) BIG.evt = ['특별한 날', '#ffe1e1', () => mk(g => EVT[evNow() || 'child'][6](g)), () => { ntLead('evt', [EVP[0], EVP[1] + 3]); talk('오늘은 특별한 날이야! ' + leadSay()) }];

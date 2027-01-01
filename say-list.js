@@ -7368,6 +7368,7 @@ const SAY_LIST = `
 1ux6j9r
 1uxrlar
 1uyco1f
+1uz2k53
 1uz5d1y
 1uz5ruq
 1uzatz9
