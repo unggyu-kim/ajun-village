@@ -36,7 +36,7 @@ for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.js') && !LIBS.incl
 
 /* ---------- 저장 자리 ---------- */
 // 캐릭터마다 나눌 기록은 lib.js의 PERCH(계정에도 저장)나 PICS(기기에만)에 넣어야 한다. 여기 적힌 것은 기기에 하나만 있어도 되는 것
-const DEVICE = ['cdo', 'acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'mig', 'hseen', 'solo', 'sound', 'music', 'voice', 'lastw', 'dinomv', 'pwbad', 'ptime', 'ptimer', 'plog', 'roomhint', 'pickhint', 'viewhint', 'baks', 'newsv', 'plc', 'plcp', 'job'];
+const DEVICE = ['cdo', 'acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'mig', 'hseen', 'solo', 'sound', 'music', 'voice', 'lastw', 'dinomv', 'pwbad', 'ptime', 'ptimer', 'plog', 'roomhint', 'pickhint', 'viewhint', 'baks', 'newsv', 'plc', 'plcp', 'job', 'msg'];
 const lib = read('lib.js'), list = n => [...lib.match(new RegExp(n + ' = \\[([^\\]]*)\\]'))[1].matchAll(/'(\w+)'/g)].map(m => m[1]), KEEP = [...list('PERCH'), ...list('PICS'), 'wear', ...DEVICE];
 for (const f of files) for (const m of read(f).matchAll(/\b(?:save|load|raw|rawSave)\('(\w+)'/g)) if (!KEEP.includes(m[1])) say(f, `저장 자리 "${m[1]}"이(가) 목록에 없습니다. 캐릭터마다 나눌 기록이면 lib.js의 PERCH에, 기기에 하나면 tools/check/names.js의 DEVICE에 넣으세요`);
 // 예전부터 쓰던 저장 자리가 사라지면 아이 기록이 안 보이게 된다

@@ -11,6 +11,8 @@ node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것
 node speed.js      # 1분. 곳마다 얼마나 무거운지
 node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
+node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습용 Firebase가 켜져 있을 때만)
+node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
 ```
