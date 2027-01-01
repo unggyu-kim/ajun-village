@@ -94,7 +94,7 @@ const SHOP = [
   ['f:drum', '가구', 'f', '북', 30], ['f:aquarium', '가구', 'f', '어항', 50], ['f:xmas', '가구', 'f', '반짝 트리', 50], ['f:rocket', '가구', 'f', '로켓', 60], ['f:castle', '가구', 'f', '장난감 성', 80] // 다른 특별한 가구는 furn2.js가 더한다
 ];
 // 옷은 옷가게에서 팔고(cloth.js의 CPRICE), 여섯 벌은 놀면서 받는 선물이다(hero.js의 HCLOTH)
-const locked = k => (SHOP.some(s => s[0] === k) || k in CPRICE || k in HCLOTH || GCRAFT.some(c => c[0] === k) || k.startsWith('f:nb') || MORE[k.slice(2)] === 'mail') && !has(k); // GCRAFT: 직접 만들어야 생기는 것(grow.js)
+const locked = k => k[0] === 'f' && prop(k.slice(2)).got ? !prop(k.slice(2)).got() : (SHOP.some(s => s[0] === k) || k in CPRICE || k in HCLOTH || GCRAFT.some(c => c[0] === k) || k.startsWith('f:nb') || MORE[k.slice(2)] === 'mail') && !has(k); // GCRAFT: 직접 만들어야 생기는 것(grow.js)
 const starTag = n => `<span class="stag ${S.stars >= n ? '' : 'far'}">${ico('star')}<b>×${n}</b></span>`; // 값 보여 주기: 별 ×15
 const shopPic = s => s[6] ? thumb('s' + s[0], s[6]) : s[2] === 'f' ? furnPic(s[0].slice(2)) : clothPic(s[2], s[0].split(':')[1]);
 function openShop() { snd.door(); panel('별가게', `<div class="goods">${SHOP.map((s, i) => [s, i]).sort((a, b) => has(a[0][0]) - has(b[0][0]) || a[0][4] - b[0][4]).map(([s, i]) => `<button data-buy="${i}" ${has(s[0]) ? 'class="got"' : S.stars < s[4] ? 'class="far"' : ''}><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><span>${has(s[0]) ? ico('check') : starTag(s[4])}</span></button>`).join('')}</div>`, 'shop', true); say('어서 와! 별로 물건을 살 수 있어!') }

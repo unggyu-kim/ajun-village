@@ -23,6 +23,9 @@ Object.assign(IC, {
   plus: '<path d="M24 9v30M9 24h30" stroke="#5ccf76" stroke-width="8"/>', cloud: '<path d="M14 38a10 10 0 0 1 0-19 13 13 0 0 1 24-1 10 10 0 0 1 0 20z" fill="#8fd6f5"/><path d="M17 28l5 5 10-10" fill="none" stroke="#fff" stroke-width="4.500"/>'
 });
 const SIZES = { a: ['아기', .8], b: ['어린이', 1], c: ['큰 어린이', 1.08], d: ['어른', 1.16], e: ['키 큰 어른', 1.22] }, SKINS = ['#ffe3cc', '#ffd3b0', '#f0b98d', '#c98a5e', '#8f5b3c'];
+/* 어른인지 아이인지는 키(z)로 정해진다: 어른, 키 큰 어른이면 어른이고 나머지는 아이. g는 만들거나 고칠 때 어른인지 아이인지 직접 골랐다는 표시(1.92.0부터).
+   g가 없는 예전 기록 가운데 이모와 하유나는 키를 잘못 골라 둔 것이라, 어느 기기에서든 이모는 어른, 하유나는 아이로 읽는다. 서버 기록은 만든 계정만 고칠 수 있어서 읽을 때 바로잡는다 */
+const isBig = z => SIZES[z][1] > 1.1, sizeOf = (nm, as, z, g) => g ? z : (nm === '이모' || as === '이모') && !isBig(z) ? 'd' : (nm === '하유나' || nm === '유나') && isBig(z) ? 'b' : z;
 const STYLES = { 0: '짧은 머리', 3: '긴 머리', 5: '묶은 머리', 9: '단발머리', 11: '똥머리', 6: '뽀글머리', 10: '수염', 12: '콧수염', 7: '올린 머리', 8: '하얀 옆머리' };
 // 관계: 그 사람보다 몇 세대 위인지. 관계도에서 위아래 줄을 정한다
 const RELS = { 엄마: 1, 아빠: 1, 할머니: 2, 할아버지: 2, 형: 0, 누나: 0, 오빠: 0, 언니: 0, 동생: 0, 아들: -1, 딸: -1, 이모: 1, 이모부: 1, 고모: 1, 고모부: 1, 삼촌: 1, 숙모: 1, 사촌: 0, 조카: -1, 손자: -2, 손녀: -2, 남편: 0, 아내: 0, 친구: 0 };
@@ -35,7 +38,7 @@ const okJob = j => /^[a-z]{2,8}$/.test(j) ? j : '', okJobs = o => Object.fromEnt
 function readCh(v) {
   try {
     const d = typeof v.d === 'string' ? JSON.parse(v.d) : v, nm = cleanName(d.nm).trim(); if (!nm) return null; const w = /^\d+(\.\d+){5}$/.test(d.w) ? d.w : '0.0.0.0.0.0', to = Number.isInteger(d.to) && d.to >= 0 && d.to < 7 ? d.to : CID.test(d.to) ? d.to : null;
-    return { o: String(v.o || ''), h: v.h === 'home' || HOUSES[v.h] ? v.h : '', t: +v.t || 0, nm, w, s: STYLES[d.s] ? +d.s : 0, z: SIZES[d.z] ? d.z : 'b', k: SKINS[d.k] ? +d.k : 1, to: RELS[d.as] !== undefined ? to : null, as: to !== null && RELS[d.as] !== undefined ? d.as : null, lk: okLk(d.lk), j: okJob(d.j) };
+    return { o: String(v.o || ''), h: v.h === 'home' || HOUSES[v.h] ? v.h : '', t: +v.t || 0, nm, w, s: STYLES[d.s] ? +d.s : 0, z: sizeOf(nm, d.as, SIZES[d.z] ? d.z : 'b', d.g), ...(d.g ? { g: 1 } : {}), k: SKINS[d.k] ? +d.k : 1, to: RELS[d.as] !== undefined ? to : null, as: to !== null && RELS[d.as] !== undefined ? d.as : null, lk: okLk(d.lk), j: okJob(d.j) };
   } catch { return null }
 }
 const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) => CID.test(k)).map(([k, v]) => [k, readCh(v)]).filter(q => q[1]));
@@ -179,7 +182,7 @@ function townSeen() { auntView(); // 누가 바뀌었을 때 마을, 문패, 화
 /* ---------- 여러 기기와 함께 보기 ---------- */
 let townT = 0; const townLater = (ms = 2500) => { clearTimeout(townT); townT = setTimeout(townPush, ms) };
 function chPush(id) { PEND[id] = 1; keepTown(); townLater(400) }
-const chData = c => JSON.stringify({ nm: c.nm, s: c.s, z: c.z, k: c.k, w: c.w, to: c.to, as: c.as, ...(c.lk?.length ? { lk: c.lk } : {}), ...(c.j ? { j: c.j } : {}) });
+const chData = c => JSON.stringify({ nm: c.nm, s: c.s, z: c.z, ...(c.g ? { g: 1 } : {}), k: c.k, w: c.w, to: c.to, as: c.as, ...(c.lk?.length ? { lk: c.lk } : {}), ...(c.j ? { j: c.j } : {}) });
 async function townPush() {
   if (!TUP || townPush.on) return; townPush.on = 1; const TS = firebase.database.ServerValue.TIMESTAMP, T0 = N.db.ref('town');
   for (const id of Object.keys(PEND)) { const c = TOWN[id], sent = c && chData(c) + c.h; try { await slow(c ? T0.child('c/' + id).set({ o: ACCT?.g || N.uid, h: AMV[id]?.h || c.h, d: chData(c), t: TS }) : T0.child('c/' + id).remove()); if (!TOWN[id] || chData(TOWN[id]) + TOWN[id].h === sent) delete PEND[id] } catch (e) { console.warn('town', e?.code || e?.message); if (!c) delete PEND[id] } }
@@ -226,7 +229,7 @@ function invDo(a, k) {
   const m = myCard(), i = cardOf(m).i; if (!m || !CARDS[k]) return openInv(); if (a === 'nope') { save('fno', FNO = [...FNO, k]); invDot(); return openFam() } if (!N.ext) return talk('지금은 인터넷이 안 돼. 조금 이따 다시 해 보자!');
   if (a === 'out') cardPut(i.filter(q => q !== k)); else if (i.length < 20 && !i.includes(k)) cardPut([...i, k]); invDot(); if (a !== 'yes') return openInv(); snd.yay(); openFam(); talk('우리는 가족이야!');
 }
-share({ AUNT0, wkCard, cardId, oldOf, readTown, HOUSES, SIZES, SKINS, STYLES, RELS, MAXMINE, CID, cleanName, hasB, iga, rang, iya, ine, firstRoom, PEND, HL, HPEND, BPEND, LOADED, lookOf, keepTown,
+share({ AUNT0, wkCard, cardId, oldOf, isBig, readTown, HOUSES, SIZES, SKINS, STYLES, RELS, MAXMINE, CID, cleanName, hasB, iga, rang, iya, ine, firstRoom, PEND, HL, HPEND, BPEND, LOADED, lookOf, keepTown,
   isMine, whoIs, callOf, homeOf, liveIn, myHouse, houseName, lookSig, faceFor, wearFor, needLogin, inAcct, shown, pickList, nearTo, atMine, claimable,
   housePic, lastAt, played, isB, bigOf, npcWear, relOf, relText, townLater, myCard, kinCh, kinB, famAsk, askRows });
 })();

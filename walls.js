@@ -3,7 +3,7 @@
    앞의 99개는 앞뒤로 뻗은 금((c-1)*9+r), 뒤의 96개는 옆으로 뻗은 금(99+(r-1)*12+c). 끝의 0은 줄여서 적는다 */
 let FBR = 1, FM = 0, FS = null, WT = 1, WS = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ doorArr, doorStr, doorPick, wallDoors, gapStop, gapWay, floorPlain, buildFloor, floorPick, floorDown, floorMove, floorUp, buildWalls, wallStep, wallPick, wallDown, wallMove, wallUp,
+share({ doorArr, doorStr, doorPick, doorPart, wallDoors, gapStop, gapWay, floorPlain, buildFloor, floorPick, floorDown, floorMove, floorUp, buildWalls, wallStep, wallPick, wallDown, wallMove, wallUp,
   wallGrid });
 const WNX = 12, WZ = 9, WV = (WNX - 1) * WZ, WNUM = WV + WNX * (WZ - 1), TW = 3, TD = 2.8, DOORW = 1.1, WALLH = 5.9, WLOW = .15;
 const edgeOf = k => k < WV ? { v: 1, c: (k / WZ | 0) + 1, r: k % WZ } : { v: 0, c: (k - WV) % WNX, r: ((k - WV) / WNX | 0) + 1 };
@@ -73,29 +73,32 @@ function floorUp(ok) { const s = FS; FS = null; if (!s?.n) return; if (!ok) retu
 
 /* ---------- 그리기 ---------- */
 const wbox = (w, h, d) => G('wb' + [w, h, d], () => new T.BoxGeometry(w, h, d)), WC = '#fff4dd';
-function makeWall(k, len, c = 0) { // 금을 따라 누운 벽 하나. 바닥이 0이라 세로로만 눌러서 낮춘다
-  const g = new T.Group(), L = len + .3, side = (L - DOORW * 2) / 2, post = (a, b) => { for (const s of [-1, 1]) add(g, wbox(side, b - a, .3), WC, s * (DOORW + side / 2), (a + b) / 2, 0) }, F = '#c98a4b';
+function makeWall(k, len, c = 0, f = 0) { // 금을 따라 누운 벽 하나. 바닥이 0이라 세로로만 눌러서 낮춘다
+  const g = new T.Group(), L = len + .3, side = (L - DOORW * 2) / 2, post = (a, b) => { for (const s of [-1, 1]) add(g, wbox(side, b - a, .3), WC, s * (DOORW + side / 2), (a + b) / 2, 0) }, F = f ? FCOL[f - 1] : '#c98a4b';
   if (k === 1) add(g, wbox(L, WALLH, .3), WC, 0, WALLH / 2, 0);
   if (k === 2) { post(0, WALLH); add(g, wbox(DOORW * 2, WALLH - 4.3, .3), WC, 0, (WALLH + 4.3) / 2, 0); for (const s of [-1, 1]) add(g, rbox(.24, 4.5, .56, .07), F, s * DOORW, 2.25, 0); add(g, rbox(DOORW * 2 + .5, .3, .56, .07), F, 0, 4.4, 0); const d = grp(g, -DOORW + .1, 0, .2); d.rotation.y = -1.9; const [q, e] = doorCol(c); add(d, rbox(1.9, 4.05, .14, .05), q, .98, 2.08, 0); add(d, rbox(1.1, 1.2, .18, .05), e, .98, 3, 0); for (const s of [-1, 1]) add(d, ball(.13, 12), '#ffc52e', 1.7, 1.9, s * .13) }
   if (k === 3) { post(0, WALLH); add(g, wbox(DOORW * 2, 1.7, .3), WC, 0, .85, 0); add(g, wbox(DOORW * 2, WALLH - 4.5, .3), WC, 0, (WALLH + 4.5) / 2, 0); add(g, wbox(DOORW * 2, 2.8, .08), glass(), 0, 3.1, 0, { flat: 1 }); for (const s of [-1, 1]) add(g, rbox(.2, 3, .46, .06), W, s * DOORW, 3.1, 0); for (const y of [1.7, 4.5]) add(g, rbox(DOORW * 2 + .4, .2, y < 2 ? .7 : .46, .06), W, 0, y, 0); add(g, wbox(.12, 2.8, .16), W, 0, 3.1, 0); add(g, wbox(DOORW * 2, .12, .16), W, 0, 3.1, 0) }
   return g;
 }
 function buildWalls(h, fl) { // h는 집(H). 다시 그려도 낮춰 둔 벽은 낮춘 그대로 둔다
-  const p = h.L.p[fl], a = h.wl[fl] = wallArr(h.L.wl[fl]), R = h.wallG[fl], was = new Map(R.children.map(g => [g.userData.edge + ':' + g.userData.kind, g.scale.y])); R.clear(); h.segs[fl] = wallSegs(p, a); const dc = doorArr(h.L.dc?.[fl]); h.wide[fl] = a.some((v, k) => v && k >= WV && edgeOn(p, k));
-  const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW, dc[k]); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k, half: (v ? TD : TW) / 2 }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
+  const p = h.L.p[fl], a = h.wl[fl] = wallArr(h.L.wl[fl]), R = h.wallG[fl], was = new Map(R.children.map(g => [g.userData.edge + ':' + g.userData.kind, g.scale.y])); R.clear(); h.segs[fl] = wallSegs(p, a); const dc = doorArr(h.L.dc?.[fl]), df = doorArr(h.L.df?.[fl]); h.wide[fl] = a.some((v, k) => v && k >= WV && edgeOn(p, k));
+  const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW, dc[k], df[k]); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k, half: (v ? TD : TW) / 2 }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
   a.forEach((v, k) => v && edgeOn(p, k) && put(k, v, ...edgeXZ(k), k < WV));
   // 바깥벽: b번 줄(x = 9b)의 한쪽에만 방이 있는 칸. 이어진 벽은 한 장으로, 창문이 있는 칸은 따로. 옆방보다 튀어나온 곳은 가리면 낮아져야 해서 칸마다 나눈다
   const o = h.ow[fl] = outArr(h.L.ow[fl]); for (let b = 0; b < 5; b++) {
-    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
+    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, dir: A > B ? 1 : -1, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
     for (let r = lo; r < hi;) { if (o[b * WZ + r]) { out(3, r++, 1); continue } let n = 1; while (!lo && r + n < hi && !o[b * WZ + r + n]) n++; out(1, r, n); r += n }
   }
 }
 // 나를 가리는 벽은 낮추고, 지나가면 다시 세운다. 꾸밀 때는 모두 낮춘다
 function wallStep(h, dt) {
-  const C = cam.position; for (const g of h.wallG[h.fl].children) {
-    if (g.userData.tall && !(edit && decoTab === 'hang') && g.scale.y === 1) continue; const { v, kind, tall } = g.userData, { x, z } = g.position; let low = false;
-    if (edit) low = decoTab === 'hang' ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1); else if (!tall) {
-      low = z > P.z + (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s, t = v ? (x - px) / (C.x - px) : (z - P.z) / (C.z - P.z); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(P.z, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
+  const C = cam.position, a = homeYaw(), sn = Math.sin(a), cs = Math.cos(a), hangs = edit && decoTab === 'hang', turned = Math.abs(yawNear(a)) > .05 || (hangs && hangSlant()); // turned: 집을 돌려서 보는 중
+  for (const t of h.trim?.[h.fl] || []) t.g.visible = t.f ? C.z < t.z - .3 : C.z > t.z + .3;
+  for (const g of h.wallG[h.fl].children) {
+    const out = turned && g.userData.dir && (C.x - g.position.x) * g.userData.dir > .5; // 바깥벽은 카메라가 그 벽 밖으로 나가면 낮춘다
+    if (g.userData.tall && !hangs && !out && g.scale.y === 1) continue; const { v, kind, tall } = g.userData, { x, z } = g.position; let low = false;
+    if (edit) low = out || (hangs ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1)); else if (tall) low = out; else {
+      low = out || (x - P.x) * sn + (z - P.z) * cs > (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s * cs, pz = P.z - s * sn, t = v ? (x - px) / (C.x - px) : (z - pz) / (C.z - pz); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(pz, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
     }
     g.userData.low = low; const q = low ? (!edit && HV.p < -.1 ? .06 : WLOW) : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
   }
@@ -113,12 +116,14 @@ Object.assign(IC, {
 });
 const WTOOLS = [['wdraw', '벽', 1], ['wdoor', '문', 2], ['wwin', '창문', 3], ['wrub', '지우개', 0]]; 
 /* 문 색: 처음 색이 아닌 문만 [금의 번호 36진수 두 글자, FCOL 번호 + 1 한 글자]로 이어 적는다 */
-let DCOL = 0; const doorCol = c => { if (!c) return ['#58a6ff', '#bfe3ff']; const q = new T.Color(FCOL[c - 1]), l = q.getHSL({}).l; return [FCOL[c - 1], l > .85 ? '#bfe3ff' : '#' + q.lerp(new T.Color('#fff'), .62).getHexString()] };
+let DCOL = 0, FCOLN = 0, DPART = 0; /* DPART: 지금 칠하는 곳. 0 문, 1 문틀. 문틀 색은 df에 문 색과 똑같이 적는다 */ const doorCol = c => { if (!c) return ['#58a6ff', '#bfe3ff']; const q = new T.Color(FCOL[c - 1]), l = q.getHSL({}).l; return [FCOL[c - 1], l > .85 ? '#bfe3ff' : '#' + q.lerp(new T.Color('#fff'), .62).getHexString()] };
 function doorArr(s) { const a = Array(WNUM).fill(0); if (typeof s === 'string' && s.length <= WNUM * 3 && /^([0-9a-z]{3})*$/.test(s)) for (let i = 0; i < s.length; i += 3) { const k = parseInt(s.slice(i, i + 2), 36), c = parseInt(s[i + 2], 36); if (k < WNUM && c <= FCOL.length) a[k] = c } return a }
 function doorStr(d, a) { return d.map((c, k) => c && a[k] === 2 ? k.toString(36).padStart(2, '0') + c.toString(36) : '').join('') }
-const doorSet = (k, c) => { const d = doorArr(H.L.dc?.[H.fl]); d[k] = c; (H.L.dc ??= ['', ''])[H.fl] = doorStr(d, H.wl[H.fl].map((v, i) => i === k ? 2 : v)) };
-const wallList = () => WTOOLS.map(([i, n, k]) => `<button data-wt="${k}" aria-pressed="${WT === k}">${ico(i)}<span>${n}</span></button>`).join('') + (WT === 2 ? `<div class="dcs">${[0, ...SWORD.filter(i => i !== 1).map(i => i + 1)].map(c => `<button data-dc="${c}" aria-label="문 색" aria-pressed="${DCOL === c}" style="--c:${doorCol(c)[0]}"></button>`).join('')}</div>` : '');
-function doorPick(c) { DCOL = c; snd.tap(); for (const b of $('decolist').querySelectorAll('[data-dc]')) b.setAttribute('aria-pressed', +b.dataset.dc === c); talk('색을 바꿀 문을 눌러 봐!') }
+const doorSet = (k, c, key = 'dc') => { const d = doorArr(H.L[key]?.[H.fl]); d[k] = c; (H.L[key] ??= ['', ''])[H.fl] = doorStr(d, H.wl[H.fl].map((v, i) => i === k ? 2 : v)) };
+const wallList = () => WTOOLS.map(([i, n, k]) => `<button data-wt="${k}" aria-pressed="${WT === k}">${ico(i)}<span>${n}</span></button>`).join('') + (WT === 2 ? `<div class="dps">${['문', '문틀'].map((n, i) => `<button data-dp="${i}" aria-label="${n}" aria-pressed="${DPART === i}"><svg viewBox="0 0 48 48" aria-hidden="true">${i ? `<path d="M7 45V4h34v41h-8V12H15v33z" fill="${frameCol(FCOLN)}"/><path d="M17 14h14v30H17z" fill="#d5dbe8"/>` : `<path d="M9 45V6h30v39h-5V11H14v34z" fill="#d5dbe8"/><path d="M14 11h20v34H14z" fill="${doorCol(DCOL)[0]}"/><circle cx="30" cy="29" r="2.500" fill="#ffc52e"/>`}</svg></button>`).join('')}</div><div class="dcs">${[0, ...SWORD.filter(i => DPART || i !== 1).map(i => i + 1)].map(c => `<button data-dc="${c}" aria-label="${DPART ? '문틀 색' : '문 색'}" aria-pressed="${(DPART ? FCOLN : DCOL) === c}" style="--c:${DPART ? frameCol(c) : doorCol(c)[0]}"></button>`).join('')}</div>` : '');
+const frameCol = c => c ? FCOL[c - 1] : '#c98a4b', doorList = () => { const b = $('decolist'), x = b.scrollLeft; b.innerHTML = wallList(); b.scrollLeft = x };
+function doorPart(i) { DPART = i; snd.tap(); doorList(); talk(i ? '문틀은 무슨 색이 좋을까? 색을 고르고 문을 눌러 봐!' : '문은 무슨 색이 좋을까? 색을 고르고 문을 눌러 봐!') }
+function doorPick(c) { DPART ? FCOLN = c : DCOL = c; snd.tap(); doorList(); talk('색을 바꿀 문을 눌러 봐!') }
 const WHINT = ['지울 벽을 문질러 봐!', '손가락으로 죽 그으면 벽이 생겨!', '색을 고르고 벽을 눌러 봐! 문이 생겨!', '창문을 달 벽을 눌러 봐!'];
 function wallPick(k) { WT = k; snd.tap(); $('decolist').innerHTML = wallList(); talk(WHINT[k]) }
 const floorAt = () => { ray.setFromCamera(ptr, cam); upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); return g ? [g.x, g.z] : null };
@@ -127,7 +132,7 @@ function edgeNear(x, z, max, ok) { let b = -1, bd = max; for (let k = 0; k < WNU
 // 누른 곳의 벽: { k } 안쪽 벽, { o } 바깥벽의 칸, { item } 뒷벽에 걸린 창문, { back: [x, 높이] } 뒷벽
 const isWin = o => o.hang && ['window', 'roundwin'].includes(o.t);
 function wallHit(max) {
-  ray.setFromCamera(ptr, cam); const p = H.p[H.fl], h = ray.intersectObjects([...H.wallG[H.fl].children, ...H.items.filter(isWin).map(o => o.g)], true)[0]; let q = h?.object; while (q && q.userData.w == null && !q.userData.item) q = q.parent;
+  ray.setFromCamera(ptr, cam); const p = H.p[H.fl], h = ray.intersectObjects([...H.wallG[H.fl].children, ...H.items.filter(o => isWin(o) && o.g.visible).map(o => o.g)], true)[0]; let q = h?.object; while (q && q.userData.w == null && !q.userData.item) q = q.parent;
   if (q?.userData.item) return { item: q.userData.item }; const w = q?.userData.w, outer = (b, z) => { const r = clamp(Math.floor((z - RZ0) / TD), 0, WZ - 1); return outOn(p, b, r) ? { o: b * WZ + r } : null }; if (Number.isInteger(w)) return { k: w }; if (w) return outer(+w[1], h.point.z) || {};
   const g = floorAt(); if (!g) return {}; if (g[1] < RZ0) { const u = ray.ray.intersectPlane(wallPlane, v3); return u && u.y < WALLH && p[Math.floor((u.x - RX0) / RW)] ? { back: [u.x, clamp(u.y, 2.4, 4.5)] } : {} }
   const k = edgeNear(...g, max, k => H.wl[H.fl][k] > 0), [X, Z] = k < 0 ? [] : edgeXZ(k), dk = k < 0 ? max : k < WV ? Math.abs(g[0] - X) : Math.abs(g[1] - Z); let b = -1, bd = dk; for (let i = 0; i < 5; i++) { const d = Math.abs(g[0] - RX0 - RW * i); if (d < bd && outer(i, g[1])) { bd = d; b = i } }
@@ -141,7 +146,7 @@ function winPut(h) { // 바깥벽과 뒷벽의 창문: 누르면 달리고, 달�
 function wallDown() {
   const g = floorAt(); if (!g) return; WS = { was: JSON.stringify(H.data()), base: [...H.wl[H.fl]], at: g, path: [], n: 0 }; const a = WS.base;
   if (WT === 1) { WS.c = clamp(Math.round((g[0] - RX0) / TW), 0, WNX); WS.r = clamp(Math.round((g[1] - RZ0) / TD), 0, WZ) }
-  else { const h = wallHit(WT ? 1.8 : 1.2), k = h.k ?? -1; if (h.item || h.back || h.o != null) { WS.done = !!WT || !!h.item; if (WT === 2) { snd.no(); return talk('문은 안쪽 벽에 달 수 있어!') } return winPut(h) } if (WT === 0) return rub(k); WS.done = 1; if (k < 0) { snd.no(); return talk('벽을 먼저 그어 볼까?') } const b = [...a], dye = WT === 2 && a[k] === 2 && doorArr(H.L.dc?.[H.fl])[k] !== DCOL; b[k] = b[k] === WT && !dye ? 1 : WT; if (WT === 2) doorSet(k, b[k] === 2 ? DCOL : 0); WS.n = 1; wallSet(b); snd.star(); const [x, z] = edgeXZ(k); burst(H.sc, x, 2, z, undefined, 14, 4); say(b[k] === 2 ? '문!' : b[k] === 3 ? '창문!' : '벽!') }
+  else { const h = wallHit(WT ? 1.8 : 1.2), k = h.k ?? -1; if (h.item || h.back || h.o != null) { WS.done = !!WT || !!h.item; if (WT === 2) { snd.no(); return talk('문은 안쪽 벽에 달 수 있어!') } return winPut(h) } if (WT === 0) return rub(k); WS.done = 1; if (k < 0) { snd.no(); return talk('벽을 먼저 그어 볼까?') } const b = [...a], dye = WT === 2 && a[k] === 2 && (DPART || doorArr(H.L.dc?.[H.fl])[k] !== DCOL), old = a[k] === 2; b[k] = b[k] === WT && !dye ? 1 : WT; if (WT === 2) { if (!old || !DPART) doorSet(k, b[k] === 2 ? DCOL : 0); if (!old || DPART || b[k] !== 2) doorSet(k, b[k] === 2 ? FCOLN : 0, 'df') } WS.n = 1; wallSet(b); snd.star(); const [x, z] = edgeXZ(k); burst(H.sc, x, 2, z, undefined, 14, 4); say(b[k] === 2 ? '문!' : b[k] === 3 ? '창문!' : '벽!') }
 }
 function rub(k) { if (k < 0 || !H.wl[H.fl][k]) return; const a = [...H.wl[H.fl]], [x, z] = edgeXZ(k); a[k] = 0; WS.n++; wallSet(a); snd.tap(); burst(H.sc, x, 1, z, ['#fff4dd', '#e8d3a8'], 8, 3) }
 function wallMove() {

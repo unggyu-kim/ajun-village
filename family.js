@@ -129,13 +129,13 @@ function dogTown(f, dt) {
 }
 function dodge(f, dt) { if (!P.ride || P.y > 2 || boatRide()) return; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 3.6) { f.x += dx / d * dt * 11; f.z += dz / d * dt * 11 } }
 function familyStep(dt) {
-  if (mode !== 'town' && mode !== 'home') return; const at = homeNow(), town = mode === 'town';
+  if (mode !== 'town' && mode !== 'home') return; const at = homeNow(), town = mode === 'town'; if (!town && H.items) { petShow(); toyStep(dt) }
   if (at !== inside) { if (inside === dogHouse(JONG)) { const [x, z] = dogDoor(JONG); JONG.x = x + 1.8; JONG.z = z; JONG.fan = Math.max(JONG.fan, 6) } if (at === dogHouse(JONG)) seat0(JONG, 0); if (inside === 'home') DOGS.forEach((f, i) => { f.x = -16 + i * 2; f.z = -19.2; f.fan = Math.max(f.fan, 6) }); if (at === 'home') DOGS.forEach((f, i) => seat0(f, i + 1)); inside = at }
   for (const f of PUPS) {
     bodyOf(f); const g = f.k.g, show = town || (at === dogHouse(f) && !H.fl); g.visible = show; if (!show) continue; if (g.parent !== scene()) scene().add(g); if (town && leadsNow(f)) continue; // 길을 안내하는 중(guide.js)
     const d = Math.hypot(P.x - f.x, P.z - f.z); f.hold = Math.max(0, (f.hold || 0) - dt); let sp = 0;
-    const bx = f.x, bz = f.z; if (f.hold) faceMe(f, dt); else sp = town ? dogTown(f, dt) : strollHome(f, dt); if (d < 40) { apart(f, .5, [...bodies(null, 1), ...PUPS.filter(q => q !== f && q.k?.g.visible && q.k.g.parent === g.parent).map(q => ({ x: q.x, z: q.z, r: .5 }))], dt * 7); if (sp) sp = Math.min(sp, Math.hypot(f.x - bx, f.z - bz) / Math.max(dt, .001)) } if (town) { dodge(f, dt); outOf(f, .4) } else inRoom(f, .4);
-    g.position.set(f.x, 0, f.z); g.rotation.y = f.h; f.k.step(dt, sp > .35 ? sp : 0); f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride && !GD.sit;
+    const bx = f.x, bz = f.z; if (f.pt && town) f.pt = null; if (f.hold) { petOff(f); faceMe(f, dt) } else sp = town ? dogTown(f, dt) : pupStep(f, dt) ?? strollHome(f, dt); if (d < 40 && !f.pt?.st) { apart(f, .5, [...bodies(null, 1), ...PUPS.filter(q => q !== f && q.k?.g.visible && q.k.g.parent === g.parent).map(q => ({ x: q.x, z: q.z, r: .5 }))], dt * 7); if (sp) sp = Math.min(sp, Math.hypot(f.x - bx, f.z - bz) / Math.max(dt, .001)) } if (town) { dodge(f, dt); outOf(f, .4) } else if (!petRoom(f)) inRoom(f, .4);
+    f.k.step(dt, sp > .35 ? sp : 0); petPose(f, dt); g.position.set(f.x, f.y || 0, f.z); g.rotation.y = f.h; f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride && !GD.sit;
   }
 }
 const folkOnRoad = (x, z) => Object.values(FR).some(f => !f.away && f.leg && now - f.pw < .5 && CROSS.has(f.node + f.leg) && Math.hypot(f.px - x, f.pz - z) < 6.5); // 버스가 멈출 때 쓴다
