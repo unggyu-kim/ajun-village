@@ -81,7 +81,7 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
     H.p = H.L.p; H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
   };
   H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl) l.push(o.s); if (o.fl) l.push(1); return l }) } };
-  H.save = () => { if (guest && !keep) return; H.L = H.data(); keep ? keep(H.L) : save('home', H.L) };
+  H.save = () => { if (guest && !keep) return; H.L = H.data(); keep ? keep(H.L) : homeSave(H.L) };
   const sift = () => { H.items = H.all.filter(o => o.fl === H.fl); H.picks = H.items.map(o => o.g); for (const o of H.all) o.g.visible = o.fl === H.fl };
   H.add = ([t, x, z, r = 0, c = 0, s = 1, fl = 0]) => { const hang = HANG.has(t), o = { t, x, z: hang ? WALLZ : z, y: hang ? z : 0, r: hang ? 0 : r, c, s, fl, hang }; o.g = grp(sc); H.all.push(o); H.make(o); sift(); return o };
   H.make = o => { if (o.m) o.g.remove(o.m); o.m = makeFurn(o.t, FCOL[o.c]); o.rad = FURN[o.t][1] * SIZE[o.s]; o.g.add(o.m); o.g.scale.setScalar(SIZE[o.s]); o.g.userData.item = o; if (o.m.userData.pic && H.art) o.m.userData.pic.material = H.art; H.put(o) };
@@ -101,7 +101,7 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
     } return b;
   };
   H.hang = u => { if (!u) return; new T.TextureLoader().load(u, t => { t.colorSpace = T.SRGBColorSpace; H.art = new T.MeshBasicMaterial({ map: t }); for (const o of H.all) if (o.m.userData.pic) o.m.userData.pic.material = H.art }) };
-  sc.background = new T.Color('#f7d9b0'); H.open(guest || load('home', null) || raw('home') || LAYOUT0); if (!guest) H.hang(load('art', null));
+  sc.background = new T.Color('#f7d9b0'); H.open(guest || homeLoad()); if (!guest) H.hang(load('art', null));
   H.sel = add(sc, torus(1, .07), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .5 }), 0, .15, 0, { r: [Math.PI / 2, 0, 0], flat: 1 }); H.sel.visible = false;
   let tick = 0; H.steps.push(dt => { const min = (tick += dt) > 15; if (min) tick = 0; for (const o of H.items) { if (o.sing > 0) { o.sing -= dt; o.m.rotation.z = o.sing > 0 ? Math.sin(tick * 12) * .09 : 0 } o.m.userData.robot?.step(dt); if (min) o.m.userData.clock?.() } });
   return H;
