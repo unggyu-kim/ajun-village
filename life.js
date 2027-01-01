@@ -230,6 +230,7 @@ DEED.hparty = { t: [1, 4, 10], s: n => `우리 집 파티를 ${n} 번 열었구�
   const cook = ['요리하기', '#ffd9d2', () => dishPic('fish'), () => openCook()], snack = o => ['간식 먹기', '#fff0b3', () => thumb('lfsnack', () => mk(FOOD.apple[1])), () => { if (o.t === 'fridge') o.open = 2.4; eat() }], party = ['파티 열기', '#e6d8fb', () => thumb('Bhparty', hpPic), () => hpOpen()], put = l => l.map(([n, c, p, f]) => [n, c, p(), f]);
   HOMEACT.fridge = o => { o.open = 3; funPick('냉장고', '냉장고에서 무엇을 할까?', put([cook, snack(o)])) };
   HOMEACT.table = HOMEACT.orangetable = o => funPick('식탁', '식탁에서 무엇을 할까?', put([cook, snack(o), ...(atMine() ? [party] : [])]));
+  HOMEACT[BABY] = babyPat; HVERB[BABY] = ['은우', '토닥토닥'];
   for (const t in LFU) { const h = HOMEACT[t]; if (h) HOMEACT[t] = o => { lfKick(o); return h(o) } }
   Object.assign(HVERB, { fridge: ['냉장고', '열어 보기'], stove: ['부엌', '요리하기'], table: ['식탁', '밥 먹기'], orangetable: ['귤 탁자', '밥 먹기'] });
   const b = document.createElement('button'); b.id = 'b-party'; b.hidden = true; b.innerHTML = ico('party'); b.setAttribute('aria-label', '파티 열기'); b.onclick = () => { if (!busy) { snd.tap(); hpOpen() } }; $('b-deco').before(b);
