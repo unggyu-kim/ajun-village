@@ -32,7 +32,7 @@ const face = (g, x, y, z, s = 1, nose = K) => { for (const a of [-1, 1]) { add(g
 const puff = (g, c, l) => { for (const [x, y, z, r] of l) add(g, ball(r, 22), c, x, y, z) };
 const soft = c => c === W ? '#ffe7f0' : c, lit = (c, i = .6) => mat(c, { emissive: c, emissiveIntensity: i });
 const SEAT1 = (y, z = .1) => ({ k: 'seat', s: [[0, y, z]] }), SEAT2 = (y, z = .3, w = .55) => ({ k: 'seat', s: [[w, y, z], [-w, y, z]] }), TBL = (y, w, d) => ({ k: 'table', top: [y, w, d] }), LAMP = { k: 'light', small: 1 }, RUG = { k: 'rug', s: [[-.75, -.42, .3], [.75, -.42, .3]] };
-const BED = o => ({ k: 'bed', lie: [[0, 1.2, .5]], q: [2.32, 1, 2.7, 0, 1.18, .65], ...o });
+const BED = o => ({ k: 'bed', lie: [[0, 1.2, .5]], q: [2.32, 1, 2.7, 0, 1.18, .65], c3: '#fff0c9', ...o });
 const mattress = (g, c, w = 2.3, d = 3.5, z = 0) => { add(g, rbox(w, .4, d, .18), '#fffdfb', 0, .8, z); add(g, rbox(w + .08, .3, d * .66, .14), c, 0, .97, z + d * .165); add(g, rbox(1.4, .32, .75, .15), '#fff0c9', 0, 1.1, z - d / 2 + .55) };
 
 /* ---------- 의자와 소파 ---------- */

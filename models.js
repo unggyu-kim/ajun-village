@@ -225,7 +225,7 @@ function tint(m, hex, c) { const k = m.material.uuid + hex + c; let q = TINT.get
 // 두 곳(있으면 셋째 곳까지)을 따로 칠한다. only가 1, 2, 3이면 그곳만 남기고 나머지는 흐리게(어디를 칠하는지 보여 주는 단추 그림)
 function paint(t, c, c2, only, c3) {
   const g = grp(), own = ownCol(t), p2 = part2(t), mk = MARK.slice(1), p3 = prop(t).c3?.slice(1), A = [], B = [], C = []; FURN[t][2](g, own ? c : MARK); g.updateMatrixWorld(true); const top = own ? topOf(g) : mk, first = own ? sameAs(top, .07) : m => hx(m) === mk, near = p2 && sameAs(p2, .03), next = m => near && near(m) && (hx(m) === p2 || !m.material.emissive.getHex());
-  g.traverse(m => { if (plainM(m)) first(m) ? A.push(m) : p3 && hx(m) === p3 ? C.push(m) : next(m) && B.push(m) }); if (c3) for (const m of C) tint(m, p3, c3); if (!own) { if (c === W) c = (FURN[t][2].src || FURN[t][2]).toString().match(WHITE)?.[1] || c; for (const m of A) tint(m, mk, c) } else if (FCOL.indexOf(c) > 7) for (const m of A) tint(m, top, c); if (c2 || p2 === MARK2.slice(1)) for (const m of B) tint(m, p2, c2 || c);
+  g.traverse(m => { if (plainM(m)) first(m) ? A.push(m) : p3 && hx(m) === p3 ? C.push(m) : next(m) && B.push(m) }); for (const m of C) if (c3) tint(m, p3, c3); else if (c2 && next(m)) tint(m, p2, c2); if (!own) { if (c === W) c = (FURN[t][2].src || FURN[t][2]).toString().match(WHITE)?.[1] || c; for (const m of A) tint(m, mk, c) } else if (FCOL.indexOf(c) > 7) for (const m of A) tint(m, top, c); if (c2 || p2 === MARK2.slice(1)) for (const m of B) tint(m, p2, c2 || c);
   if (only) { const s = new Set([A, B, C][only - 1]), f = mat('#aab4c8', { transparent: true, opacity: .22, depthWrite: false }); g.traverse(m => { if (m.isMesh && !s.has(m)) m.material = f }) } return g;
 }
 function topOf(g) { // 가장 넓게 보이는 색

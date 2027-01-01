@@ -10,7 +10,7 @@ const floorTex0 = ([bg, k]) => canvasTex(512, 512, (c, w, h) => { c.fillStyle = 
 
 /* ---------- 집 모양 ----------
    집은 두 층이고, 한 층은 가로 네 칸(c), 앞으로 세 칸(r)까지다. 한 칸은 가로 9, 깊이 8.4. 모든 칸은 뒷벽에서부터 앞으로 이어진다.
-   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), dc: 층마다 문 색(walls.js), items: [가구, x, z, 돌린 각, 색, 크기, 층, 둘째 색(0은 처음 색, 나머지는 FCOL 번호 + 1), 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js, 옆벽과 안쪽 벽은 hang.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수, 둘째 색], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
+   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), dc: 층마다 문 색, df: 문틀 색(walls.js), items: [가구, x, z, 돌린 각, 색, 크기, 층, 둘째 색(0은 처음 색, 나머지는 FCOL 번호 + 1), 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js, 옆벽과 안쪽 벽은 hang.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수, 둘째 색], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
    예전에 저장한 집(v 없음)은 네 칸이 옆으로 늘어선 1층짜리로 읽고, 늘 있던 창문 셋과 액자를 벽걸이로 넣는다 */
 const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, STMAX2 = 60, SIZE = [.75, 1, 1.35];
 const WINS0 = [['window', -12.3, 4.4, 0, 1], ['window', -4.5, 4.4, 0, 5], ['window', 16.5, 4.3, 0, 2], ['frame', 6.2, 4.25, 0, 7]];
@@ -36,7 +36,7 @@ function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 �
   const wl = p.map((q, i) => { const s = wallRead(L.wl?.[i], q, g[i]); if (raw) return s; const a = wallArr(s); return wallDoors(q, a) ? wallStr(a) : s });
   const ft = [0, 1].map(k => floorRead(L.ft?.[k])), ow = [0, 1].map(k => typeof L.ow?.[k] === 'string' && /^[03]{0,45}$/.test(L.ow[k]) ? L.ow[k] : '');
   hangFix({ p, wl, ow, items });
-  return { v: 2, p, w, f, ft, g, wl, ow, dc: [0, 1].map(k => doorStr(doorArr(L.dc?.[k]), wallArr(wl[k]))), items, o, st, ht };
+  return { v: 2, p, w, f, ft, g, wl, ow, dc: [0, 1].map(k => doorStr(doorArr(L.dc?.[k]), wallArr(wl[k]))), df: [0, 1].map(k => doorStr(doorArr(L.df?.[k]), wallArr(wl[k]))), items, o, st, ht };
 }
 
 /* ---------- 벽에 거는 것, 계단, 새 가구 ---------- */
@@ -68,7 +68,7 @@ Object.assign(FURN, {
 // 작은 것은 탁자나 책장 위에 올라간다. [윗면 높이, 가로 반, 세로 반]
 const TOPH = { table: [1.38, 1.15, 1.15], desk: [1.44, 1.3, .62], orangetable: [1.34, 1.1, 1.1], bed: [1.12, 1, 1.7], sofa: [1.18, 1.25, .7], peachsofa: [1.1, 1.15, .6], shelf: [3.35, 1, .45], drum: [1.38, .75, .75], stove: [1.69, 1.8, .65], chair: [.9, .5, .45], logseat: [.9, .6, .6], fridge: [3.95, .9, .65], wardrobe: [4.17, 1.2, .65], piano: [2.4, 1.5, .5] };
 const furnOf = (t, c, c2 = 0) => makeFurn(t, FCOL[c], FCOL[c2 % 100 - 1] || 0, FCOL[(c2 / 100 | 0) - 1] || 0); // c2: 둘째 색 번호 + 셋째 색 번호 × 100(0은 처음 색). 저장된 색 번호로 가구 만들기
-const canColor = t => !['eunwoo', 'gframe'].includes(t); // 아기 침대와 꽃동산 액자 말고는 모두 색을 바꾼다
+const canColor = t => !['eunwoo', 'gframe'].includes(t) && !prop(t).fig; // 아기 침대와 꽃동산 액자, 모은 장난감 말고는 모두 색을 바꾼다
 const SMALL = new Set(['teddy', 'dinotoy', 'rextoy', 'cartoy', 'robottoy', 'plant', 'lamp', 'balloon', 'pearlamp', 'cherryclock', 'pumplamp', 'cake', 'radio']), isSmall = t => SMALL.has(t) || /^nb/.test(t); // 새 가구는 props.js가 더한다
 const wallMat = k => G('wm' + k, () => texMat(wallTex(WALLS[k]))), floorMat = k => G('fm' + k, () => texMat(floorTex(FLOORS[k])));
 function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 가구를 적어 두는 일(없으면 구경만 하는 집)
