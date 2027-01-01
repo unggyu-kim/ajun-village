@@ -5,7 +5,7 @@ const byMe = () => ({ n: ME().name, c: '#ff5a48', pic: myFace });
 const byPal = f => ({ n: f.name, c: chCol(f.id), pic: () => palFace(f.id), at: () => [f.px, f.pz] });
 const byNet = r => ({ n: nmOf(r.d), c: chCol(r.id), pic: () => remoteFace(r), at: () => [r.px, r.pz] });
 const byAnim = (k, at) => ({ n: ANIM[k][0], c: { bam: '#e0562f', chum: '#2b9fd6', dubu: '#3fa64e', gil: '#8d5fe0' }[k], pic: () => thumb('chan' + k, () => makeAnim(k).g, k === 'gil' ? [2, 2.2] : [1.55, 1.75]), at });
-const byDog = f => ({ n: f.name, c: f.collar, pic: () => thumb('chdog' + f.id, () => makeDog(f).g, [.95, 1.25]), at: () => [f.x, f.z] });
+const byDog = f => ({ n: f.name, c: f.collar, pic: () => thumb('chdog' + f.id, () => makeDog(f).g, f.mutt ? [1.25, 1.62] : [.95, 1.25]), at: () => [f.x, f.z] });
 const chParrot = () => { const p = grp(); add(p, ball(.5), '#e8392c', 0, .5, 0, { s: [.85, 1.15, .85] }); add(p, ball(.38), '#e8392c', 0, 1.2, .05); add(p, cyl(.02, .17, .35, 10), '#ffd93b', 0, 1.15, .5, { r: [1.5, 0, 0] }); for (const q of [-1, 1]) { add(p, ball(.09, 8), K, q * .2, 1.3, .32); add(p, ball(.32, 12), '#3f7df0', q * .42, .5, -.05, { s: [.35, 1.1, .8] }) } return p };
 const CHWHO = {
   robot: ['로봇 친구', '#3f7df0', () => faceOf('robot')], myrobot: ['내 로봇', '#3f7df0', () => thumb('chmy' + JSON.stringify(S.robot), () => makeMyRobot(S.robot).g)], rex: ['티라노', '#8a55cf', () => faceOf('rex'), 1.5], rexkid: ['꼬마 티라노', '#e0702e', () => thumb('chrk', () => makeRex('#ff9a5c', '#e0702e').g), 1.5], dinokid: ['꼬마 공룡', '#4f9fd0', () => thumb('chdk', () => makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b').g), 1.9],

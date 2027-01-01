@@ -1,4 +1,4 @@
-// 아준이네 말티즈 푸, 치즈, 크림과 사람들이 다니는 산책길, 어른 머리 모양과 옷
+// 아준이네 말티즈 푸, 치즈, 크림, 유나네 하얀 시골 강아지 종석이와 사람들이 다니는 산책길, 어른 머리 모양과 옷
 /* ---------- 새 얼굴 ---------- */
 const mustache = (g, c, w = .16) => { for (const s of [-1, 1]) add(g, capsule(.055, w), c, s * .11, -.125, .6, { r: [0, 0, s * 1.25] }) };
 Object.assign(LOOKS, {
@@ -30,7 +30,8 @@ function bake(joints) {
 }
 
 /* ---------- 말티즈 ---------- */
-function makeDog({ fat, tall = 1, ear = '#fff6e8', collar }) { // fat: 1이 보통, 클수록 통통하다
+function makeDog(d) { // fat: 1이 보통, 클수록 통통하다
+  if (d.mutt) return makeMutt(d); const { fat, tall = 1, ear = '#fff6e8', collar } = d;
   const g = grp(), b = grp(g), F = '#fffdf8', o = { g, b, legs: [], t: rnd(0, 9), happy: 0 }, y = .52 * tall, w = .3 * fat, fluff = (p, n, r, R, h, z0, z1) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283, z = i % 2 ? z0 : z1; add(p, ball(r, 12), F, Math.sin(a) * R, h + Math.cos(a) * R * .85, z) } };
   add(b, ball(1, 26), F, 0, y, -.05, { s: [w, w * .95, .5 + fat * .06] }); fluff(b, 10, .13 * Math.sqrt(fat), w * .8, y, -.26, .16); add(b, ball(.24, 16), F, 0, y + .1, .36, { s: [.8 + fat * .25, 1.05, .9] });
   for (const x of [-1, 1]) for (const z of [-.3, .26]) { const l = grp(b, x * w * .58, y - w * .45, z), h = y - w * .45; add(l, capsule(.085 + fat * .015, Math.max(.05, h - .2)), F, 0, -h / 2 + .02); add(l, ball(.115, 12), F, 0, -h + .1, .04, { s: [1, .8, 1.25] }); o.legs.push(l) }
@@ -40,8 +41,24 @@ function makeDog({ fat, tall = 1, ear = '#fff6e8', collar }) { // fat: 1이 보�
   o.tail = grp(b, 0, y + w * .5, -.46 - fat * .05); for (const [yy, z, r] of [[.06, -.04, .1], [.2, -.06, .13], [.31, .04, .14]]) add(o.tail, ball(r, 14), F, 0, yy, z);
   add(b, torus(.205, .04), collar, 0, y + .2, .4, { r: [1.05, 0, 0] }); add(b, ball(.05, 10), '#ffc52e', 0, y + .06, .62); add(h, ball(.06, 10), collar, .16, .36, .06); add(h, ball(.06, 10), collar, .27, .3, .06);
   o.free = bake([b, ...o.legs, h, ...o.eyes, ...o.ears, o.tail]);
-  o.step = (dt, sp = 0) => { o.happy = Math.max(0, o.happy - dt); o.t += dt * (sp ? 5 + sp * 2.2 : 2); const s = sp ? Math.sin(o.t * 1.7) : 0, j = o.happy ? Math.abs(Math.sin(now * 9)) : 0; o.legs.forEach((l, i) => l.rotation.x = s * .7 * (i === 0 || i === 3 ? 1 : -1)); b.position.y = j * .22 / fat + Math.abs(s) * .04; b.rotation.z = sp ? s * .05 * fat : 0; o.tail.rotation.z = Math.sin(now * (o.happy ? 22 : sp ? 13 : 6)) * (o.happy ? .8 : .45); h.rotation.z = sp ? 0 : Math.sin(o.t * .35) * .16; for (const e of o.ears) e.rotation.z = e.s * (.1 + Math.abs(s) * .25 + j * .4); const bl = o.t % 8 < .25 ? .12 : 1; for (const e of o.eyes) e.scale.y = bl };
-  return o;
+  return dogStep(o, fat);
+}
+function dogStep(o, fat) { // 걷기, 꼬리 흔들기, 눈 깜박이기: 모든 강아지가 같이 쓴다
+  const { b } = o;
+  const h = o.head; o.step = (dt, sp = 0) => { o.happy = Math.max(0, o.happy - dt); o.t += dt * (sp ? 5 + sp * 2.2 : 2); const s = sp ? Math.sin(o.t * 1.7) : 0, j = o.happy ? Math.abs(Math.sin(now * 9)) : 0; o.legs.forEach((l, i) => l.rotation.x = s * .7 * (i === 0 || i === 3 ? 1 : -1)); b.position.y = j * .22 / fat + Math.abs(s) * .04; b.rotation.z = sp ? s * .05 * fat : 0; o.tail.rotation.z = Math.sin(now * (o.happy ? 22 : sp ? 13 : 6)) * (o.happy ? .8 : .45); h.rotation.z = sp ? 0 : Math.sin(o.t * .35) * .16; for (const e of o.ears) e.rotation.z = e.s * (.1 + Math.abs(s) * .25 + j * .4); const bl = o.t % 8 < .25 ? .12 : 1; for (const e of o.eyes) e.scale.y = bl }; return o;
+}
+/* ---------- 하얀 시골 강아지: 털이 짧고 다리와 주둥이가 길다. 귀 끝은 접히고 꼬리는 등 위로 말린다 ---------- */
+function makeMutt({ fat = 1, collar }) {
+  const g = grp(), b = grp(g), F = '#fffefa', C = '#f6e6cf', PK = '#f7c3bd', o = { g, b, legs: [], t: rnd(0, 9), happy: 0 }, y = .66;
+  add(b, ball(1, 26), F, 0, y, -.08, { s: [.25 * fat, .25 * fat, .5] }); add(b, ball(.27 * fat, 20), F, 0, y + .03, .24, { s: [.95, 1.08, 1] }); add(b, ball(.25 * fat, 18), F, 0, y + .01, -.36); add(b, capsule(.15, .2), F, 0, y + .22, .38, { r: [.55, 0, 0] });
+  for (const x of [-1, 1]) for (const z of [-.36, .27]) { const l = grp(b, x * .15, y - .08, z), h = y - .08; if (z < 0) add(l, ball(.14, 14), F, 0, -.05, 0, { s: [.8, 1.25, 1.1] }); add(l, capsule(.07, h - .2), F, 0, -h / 2 + .02); add(l, ball(.095, 12), F, 0, -h + .085, .045, { s: [1, .8, 1.35] }); o.legs.push(l) }
+  const h = o.head = grp(b, 0, y + .5, .5); add(h, ball(.3, 24), F, 0, 0, 0, { s: [1.04, .95, .95] }); for (const s of [-1, 1]) add(h, ball(.13, 14), F, s * .15, -.1, .14);
+  add(h, capsule(.115, .13), F, 0, -.085, .32, { r: [1.57, 0, 0], s: [1.12, 1, .9] }); add(h, ball(.066, 12), K, 0, -.035, .5, { s: [1.2, .85, .8] }); add(h, ball(.05, 10), '#ff8a96', 0, -.19, .4, { s: [1, .5, 1.3] });
+  o.eyes = [-1, 1].map(s => { const e = grp(h, s * .125, .06, .252); add(e, ball(.05, 12), K, 0, 0, 0, { flat: 1 }); add(e, ball(.018, 8), W, .014, .02, .04, { flat: 1 }); return e });
+  o.ears = [-1, 1].map(s => { const e = grp(h, s * .19, .2, -.02); e.s = s; add(e, cyl(.062, .115, .2, 12), C, s * .02, .08, 0, { s: [1, 1, .55], r: [0, 0, -s * .2] }); add(e, cyl(.02, .07, .17, 12), C, s * .05, .125, .075, { s: [1, 1, .45], r: [2.75, 0, s * .12] }); add(e, ball(.066, 12), C, s * .042, .185, .025, { s: [1, .6, .75] }); add(e, ball(.06, 10), PK, s * .01, .07, .055, { s: [.8, 1.2, .35] }); return e });
+  o.tail = grp(b, 0, y + .14, -.52); for (let i = 0; i < 9; i++) { const a = i / 8 * 4.3; add(o.tail, ball(.085 - i * .003, 12), F, 0, .17 - Math.cos(a) * .17, -Math.sin(a) * .17) }
+  add(b, torus(.165, .035), collar, 0, y + .26, .41, { r: [1.05, 0, 0] }); add(b, ball(.045, 10), '#ffc52e', 0, y + .13, .575);
+  o.free = bake([b, ...o.legs, h, ...o.eyes, ...o.ears, o.tail]); return dogStep(o, fat);
 }
 const bark = (p = 1) => { for (const t of [0, .22]) { tone(620 * p, 330 * p, t, .11, 'sawtooth', .07); noise(t, .08, 1300 * p, .1) } };
 
@@ -51,6 +68,14 @@ const DOGS = [
   { id: 'cheese', name: '치즈', fat: 1.25, ear: '#ffe2ae', collar: '#ffb01f', v: 3.4, pitch: 1, say: ['치즈야, 안녕!', '치즈가 꼬리를 살랑살랑 흔들어!'] },
   { id: 'cream', name: '크림', fat: .72, tall: 1.12, ear: '#fffaf0', collar: '#ff86b5', v: 4.4, pitch: 1.3, say: ['크림아, 안녕!', '날씬한 크림이가 꼬리를 살랑살랑 흔들어!'] }
 ];
+
+// 유나네 강아지. 케이크 손님이나 강아지 목욕처럼 DOGS를 차례로 쓰는 곳이 있어서 따로 둔다
+const JONG = { id: 'jong', name: '종석', mutt: 1, fat: 1, collar: '#ff5a48', v: 3.8, pitch: 1.1, owner: '유나', say: ['종석아, 안녕!', '하얀 종석이가 꼬리를 살랑살랑 흔들어!'] }, PUPS = [...DOGS, JONG];
+// 주인은 이름으로 찾는다(직접 만든 캐릭터라 번호를 미리 알 수 없다). 같은 이름이 여럿이면 지금 노는 캐릭터가 먼저다
+const ownersOf = f => Object.keys(TOWN).filter(k => TOWN[k].nm.replace(/ /g, '') === f.owner).sort((a, b) => played(b) - played(a) || (a < b ? -1 : 1));
+const dogHouse = f => { if (!f.owner) return 'home'; const l = ownersOf(f); return TOWN[l.find(k => TOWN[k].h)]?.h || 'home' };
+const dogDoor = f => { const h = HOUSES[dogHouse(f)]; return h ? [h.x, h.z + 6.2] : [-14, -19.2] };
+function ownerAt(f) { const l = ownersOf(f); if (l.includes(N.me)) return P; for (const k of l) { const r = Object.values(N.R).find(q => q.d.n === k); if (r) { if (r.d.m === 0 && r.py < 1) return { x: r.px, z: r.pz }; continue } const q = FR[k]; if (q && !q.away && !q.on && q.k.g.visible && q.k.g.parent === V.sc) return { x: q.px, z: q.pz } } return null }
 
 /* ---------- 걷는 길: 점과 점을 잇는 산책길. 찻길은 횡단보도로만 건넌다 ---------- */
 const WALK = {
@@ -71,7 +96,7 @@ function bodyOf(f) { // 강아지 몸
   if (f.k) return; const k = f.k = makeDog(f); k.g.userData.folk = f; f.tag = nameTag(f.name); f.tag.position.y = 1.75; k.g.add(f.tag);
   const hit = add(k.g, ball(.95, 8), W, 0, .6, 0); hit.visible = false; // 작은 손가락으로도 잘 눌리게
 }
-function familyInit() { DOGS.forEach((f, i) => { f.x = -14 + i * 1.6 - 1.6; f.z = -19; f.h = 0; f.i = i; f.rest = 0; f.fan = 0 }) }
+function familyInit() { PUPS.forEach((f, i) => { f.x = -14 + i * 1.6 - 1.6; f.z = -19; f.h = 0; f.i = i; f.rest = 0; f.fan = 0 }) }
 const homeNow = () => mode === 'home' ? H.who || 'home' : null;
 
 /* ---------- 움직이기 ---------- */
@@ -88,16 +113,16 @@ let inside = null;
 // 강아지가 따라갈 사람: 아준이네 집에 사는 사람. 마을에 사는 사람, 나, 친구 순서로 찾는다
 function leader() { const f = Object.values(FR).find(q => q.house === 'home' && !q.away && q.k.g.visible && !q.on && q.k.g.parent === V.sc); if (f) return { x: f.px, z: f.pz }; if (homeOf(N.me ?? 0) === 'home') return P; const r = Object.values(N.R).find(q => homeOf(q.d.n) === 'home' && q.d.m === 0); return r ? { x: r.px, z: r.pz } : null }
 function dogTown(f, dt) {
-  const pu = onPu() && !P.ride; if (onPu(f.x, f.z) && !pu) { if (Math.hypot(P.x - f.x, P.z - f.z) < 40) return 0; f.x = -14 + f.i; f.z = -19.2 } if (pu && !onPu(f.x, f.z)) { const a = P.h + (f.i - 1) * .7; f.x = P.x + Math.sin(a) * 2.6; f.z = P.z + Math.cos(a) * 2.6 } // 꽃동산 섬에서 내가 떠나면 강아지들은 마을로 돌아와 있다
-  f.fan = Math.max(0, f.fan - dt); let L = pu ? P : f.fan && !atSea() && P.y < 2 ? P : leader(); if (L === P && !pu && (atSea() || P.y > 2)) L = null; if ((f.rest -= dt) < 0) { f.rest = rnd(1.5, 4.5); const a = rnd(0, 6.283), r = rnd(1.3, 2.6) + f.i * .3; f.ox = Math.sin(a) * r; f.oz = Math.cos(a) * r }
-  if (L === P && !pu && onSun() !== onSun(f.x, f.z)) { f.x = P.x - 2 + f.i * 1.4; f.z = P.z + 1.8 } let x = (L ? L.x : -14) + (f.ox || 0) * (L ? 1 : 1.6), z = L ? L.z + (f.oz || 0) : -19.2 + (f.oz || 0) * .3; if (onSun(f.x, f.z) !== onSun(x, z)) { f.x = x; f.z = z } if (pu) { const k = Math.min(1, (GD.r - 1.5) / (Math.hypot(x - GD.x, z - GD.z) || 1)); x = GD.x + (x - GD.x) * k; z = GD.z + (z - GD.z) * k } const d = Math.hypot(x - f.x, z - f.z); if (d > 24 && Math.hypot(P.x - f.x, P.z - f.z) > 26 && Math.hypot(P.x - x, P.z - z) > 26) { f.x = x; f.z = z } if (d < .7) return 0; return stepTo(f, x, z, d > 5 ? f.v * 1.9 : f.v * clamp(d / 2.5, .45, 1), dt);
+  const own = f.owner && ownerAt(f), [bx, bz] = dogDoor(f), pu = onPu() && !P.ride && (!f.owner || own === P); if (onPu(f.x, f.z) && !pu) { if (Math.hypot(P.x - f.x, P.z - f.z) < 40) return 0; f.x = bx + (f.owner ? 1 : f.i); f.z = bz } if (pu && !onPu(f.x, f.z)) { const a = P.h + (f.i - 1) * .7; f.x = P.x + Math.sin(a) * 2.6; f.z = P.z + Math.cos(a) * 2.6 } // 꽃동산 섬에서 내가 떠나면 강아지들은 마을로 돌아와 있다
+  f.fan = Math.max(0, f.fan - dt); let L = pu ? P : f.fan && !atSea() && P.y < 2 ? P : f.owner ? own : leader(); if (L === P && !pu && (atSea() || P.y > 2)) L = null; if ((f.rest -= dt) < 0) { f.rest = rnd(1.5, 4.5); const a = rnd(0, 6.283), r = rnd(1.3, 2.6) + f.i * .3; f.ox = Math.sin(a) * r; f.oz = Math.cos(a) * r }
+  if (L === P && !pu && onSun() !== onSun(f.x, f.z)) { f.x = P.x - 2 + f.i * 1.4; f.z = P.z + 1.8 } if (f.owner && L === P && !pu && Math.hypot(P.x - f.x, P.z - f.z) > 30) { f.x = P.x - Math.sin(P.h) * 3; f.z = P.z - Math.cos(P.h) * 3 } let x = (L ? L.x : bx) + (f.ox || 0) * (L ? 1 : 1.6), z = L ? L.z + (f.oz || 0) : bz + (f.oz || 0) * .3; if (onSun(f.x, f.z) !== onSun(x, z)) { f.x = x; f.z = z } if (pu) { const k = Math.min(1, (GD.r - 1.5) / (Math.hypot(x - GD.x, z - GD.z) || 1)); x = GD.x + (x - GD.x) * k; z = GD.z + (z - GD.z) * k } const d = Math.hypot(x - f.x, z - f.z); if (d > 24 && Math.hypot(P.x - f.x, P.z - f.z) > 26 && Math.hypot(P.x - x, P.z - z) > 26) { f.x = x; f.z = z } if (d < .7) return 0; return stepTo(f, x, z, d > 5 ? f.v * 1.9 : f.v * clamp(d / 2.5, .45, 1), dt);
 }
 function dodge(f, dt) { if (!P.ride || P.y > 2 || boatRide()) return; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 3.6) { f.x += dx / d * dt * 11; f.z += dz / d * dt * 11 } }
 function familyStep(dt) {
   if (mode !== 'town' && mode !== 'home') return; const at = homeNow(), town = mode === 'town';
-  if (at !== inside) { if (inside === 'home') DOGS.forEach((f, i) => { f.x = -16 + i * 2; f.z = -19.2; f.fan = Math.max(f.fan, 6) }); if (at === 'home') DOGS.forEach((f, i) => seat0(f, i + 1)); inside = at }
-  for (const f of DOGS) {
-    bodyOf(f); const g = f.k.g, show = town || (at === 'home' && !H.fl); g.visible = show; if (!show) continue; if (g.parent !== scene()) scene().add(g);
+  if (at !== inside) { if (inside === dogHouse(JONG)) { const [x, z] = dogDoor(JONG); JONG.x = x + 1.8; JONG.z = z; JONG.fan = Math.max(JONG.fan, 6) } if (at === dogHouse(JONG)) seat0(JONG, 0); if (inside === 'home') DOGS.forEach((f, i) => { f.x = -16 + i * 2; f.z = -19.2; f.fan = Math.max(f.fan, 6) }); if (at === 'home') DOGS.forEach((f, i) => seat0(f, i + 1)); inside = at }
+  for (const f of PUPS) {
+    bodyOf(f); const g = f.k.g, show = town || (at === dogHouse(f) && !H.fl); g.visible = show; if (!show) continue; if (g.parent !== scene()) scene().add(g);
     const d = Math.hypot(P.x - f.x, P.z - f.z); f.hold = Math.max(0, (f.hold || 0) - dt); let sp = 0;
     if (f.hold) faceMe(f, dt); else sp = town ? dogTown(f, dt) : strollHome(f, dt); if (town) { dodge(f, dt); outOf(f, .4) } else inRoom(f, .4);
     g.position.set(f.x, 0, f.z); g.rotation.y = f.h; f.k.step(dt, sp > .35 ? sp : 0); f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride && !GD.sit;
@@ -111,6 +136,6 @@ function greet(f) {
   f.k.happy = 3; f.fan = 25; bark(f.pitch); burst(scene(), f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 14, 4, 3); setTimeout(() => chat(byMe(), f.say[f.hi], { next: () => { bark(f.pitch); f.k.happy = 2; chat(byDog(f), '멍멍! 멍!', { say: false }) } }), 380);
 }
 function tapFolk() {
-  const l = DOGS.filter(f => f.k && f.k.g.visible && f.k.g.parent === scene()); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(l.map(f => f.k.g), true).filter(q => !q.object.isSprite)[0]; if (!h) return false; if (mode === 'town') { const b = ray.intersectObjects(V.picks, true)[0]; if (b && b.distance < h.distance) return false }
+  const l = PUPS.filter(f => f.k && f.k.g.visible && f.k.g.parent === scene()); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(l.map(f => f.k.g), true).filter(q => !q.object.isSprite)[0]; if (!h) return false; if (mode === 'town') { const b = ray.intersectObjects(V.picks, true)[0]; if (b && b.distance < h.distance) return false }
   let o = h.object; while (!o.userData.folk) o = o.parent; const f = o.userData.folk; snd.tap(); if (Math.hypot(P.x - f.x, P.z - f.z) < 3.6) greet(f); else { f.hold = 6; const a = Math.atan2(P.x - f.x, P.z - f.z); go(f.x + Math.sin(a) * 1.9, f.z + Math.cos(a) * 1.9, { r: 1, run: () => greet(f) }) } return true;
 }
