@@ -4,7 +4,7 @@
 const SHARED = new Set(), share = o => { for (const k in o) { if (SHARED.has(k)) console.error('이름 겹침: ' + k); SHARED.add(k); Object.defineProperty(window, k, { value: o[k], writable: true, configurable: true, enumerable: true }) } };
 let ACCT, saveOff = 0, soundOn, AC, gameVol = 1, toastT, sndAt = -9e9; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ tone, noise, talk, mat, tube, add, canvasTex, sign });
+share({ tone, noise, talk, mat, tube, add, canvasTex, glowTex, sign });
 const T = THREE, $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const raw = (k, d = null) => { try { return JSON.parse(localStorage.getItem('tt-' + k)) ?? d } catch { return d } }, rawSave = (k, v) => { try { v == null ? localStorage.removeItem('tt-' + k) : localStorage.setItem('tt-' + k, JSON.stringify(v)); return true } catch { return false } };
@@ -97,6 +97,8 @@ function add(par, geo, c, x = 0, y = 0, z = 0, o = {}) {
 }
 const grp = (par, x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); par?.add(g); return g };
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t }
+// 더해서 그리는(AdditiveBlending) 둥근 불빛. 반투명한 색으로 칠하면 아이폰에서 빨간 값이 0으로 넘쳐 초록 점이 생기므로, 검은 바탕에 불투명하게 칠한다
+function glowTex(l) { return canvasTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 64); for (const [k, ...c] of l) g.addColorStop(k, `rgb(${c})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128) }) }
 const texMat = t => new T.MeshStandardMaterial({ map: t, roughness: .8 });
 const SIGNS = [];
 function sign(par, text, bg, w, x, y, z, fg = '#fff') {
