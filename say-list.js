@@ -2020,6 +2020,7 @@ const SAY_LIST = `
 0zjk0dr
 0zjvety
 0zklnai
+0zkuat2
 0zlmb9a
 0zmttsb
 0zntph5
@@ -3660,6 +3661,7 @@ const SAY_LIST = `
 1tih5g3
 1tj58bm
 1tjhda0
+1tjuw07
 1tjzv7e
 1tkw0zn
 1tmwo83

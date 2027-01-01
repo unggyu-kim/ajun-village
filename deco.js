@@ -40,7 +40,7 @@ function startEdit() {
   const m = mat('#ffc52e', { emissive: '#ffc52e', emissiveIntensity: .6 }); cellBox = grp(H.sc); for (const s of [-1, 1]) { add(cellBox, rbox(RW - .1, .12, .16, .05), m, 0, .12, s * (RD / 2 - .12), { flat: 1 }); add(cellBox, rbox(.16, .12, RD - .1, .05), m, s * (RW / 2 - .12), .12, 0, { flat: 1 }) }
   ecFit(); deco('item'); undoShow(); talk(load('roomhint', 0) ? '가구를 끌어서 옮겨 봐!' : '가구를 끌어서 옮겨 봐! 방 단추를 누르면 집이 넓어져!'); save('roomhint', 1)
 }
-function endEdit() { edit = null; WS = FS = null; let dn = 0; H.L.p.forEach((p, i) => { const a = wallArr(H.L.wl[i]), n = wallDoors(p, a); if (n) { H.L.wl[i] = wallStr(a); buildWalls(H, i); dn += n } }); kid.g.visible = true; drag = null; pinch = null; FPT.clear(); pickItem(null); outHide(); H.sc.remove(marks, cellBox); cam.clearViewOffset(); lift = 0; document.body.classList.remove('edit', 'dragging'); H.save(); storeys(); nbBar(); [P.x, P.z] = inHome(P.x, P.z); collide(.6); kid.g.position.set(P.x, 0, P.z); snd.yay(); cheer(); hud(); if (dn) talk('문이 없는 방에 문을 달아 줬어!') }
+function endEdit() { edit = null; WS = FS = null; let dn = 0; H.L.p.forEach((p, i) => { const a = wallArr(H.L.wl[i]), n = wallDoors(p, a); if (n) { H.L.wl[i] = wallStr(a); buildWalls(H, i); dn += n } }); kid.g.visible = true; drag = null; pinch = null; FPT.clear(); pickItem(null); outHide(); H.sc.remove(marks, cellBox); cam.clearViewOffset(); lift = 0; document.body.classList.remove('edit', 'dragging'); H.save(); storeys(); [P.x, P.z] = inHome(P.x, P.z); collide(.6); kid.g.position.set(P.x, 0, P.z); snd.yay(); cheer(); hud(); if (dn) talk('문이 없는 방에 문을 달아 줬어!') }
 const mark0 = () => { HIST.push(JSON.stringify(H.data())); if (HIST.length > 40) HIST.shift(); undoShow() }, undoShow = () => $('e-undo').disabled = !HIST.length;
 function undoDeco() { const s = HIST.pop(); if (!s) return; pickItem(null); H.open(JSON.parse(s), 1); H.save(); undoShow(); snd.no(); ecFit(); deco(decoTab) }
 $('e-undo').onclick = undoDeco; $('deco-ok').onclick = endEdit;
@@ -52,8 +52,8 @@ function ecFit() { const b = H.box[H.fl]; EC.x = clamp(EC.x, b.x0 + 1, b.x1 - 1)
 /* ---------- 고른 가구 ---------- */
 function selRing() { if (!sel) return; H.sel.scale.setScalar(Math.max(.9, sel.rad)); sel.hang ? (H.sel.position.set(sel.x, sel.y, WALLZ + .3), H.sel.rotation.x = 0) : (H.sel.position.set(sel.x, .15 + sel.y, sel.z), H.sel.rotation.x = Math.PI / 2) }
 function pickItem(o) { sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = ['stairs', 'stairdn', BABY].includes(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = $('i-size').hidden = st }
-// 치운 가구는 색과 크기 그대로 창고에 들어간다. 서른 가지가 넘으면 가장 오래된 것부터 비운다(이웃 집에는 창고가 없다)
-function stash(o) { if (!H.nbk) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, 30) } H.del(o) }
+// 치운 가구는 색과 크기 그대로 창고에 들어간다. 예순 가지가 넘으면 가장 오래된 것부터 비운다
+function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); H.del(o) }
 const carry = o => H.all.filter(q => q.on === o); // 위에 올려 둔 것은 함께 움직인다
 const act0 = f => () => { if (!sel) return; mark0(); f(sel); H.settle(); selRing(); H.save() };
 $('i-turn').onclick = act0(o => { const l = carry(o).map(q => [q, q.x - o.x, q.z - o.z]), a = Math.PI / 4; o.r = (o.r + a) % (Math.PI * 2); for (const [q, x, z] of l) { q.x = o.x + x * Math.cos(a) + z * Math.sin(a); q.z = o.z - x * Math.sin(a) + z * Math.cos(a); q.r = (q.r + a) % (Math.PI * 2) } snd.tap() });
@@ -67,7 +67,7 @@ const SWORD = [8, 0, 9, 2, 10, 3, 11, 12, 13, 1, 14, 4, 15, 16, 5, 17, 6, 18, 7,
 $('swatch').onclick = e => { const i = e.target.closest('[data-sw]')?.dataset.sw; if (i == null || !sel) return; act0(o => { o.c = +i; H.make(o); o.hop = 1; burst(H.sc, o.x, o.y + 1.5, o.z + .4, [FCOL[+i], '#fff'], 14, 3); snd.star() })(); swShow() };
 $('i-color').onclick = () => { if (!sel) return; swOn = !swOn; snd.tap(); swShow(); if (swOn) say('어떤 색이 좋을까?') };
 $('i-size').onclick = act0(o => { o.s = (o.s + 1) % SIZE.length; H.make(o); tone(...[[700, 500], [500, 620], [320, 480]][o.s], 0, .16, 'triangle', .2); say(['작게!', '보통!', '크게!'][o.s]) });
-$('i-del').onclick = () => { if (!sel) return; mark0(); burst(H.sc, sel.x, sel.y + 1.5, sel.z, ['#fff', '#cfd3df']); stash(sel); pickItem(null); snd.no(); if (!H.nbk) say('창고에 넣었어!'); H.save() };
+$('i-del').onclick = () => { if (!sel) return; mark0(); burst(H.sc, sel.x, sel.y + 1.5, sel.z, ['#fff', '#cfd3df']); stash(sel); pickItem(null); snd.no(); say('창고에 넣었어!'); H.save() };
 $('i-copy').onclick = () => sel && putNew(sel.t, sel.c, sel.s, sel.r, sel.x, sel.hang ? sel.y : sel.z);
 function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z) {
   if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const [a, b] = H.free(t, x, z), o = H.add([t, a, b, r, c, s, H.fl]); H.settle(); o.hop = 1; snd.star(); pickItem(o); EC.x = lerp(EC.x, a, .7); if (!o.hang) EC.z = lerp(EC.z, b, .7); ecFit(); say(FURN[t][0]); H.save(); return o
@@ -76,7 +76,7 @@ function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z) {
 /* ---------- 아래 판 ---------- */
 const cellAt = (x, z) => { const p = H.p[H.fl]; let b = null, bd = 1e9; p.forEach((n, c) => { for (let r = 0; r < n; r++) { const d = Math.hypot(Math.max(0, Math.abs(x - colX(c)) - RW / 2), Math.max(0, Math.abs(z - rowZ(r)) - RD / 2)) * 9 + Math.hypot(x - colX(c), z - rowZ(r)) * .01; if (d < bd) { bd = d; b = [c, r] } } }); return b };
 function deco(t) {
-  const far = q => q === 'room' || q === 'build' || q === 'floor'; if (far(t) && !far(decoTab)) whole(); else if (!far(t) && far(decoTab)) EC.d = 1; decoTab = t; pickItem(null); for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist'); document.body.dataset.deco = t; document.body.classList.toggle('nbed', !!H.nbk); t === 'out' ? outShow() : outHide(); $('e-floor').hidden = !two() || t === 'out'; $('e-zoom').hidden = t === 'out'; $('e-floor').innerHTML = ico(H.fl ? 'down' : 'up') + `<b>${H.fl + 1}층</b>`;
+  const far = q => q === 'room' || q === 'build' || q === 'floor'; if (far(t) && !far(decoTab)) whole(); else if (!far(t) && far(decoTab)) EC.d = 1; decoTab = t; pickItem(null); for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist'); document.body.dataset.deco = t; t === 'out' ? outShow() : outHide(); $('e-floor').hidden = !two() || t === 'out'; $('e-zoom').hidden = t === 'out'; $('e-floor').innerHTML = ico(H.fl ? 'down' : 'up') + `<b>${H.fl + 1}층</b>`;
   if (['item', 'toy', 'hang'].includes(t)) { box.innerHTML = furnList(t); lazyPics(box) }
   else if (t === 'out') box.innerHTML = outList();
   else if (t === 'build') box.innerHTML = wallList();
