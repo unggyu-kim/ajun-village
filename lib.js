@@ -61,7 +61,7 @@ const snd = {
   water() { noise(0, 1.6, 1500, .16, 500) }, bubble() { for (let i = 0; i < 9; i++) tone(rnd(400, 900), rnd(900, 1500), i * .13, .09) }, bite() { [0, .28, .56].forEach(t => noise(t, .09, 2200, .22)) },
   shutter() { noise(0, .05, 3000, .3); noise(.09, .07, 1800, .3) }, engine() { tone(70, 130, 0, .7, 'sawtooth', .1) }
 };
- function talk(t, silent) { chatOff(); $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (!silent) say(t) }
+ function talk(t, silent, see) { chatOff(); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (silent) sayNote(t); else say(t, see === undefined ? {} : { see }) } // 가운데 글씨와 함께 말한다. silent: 글만. see: 글을 말과 다르게
 
 /* ---------- 3D 모양 ---------- */
 const mats = {};
