@@ -111,7 +111,7 @@ function roofTiles(g, w, h, d, y, c) {
   add(g, geo, stillMat, 0, y, 0);
 }
 /* 탈것을 움직이는 부분끼리만 남기고 합친다: 마흔 번 그리던 차가 열 번쯤이 된다 */
-function bakeRide(o) { const l = [o.g, o.b || o.g.children[0], ...(o.wheels || []), ...(o.legs || []), ...(o.lamps || []), o.ladder, o.prop, o.head, o.mouth].filter(j => { let q = j; while (q && q !== o.g) q = q.parent; return !!q }); bake([...new Set(l)]); return o }
+function bakeRide(o) { const l = [o.g, o.b || o.g.children[0], ...(o.wheels || []), ...(o.legs || []), ...(o.lamps || []), o.ladder, o.prop, o.head, o.jaw, o.mouth].filter(j => { let q = j; while (q && q !== o.g) q = q.parent; return !!q }); bake([...new Set(l)]); return o }
 // 해를 그림자 한 칸씩만 옮겨서, 걸을 때 그림자 가장자리가 자글거리지 않게 한다
 const lz = V3(), lx = V3(), ly = V3(), UP = V3(0, 1, 0);
 function lightSnap(L) { const c = L.shadow.camera, u = (c.right - c.left) / L.shadow.mapSize.x; lz.copy(L.position).sub(L.target.position).normalize(); lx.crossVectors(UP, lz).normalize(); ly.crossVectors(lz, lx); for (const a of [lx, ly]) { const d = L.target.position.dot(a), e = Math.round(d / u) * u - d; L.position.addScaledVector(a, e); L.target.position.addScaledVector(a, e) } }
