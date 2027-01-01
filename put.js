@@ -77,7 +77,7 @@ function flats() {
   const walk = o => { if (!o || skip.has(o)) return; if (o.isMesh && !o.isInstancedMesh) { const g = o.geometry; g.boundingBox || g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.min.y < .13 && bx.max.y > -.6 && Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) > 1.2) { const q = bx.max.y < 1 ? o : low(o); if (q) l.push([q, bx.min.x, bx.max.x, bx.min.z, bx.max.z]) } } for (const c of o.children) walk(c) }; walk(V.sc); return l;
 }
 function grass(x, z) { // 그 자리의 맨 위가 잔디인지: 길, 광장, 모래, 꽃밭이면 아니다
-  const t = Object.values(TWN).map(q => +!q.todo.length).join(); if (FKEY !== t) { FKEY = t; FLAT = null; CELLS.clear() } // 새 마을이 다 지어지면 다시 고른다
+  const t = Object.values(TWN).map(q => +!q.todo.length + (q.on ? 2 : 0)).join(); if (FKEY !== t) { FKEY = t; FLAT = null; CELLS.clear() } // 마을이 다 지어지거나, 멀어서 꺼 두었던 마을이 켜지면 다시 고른다
   const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (CELLS.has(k)) return CELLS.get(k); FLAT ??= flats(); x = Math.round(x * 2) / 2; z = Math.round(z * 2) / 2;
   const G0 = V.ground[0].material; RC2.camera = cam; RC2.near = 0; RC2.far = .7; RC2.set(FROM.set(x, .35, z), DOWN); let g = 0, road = 0;
   for (const h of RC2.intersectObjects(FLAT.filter(f => x >= f[1] && x <= f[2] && z >= f[3] && z <= f[4]).map(f => f[0]), false)) { const m = h.object, mt = m.material; if (h.point.y > .13) continue; if (mt === G0) g = 1; else if (h.point.y > .003 && !mt.transparent && m.visible) road = 1 }
