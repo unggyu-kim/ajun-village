@@ -168,7 +168,7 @@ openMuseum = function () {
   TRE.forEach((t, i) => { const r = i < 5 ? 0 : 1, x = 28 + (i % 5 - 2) * 2.4, h = r ? .9 : 2.7, z = r ? 1.1 : -1.7; add(sc, rbox(1.7, h, 1.5, .1), r ? '#ffffff' : '#f7f2e6', x, h / 2, z); add(sc, rbox(1.8, .16, 1.6, .06), '#8b5cf0', x, h, z); show(() => mk(t[1]), 't' + i, t[0], '바다에 잠수해서 보물 상자를 찾아보자!', !!S.sea.tre?.[i], x, h + .1, z, .72) });
   const hallOf = p => 'bfst'.indexOf(p.k[0]), pic = p => { const i = +p.k.slice(1); return p.k[0] === 'b' ? ntPic(i) : p.k[0] === 'f' ? ntFosPic(i) : p.k[0] === 't' ? trePic(i) : thumb('fish' + i, FISH[i][2]) }, bag = () => L.filter(p => p.held);
   const inf = () => { const l = L.filter(p => hallOf(p) === at); $('mini-info').textContent = `${MHALL[at][0]} ${l.filter(p => p.on).length} / ${l.length}` };
-  const bar = () => { const l = bag(), x = $('mubag')?.scrollLeft || 0; $('minibar').innerHTML = MHALL.map(([n, , c, p], i) => `<button data-mu="${i}" class="${i === at ? 'hint2' : ''}" style="background:${c}"><img alt="" src="${p()}"><span>${n}</span></button>`).join('') + (l.length ? `<div id="mubag" aria-label="가방">${l.map(p => `<button data-mub="${p.k}" aria-label="${p.name}" class="${p === sel ? 'hint2' : ''}"><img alt="" src="${pic(p)}"></button>`).join('')}</div>` : ''); if (l.length) $('mubag').scrollLeft = x; inf() };
+  const bar = () => { const l = bag(), x = $('mubag')?.scrollLeft || 0; $('minibar').innerHTML = MHALL.map(([n, , c, p], i) => `<button data-mu="${i}" class="${i === at ? 'hint2' : ''}" style="background:${c}"><img alt="" src="${p()}"><span>${n}</span></button>`).join('') + (l.length ? `<div id="mubag" aria-label="가방">${l.map(p => `<button data-mub="${p.k}" aria-label="${p.name}" class="${p === sel ? 'hint2' : ''}"><img alt="" src="${pic(p)}"></button>`).join('')}</div>` : ''); if (at === 2) $('minibar').insertAdjacentHTML('beforeend', `<button data-mutank aria-label="수족관" style="background:#9fe6ff"><img alt="" src="${thumb('Btank', BIG.tank[2])}"><span>수족관</span></button>`); if (l.length) $('mubag').scrollLeft = x; inf() };
   // 고른 것은 아이 머리 위에 들고, 놓을 자리는 노랗게 반짝이고 화살표가 콩콩 뛴다
   const arrow = grp(sc), hand = grp(sc), ym = glow('#ffcf2e', .7); add(arrow, cyl(.34, .01, .5, 20), ym, 0, .25, 0, { flat: 1 }); add(arrow, cyl(.13, .13, .45, 14), ym, 0, .7, 0, { flat: 1 }); arrow.scale.setScalar(.7); arrow.visible = false; hand.visible = false;
   const shine = (p, on) => { if (p?.sh) { p.sh.color.set(on ? '#ffd93b' : '#59627f'); p.sh.emissive.set(on ? '#ffb800' : '#000000'); p.sh.opacity = .55 } };
@@ -193,7 +193,7 @@ openMuseum = function () {
   };
   m.peek = () => ({ at, sel, fly, L }); m.bar = 1; musM = m; openMini(m);
 };
-$('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d || !musM || MINI !== musM) return; if (d.mub) musM.pick(d.mub); else if (d.mu) musM.hall(+d.mu) });
+$('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d || !musM || MINI !== musM) return; if (d.mutank != null) { const h = [...musM.home]; snd.tap(); musM.stop(); return openTank(h) } if (d.mub) musM.pick(d.mub); else if (d.mu) musM.hall(+d.mu) });
 BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { ntLead('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
 STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', makeMuseum)];
 

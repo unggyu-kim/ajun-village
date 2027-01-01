@@ -4,7 +4,7 @@
 const { serve, launch, open } = require('./game.js'), fs = require('fs'), path = require('path'), FILE = path.join(__dirname, 'speed.json'), OLD = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-1.62.0.json'), 'utf8')).guest;
 const AT = { // 이름: 그곳으로 가는 방법. 새 마을이나 큰 놀이를 만들면 여기에 더한다
   '마을 한가운데': () => { goTown('main') }, '마을 남쪽': () => { place(5, 30, 0) }, '마을 밤': () => { place(5, 30, 0); setWeather('night') }, '마을 비': () => { place(5, 30, 0); setWeather('rain') }, 무지개마을: () => { goTown('rain') }, 햇살마을: () => { goTown('sun') }, '공룡 마을': () => { goTown('dino') },
-  '우리 집': () => { enterHouse() }, 블럭쌓기: () => { openStack() }, 공사장: () => { openDig() }, 우주여행: () => { openFly() }, 학교: () => { openSchool() }, 바닷속: () => { openDive() }
+  '우리 집': () => { enterHouse() }, 블럭쌓기: () => { openStack() }, 공사장: () => { openDig() }, 우주여행: () => { openFly() }, 학교: () => { openSchool() }, 바닷속: () => { openDive() }, 수족관: () => { S.sea.tank = Object.fromEntries([...Array(10).keys()].map(i => [i, S.sea.fish[i] = 1])); openTank() }
 };
 (async () => {
   const srv = await serve(), br = await launch(), q = Object.entries(AT), out = {}, t0 = Date.now();
