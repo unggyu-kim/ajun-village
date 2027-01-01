@@ -12,7 +12,7 @@ Object.assign(IC, {
 });
 S.own = load('own', []); S.food = load('food', {}); S.pet = load('pet', null); S.robot = load('robot', null); S.mycar = load('mycar', null); S.stick = load('stick', []);
 const has = k => S.own.includes(k), NUMK = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
-function stars(n) { if (n > 0) { opGain(n); gainXp(n) } S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
+function stars(n) { starFly(n); if (n > 0) { opGain(n); gainXp(n) } S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
 
 /* ---------- 큰 화면판 ---------- */
 

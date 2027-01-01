@@ -2,9 +2,9 @@
 /* 파일마다 (() => { ... })() 안에 있어서, 그 안에서 만든 이름은 다른 파일과 부딪치지 않는다. 다른 파일이 쓸 이름만 share({ 이름 })로 내놓는다.
    다른 파일이 값을 바꾸기까지 하는 이름은 파일 맨 위, 괄호 밖의 let으로 둔다. 규칙과 검사는 tools/check/README.md */
 const SHARED = new Set(), share = o => { for (const k in o) { if (SHARED.has(k)) console.error('이름 겹침: ' + k); SHARED.add(k); Object.defineProperty(window, k, { value: o[k], writable: true, configurable: true, enumerable: true }) } };
-let ACCT, saveOff = 0, soundOn, AC, gameVol = 1, toastT; // 다른 파일도 읽고 바꾸는 값
+let ACCT, saveOff = 0, soundOn, AC, gameVol = 1, toastT, sndAt = -9e9; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ tone, noise, talk, mat, tube, add, canvasTex, sign, burst, stepBits });
+share({ tone, noise, talk, mat, tube, add, canvasTex, sign });
 const T = THREE, $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const raw = (k, d = null) => { try { return JSON.parse(localStorage.getItem('tt-' + k)) ?? d } catch { return d } }, rawSave = (k, v) => { try { v == null ? localStorage.removeItem('tt-' + k) : localStorage.setItem('tt-' + k, JSON.stringify(v)); return true } catch { return false } };
@@ -32,7 +32,7 @@ function wake() {
 for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) quietEl?.pause(); else if (AC) AC.resume().catch(() => { }) });
 function tone(f, to = f, at = 0, len = .2, type = 'sine', vol = .16) {
-  if (!soundOn) return;
+  sndAt = performance.now(); if (!soundOn) return;
   try {
     const c = ac(), o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
     o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + len);
@@ -41,7 +41,7 @@ function tone(f, to = f, at = 0, len = .2, type = 'sine', vol = .16) {
   } catch { }
 }
 function noise(at = 0, len = .5, freq = 900, vol = .15, to = freq) {
-  if (!soundOn) return;
+  sndAt = performance.now(); if (!soundOn) return;
   try {
     const c = ac(), b = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = b.getChannelData(0), s = c.currentTime + at;
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -52,9 +52,8 @@ function noise(at = 0, len = .5, freq = 900, vol = .15, to = freq) {
 }
 const pianoNote = (f, at = 0, len = 1.3) => { tone(f, f, at, len, 'triangle', .26); tone(f * 2, f * 2, at, len * .5, 'sine', .07); tone(f * 3, f * 3, at, len * .25, 'sine', .03) };
 const snd = {
-  tap() { tone(520, 780, 0, .1) }, step() { noise(0, .06, 500, .05) }, no() { tone(300, 220, 0, .22) },
-  star() { [880, 1175, 1568].forEach((f, i) => tone(f, f, i * .06, .2, 'triangle', .14)) },
-  yay() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, i * .1, .35, 'triangle')) },
+  // 모든 놀이가 함께 쓰는 tap, star, yay, no는 feel.js에 있다
+  step() { noise(0, .06, 500, .05) },
   horn() { tone(392, 392, 0, .18, 'square', .07); tone(392, 392, .25, .32, 'square', .07); tone(494, 494, 0, .18, 'square', .05); tone(494, 494, .25, .32, 'square', .05) },
   siren() { for (let i = 0; i < 4; i++) { tone(650, 650, i * .5, .25, 'square', .05); tone(870, 870, i * .5 + .25, .25, 'square', .05) } },
   roar() { tone(190, 60, 0, .9, 'sawtooth', .16); noise(0, .8, 300, .2, 90) }, robot() { [500, 820, 620, 1000, 700].forEach((f, i) => tone(f, f, i * .1, .09, 'square', .05)) },
@@ -62,7 +61,7 @@ const snd = {
   water() { noise(0, 1.6, 1500, .16, 500) }, bubble() { for (let i = 0; i < 9; i++) tone(rnd(400, 900), rnd(900, 1500), i * .13, .09) }, bite() { [0, .28, .56].forEach(t => noise(t, .09, 2200, .22)) },
   shutter() { noise(0, .05, 3000, .3); noise(.09, .07, 1800, .3) }, engine() { tone(70, 130, 0, .7, 'sawtooth', .1) }
 };
- function talk(t, silent) { chatOff(); $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); if (!silent) say(t) }
+ function talk(t, silent) { chatOff(); $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (!silent) say(t) }
 
 /* ---------- 3D 모양 ---------- */
 const mats = {};
@@ -106,13 +105,6 @@ function sign(par, text, bg, w, x, y, z, fg = '#fff') {
   const m = new T.Mesh(new T.PlaneGeometry(w, h), texMat(t)); m.position.set(x, y, z + .12); par.add(m); m.userData.says = text; SIGNS.push(m); // 누르면 읽어 준다(read.js)
 }
 
-/* ---------- 반짝이 ---------- */
-const bits = [];
-function burst(scene, x, y, z, cols = ['#ff5a48', '#ffd93b', '#58a6ff', '#5ccf76', '#ff9cc6'], n = 22, up = 6, g = 11) {
-  for (let i = 0; i < n; i++) { const m = add(scene, ball(.12, 8), pick(cols), x, y, z, { flat: 1 }); m.v = new T.Vector3(rnd(-3, 3), rnd(up * .5, up), rnd(-3, 3)); m.life = rnd(.8, 1.5); m.g = g; bits.push(m) }
-}
-function stepBits(dt) { for (let i = bits.length; i--;) { const b = bits[i]; b.life -= dt; b.v.y -= b.g * dt; b.position.addScaledVector(b.v, dt); b.scale.setScalar(clamp(b.life * 2, .01, 1.3)); if (b.life <= 0) { b.parent?.remove(b); bits.splice(i, 1) } } }
-
 /* ---------- 아이콘 ---------- */
 const IC = {
   phone: '<rect x="14" y="5" width="20" height="38" rx="5" fill="#2f3550"/><rect x="17" y="10" width="14" height="25" rx="1.5" fill="#7fd6f7"/><circle cx="24" cy="39" r="1.8" fill="#fff"/>',
@@ -137,5 +129,5 @@ const IC = {
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 share({ T, $, rnd, pick, clamp, lerp, raw, rawSave, PERCH, PICS, slotOf, keyOf, load, save, ac, out, pianoNote, snd, glass, G, rbox, ball, dome, cyl, capsule,
-  torus, grp, texMat, bits, SIGNS, IC, ico });
+  torus, grp, texMat, SIGNS, IC, ico });
 })();
