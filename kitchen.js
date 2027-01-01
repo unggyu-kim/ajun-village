@@ -1,7 +1,7 @@
 // 주방: 옆에 대면 착 붙는 조리대, 개수대, 가스레인지, 오븐과 ㄷ자, ㄱ자, 일자 주방 한 번에 놓기. 요리하는 놀이는 cook.js
 (() => {
 const NEW = NEWF;
-share({ kitWay, kitSnap, kitPut, kitMates, kitSet, kitSets });
+share({ kitWay, kitTurn, kitSnap, kitPut, kitMates, kitSet, kitSets });
 /* ---------- 모양 ----------
    한 칸은 가로 1.8, 깊이 1.6, 높이 1.7. 모서리 칸만 가로도 1.6이다. 옆 칸과 틈 없이 이어지도록 윗판을 끝까지 채운다.
    fit: 가로 반. 이 값이 있는 가구끼리 서로 붙는다.
@@ -52,10 +52,12 @@ function spots(o) {
   const l = [], k = SIZE[o.s], a = half(o.t), room = (x, z) => { const q = inHome(x, z, .5, .5, .5); return Math.hypot(q[0] - x, q[1] - z) < .12 }, put = (x, z, r) => { if (room(x, z) && !H.items.some(n => fits(n, o) && Math.hypot(n.x - x, n.z - z) < k)) l.push([x, z, r]) };
   for (const q of H.items) if (fits(q, o)) { for (const s of [1, -1]) put(...loc(q, s * (half(q.t) + a) * k, 0), q.r); if (q.t === 'kcorner' && o.t !== 'kcorner') for (const s of elbow(q, o)) put(...loc(q, 0, (D + a) * k), (q.r + s * H2 + Math.PI * 4) % (Math.PI * 2)) } return l;
 }
+// 조각을 r만큼 돌려 세운다. 위에 올려 둔 것(kids: [가구, 떨어진 거리 x, z])도 같이 돈다
+function kitTurn(o, r, kids) { const a = r - o.r; o.r = r; if (a) for (const q of kids) { const [, x, z] = q; q[1] = x * Math.cos(a) + z * Math.sin(a); q[2] = -x * Math.sin(a) + z * Math.cos(a); q[0].r += a } }
 // 끌고 있는 조각이 가까우면 착 붙인다. 위에 올려 둔 것(kids)도 같이 돈다
 function kitSnap(o, kids = []) {
-  if (o.hang || !half(o.t)) return; const r0 = o.r; let b = null, bd = 1.05 * SIZE[o.s]; for (const p of spots(o)) { const d = Math.hypot(p[0] - o.x, p[1] - o.z); if (d < bd) { bd = d; b = p } }
-  const key = b ? b.map(v => v.toFixed(1)).join() : ''; if (b) { [o.x, o.z, o.r] = b; const a = o.r - r0; if (a) for (const q of kids) { const [, x, z] = q; q[1] = x * Math.cos(a) + z * Math.sin(a); q[2] = -x * Math.sin(a) + z * Math.cos(a); q[0].r += a } if (o.kitKey !== key) { tone(520, 780, 0, .09, 'triangle', .16); noise(0, .05, 1800, .2) } } o.kitKey = key;
+  if (o.hang || !half(o.t)) return; let b = null, bd = 1.05 * SIZE[o.s]; for (const p of spots(o)) { const d = Math.hypot(p[0] - o.x, p[1] - o.z); if (d < bd) { bd = d; b = p } }
+  const key = b ? b.map(v => v.toFixed(1)).join() : ''; if (b) { [o.x, o.z] = b; kitTurn(o, b[2], kids); if (o.kitKey !== key) { tone(520, 780, 0, .09, 'triangle', .16); noise(0, .05, 1800, .2) } } o.kitKey = key;
 }
 // 새 조각은 있던 주방의 가까운 끝에 바로 붙여서 놓는다
 function kitPut(t, s, x, z) {
