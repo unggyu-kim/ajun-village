@@ -4,7 +4,7 @@ G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (or
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
 kid=lambda s:s.split('/* ---------- 부모님 설정')[0] # 그 아래는 부모님만 보는 화면이라 읽지 않는다
-for f in "models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag roads news timer".split():
+for f in "models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag furn2 roads news".split()+["timer"]:
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",kid(open(f"{G}/{f}.js").read())):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -42,7 +42,7 @@ json.dump(list(dict.fromkeys(W)),open('ui.json','w'),ensure_ascii=False)
 json.dump([*L],open('static.json','w'),ensure_ascii=False)
 N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
 for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
-OWNH=['해찬이네 집','주우네 집','엄마네 집','아빠네 집','이모네 집','미미네 집','아준이네 새집'] # 처음부터 있던 캐릭터가 이사 간 집
+OWNH=['해찬이네 집','주우네 집','엄마네 집','아빠네 집','이모네 집','미미네 집'] # 처음부터 있던 캐릭터가 이사 간 집
 add(*[f'{n}으로 가자!' for n in OWNH])
 for n in D['HOUSES']+OWNH+['친구 집']: # 직접 지은 이름이 든 말은 이름을 빼거나 '친구'로 바꿔 읽는다(say.js의 noName)
     add(f'{n}에 놀러 왔다!',f'이번 정류장은 {n}입니다. 빨간 벨을 눌러 봐!',f'{n}에 도착했다!',f'{n}에 도착했다! 문을 누르면 들어갈 수 있어!')
@@ -53,8 +53,6 @@ add('안녕!','오늘 뭐 하고 놀까?','같이 춤추자!','받아!','같이 
 for i in range(10,501,10): add(f'우와! 별을 {i}개 모았어!')
 add('별을 아주 많이 모았어!')
 for f in D['foods']: add(f'{f}! 냠냠냠!')
-MX=max(s[2] for s in D['SHOP'])
-for i in range(1,MX+1): add(f'별이 {i}개 더 있어야 해! 미션을 해 보자!')
 for k,n,_ in D['SHOP']: add(f'{tp(n)} 벌써 샀어!',f'{n}! 살까?',f'{n}! 샀다! '+('집 꾸미기에서 놓아 보자!' if k=='가구' else '마을에 나가 보자!'))
 # 옷가게(clothshop.js): 옷 이름은 SLOTS에서 온다
 add('살까?','샀다!','옷장에 있어!','벌써 샀어!')
@@ -103,7 +101,8 @@ add('모두 몇 대일까? 다시 골라 봐!','남은 사과는 몇 개일까? 
 # 장비
 for g in D['HGEAR']: add(f'{g}!')
 add('작게!','보통!','크게!','이층!','일층!','장난감!','가구!')
-add(*[f'{f} 정말 예쁘다!' for f in D['FURN']],*[x+'!' for x in ('지붕','벽','문','우체통','울타리','왼쪽 마당','오른쪽 마당')],'방을 꾸며 줄래?')
+add('정말 예쁘다!',*[x+'!' for x in ('지붕','벽','문','우체통','울타리','왼쪽 마당','오른쪽 마당')])
+add('가족이 모두 함께 이사해요')
 # 블럭쌓기: 서른까지 세기
 for n in range(1,31): add(D['STN'][n]+'!')
 for n in range(1,30): add(f"{D['STC'][n]} 개 쌓았어!")
@@ -134,6 +133,8 @@ add(*[f'{x}!' for x in D['ICFN']+D['ICTN']+D['SNPN']])
 add(*D['MAIL'],'선물을 열어 봐!','선물이야!','옷장에 있어!')
 # 가방(bag.js)
 add('재료!','먹을 것!','보물!',*[f'{x}!' for x in D['FODD']+D['TOYS']],*[f'{g[0]}!' for g in D['GITO']])
+# 만들고 얻는 가구(furn2.js, deco.js, grow.js)
+add(*[f'{x}!' for x in ('내 가구','의자','식탁','침대','불','깔개','화분','살림','바깥','지금 만들 것','벽걸이','장난감')],'집에 놓아 보자!',*[f'{w}' for g,o,w in D['GITO']])
 # 가족 심부름
 for n in [*NN[:7],'가족']: add(f'{iga(n)} 부탁이 있대!',f'{n}한테 가져다주자!',f'{n}한테 가자!')
 for x in D['ERI']:

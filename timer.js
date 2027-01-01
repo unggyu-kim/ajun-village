@@ -50,9 +50,9 @@ let drag = 0; const turn = (e, first) => { // 시곗바늘을 잡고 돌린다. 
 $('pbody').addEventListener('pointerdown', e => { if (!e.target.closest('#tmd')) return; e.preventDefault(); drag = 1; try { $('pbody').setPointerCapture(e.pointerId) } catch { } turn(e, 1) }); $('pbody').addEventListener('pointermove', e => { if (drag && $('tmd')) turn(e) }); for (const t of ['pointerup', 'pointercancel']) $('pbody').addEventListener(t, () => drag = 0);
 
 /* ---------- 집 앞의 큰 자명종 ---------- */
-const TX = -17.3, TZ = -18.9; let fc = null, ft = null;
+const TX = -17.3, TZ = -18.9; let fc = null, ft = null, act = null;
 function face() { // 마을에 선 시계의 얼굴. 시작하기 전에는 웃고 있다
-  if (!fc) return; const c = fc.getContext('2d'), m = fresh() ? TM.l / 60 : 0, a = i => i * .10472 - Math.PI / 2; c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 256, 256); if (m > 0) { c.fillStyle = '#ff5a48'; c.beginPath(); c.moveTo(128, 128); c.arc(128, 128, 104, a(0), a(Math.min(m, 59.999))); c.fill() }
+  if (!fc) return; act.v = tmLeft() < Infinity ? '남은 시간 보기' : '몇 분 놀지 정하기'; const c = fc.getContext('2d'), m = fresh() ? TM.l / 60 : 0, a = i => i * .10472 - Math.PI / 2; c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 256, 256); if (m > 0) { c.fillStyle = '#ff5a48'; c.beginPath(); c.moveTo(128, 128); c.arc(128, 128, 104, a(0), a(Math.min(m, 59.999))); c.fill() }
   c.strokeStyle = '#2f3550'; c.lineCap = 'round'; for (let i = 0; i < 12; i++) { c.lineWidth = i % 3 ? 6 : 12; c.beginPath(); for (const r of [116, i % 3 ? 106 : 98]) c.lineTo(128 + Math.cos(a(i * 5)) * r, 128 + Math.sin(a(i * 5)) * r); c.stroke() }
   c.fillStyle = '#2f3550'; if (m > 0) { c.beginPath(); c.arc(128, 128, 15, 0, 7); c.fill() } else { for (const s of [-1, 1]) { c.beginPath(); c.ellipse(128 + s * 36, 112, 11, 15, 0, 0, 7); c.fill() } c.lineWidth = 9; c.beginPath(); c.arc(128, 132, 34, .35, 2.79); c.stroke(); c.fillStyle = '#ff9cc6'; for (const s of [-1, 1]) { c.beginPath(); c.arc(128 + s * 66, 146, 13, 0, 7); c.fill() } } ft.needsUpdate = true;
 }
@@ -60,8 +60,8 @@ function tmInit() {
   const g = grp(V.sc, TX, 0, TZ), q = grp(g), b = grp(q); g.rotation.y = .12; add(b, cyl(.95, 1.02, .16, 30), '#fff3d6', 0, .08);
   for (const s of [-1, 1]) { add(b, capsule(.13, .5), '#ffc52e', s * .58, .46, 0, { r: [0, 0, s * .5] }); add(b, dome(.42), '#ffc52e', s * .68, 2.52, 0, { r: [0, 0, -s * .6] }); add(b, ball(.1, 12), '#ff5a48', s * .93, 2.9, 0) }
   add(b, cyl(1.08, 1.08, .62, 40), '#3f9df5', 0, 1.62, 0, { r: [Math.PI / 2, 0, 0] }); add(b, torus(1.03, .12), '#ffc52e', 0, 1.62, .3); add(b, torus(.3, .07, Math.PI), '#ff5a48', 0, 2.76); add(b, cyl(.06, .06, .3, 10), '#ff5a48', 0, 2.72); bake([b]);
-  ft = canvasTex(256, 256, () => { }); fc = ft.image; const f = new T.Mesh(new T.CircleGeometry(.97, 40), new T.MeshStandardMaterial({ map: ft, roughness: .8, emissive: '#fff', emissiveMap: ft, emissiveIntensity: .28 })); f.position.set(0, 1.62, .33); q.add(f); face(); // 밤에도 보이게 조금 빛난다
-  V.obs.push({ x: TX, z: TZ, r: .8 }); const a = V.act(g, '놀이 시계', TX, TZ + 1.9, 1, openTimer, 3.8); a.v = '몇 분 놀지 정하기'; V.steps.push((dt, t) => { ring = Math.max(0, ring - dt); q.rotation.z = Math.sin(t * 42) * Math.min(1, ring) * .07; q.position.y = Math.abs(Math.sin(t * 21)) * Math.min(1, ring) * .08 }); show();
+  ft = canvasTex(256, 256, () => { }); fc = ft.image; const f = new T.Mesh(new T.CircleGeometry(.97, 40), new T.MeshStandardMaterial({ map: ft, roughness: .8, emissive: '#fff', emissiveMap: ft, emissiveIntensity: .28 })); f.position.set(0, 1.62, .33); q.add(f); // 밤에도 보이게 조금 빛난다
+  V.obs.push({ x: TX, z: TZ, r: .8 }); act = V.act(g, '놀이 시계', TX, TZ + 1.9, 1, openTimer, 3.8); act.v = '몇 분 놀지 정하기'; V.steps.push((dt, t) => { ring = Math.max(0, ring - dt); q.rotation.z = Math.sin(t * 42) * Math.min(1, ring) * .07; q.position.y = Math.abs(Math.sin(t * 21)) * Math.min(1, ring) * .08 }); show(); face();
 }
 
 /* ---------- 부모님 설정: 시계와 하루하루 논 시간 ---------- */
