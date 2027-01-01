@@ -19,12 +19,15 @@ for (const [f, F] of OLD) for (const who of ['guest', 'account']) T[`${f} ${who}
 };
 const [, F] = OLD[OLD.length - 1];
 T['캐릭터마다 따로'] = async o => {
-  const g = await o({ save: F.account, guest: false }); const go = async (c, n) => { await g.page.evaluate(c => { choose(c) }, c); for (let i = 0; i < 40; i++) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 15)) } await g.boot(); const s = await wait(g, () => started && [N.me, S.stars]); must(s[0] === c && s[1] === n, `${c}의 별이 ${n}이 아님: ${s}`) };
+  const g = await o({ save: { ...F.account, 'tt-@0:park': '{"ref":1}' }, guest: false }); const go = async (c, n) => { await g.page.evaluate(c => { choose(c) }, c); for (let i = 0; i < 40; i++) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 15)) } await g.boot(); const s = await wait(g, () => started && [N.me, S.stars]); must(s[0] === c && s[1] === n, `${c}의 별이 ${n}이 아님: ${s}`) };
   await go(4, 41); await go('kabc1234', 12); await go(0, 357); same(F.account, await dump(g), '캐릭터를 바꾼 다음'); return g;
+};
+T['회전목마 값은 한 번만 돌려줌'] = async o => { // 본 마을 회전목마를 산 기록이면 별 40개를 한 번(park.js)
+  const g = await o({ save: F.guest }), n = +F.guest['tt-stars'], has = F.guest['tt-own'].includes('t-car'); must(has, '회전목마를 산 기록이 아님'); await g.run(14000); const a = await g.page.evaluate(() => S.stars); must(a === n + 40, `돌려받은 별: ${n} -> ${a}`); await again(g); await g.run(14000); const b = await g.page.evaluate(() => S.stars); must(b === a, `두 번 돌려줌: ${a} -> ${b}`); return g;
 };
 for (const who of ['guest', 'account']) T[`백업과 되돌리기 ${who}`] = async o => {
   const g = await o({ save: F[who], guest: who === 'guest' }), p = who === 'guest' ? 'tt-' : 'tt-@0:'; await g.run(7000); const l = await wait(g, baks).then(l => l.length ? l : wait(g, baks)); must(l.length === 1, '백업 수: ' + l.length); for (const k in F[who]) must(l[0].d[k] === F[who][k], '백업이 원래 기록과 다름: ' + k);
-  await g.page.evaluate(acc => { saveOff = 1; localStorage.setItem(acc ? 'tt-@0:stars' : 'tt-stars', '0'); localStorage.removeItem(acc ? 'tt-@0:hero' : 'tt-hero'); if (acc) { MY = []; delete TOWN.kabc1234; keepTown(); localStorage.removeItem('tt-fhs') } const h = JSON.parse(localStorage.getItem('tt-home')); h.items = []; localStorage.setItem('tt-home', JSON.stringify(h)) }, who === 'account'); await again(g); must(await g.page.evaluate(p => localStorage.getItem(p + 'stars'), p) === '0', '지워지지 않음');
+  await g.page.evaluate(acc => { saveOff = 1; localStorage.setItem(acc ? 'tt-@0:stars' : 'tt-stars', '0'); localStorage.removeItem(acc ? 'tt-@0:hero' : 'tt-hero'); if (acc) { MY = []; delete TOWN.kabc1234; keepTown(); resSync(); localStorage.removeItem('tt-fhs') } const h = JSON.parse(localStorage.getItem('tt-home')); h.items = []; localStorage.setItem('tt-home', JSON.stringify(h)) }, who === 'account'); await again(g); must(await g.page.evaluate(p => localStorage.getItem(p + 'stars'), p) === '0', '지워지지 않음');
   await back(g, 'ch|0'); let d = await dump(g); must(d[p + 'stars'] === F[who][p + 'stars'] && d[p + 'hero'] === F[who][p + 'hero'], '별이나 장비가 돌아오지 않음: ' + d[p + 'stars']);
   if (who === 'guest') { await back(g, 'home'); d = await dump(g); must(JSON.parse(d['tt-home']).items.length === JSON.parse(F.guest['tt-home']).items.length, '집이 돌아오지 않음') }
   else { await back(g, 'ch|k'); must(await g.page.evaluate(() => MY.includes('kabc1234') && TOWN.kabc1234.nm) === '하늘이', '지운 캐릭터가 돌아오지 않음'); must(JSON.parse((await dump(g))['tt-sync'])[0].d > 0, '되돌린 기록을 계정에 올릴 차례로 표시하지 않음') }
