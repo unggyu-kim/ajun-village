@@ -25,7 +25,7 @@ function makeBoat() {
 
 /* ---------- 섬 ---------- */
 const candy = (g, x, z, c, h = 3.4) => { add(g, cyl(.13, .13, h, 12), W, x, h / 2, z); add(g, cyl(1.15, 1.15, .4, 28), c, x, h + .9, z, { r: [Math.PI / 2, 0, 0] }); add(g, torus(.72, .13), W, x, h + .9, z + .2); add(g, ball(.27, 12), W, x, h + .9, z + .16) };
-const bush = (g, x, z, c = '#5cc979', s = 1) => { for (const [a, b, r] of [[0, 0, .8], [.75, .1, .58], [-.7, .15, .6]]) add(g, ball(r * s, 14), c, x + a * s, r * .6 * s, z + b * s) };
+const bush = (g, x, z, c = '#5cc979', s = 1) => { shrub(g, x, 0, z, s * 1.35, c) };
 // 섬마다 [이름, 크기, 모래색, 풀색, 꾸미기(g) -> 누르면 노는 물건들, 카드색]
 const ISLES = [
   ['거북이 섬', 50, 125, 12, '#ffe2a3', '#86d66a', '#d6f3cf', g => {
