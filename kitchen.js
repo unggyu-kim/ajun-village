@@ -72,7 +72,9 @@ function kitMates(o) { if (o.hang || !half(o.t)) return [o]; const l = [o]; for 
    다음에 디딜 곳을 돌려준다. 안 막혔으면 그대로 간다 */
 let GR = null;
 const hits = (q, ax, az, bx, bz) => { // 선이 조리대 네모(.3만큼 부풀림)를 지나는지. 처음부터 그 안에 있으면 나가게 둔다
-  const c = Math.cos(q.r), s = Math.sin(q.r), k = SIZE[q.s], w = half(q.t) * k + .3, d = D * k + .3, f = (x, z) => [(x - q.x) * c - (z - q.z) * s, (x - q.x) * s + (z - q.z) * c], [x0, z0] = f(ax, az), [x1, z1] = f(bx, bz), is = (x, z) => Math.abs(x) < w && Math.abs(z) < d; if (is(x0, z0) || is(x1, z1)) return false;
+  const c = Math.cos(q.r), s = Math.sin(q.r), k = SIZE[q.s], f = (x, z) => [(x - q.x) * c - (z - q.z) * s, (x - q.x) * s + (z - q.z) * c], [x0, z0] = f(ax, az), [x1, z1] = f(bx, bz), is = (x, z, w, d) => Math.abs(x) < w && Math.abs(z) < d; let w = half(q.t) * k + .3, d = D * k + .3;
+  // 바짝 붙어 서 있으면(부딪힘은 동그라미로 재서, 조각 사이 틈에서는 몸통 안쪽까지 들어간다) 가운데 몸통만 본다. 그래야 바깥으로는 나가고, 조리대를 뚫고 건너편으로 가려다 멈춰 서지 않는다
+  if (is(x0, z0, w, d) || is(x1, z1, w, d)) { w -= .35; d -= .6; if (is(x0, z0, w, d) || is(x1, z1, w, d)) return false }
   let a = 0, b = 1; for (const [p, v, e] of [[x0, x1 - x0, w], [z0, z1 - z0, d]]) { if (Math.abs(v) < 1e-6) { if (Math.abs(p) >= e) return false; continue } const t = [(-e - p) / v, (e - p) / v].sort((m, n) => m - n); a = Math.max(a, t[0]); b = Math.min(b, t[1]) } return a < b;
 };
 function kitWay(x, z, tx, tz) {

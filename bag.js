@@ -27,7 +27,7 @@ const TAB = {
     ...TRE.map((f, i) => ({ id: 't' + i, n: f[0], c: S.sea.tre?.[i] || 0, p: trePic(i), a: shown('t' + i) })), ...FODD.map((f, i) => ({ id: 'o' + i, n: f[0], c: i === 1 ? lfStock('weed') : S.sea.odd?.[i] || 0, p: thumb('fodd' + i, f[1]), a: [...(i === 1 ? [['pot', '요리하기', cook('weed')]] : []), ['album', '물고기 도감', goBook]] })), ...Object.keys(TOYS).map(k => ({ id: 't' + k, n: TOYS[k][0], c: S.toys.got[k] ? 1 : 0, p: thumb('toy' + k, TOYS[k][1]), a: toHome('ft' + k) })), ...Object.keys(FIG).flatMap(s => FIG[s].map(([n], i) => ({ id: 'fg' + s + i, n, c: S.pay.fig[s + i] || 0, p: figPic(s, i, S.pay.fig[s + i] > 1), a: toHome('fg' + s + i) })))].filter(q => q.c > 0), '곤충과 화석과 장난감을 모으면 여기에 들어와!']
 };
 const toHome = k => [['house', '집에 놓기', home(() => { startEdit(); edit && putNew(k, 0) })]];
-const shown = id => [['museum', S.nt.nw.includes(id) ? '전시하기' : '박물관 가기', () => openMuseum()]];
+const shown = id => [['museum', S.nt.nw.includes(id) ? '전시하기' : '박물관 가기', () => openMuseum(id)]];
 const store = () => { const k = myHouse(); return ((k ? HL[k] : mine0)?.L?.st || []).filter(q => FURN[q[0]]) };
 let tab = 'mat', list = [];
 

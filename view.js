@@ -10,7 +10,7 @@ Object.assign(IC, {
 });
 const PMIN = .09, PMAX = 1.33, HV = { d: 1, p: 0, a: 0, t: 0, base: .5, lo: .35, hi: 2, k: 1 }; // d: 카메라 거리 배수, p: 더 기울인 각, a: 집을 돌린 각(0이면 앞에서, +면 카메라가 오른쪽으로 감), t: 돌아갈 각, base: 원래 각, lo~hi: 거리의 끝
 const HF = new Map(); let hvT = 0; // HF: 화면에 닿은 손가락, hvG: 두 손가락 조작 중
-const hvOn = () => mode === 'home' && started && !edit && !selfie, hvMoved = () => Math.abs(HV.d - 1) > .04 || Math.abs(HV.p) > .03 || Math.abs(yawNear(HV.t)) > .05;
+const hvOn = () => started && (mode === 'mini' ? !!MINI?.zoom : mode === 'home' && !edit && !selfie), /* 놀이는 m.zoom = 1이면 된다(museum.js) */ hvMoved = () => Math.abs(HV.d - 1) > .04 || Math.abs(HV.p) > .03 || Math.abs(yawNear(HV.t)) > .05;
 function hvSet(d, p) { HV.d = clamp(d, HV.lo, HV.hi); HV.p = clamp(p, PMIN - HV.base, PMAX - HV.base); hvShow() }
 function hvShow() { const v = $('b-view'), h = !(mode === 'home' && hvMoved()); if (v.hidden !== h) v.hidden = h }
 function hvReset(keep) { HV.d = 1; HV.p = 0; if (!keep) { HV.t = 0; HV.a = yawNear(HV.a) } hvG = null; hvShow() } // keep: 돌린 각은 그대로(꾸미기를 시작할 때)
@@ -40,18 +40,19 @@ function hvDown(e) {
   JOY.end(); pid = null; drag = null; P.held = 0; hvG = hvStart(); return true;
 }
 const hvTwo = () => { const [a, b] = [...HF.values()]; return { a: [...a], b: [...b], s: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, r: Math.atan2(b[1] - a[1], b[0] - a[0]) } }, hvStart = () => ({ ...hvTwo(), d: HV.d, p: HV.p, y0: HV.a, z: 0, t: 0, h: 0, w: 0 }); // z 확대, t 기울이기, h 옆으로 밀기, w 비틀기를 시작한 값
+const hvHome = () => mode === 'home' && H.p; // 놀이(박물관) 안에서는 돌리지 않는다
 function hvMove(e) {
   if (HF.has(e.pointerId)) HF.set(e.pointerId, [e.clientX, e.clientY]); const g = hvG; if (!g) return; if (!hvOn()) return void (hvG = null); const h = gl.clientHeight;
-  if (g.ms != null) { if (g.ms === e.pointerId) { hvSet(HV.d, g.p + (e.clientY - g.y) / h * 2.2); const x = e.clientX - g.x; if (H.p && Math.abs(x) > 6) viewTurn(g.a - (x - Math.sign(x) * 6) / gl.clientWidth * 3.6, 1) } return } if (HF.size !== 2 || !HF.has(e.pointerId)) return;
+  if (g.ms != null) { if (g.ms === e.pointerId) { hvSet(HV.d, g.p + (e.clientY - g.y) / h * 2.2); const x = e.clientX - g.x; if (hvHome() && Math.abs(x) > 6) viewTurn(g.a - (x - Math.sign(x) * 6) / gl.clientWidth * 3.6, 1) } return } if (HF.size !== 2 || !HF.has(e.pointerId)) return;
   const q = hvTwo(), ya = q.a[1] - g.a[1], yb = q.b[1] - g.b[1], y = (ya + yb) / 2, xa = q.a[0] - g.a[0], xb = q.b[0] - g.b[0], x = (xa + xb) / 2, side = xa * xb > 0 && Math.min(Math.abs(xa), Math.abs(xb)) > 8, r = yawNear(q.r - g.r), same = ya * yb > 0 && Math.min(Math.abs(ya), Math.abs(yb)) > 8;
   // 손이 조금 흔들려도 한 가지만 되게, 먼저 뚜렷해진 쪽을 시작하고 다른 쪽은 더 크게 움직여야 시작한다
-  if (!g.z && Math.abs(q.s - g.s) > (g.t ? 60 : 16)) g.z = q.s; if (!g.t && same && Math.abs(y) > Math.abs(x) && Math.abs(y) > (g.z || g.h ? 60 : 14)) g.t = y; if (H.p && !g.h && side && Math.abs(x) > Math.abs(y) && Math.abs(x) > (g.z || g.t ? 60 : 14)) g.h = x; if (H.p && !g.w && !g.h && Math.abs(r) > .24) g.w = r;
+  if (!g.z && Math.abs(q.s - g.s) > (g.t ? 60 : 16)) g.z = q.s; if (!g.t && same && Math.abs(y) > Math.abs(x) && Math.abs(y) > (g.z || g.h ? 60 : 14)) g.t = y; if (hvHome() && !g.h && side && Math.abs(x) > Math.abs(y) && Math.abs(x) > (g.z || g.t ? 60 : 14)) g.h = x; if (hvHome() && !g.w && !g.h && Math.abs(r) > .24) g.w = r;
   if (g.h || g.w) viewTurn(g.y0 - (g.h ? (x - g.h) / gl.clientWidth * 3.6 : 0) + (g.w ? r - g.w : 0), 1);
   if (g.z || g.t) hvSet(g.z ? g.d * g.z / q.s : HV.d, g.t ? g.p + (y - g.t) / h * 2.2 : HV.p);
 }
 function hvUp(e) { HF.delete(e.pointerId); if (hvG && (hvG.ms != null ? hvG.ms === e.pointerId : HF.size < 2)) { hvG = null; const n = Math.round(HV.t / (Math.PI / 2)) * Math.PI / 2; if (HV.t !== n && Math.abs(HV.t - n) < .14) viewTurn(n) } } // 거의 똑바로 돌려놓았으면 딱 맞춘다
 gl.addEventListener('pointermove', hvMove); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, hvUp, true); addEventListener('blur', () => { HF.clear(); hvG = null });
-gl.addEventListener('wheel', e => { if (!hvOn()) return; e.preventDefault(); if (H.p && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return viewTurn(HV.a + clamp(e.deltaX, -120, 120) * .003, 1); hvSet(clamp(HV.d, HV.lo, HV.hi) * Math.exp(clamp(e.deltaY, -120, 120) * (e.ctrlKey ? .01 : .0015)), HV.p) }, { passive: false });
+gl.addEventListener('wheel', e => { if (!hvOn()) return; e.preventDefault(); if (hvHome() && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return viewTurn(HV.a + clamp(e.deltaX, -120, 120) * .003, 1); hvSet(clamp(HV.d, HV.lo, HV.hi) * Math.exp(clamp(e.deltaY, -120, 120) * (e.ctrlKey ? .01 : .0015)), HV.p) }, { passive: false });
 $('b-tl').onclick = () => turnHome(1); $('b-tr').onclick = () => turnHome(-1);
 $('b-view').onclick = () => { snd.tap(); hvReset(); say('원래대로!') };
 // 집에 들어올 때마다 원래 화면으로 시작하고, 처음 두 번은 어떻게 하는지 알려 준다
@@ -61,5 +62,5 @@ const ETILT = [0, 1.25, .3];  // 0은 원래 각
 $('e-tilt').onclick = () => { snd.tap(); if (decoTab === 'hang') return wallTurn(); eTilt = (eTilt + 1) % 3; say(['원래대로!', '위에서 보기!', '옆에서 보기!'][eTilt]) };
 const ePitch = () => decoTab === 'hang' || decoTab === 'out' ? 0 : ETILT[eTilt];
 $('e-tl').onclick = () => decoTurn(1); $('e-tr').onclick = () => decoTurn(-1);
-share({ HV, ePitch });
+share({ HV, hvSet, hvMoved, ePitch });
 })();

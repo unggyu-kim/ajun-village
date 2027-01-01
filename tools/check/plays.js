@@ -52,6 +52,21 @@ async function main() {
     const was = await g.page.evaluate(k => { if (k === 'errand') { ER.q = { k: 'apple', n: 2, who: 3 }; MISS.errand.set = 1 } const s = S.stars; startMission(k); return s }, k); await g.run(1200); if (!await g.page.evaluate(() => M.cur)) throw Error('미션이 시작되지 않음'); if (k === 'errand') return poke(g, 20);
     for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
+  jobs.push(['museum:walk', async g => { // 박물관: 진짜 손가락으로 걷고, 전시품을 눌러 크게 보고, 확대하고, 들고 가서 놓는다
+    const size = g.page.viewportSize(); await g.page.setViewportSize({ width: 874, height: 402 });
+    const was = await g.page.evaluate(() => { const q = JSON.stringify([S.nt, S.sea.fish]); S.nt.bug[2] = S.nt.bug[3] = 1; S.nt.fos[5] = 1; S.sea.fish[0] = 1; S.nt.nw = ['b3', 's0']; openMuseum(); return q }); await g.run(2500); const E = f => g.page.evaluate(f), no = t => { throw Error(t) };
+    const ev = (l) => g.page.evaluate(l => { for (const [t, x, y, id] of l) { const e = t === 'pointerdown' ? document.elementFromPoint(x, y) : gl; if (e !== gl) return e?.id || e?.className || '단추'; gl.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: id, pointerType: 'touch', bubbles: true, isPrimary: id === 7 })) } return 0 }, l);
+    const at = k => g.page.evaluate(k => { const p = MINI.peek().L.find(p => p.k === k); cam.updateMatrixWorld(); const v = p.c.clone().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }, k);
+    const x0 = await E(() => MINI.peek().k.x); await ev([['pointerdown', 300, 250, 7], ['pointermove', 200, 250, 7]]); await g.run(2600); await ev([['pointerup', 200, 250, 7]]); await g.run(900); const x1 = await E(() => MINI.peek().k.x); if (!(x1 < x0 - 9)) no(`밀어도 걷지 않음: ${x0} -> ${x1}`); if (await E(() => MINI.peek().at) !== 0) no('곤충 방에 들어가지 않음');
+    await E(() => MINI.peek().go(-17, 3.4)); await g.run(2500); const b2 = await at('b2'), hit = await ev([['pointerdown', ...b2, 7], ['pointerup', ...b2, 7]]); await g.run(400); if (hit || await E(() => MINI.peek().see?.p.k) !== 'b2') no('전시품을 눌러도 크게 보이지 않음: ' + hit);
+    const r0 = await E(() => MINI.peek().see.g.rotation.y); await ev([['pointerdown', 430, 200, 7], ['pointermove', 560, 200, 7], ['pointerup', 560, 200, 7]]); if (!(await E(() => MINI.peek().see.g.rotation.y) > r0 + .5)) no('밀어도 돌아가지 않음');
+    const pinch = async (a, b) => { await ev([['pointerdown', 400 - a, 200, 7], ['pointerdown', 400 + a, 200, 8]]); for (let i = 1; i < 9; i++) { const q = a + (b - a) * i / 8; await ev([['pointermove', 400 - q, 200, 7], ['pointermove', 400 + q, 200, 8]]) } await ev([['pointerup', 400 - b, 200, 7], ['pointerup', 400 + b, 200, 8]]) };
+    await pinch(40, 90); if (!(await E(() => HV.d) < .7)) no('크게 본 것이 더 커지지 않음'); await E(() => $('mini-x').click()); await g.run(300); if (await E(() => !MINI || !!MINI.peek().see)) no('뒤로 단추가 방으로 돌아가지 않음'); if (Math.abs(await E(() => HV.d) - 1) > .01) no('방의 확대가 그대로가 아님');
+    await pinch(40, 90); if (!(await E(() => HV.d) < .7)) no('두 손가락을 벌려도 커지지 않음'); await E(() => $('mu-zoom').click()); await pinch(120, 60); if (!(await E(() => HV.d) > 1.3)) no('두 손가락을 오므려도 작아지지 않음'); await E(() => $('mu-zoom').click()); await E(() => gl.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true }))); if (!(await E(() => HV.d) < .9)) no('마우스 바퀴로 커지지 않음'); await E(() => $('mu-zoom').click());
+    const n0 = await E(() => MINI.peek().k.x); await ev([['pointerdown', 300, 250, 7], ['pointermove', 380, 250, 7]]); await g.run(500); await ev([['pointerup', 380, 250, 7]]); await g.run(600); if (!(await E(() => MINI.peek().k.x) > n0 + .8)) no('확대한 다음에 걷지 못함');
+    for (const k of ['b3', 's0']) { await g.page.evaluate(k => document.querySelector(`[data-mub=${k}]`).click(), k); await g.run(300); if (await E(() => MINI.peek().sel?.k) !== k) no('가방에서 고르지 못함 ' + k); await g.page.evaluate(k => { const p = MINI.peek().L.find(p => p.k === k); if (p.fish) { MINI.pick(k); if (MINI.peek().fly) throw Error('멀리서 놓아짐') } MINI.peek().go(...p.at) }, k); await g.run(300); if (!await E(() => { const b = document.querySelector('[data-mu=put]'); b?.click(); return !!b })) no('놓기 단추가 없음 ' + k); await g.run(2000); if (await g.page.evaluate(k => S.nt.nw.includes(k) || load('nt').nw.includes(k) || !MINI.peek().L.find(p => p.k === k).on, k)) no('전시되지 않음 ' + k) }
+    await E(() => MINI.peek().go(0, 6.3)); await g.run(300); if (!await E(() => { const b = document.querySelector('[data-mu=door]'); b?.click(); return !!b })) no('문 앞에 나가는 단추가 없음'); await g.run(1500); if (await E(() => mode !== 'town' || !kid.g.visible)) no('문으로 나가지 못함'); await g.page.evaluate(q => { [S.nt, S.sea.fish] = JSON.parse(q); ntSave() }, was); await g.page.setViewportSize(size);
+  }]);
   // 길 안내(guide.js): 강아지나 파랑새만 따라가면 도착하고, 건물이나 바다로 가지 않고, 끝나면 하던 대로 돌아간다
   const follow = async (g, from, to, car) => {
     await g.page.evaluate(([from, to, car]) => { if (P.ride) dismount(); endMission(); place(...from, 0); const o = V.car; if (car) { Object.assign(o, { x: from[0], z: from[1] }); S.stars = 500; mount(o); document.querySelector('#pbody .ok')?.click() } CHK.ld = { n: 0, bad: 0, away: 0 }; setTimeout(() => { CHK.ld = { n: 0, bad: 0, away: 0 }; ntLead('farm', to) }, 1500); clearInterval(CHK.lt); CHK.lt = setInterval(() => { const f = LEAD.f, c = CHK.ld; JOY.on = false; if (!f || !LEAD.l || busy || mode !== 'town') return; const d = Math.hypot(f.x - P.x, f.z - P.z); c.n++; c.away = Math.max(c.away, d); c.who = f.bird ? 'bird' : 'dog'; if (V.arrow.visible) c.bad = '화살표'; if (!mpLand(f.x, f.z)) c.bad = '바다'; if (!f.bird && V.obs.some(o => o.r ? o.r > .5 && Math.hypot(f.x - o.x, f.z - o.z) < o.r - .1 : Math.abs(f.x - o.x) < o.w - .1 && Math.abs(f.z - o.z) < o.d - .1)) c.in = (c.in || 0) + 1; if (d > 1.6) Object.assign(JOY, { on: true, id: null, m: 1, x: (f.x - P.x) / d, y: (f.z - P.z) / d }) }, 48) }, [from, to, car]);
@@ -77,6 +92,10 @@ async function main() {
   }]);
   jobs.push(['lunch:dad', async g => { // 아빠가 접속해 있어도 도시락은 아빠가 받고, 내가 아빠면 다른 사람이 받는다
     const l = await g.page.evaluate(() => { const was = N.R, me = N.me, o = []; N.R = { q: { id: 'q', d: { n: 4, w: wearCode(S.wear) } } }; MISS.lunch.begin(); o.push(LB.who); N.R = {}; N.me = 4; MISS.lunch.begin(); o.push(LB.who); N.me = me; N.R = was; return o }); if (l[0] !== 4 || l[1] === 4 || l[1] == null) throw Error('도시락 받을 사람이 다름: ' + l);
+  }]);
+  jobs.push(['work:staff', async g => { // 밤이든 주말이든 사무실에 가면 아빠가 있고, 그동안 마을이나 집에는 없다. 내가 아빠면 다른 사람이 있다
+    await g.page.evaluate(() => { metB({ n: 4 }); resSync(); place(WK.office.door[0], WK.office.door[1]); openWork('office') }); await g.run(2500); const a = await g.page.evaluate(() => [MINI?.men?.join(), FR[4]?.work, FR[4]?.away > 0]); if (a.join() !== '4,office,true') throw Error('사무실에 아빠가 없음: ' + a);
+    await g.page.evaluate(() => $('mini-x').click()); await g.run(1500); const b = await g.page.evaluate(() => { const me = N.me; N.me = 4; openWork('office'); N.me = me; return 1 }); await g.run(2500); const c = await g.page.evaluate(() => MINI?.men?.join()); if (!b || !c || c.split(',').includes('4')) throw Error('내가 아빠인데 사무실에 아빠가 또 있음: ' + c);
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
   for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (TOWNS_FAR.includes(k)) await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
@@ -195,11 +214,25 @@ async function main() {
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다 (곤충은 경계를 몇 걸음 넘어 다니므로 태어난 자리로 본다)
   for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
     await g.page.evaluate(k => goTown(k), k); await g.run(2600); const f = await g.page.evaluate(k => { const own = Object.keys(WMAT).find(f => WMAT[f][3] === k && f !== 'coco'), t = [...WOOD, ...V.trees].find(t => t.f === own && townAt(t.x, t.z) === k); if (!t) return ''; const [x, z] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [t.x + Math.sin(i * .785) * 2.6, t.z + Math.cos(i * .785) * 2.6]).find(([x, z]) => openAt(x, z)) || [t.x, t.z + 2.6]; S.nt.it = {}; place(x, z, 0); window.TT = t; return own }, k); if (!f) throw Error('이 마을에만 있는 나무가 없음'); await g.run(1200);
-    for (let i = 0; i < 2; i++) { // 게이지: 가만히 있으면 내려가고, 톡톡 누르면 차서 떨어진다. 떨어진 것은 지나가기만 해서는 줍지 못하고 눌러야 줍는다
+    for (let i = 0; i < 2; i++) { // 게이지: 가만히 있으면 내려가고, 톡톡 누르면 차서 떨어진다. 떨어진 것은 지나가면 주워진다
       await g.page.evaluate(() => { shStart(TT); shTap(); shTap(); shTap() }); await g.run(300); const a = await g.page.evaluate(() => SH.g); await g.run(1500); const b = await g.page.evaluate(() => SH.g); if (!(a > .2 && b < a)) throw Error(`게이지가 이상함 ${a} ${b}`);
-      await g.page.evaluate(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(2600); const n = await g.page.evaluate(() => { const d = NT.drops[0]; if (!d?.a) return -1; P.x = d.x; P.z = d.z; return NT.drops.length }); if (n < 1) throw Error('열매가 떨어지지 않음'); await g.run(600); if (await g.page.evaluate(() => NT.drops.length) !== n) throw Error('누르지 않았는데 주워짐');
-      for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops.find(d => d.a); if (d && !busy) d.a.run(); return !!NT.drops.length }); j++) await g.run(1300) }
+      await g.page.evaluate(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(2600); if (!await g.page.evaluate(() => NT.drops.length)) throw Error('열매가 떨어지지 않음');
+      for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops.find(d => d.a >= 1); if (d && !busy) { P.x = d.x; P.z = d.z } return !!NT.drops.length }); j++) await g.run(600) } // 위로 지나가면 주워진다
+    // 곤충은 태어난 자리(hx, hz)로 따진다. 마을 경계 옆에서 태어난 옆 마을 곤충이 몇 걸음 넘어오는 것은 괜찮다
     const r = await g.page.evaluate(f => [S.nt.it[f], TT.fr, NT.bugs.filter(b => !bugIn(b.i, townAt(b.hx, b.hz)) && !(Math.hypot(b.hx - TT.x, b.hz - TT.z) < 8 && bugIn(b.i, townAt(TT.x, TT.z)))).map(b => BUGS[b.i][0])], f); if (r[0] !== 2 || r[1] !== 0) throw Error(`재료를 얻지 못함: ${f} ${r}`); if (r[2].length) throw Error('다른 마을 곤충이 나옴: ' + r[2]); await back(g);
+  }]);
+  // 재료 안내: 모든 재료에 어디서 나는지가 적혀 있고, 적힌 마을에 정말 갈 자리가 있고, 모자란 재료를 누르면 데려다준다
+  jobs.push(['where:all', async g => {
+    const miss = await g.page.evaluate(() => Object.keys(GIT).filter(k => !FROM[k] || !whereOf(k).length)); if (miss.length) throw Error('어디서 나는지 적지 않은 재료(where.js의 FROM): ' + miss);
+    for (const t of ['main', 'rain', 'sun', 'dino', 'park', 'candy']) {
+      await g.page.evaluate(t => goTown(t), t); await g.run(3400); const bad = await g.page.evaluate(t => Object.keys(GIT).filter(k => whereOf(k).some(s => s.t === t && !['boat', 'dive'].includes(s.w) && (q => !q || townAt(...q) !== t)(whereAt(s)))), t); if (bad.length) throw Error(`${t}: 갈 자리가 없는 재료 ${bad}`) }
+    await back(g);
+  }]);
+  jobs.push(['where:go', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(() => { S.nt.it = {}; const c = GCRAFT.find(c => c[0][0] === 'f' && c[1].lemon); craftAsk(c[0].slice(2)); const b = $('pbody').querySelector('[data-gwhere=lemon]'); if (!b.querySelector('.tw')) return '마을 그림이 없음'; b.click(); if (!$('pbody').querySelector('[data-wh]')) return '안내가 나오지 않음'; $('pbody').querySelector('[data-whb]').click(); if (!$('pbody').querySelector('[data-gwhere=lemon]')) return '뒤로 가지 않음'; $('pbody').querySelector('[data-gwhere=lemon]').click(); $('pbody').querySelector('[data-wh]').click(); return '' }); if (r) throw Error(r);
+    await g.run(4200); const q = await g.page.evaluate(() => { const a = NT.go; return [wdTown(), a && [...WOOD, ...V.trees].find(t => t.x === a[0] && t.z === a[1])?.f, $('chip').hidden] }); if (q[0] !== 'sun' || q[1] !== 'lemon' || q[2]) throw Error('데려다주지 않음 ' + q);
+    await g.page.evaluate(() => place(NT.go[0] + 2, NT.go[1] + 2, 0)); await g.run(600); if (await g.page.evaluate(() => !!NT.go)) throw Error('도착해도 화살표가 끝나지 않음'); await back(g);
   }]);
   // 그림자를 눌러 재료를 보고 뚝딱 만들어 놓기, 색 고르기, 별가게에서 사기
   jobs.push(['make:craft', async g => {
@@ -243,6 +276,15 @@ async function main() {
       await g.page.evaluate(i => { const o = PUT.live[i]; P.x = o.a.x; P.z = o.a.z; P.tx = null; kid.g.position.set(P.x, 0, P.z); o.a.run() }, id); await g.run(900); const sat = await g.page.evaluate(() => !!PUT.sit); if (sat !== ['swing', 'parkbench'].includes(k)) throw Error(k + ': 쓰는 모습이 다름'); for (let i = 0; i < 6; i++) { await g.page.evaluate(() => { if (PUT.sit?.o.sway) $('b-go').click() }); await g.run(350) } if (k === 'swing' && await g.page.evaluate(() => PUT.sit.a < .8)) throw Error('밀어도 그네가 높이 오르지 않음'); await g.page.evaluate(() => { closePanel(true); P.tx = P.x + 3; P.tz = P.z + 3 }); await g.run(3500); if (await g.page.evaluate(() => !!PUT.sit || kid.g.parent !== V.sc || kid.pose === 'sit')) throw Error(k + ': 일어나지 못함');
       await g.page.evaluate(([k, i]) => { closePanel(true); if (P.ride) dismount(); putStart(k, i); $('putbar').querySelector('[data-pu=box]').click() }, [k, id]); await g.run(600); if (await g.page.evaluate(i => PUT.all()[i] || PUT.live[i], id)) throw Error(k + ': 치워지지 않음');
     }
+  }]);
+  jobs.push(['put:moved', async g => { // 길과 건물을 다시 놓은 자리에 걸린 것은 가까운 잔디밭으로 비켜 선다. 내 것은 기록도 바뀌고, 남의 것은 보이는 자리만 바뀐다
+    const at = { kpmovedaa: ['me', 9, -24], kpmovedbb: ['me', 0, 31], kpmovedcc: ['you', 16.5, -3], kpmoveddd: ['you', -11, 31], kpmovedee: ['me', -33, 30] };
+    await g.page.evaluate(at => { window.uid0 = N.uid; N.uid = 'me'; place(2, 14, 0); putIn(Object.fromEntries(Object.entries(at).map(([k, [o, x, z]], i) => [k, { o, h: '', t: i + 1, d: JSON.stringify({ p: 'parkbench', x, z, r: 0, c: 0, s: 1, b: 0 }) }]))) }, at); await g.run(5000);
+    const r = await g.page.evaluate(() => { const o = Object.fromEntries(Object.entries(PUT.all()).map(([k, c]) => [k, [c.x, c.z, PUT.live[k]?.x, PUT.live[k]?.z, PUT.live[k] ? PUT.why('parkbench', 1, PUT.live[k].x, PUT.live[k].z, 0, k) : '없음']])); N.uid = window.uid0; putIn({}); return o });
+    for (const k in at) { const [o, x, z] = at[k], q = r[k], stay = k === 'kpmovedee'; if (!q || q[2] === undefined) throw Error(k + ' 사라짐 ' + q); const far = Math.hypot(q[2] - x, q[3] - z); if (stay ? far : q[4] || !far || far > 20) throw Error(k + ' 비켜 선 자리가 이상함 ' + q); if ((Math.hypot(q[0] - x, q[1] - z) > 0) !== (o === 'me' && !stay)) throw Error(k + ' 기록이 다름 ' + q) }
+  }]);
+  jobs.push(['walk:mart', async g => { // 마트 앞에 서 있는 엄마가 다음 갈 곳으로 지금 자리를 고르면 게임이 멈췄다
+    const r = await g.page.evaluate(() => { const [x, z] = WALK.s3, f = { id: 3, old: 1, house: '', px: x, pz: z, off: [0, 0] }; for (let i = 0; i < 400; i++) { f.px = x; f.pz = z; f.node = 's3'; f.way = []; f.rest = 0; f.pw = now; palWalk(f, .1) } return f.way.length }); if (!r) throw Error('마트 앞에서 갈 곳을 고르지 못함');
   }]);
   jobs.push(['put:park', async g => { // 매표소와 한 덩어리로 묶인 놀이공원 길에도 놓이지 않는다
     await g.page.evaluate(() => place(-178, 40, 0)); await g.run(300); await g.page.evaluate(() => place(8, 46, 0)); await g.run(300); // 갔다가 멀어져서 꺼진 다음 다시 간다
@@ -338,6 +380,18 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     let c = 0; for (let i = 0; i < 500 && !c; i++) { await g.run(150); c = await g.page.evaluate(s0 => { const q = MINI.peek(); if (q.goal && q.gap === 0 && q.v > 0) MINI.lev(0); else if (q.goal && q.gap > 0 && q.v === 0) MINI.lev(.5); return +(S.stars > s0) }, s0) }
     await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 5) throw Error(`기차 손님 셋을 태우고 별 다섯 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
     if (!await g.page.evaluate(() => H.data().items.find(i => i[0] === 'trainset')?.[8])) throw Error('기찻길이 집 기록에 남지 않음');
+  }]);
+
+  // 미끄럼틀과 그네를 타는 동안 아이의 머리부터 발까지 화면 안에 보이고, 얼굴이 카메라를 보고, 앞을 가리는 것이 없다(옆으로 든 휴대폰 크기)
+  for (const k of ['미끄럼틀', '그네']) jobs.push(['ride:' + k, async g => {
+    await g.page.setViewportSize({ width: 874, height: 402 }); await g.page.evaluate(k => V.acts.find(a => a.name === k).run(), k); await g.run(2500); let saw = 0;
+    const see = () => g.page.evaluate(() => {
+      const on = kid.g.visible && kid.pose === 'sit' && MINI && !MINI.busy(); if (!on) return 0; V.sc.updateMatrixWorld(true); const v = new THREE.Vector3(), h = kid.head.getWorldPosition(new THREE.Vector3()), out = [[kid.head, .9], [kid.head, -.3], [kid.legs[0], -.5], [kid.legs[1], -.5]].map(([o, y]) => v.set(0, y, 0).applyMatrix4(o.matrixWorld).project(cam).toArray()).filter(q => Math.abs(q[0]) > 1 || Math.abs(q[1]) > 1);
+      if (out.length) return '몸이 화면 밖으로 나감 ' + JSON.stringify(out); if (v.set(0, 0, 1).transformDirection(kid.head.matrixWorld).dot(cam.position.clone().sub(h).normalize()) < .3) return '얼굴이 안 보임';
+      const r = new THREE.Raycaster(cam.position.clone(), h.clone().sub(cam.position).normalize(), .1, cam.position.distanceTo(h) - .9); r.camera = cam; const x = r.intersectObjects(V.sc.children.filter(o => o.visible && o !== kid.g), true).find(q => { for (let o = q.object; o; o = o.parent) if (!o.visible || o === kid.g) return 0; return q.object.isMesh && !q.object.isInstancedMesh && !q.object.material.transparent }); return x ? '무엇이 얼굴을 가림 ' + x.point.toArray().map(Math.round) : 1;
+    });
+    for (let i = 0; i < 130 && saw < 12; i++) { await g.page.evaluate(k => { if (k === '그네' ? V.swings[0].rotation.x < .1 : 1) MINI.down?.() }, k); await g.run(k === '그네' ? 300 : 120); const r = await see(); if (typeof r === 'string') throw Error(r); saw += r }
+    if (saw < 8) throw Error('타는 모습이 안 보임 ' + saw); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500); const e = await g.page.evaluate(() => [mode, kid.g.visible, kid.pose, kid.g.parent === V.sc, kid.g.rotation.x, V.acts.find(a => a.name === '놀이터 알림판').obj.visible]); if (e.join() !== 'town,true,stand,true,0,true') throw Error('나온 뒤가 이상함 ' + e); await g.page.setViewportSize({ width: 1180, height: 820 });
   }]);
 
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다

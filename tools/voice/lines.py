@@ -3,7 +3,7 @@ import re,json,sys,os
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("하루에 많아야 한 번 와서 장난을 치고, 가족과 함께 막아요. 다치거나 잃는 것은 없어요.|마을에서 놀고 있으면 1분 안에 와요. 밤이거나 다른 놀이를 하는 중이면 끝난 다음에 와요.|가끔 오기|오지 않기|지금 불러 보기|아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]; src=lambda f:re.sub(r'(?m)^ *stAdd\(.*$|\bn: \'[^\']*\', d1','',open(f'{G}/{f}').read().split('/* ---------- 부모님 설정')[0]) # 공부 단계 설명과 부모님 설정 아래는 부모님만 본다
-for f in "real sand jet ride sights seatown dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail pay life view props bag put furn2 kitchen cook woods gather cost roads news park hop work lunch candy candy2 timer sci think daily eng furn3 flower rail guide pet toys".split():
+for f in "real sand jet ride sights seatown dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail pay life view props bag put furn2 kitchen cook woods gather cost where roads news park hop work lunch candy candy2 timer sci think daily eng furn3 flower rail guide pet toys".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",src(f+".js")):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -47,7 +47,7 @@ add(*[f'{b} {t}' for b in ('멍멍!','짹짹!') for t in ('나를 따라와!','�
 # 시계탑(sights.js)과 로봇 춤(ride.js)
 HN='한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split()
 for h in HN: add(f'빨간 바늘을 {h} 시로 돌려 봐!',f'{h} 시가 됐다!')
-add('댕댕댕!',*[f'{x}!' for x in '하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 열하나 열둘 만세 빙글빙글 폴짝 갸우뚱'.split()],'별 세 개!','별 다섯 개!')
+add('댕댕댕!',*[f'{x}!' for x in '하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 열하나 열둘 만세 빙글빙글 폴짝 갸우뚱'.split()],'별 세 개!','별 다섯 개!','출발! 슈우웅!','슈웅! 진짜 빠르다! 별 세 개!','하늘까지 날았다! 별을 다 땄다! 별 다섯 개!')
 # 생활 놀이(daily.js)
 add('빵집에 가자!','마트에 가자!','꽃집에 가자!','유치원에 가자!','길을 건너야 해!','어느 통에 넣을까?','노란 단추를 눌러 보자!','빨간 바늘을 돌려 보자!','파란 긴 바늘을 돌려 보자!')
 MI=['','십 분','이십 분','반','사십 분','오십 분']
@@ -188,6 +188,8 @@ add(*[f'{x}!' for x in D['CDW']],'완성!','어서 타!','반짝이는 곳에 �
 for x in D['SNPN']+['푸','치즈','크림']: add(f'{x}!',f'{x} 입에 쏙 넣어 주자!')
 # 별 쓰는 곳(pay.js)
 add(*D['PAY'],*[f'{n}!' for n in D['RIDEN']],'버스!','불꽃놀이!','탈까?','먹을까?','할까?','별이 모자라!','별을 주우러 갈까?','삑!','하나에 별 2개!','무엇을 먹을까?','새 장난감이 나왔다!','또 만났네!','냠냠냠!','맛있다!','별 세 개를 눌러서 넣어 봐!','손잡이를 빙글빙글 돌려 봐!','동그란 알을 콕 눌러서 열어 봐!'); W+=['별나무','뽑기 기계','뽑아 보기','사 먹기','별 주기','타 보기']; add(*[f'별이 {n}개 더 필요해요' for n in range(1,11)])
+# 재료 찾기 안내(where.js)
+add(*D['WHERE'])
 # 편지(mail.js)
 add(*D['MAIL'],'선물을 열어 봐!','선물이야!','옷장에 있어!')
 # 게시판(news.js)
