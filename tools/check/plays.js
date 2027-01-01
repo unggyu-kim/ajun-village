@@ -9,7 +9,7 @@ const HELP = () => {
   const vis = e => e.offsetParent !== null && !e.disabled && e.getBoundingClientRect().width > 4, top = e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (e === h || e.contains(h)) };
   const exits = ['#panel-x', '#phone-x', '#tpl-x', '#d-x', '#p-x', '#lab-x', '#wear-ok', '#deco-ok', '#mini-x', '#race-x', '#chip-x', '#auto-x', '#invite [data-er="0"]', '#invite [data-i0]', 'button[id$="-x"]']; // 나가는 단추의 id는 모두 -x로 끝난다
   // 다른 기기나 계정, 부모님 화면으로 가는 것과 놀이에서 나가는 것은 아무거나 누르기에서 뺀다
-  const no = [...exits, '#b-net', '#b-mic', '#b-acct', '#b-login', '#b-home', '#b-out', '#b-menu', '#b-tmap', '#b-miss', '#b-mail', '[data-acct]', '[data-net]', '[data-pt]', '[data-fam]', '[data-menu]', '[data-town]', '[data-voice]', '[data-go]', 'input', 'a'].join();
+  const no = [...exits, '#b-net', '#b-mic', '#b-acct', '#b-login', '#b-home', '#b-out', '#b-menu', '#b-tmap', '#b-miss', '#b-mail', '[data-acct]', '[data-net]', '[data-pt]', '[data-tm]', '[data-fam]', '[data-menu]', '[data-town]', '[data-voice]', '[data-go]', 'input', 'a'].join();
   const pe = (t, x, y, id = 1) => gl.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: id, bubbles: true, isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1 }));
   let held = null; gl.setPointerCapture = () => { };
   window.CHK = {
@@ -64,6 +64,13 @@ async function main() {
   for (const l of chunk(L.furn, 10)) jobs.push(['furn:' + l.join('·'), async (g, sub) => {
     await g.page.evaluate(() => enterHouse()); await g.run(2000);
     for (const t of l) { const ok = await g.page.evaluate(t => { if (!H.items.some(o => o.t === t) && FURN[t]) { const L = H.data(); L.items = [...L.items.filter(i => i[0] === 'x'), [t, 2, 0, 0, 0]]; H.open(L) } const o = H.items.find(o => o.t === t); if (!o) return false; HOMEACT[t](o); return true }, t); if (!ok) { sub(t, '가구를 놓지 못함'); continue } await g.run(1800); await poke(g, 3); for (let i = 0; i < 40; i++) { if (await g.page.evaluate(() => { if (mode === 'home' && !busy && $('panel').hidden && !document.body.classList.contains('cover') && !$('wipe').classList.contains('on')) return true; if (mode === 'home' && $('panel').hidden && $('draw').hidden && $('piano').hidden && $('phone').hidden) return false; CHK.out(); return false })) break; await g.run(500) } if (await g.page.evaluate(() => mode) === 'town') { await g.page.evaluate(() => enterHouse()); await g.run(2000) } sub(t) }
+  }]);
+  // 놀이 시계: 10분, 5분, 3분 남았을 때 어떤 화면에서도 알려 주고, 다 되면 끝나고, 부모님만 이어 준다. 예전 하루 제한은 더 막지 않는다
+  jobs.push(['timer', async () => {
+    const t = async (l, s, f) => { const g = await fresh({ save: { ...OLD, 'tt-ptime': JSON.stringify({ m: 10, d: '2027-1-4', u: 9999, x: 0 }), ...(l ? { 'tt-ptimer': JSON.stringify({ d: '2027-1-4', m: 20, l, s }) } : {}) } }); try { await f(g, () => g.page.evaluate(() => [$('tmtell').hidden ? '' : $('tmtell').textContent, $('bye').hidden, tmLeft()])) } finally { await g.close() } };
+    await t(0, 0, async (g, see) => { await g.run(3000); let r = await see(); if (!r[1] || r[2] !== null && r[2] !== Infinity) throw Error('예전 하루 제한이 아직 막음: ' + r); await g.page.evaluate(() => { openTimer(); document.querySelector('[data-tm="10"]').click(); document.querySelector('[data-tm="go"]').click() }); await g.run(2500); r = await see(); if (!(r[2] > 590 && r[2] < 600) || r[0]) throw Error('10분 시작이 이상함: ' + r); if (!await g.page.evaluate(() => raw('plog')['2027-1-4'] > 9999)) throw Error('논 시간이 적히지 않음') });
+    for (const [m, s] of [[10, 99], [5, 10], [3, 5]]) await t(m * 60 + 8, s, async (g, see) => { await g.page.evaluate(() => BIG.num[3]()); let r = ''; for (let i = 0; i < 12 && !r; i++) { await g.run(1000); r = (await see())[0] } if (r !== m + '분 남았습니다.') throw Error(m + '분 알림이 없음: ' + r) });
+    await t(6, 3, async (g, see) => { for (let i = 0; i < 20 && (await see())[1]; i++) await g.run(1000); if ((await see())[1]) throw Error('시간이 다 됐는데 끝나지 않음'); await g.page.evaluate(() => ptPanel()); if (!await g.page.evaluate(() => !!document.querySelector('[data-pt=t0]'))) throw Error('부모님이 이어 줄 단추가 없음') });
   }]);
   jobs.push(['shapes', async g => { const e = await g.page.evaluate(() => { const bad = []; for (const k in FURN) try { makeFurn(k, FCOL[0]) } catch (e) { bad.push('가구 ' + k + ': ' + e.message) } for (const s in SLOTS) for (const k in SLOTS[s][1]) try { makeKid({ ...WEAR0, [s]: k }, 0) } catch (e) { bad.push('옷 ' + s + ':' + k + ': ' + e.message) } return bad }); if (e.length) throw Error(e.join(' | ')) }]);
 

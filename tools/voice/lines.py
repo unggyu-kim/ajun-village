@@ -3,8 +3,9 @@ import re,json,sys,os
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
-for f in "models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag roads news".split():
-    for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
+kid=lambda s:s.split('/* ---------- 부모님 설정')[0] # 그 아래는 부모님만 보는 화면이라 읽지 않는다
+for f in "models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag roads news timer".split():
+    for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",kid(open(f"{G}/{f}.js").read())):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
         if re.match(r'^[ ,:!]',t) or re.match(r'^(는|에|네|입니다|랑|한테|으로)( |도|집|로|으|\.)',t): skipped.append(t); continue
@@ -23,7 +24,7 @@ for s in [*skipped,*UI]:
     if not s.startswith((' ',',','!')) and not s.endswith(' '): word(s)
 html=re.sub(r'<script[\s\S]*?</script>','',open(G+'/index.html').read()); srcs=[html]
 for f in sorted(os.listdir(G)):
-    if f.endswith('.js') and not re.match(r'firebase|three|say|sw\.|acct|backup|parent|garden|speed',f): srcs.append(open(f'{G}/{f}').read())
+    if f.endswith('.js') and not re.match(r'firebase|three|say|sw\.|acct|backup|parent|garden|speed',f): srcs.append(kid(open(f'{G}/{f}').read()))
 for i,s in enumerate(srcs):
     s=re.sub(r'\$\{ico\([^}]*\)\}','',s)
     for m in re.findall(r'aria-label="([^"$<]*)"',s): word(m)
@@ -47,6 +48,7 @@ for n in D['HOUSES']+OWNH+['친구 집']: # 직접 지은 이름이 든 말은 �
     add(f'{n}에 놀러 왔다!',f'이번 정류장은 {n}입니다. 빨간 벨을 눌러 봐!',f'{n}에 도착했다!',f'{n}에 도착했다! 문을 누르면 들어갈 수 있어!')
 yap=lambda w:w+('이야' if (ord(w[-1])-44032)%28 else '야')
 for r in D['RELS']: add(f'안녕! {yap(r)}!',f'안녕! 나는 네 {yap(r)}!',f'우리 {r} 왔구나!')
+add(*[f'{i}분 남았습니다.' for i in range(1,61)],*[f'{i}분!' for i in range(5,61,5)]) # 놀이 시계(timer.js)
 add('안녕!','오늘 뭐 하고 놀까?','같이 춤추자!','받아!','같이 가자! 차도 같이 타자!','이따가 또 만나자!','친구랑 같이 영차, 영차!','같이 놀자!','다음에 또 만나!','이 집을 우리 집으로 할까?')
 for i in range(10,501,10): add(f'우와! 별을 {i}개 모았어!')
 add('별을 아주 많이 모았어!')
