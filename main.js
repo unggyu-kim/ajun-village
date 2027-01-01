@@ -157,7 +157,7 @@ function move(dt) {
     else {
       const [mx, mz] = !o && mode === 'home' && !JOY.on ? gapWay(P.x, P.z, P.tx, P.tz) : [P.tx, P.tz], ex = mx - P.x, ez = mz - P.z, e = Math.hypot(ex, ez) || .01, w = Math.atan2(ex, ez), da = angle(w - P.h); if (o) { P.h += clamp(da, -1, 1) * dt * 3; o.v = lerp(o.v, o.speed * clamp(Math.cos(da), .3, 1) * clamp(d / 5, .35, 1), dt * 3); sp = o.v; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt } else { P.h += da * Math.min(1, dt * 12); sp = (mode === 'home' ? 5 : AUTO ? 10.5 : 7.5) * (JOY.on ? JOY.m : 1) * (CO?.held ? .62 : 1); P.x += ex / e * Math.min(e, sp * dt); P.z += ez / e * Math.min(e, sp * dt) }
       const bx = P.x, bz = P.z; collide(o ? 1.7 : .6); if (!o && JOY.on && mode === 'town' && !swimming()) skirt(bx, bz, sp * dt); if ((!P.held || (!o && mode === 'town' && isleAt(P.x, P.z, -1.5))) && Math.hypot(P.x - bx, P.z - bz) > sp * dt * .8) { P.stuck += dt; if (P.stuck > .5) { const s = P.side ??= pick([-1, 1]); P.x += Math.cos(w) * s * sp * dt * 1.3; P.z -= Math.sin(w) * s * sp * dt * 1.3 } if (!P.act && P.stuck > 1.6) P.tx = null } else { P.stuck = Math.max(0, P.stuck - dt * .7); if (!P.stuck) P.side = null }
-      if (!o && (P.foot = (P.foot || 0) + dt) > .32) { P.foot = 0; snd.step() }
+      if (!o && (P.foot = (P.foot || 0) + dt) > .32) { P.foot = 0; if (!swimming()) snd.step() }
     }
   } else if (o) { o.v = lerp(o.v, 0, dt * 5); sp = o.v > .3 ? o.v : 0; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt; collide(1.7) }
   if (o) { o.g.position.set(P.x, 0, P.z); o.g.rotation.y = P.h; o.x = P.x; o.z = P.z } return sp;

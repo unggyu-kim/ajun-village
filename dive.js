@@ -103,7 +103,7 @@ const DVAIR = 55, DVGOAL = 5, DVENTS = [18, 46, 74, 100, 122];
 let dvM = null;
 openDive = function () {
   const boat = P.ride?.kind === 'boat' ? P.ride : null, far = Math.hypot(P.x, P.z), fromSea = boat || swimming(); if (MINI || busy || (P.ride && !boat && P.y > .3)) return P.ride && talk('먼저 땅에 내려 보자!'); opMark('dive'); DVHOLD(); if (boat) { stopFish(); boat.v = 0; SEA.goal = null }
-  const sc = new T.Scene(), m = { sc, joy: 1, lum: [2.3, 1.7, [6, 14, 12], 16] }; if (fromSea) m.home = [P.x, P.z, boat ? '' : '푸하! 재미있었다!']; else cameFrom(m, 24, 61, '바닷속에 또 가자!'); dvM = m;
+  const sc = new T.Scene(), m = { sc, joy: 1, tune: 'sea', lum: [2.3, 1.7, [6, 14, 12], 16] }; if (fromSea) m.home = [P.x, P.z, boat ? '' : '푸하! 재미있었다!']; else cameFrom(m, 24, 61, '바닷속에 또 가자!'); dvM = m;
   const dark = weather === 'night' ? .72 : 1, C = ['#7fdff2', '#35a5dc', '#2468b8', '#1a3f8f'].map(c => new T.Color(c).multiplyScalar(dark)), tint = new T.Color(), fog = sc.fog = new T.Fog('#7fdff2', 19, 52); sc.background = tint;
   let X = boat || far > 78 ? 44 : 4, Y = -1, vx = 0, vy = 0, yaw = .3, pit = .2, cx = X, cy = -3, air = 1, lowAir = 0, ph = 'in', t0 = 0, near = null, goal = null, idle = 0, hitT = 0, got = [], round = 0, airN = -1, face = 1, bubT = 0, tuck = 0, told = 0, ventT = 0;
   /* 땅과 물 */

@@ -2377,6 +2377,7 @@ const SAY_LIST = `
 16cn2fk
 16d7n9j
 16djiww
+16dng1m
 16dy64t
 16e2huo
 16eh3gr
@@ -2697,6 +2698,7 @@ const SAY_LIST = `
 1cpd382
 1cr4xcu
 1crlyc5
+1crshng
 1crwgig
 1cry33v
 1ctgmre
@@ -3145,6 +3147,7 @@ const SAY_LIST = `
 1lzkwrr
 1m03y95
 1m19qyu
+1m1s36i
 1m21jo6
 1m2u3qm
 1m3mu9i
@@ -3365,6 +3368,7 @@ const SAY_LIST = `
 1pyrppq
 1q0ki7v
 1q15qjo
+1q1o2m9
 1q21n5w
 1q2oc7y
 1q2yylz

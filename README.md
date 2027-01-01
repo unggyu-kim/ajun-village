@@ -18,4 +18,6 @@ Firebase 보안 규칙은 `database.rules.json`(게시할 때 `__PASSWORD__`를 
 
 목소리: 게임이 읽어 주는 말은 사람이 녹음한 것이 아니라 AI로 만든 음성입니다. [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)의 내장 목소리로 만들었고, 만드는 방법은 `tools/voice/README.md`에 있습니다.
 
+배경 음악: 모두 이 게임을 위해 새로 지은 곡이고, FluidR3 GM 악기 소리(Copyright 2000-2002, 2008 Frank Wen, MIT)로 연주했습니다. 만드는 방법은 `tools/music/README.md`에 있습니다.
+
 코드의 이름 규칙, 새 놀이 더하는 법, 내보내기 전 검사는 `tools/check/README.md`에 있습니다.
