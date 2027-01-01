@@ -28,10 +28,12 @@ const toEmu = async p => { await p.route('**/net.js*', r => r.fulfill({ contentT
   // 이모네 집은 무지개마을(aunt2): 기록에 햇살마을로 적혀 있어도 모든 기기에서 무지개마을로 보이고, 이모의 기기가 나중에 기록도 고친다. 이미 살고 있는 사람은 밀어내지 않는다
   const room5 = await b.page.evaluate(() => { const L = firstRoom('north1'); L.items = [['teddy', 2, 3, 0, 5, 1, 0], ['bed', -7, -1.4, 0, 3, 1, 0]]; L.ht = 2; return JSON.stringify(L) }), yard = h => ({ o: 'othercheckaccount000001', h, d: JSON.stringify({ nm: '보람이', w: '0.0.0.0.0.0', s: 3, z: 'd', k: 1, to: null, as: null, lk: ['north1'] }), t: 1 });
   const see = () => [houseName('aunt2'), liveIn('north1').length, babyIn('aunt2'), homeOf(5), HL.aunt2?.L.items.some(i => i[0] === 'teddy' && i[1] === 2 && i[2] === 3), HL.aunt2?.L.ht].join(), both = async (w, t) => { for (const [g, n] of [[a, '첫'], [b, '둘째']]) await until(async () => (await g.page.evaluate(see)).startsWith(w), n + ' 기기: ' + t) };
+  // 두 기기가 같은 기록을 함께 고치므로, 늦은 쪽까지 다 올린 다음에 서버의 기록을 바꾼다
+  const calm = async () => { await nap(2500); for (const g of [a, b]) await until(() => g.page.evaluate(() => !Object.keys(BPEND).length && !Object.keys(HPEND).length), '두 기기가 기록을 다 올림') }; await calm();
   await db('PATCH', 'town', { 'c/kyard12345': yard('aunt2'), [`c/${ids[1]}`]: rec(5, 'north1'), 'h/north1': { by: ids[1], d: room5 } }); await both('보람이네 집,1,false,north1', '이웃이 사는 집'); must(true, '무지개마을 집에 다른 사람이 살면 이모네는 그대로임');
   await db('PUT', 'town/c/kyard12345', yard('haechan')); await both('이모네 집,0,true,aunt2,true,3', '무지개마을 이모네'); must(true, '햇살마을로 적힌 이모네 집이 은우, 가구, 하트와 함께 무지개마을에 보임');
   await until(async () => (await db('GET', `town/c/${ids[1]}/h`)) === 'aunt2' && JSON.parse((await db('GET', 'town/h/aunt2'))?.d || '{}').ht === 3, '진짜 기록 고치기'); await both('이모네 집,0,true,aunt2,true,3', '고친 다음'); must((await db('GET', 'town/c/kyard12345/h')) === 'haechan', '이모의 기기가 서버의 기록도 고침');
-  for (const g of [a, b]) await until(() => g.page.evaluate(() => !Object.keys(BPEND).length && !Object.keys(HPEND).length), '두 기기가 기록을 다 올림'); // 둘이 함께 고치므로 늦은 쪽이 다 올린 다음에 바꾼다
+  await calm();
   await db('PUT', `town/c/${ids[1]}`, { ...rec(5, 'north2'), t: Date.UTC(2027, 5, 1) }); await nap(4000); must((await db('GET', `town/c/${ids[1]}/h`)) === 'north2' && (await a.page.evaluate(() => homeOf(5))) === 'north2', '나중에 이모가 스스로 고른 집은 그대로 따름'); await db('PATCH', 'town', { [`c/${ids[1]}`]: null, 'c/kyard12345': null }); await nap(1500);
   const fh = Object.values(await db('GET', 'town/h')).filter(q => q.by.startsWith('kf')).map(q => JSON.parse(q.d).st.filter(i => i[0] === 'teddy').length); must(fh.includes(1), '창고에 넣은 가구가 서버의 아준이네 집에도 남음');
   await a.page.evaluate(() => enterHouse('north2')); await nap(1500); must(await a.page.evaluate(() => mode === 'home' && $('b-claim').hidden), '아준이는 빈집을 하나 더 가질 수 없음');
