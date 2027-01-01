@@ -162,10 +162,10 @@ function move(dt) {
   } else if (o) { o.v = lerp(o.v, 0, dt * 5); sp = o.v > .3 ? o.v : 0; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt; collide(1.7) }
   if (o) { o.g.position.set(P.x, 0, P.z); o.g.rotation.y = P.h; o.x = P.x; o.z = P.z } return sp;
 }
-const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
+let fov0 = 36; const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
 function camera(k) {
   const tall = cam.aspect < 1 ? 1.7 : 1; cam.fov = 36;
-  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]) }
+  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]); if (c[6]) cam.fov = c[6]; if (MINI.cut) { MINI.cut = 0; k = 1 } }
   else if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
   else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25; if (w && CS.on) want.x = look.x = 1.75 }
@@ -180,7 +180,7 @@ function camera(k) {
   else if (chatCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
-  k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
+  k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt); if (cam.fov !== fov0) { fov0 = cam.fov; cam.updateProjectionMatrix() }
 }
 let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알려 주므로 매 순간 실제 크기를 확인한다
 function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
@@ -207,9 +207,9 @@ function frame(ts) {
 }
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
-  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기학교유치원옆동네박물관곤충바텃밭뚝딱빵꽃동산의가나다무지개햇살놀러기ABC123판세차ㄱ종석피자숨꼭질닷물밭공원표사는롤러코스대관람빙글찻잔범퍼카회전목점프놀도장'), new Promise(r => setTimeout(r, 2500))]) } catch { }
+  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기학교유치원옆동네박물관곤충바텃밭뚝딱빵꽃동산의가나다무지개햇살놀러기ABC123판세차ㄱ종석피자숨꼭질닷물밭사무실방송우체표롤코람빙글찻잔범퍼카회전목점프도'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); // 느린 인터넷에서도 나머지 파일이 다 온 다음 시작
-  await new Promise(r => setTimeout(r, 30)); S.wear = wearFor(N.me || 0); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit(); yardInit(); funInit(); dinoInit(); gardenInit(); townsInit(); sunInit(); parkInit(); coInit(); natureInit(); growInit(); animalInit(); visitInit(); mailInit();
+  await new Promise(r => setTimeout(r, 30)); S.wear = wearFor(N.me || 0); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit(); yardInit(); funInit(); dinoInit(); gardenInit(); townsInit(); sunInit(); parkInit(); coInit(); natureInit(); growInit(); animalInit(); visitInit(); wkInit(); mailInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; townSeen(); acctInit(); if (sessionStorage.getItem('go') && N.me !== null && !needLogin() && !ptOver()) { sessionStorage.removeItem('go'); begin() } else introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
 }

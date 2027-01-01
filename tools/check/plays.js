@@ -26,7 +26,7 @@ const HELP = () => {
     },
     // 미션 한 걸음: 가리키는 곳으로 가서 해야 할 일을 한다
     step() {
-      if (!M.cur || busy) return !!M.cur; const s = step(); if (!s) return true; const t = s.at?.(), car = t && V.rides.includes(t) && t; if (car) { if (P.ride !== car) { if (P.ride) dismount(); else mount(car) } return true }
+      if (!M.cur || busy) return !!M.cur; if (!$('panel').hidden && $('panel').classList.contains('lunch')) { const o = document.querySelector('[data-lbok]'), l = document.querySelectorAll('[data-lb]:not(.took)'); (o.disabled ? l[Math.random() * l.length | 0] : o).click(); return true } if (MINI) { if (M.cur === 'lunch' && LB.given) $('mini-x').click(); return true } const s = step(); if (!s) return true; const t = s.at?.(), car = t && V.rides.includes(t) && t; if (car) { if (P.ride !== car) { if (P.ride) dismount(); else mount(car) } return true }
       if (M.cur === 'fire' && M.i === 2) { special(); return true } if (M.cur === 'raid' && M.i > 0) { if (t && !RAID.on) place(0, 9); for (const k of ['spin', 'sword']) $('f-' + k).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return true } if (!t) return true; if (P.ride) { P.ride.x = P.x = t.x; P.ride.z = P.z = t.z } else place(t.x, t.z); if (M.cur === 'amb' && M.i === 3) { M.n++; return true }
       const a = V.acts.find(a => Math.hypot(a.x - t.x, a.z - t.z) < 1.5 && !a.still); if (a && !P.ride && M.cur === 'errand') a.run(); return true;
     }
@@ -49,7 +49,7 @@ async function main() {
   for (const k of L.big) jobs.push(['big:' + k, async g => { await began(g, k => BIG[k][3](), k); await poke(g, 26) }]);
   for (const k of L.miss.filter(k => k !== 'coop')) jobs.push(['miss:' + k, async g => { // 끝까지 해 본다
     const was = await g.page.evaluate(k => { if (k === 'errand') { ER.q = { k: 'apple', n: 2, who: 3 }; MISS.errand.set = 1 } const s = S.stars; startMission(k); return s }, k); await g.run(1200); if (!await g.page.evaluate(() => M.cur)) throw Error('미션이 시작되지 않음'); if (k === 'errand') return poke(g, 20);
-    for (let i = 0; i < (k === 'raid' ? 260 : 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
+    for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
   for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (k === 'sun' || k === 'park') await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
@@ -96,6 +96,16 @@ async function main() {
     let e; for (let i = 0; i < 20; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.y > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit').length]); if (e[0] === 'sit' && e[1] && e[2]) break } // 모여 앉는 데 걸리는 시간은 서 있던 곳에 따라 다르다
     if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('식탁에 모여 앉지 않음 ' + e); await g.run(14000);
     const z = await g.page.evaluate(() => [P.y, !!busy, H.items.every(o => Math.abs(o.g.rotation.y - o.r) < .01)]); if (z.join() !== '0,false,true') throw Error('먹고 나서 제자리로 돌아오지 않음 ' + z);
+  }]);
+
+  // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
+  const W = await g0.page.evaluate(() => { const t = NEWS.flatMap((n, i) => n[2].map((q, j) => [q[1], i + ',' + j, q[0]])), at = Object.fromEntries(t); return { lost: Object.keys(HOW).filter(k => !at[k]), pic: [...t.map(q => q[2]), ...Object.values(HOW).flatMap(h => h[1].map(q => q[0]))].filter(p => typeof p === 'string' && !p.includes(':') && !IC[p]), all: Object.keys(HOW).filter(k => at[k]).map(k => [HOW[k][0], at[k], HOW[k][1].length, HOW[k][2]]) } });
+  for (const l of chunk(W.all, 5)) jobs.push(['news:' + l.map(q => q[0]).join('·'), async g => {
+    if (W.lost.length) throw Error('NEWS에 없는 글(news.js의 HOW): ' + W.lost); if (W.pic.length) throw Error('없는 그림(news.js): ' + W.pic);
+    for (const [name, at, n, to] of l) {
+      const no = await g.page.evaluate(([at, n]) => { openNews(); document.querySelector(`[data-news="${at}"]`).click(); for (let i = 0; i < n; i++) document.querySelector('#pbody .nx').click(); return !document.querySelector('.nwpic').firstElementChild || !!document.querySelector('#pbody .nx') }, [at, n]); if (no) throw Error(name + ': 걸음을 끝까지 넘기지 못함');
+      if (to) { await began(g, () => document.querySelector('[data-nwgo]').click()); await g.run(1500); const r = await g.page.evaluate(to => [mode, !!AUTO, !!M.cur, $('panel').className.includes('newsp') && !$('panel').hidden, (() => { const l = Object.values(MPL).flat().find(q => 'place:' + q[0] === to); return !!l && Math.hypot(P.x - l[1], P.z - l[2]) < 5 })()], to); if (r[3]) throw Error(name + ': 해 보러 가기를 눌러도 그대로임'); if (/^(at|place)/.test(to) && !r[1] && !r[4]) throw Error(name + ': 걸어가지 않음') } if (!await home(g)) throw Error(name + '에서 마을로 돌아오지 못함');
+    }
   }]);
 
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
