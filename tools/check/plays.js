@@ -31,7 +31,7 @@ const HELP = () => {
       const a = V.acts.find(a => Math.hypot(a.x - t.x, a.z - t.z) < 1.5 && !a.still); if (a && !P.ride && M.cur === 'errand') a.run(); return true;
     }
   };
-  EV.t = 1e9;
+  EV.t = 1e9; S.park.n = 1; S.park.d = today(); S.park.ref = 1; // 놀이공원 표가 있어야 놀이기구가 열린다
   // 화면에 나온 글 가운데 목소리 파일이 없어서 기계 음성으로 읽게 될 것을 모은다
   window.DUMB = new Set(); setInterval(() => { for (const i of ['panel', 'invite', 'palbar', 'petbar', 'netbar', 'minibar', 'lfbar', 'mini', 'chip', 'toast', 'b-go', 'catch', 'skies', 'deco', 'closet', 'lab', 'numq', 'tpls', 'psongs', 'screen', 'chat']) { const e = $(i); if (e && !e.hidden) for (const q of readAll(e)) if (!sayCan(q.t)) DUMB.add(q.t) } }, 400);
 };
@@ -52,7 +52,7 @@ async function main() {
     for (let i = 0; i < (k === 'raid' ? 260 : 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
-  for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (k === 'sun') await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
+  for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (k === 'sun' || k === 'park') await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
   for (const k of L.homes) jobs.push(['house:' + (k || 'home'), async g => { await g.page.evaluate(k => enterHouse(k || undefined), k); await g.run(2000); if (await g.page.evaluate(() => mode) !== 'home') throw Error('집에 들어가지 못함'); await poke(g, 14) }]);
   for (const k of L.anim) jobs.push(['anim:' + k, async g => { await g.page.evaluate(k => { if (!makeAnim(k).g) throw Error('모양이 없음') }, k) }]);
   for (const k of L.menu) jobs.push(['menu:' + k, async g => { await began(g, k => { openMenu(); document.querySelector(`[data-menu="${k}"]`).click() }, k); await poke(g, 16) }]);
@@ -96,6 +96,9 @@ async function main() {
       await g.page.evaluate(i => { const o = PUT.live[i]; P.x = o.a.x; P.z = o.a.z; P.tx = null; kid.g.position.set(P.x, 0, P.z); o.a.run() }, id); await g.run(900); const sat = await g.page.evaluate(() => !!PUT.sit); if (sat !== ['swing', 'parkbench'].includes(k)) throw Error(k + ': 쓰는 모습이 다름'); for (let i = 0; i < 6; i++) { await g.page.evaluate(() => { if (PUT.sit?.o.sway) $('b-go').click() }); await g.run(350) } if (k === 'swing' && await g.page.evaluate(() => PUT.sit.a < .8)) throw Error('밀어도 그네가 높이 오르지 않음'); await g.page.evaluate(() => { closePanel(true); P.tx = P.x + 3; P.tz = P.z + 3 }); await g.run(3500); if (await g.page.evaluate(() => !!PUT.sit || kid.g.parent !== V.sc || kid.pose === 'sit')) throw Error(k + ': 일어나지 못함');
       await g.page.evaluate(([k, i]) => { closePanel(true); if (P.ride) dismount(); putStart(k, i); $('putbar').querySelector('[data-pu=box]').click() }, [k, id]); await g.run(600); if (await g.page.evaluate(i => PUT.all()[i] || PUT.live[i], id)) throw Error(k + ': 치워지지 않음');
     }
+  }]);
+  jobs.push(['put:park', async g => { // 매표소와 한 덩어리로 묶인 놀이공원 길에도 놓이지 않는다
+    const r = await g.page.evaluate(() => { const t = TWN.park; while (t.todo.length) t.todo.shift()(); return [[-178, 0], [-178, -12], [-190, -3.4], [-178, 5]].map(([x, z]) => PUT.why('lamppost', 1, x, z, 0)) }); if (r.some(q => q !== 'road')) throw Error('놀이공원 길에 놓임: ' + r);
   }]);
   jobs.push(['make:meal', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);

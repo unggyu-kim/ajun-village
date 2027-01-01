@@ -10,7 +10,7 @@ share({ tuneAt, tuneNow, musicSet, musicFlip, stepKind });
 const PAD = .1, VOL = [0, .12, .22, .36], RULES = []; // PAD: 파일 앞뒤에 덧붙은 이음매(초)
 // len: 한 바퀴의 길이(초). v: 곡마다 크기 맞추기, on: 쉬지 않고 이어지는 곡
 const TUNES = {
-  main: { len: 73.84615 }, rain: { len: 65.45455 }, sun: { len: 66.20690 }, dino: { len: 76.8 }, sea: { len: 68.57143 }, home: { len: 68.57143, v: .85 }, play: { len: 65.08475, v: .7, on: 1 }, battle: { len: 55.65217, v: .9, on: 1 }
+  main: { len: 73.84615 }, rain: { len: 65.45455 }, sun: { len: 66.20690 }, dino: { len: 76.8 }, park: { len: 54 }, sea: { len: 68.57143 }, home: { len: 68.57143, v: .85 }, play: { len: 65.08475, v: .7, on: 1 }, battle: { len: 55.65217, v: .9, on: 1 }
 };
 soundPrefs = Object.assign({ v: 2, a: 1 }, raw('music', {}));
 function musicSet(k, v) { soundPrefs[k] = v; if (k === 'v' && v) soundPrefs.was = v; rawSave('music', soundPrefs); tick() }

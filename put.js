@@ -66,9 +66,15 @@ const under = (x, z) => V.obs.some(o => !o.r && o.w > 2 && o.d > 1.5 && !o.put &
 /* ---------- 놓을 수 있는 자리인지 ---------- */
 const RC2 = new T.Raycaster(), DOWN = new T.Vector3(0, -1, 0), FROM = new T.Vector3(), CELLS = new Map(); let FLAT = null, FKEY = '';
 // 땅에 깔린 것(잔디, 길, 광장, 모래, 꽃밭)만 미리 골라 둔다. 들 때마다 새로 고르고(putStart), 사람 발이나 작은 꽃은 넣지 않는다
+// 길이 매표소나 나무처럼 높은 것과 한 덩어리로 묶여 있으면(bake) 바닥에 누운 면만 떼어 낸다. 덩어리째 살피면 느리다
+const LOW = new WeakMap();
+function low(o) {
+  if (LOW.has(o)) return LOW.get(o); const g = o.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, out = [], v = [0, 1, 2].map(() => new T.Vector3()); for (let i = 0; i < n; i += 3) { let ok = 1; for (let j = 0; j < 3 && ok; j++) { v[j].fromBufferAttribute(p, ix ? ix.getX(i + j) : i + j).applyMatrix4(o.matrixWorld); ok = v[j].y < .13 && v[j].y > -.05 } if (ok) for (const q of v) out.push(q.x, q.y, q.z) }
+  let m = null; if (out.length) { m = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(out, 3)), o.material); m.updateMatrixWorld() } LOW.set(o, m); return m;
+}
 function flats() {
   const skip = new Set([kid.g, V.white, V.mark, V.arrow, V.bus, PUT.hold?.g, PUT.hold?.ring, ...V.rides.map(r => r.g), ...Object.values(LIVE).map(o => o.g), ...Object.values(FR).map(f => f.k?.g), ...Object.values(N.R).flatMap(r => [r.g, r.ro?.g])]), l = [], bx = new T.Box3(); V.sc.updateMatrixWorld();
-  const walk = o => { if (!o || skip.has(o)) return; if (o.isMesh && !o.isInstancedMesh) { const g = o.geometry; g.boundingBox || g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.max.y < 1 && bx.min.y < .13 && bx.max.y > -.6 && Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) > 1.2) l.push([o, bx.min.x, bx.max.x, bx.min.z, bx.max.z]) } for (const c of o.children) walk(c) }; walk(V.sc); return l;
+  const walk = o => { if (!o || skip.has(o)) return; if (o.isMesh && !o.isInstancedMesh) { const g = o.geometry; g.boundingBox || g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.min.y < .13 && bx.max.y > -.6 && Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) > 1.2) { const q = bx.max.y < 1 ? o : low(o); if (q) l.push([q, bx.min.x, bx.max.x, bx.min.z, bx.max.z]) } } for (const c of o.children) walk(c) }; walk(V.sc); return l;
 }
 function grass(x, z) { // 그 자리의 맨 위가 잔디인지: 길, 광장, 모래, 꽃밭이면 아니다
   const t = Object.values(TWN).map(q => +!q.todo.length).join(); if (FKEY !== t) { FKEY = t; FLAT = null; CELLS.clear() } // 새 마을이 다 지어지면 다시 고른다
