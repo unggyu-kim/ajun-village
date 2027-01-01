@@ -108,7 +108,13 @@ function tapAt() {
 }
 function tapDo() {
   if (seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } }
-  else { const a = find(V.picks, 'act'); if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
+  else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
+}
+// 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
+function tapSmall(hit) {
+  if (P.ride) return null; let best = null, bd = 48;
+  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2; if (d < bd) { bd = d; best = a } }
+  return best;
 }
 let camX = 4.5;
 function go(x, z, act) { if (tapping && Math.hypot(x - P.x, z - P.z) > (act?.r || 1) + (P.ride ? 7 : 4.5)) return talk('조금 더 가까이 가 보자!'); P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.lim = 0; P.way = null; const over = mode === 'town' && nextWay(x, z); if (over) { P.way = over; P.lim = 26; P.gx = x; P.gz = z; return showMark(x, z) } const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 17.5) + Math.abs(x - 17.5) ? -7 : 17.5, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
