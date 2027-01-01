@@ -38,10 +38,10 @@ $('pbody').addEventListener('click', e => {
 
 /* ---------- 타는 값 ---------- */
 const FARE = { car: 2, truck: 3, amb: 3, dino: 3, rex: 4, plane: 5 }, AGAIN = 180; // 내린 지 3분 안에 다시 타면 공짜
-const mine1 = o => o === V.mine || o.pet || o.free || o.ufo || (o.kind === 'car' && o.siren), fare = o => !FARE[o.kind] || mine1(o) || M.cur || RC || RAID.on || (o.paid && now - o.paid < AGAIN) ? 0 : FARE[o.kind];
+const mine1 = o => o === V.mine || o === pet.o || o.free || o.ufo || (o.kind === 'car' && o.siren), fare = o => !FARE[o.kind] || mine1(o) || M.cur || RC || RAID?.on || (o.paid && now - o.paid < AGAIN) ? 0 : FARE[o.kind];
 // 가까이 가면 뜨는 단추(joy.js)에 적을 값. 값이 없으면 0
 function costOf(a) { const o = V.rides.find(r => r.act === a); return o ? fare(o) : a.cost || 0 }
-const ridePic = o => thumb('fare' + o.name, () => { const u = []; o.g.traverse(q => { u.push([q, q.userData]); q.userData = {} }); const c = o.g.clone(); for (const [q, d] of u) q.userData = d; c.position.set(0, 0, 0); c.rotation.set(0, .5, 0); return c });
+const ridePic = o => thumb('fare' + o.name, () => { const u = []; o.g.traverse(q => { u.push([q, q.userData]); q.userData = {} }); const c = o.g.clone(); for (const [q, d] of u) q.userData = d; c.position.set(0, 0, 0); c.rotation.set(0, .5, 0); return c }, null, 440);
 const mount0 = mount; mount = o => {
   const n = P.ride ? 0 : fare(o); if (!n) return mount0(o);
   askPay({ name: o.name, pic: ridePic(o), n, q: '탈까?', then: () => { if (P.ride || busy || mode !== 'town') return; mount0(o); o.paid = now; pay(n, () => [P.x, P.y + 2.4, P.z]) } });
@@ -59,12 +59,12 @@ const payOpen = (n, at, f) => { P.tx = null; pay(n, at); chain([1 + Math.min(n, 
 const FIG = {
   m: [['티라노', () => makeRex().g], ['소방차', () => makeTruck().g], ['로봇', () => makeRobot().g], ['비행기', () => makePlane().g], ['초록 공룡', () => makeBrachio().g], ['경찰차', () => makePolice().g], ['우주선', () => makeUfo().g], ['구급차', () => makeAmb().g]],
   r: [...['bam', 'chum', 'dubu', 'gil'].map(k => [ANIM[k][0], () => makeAnim(k).g]), ...DOGS.slice(0, 3).map(d => [d.name, () => makeDog(d).g]), ['무지개', () => makeRainbow()]],
-  s: [[4, '꽃게'], [6, '문어'], [5, '아기 거북이'], [13, '아기 상어'], [3, '분홍 해파리'], [12, '해마'], [8, '무지개 물고기'], [11, '황금 물고기']].map(([, n]) => [n, () => FISH.find(f => f[0] === n)[2]()])
+  s: ['꽃게', '문어', '아기 거북이', '아기 상어', '분홍 해파리', '해마', '무지개 물고기', '복어'].map(n => [n, () => FISH.find(f => f[0] === n)[2]()])
 }, GACHA = { m: [-3.8, 35.2, '#ff5a48'], r: [-2, -117, '#b98af0'], s: [138.5, 24.2, '#3f9df5'] };
 const CAPC = ['#ff5a80', '#ffd93b', '#58a6ff', '#5ccf76', '#b98af0', '#ff9a3d'], GOLDM = () => mat('#ffc52e', { metalness: .35, roughness: .3, emissive: '#ff9d00', emissiveIntensity: .25 });
 // 장난감: 모양을 작게 줄여 동그란 받침에 세운다. 두 번째로 모은 것은 금색
 function figM(s, i, gold) {
-  const g = grp(), q = FIG[s][i][1](), b = new T.Box3().setFromObject(q), z = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = 1.5 / Math.max(z.x, z.y, z.z), h = grp(g); q.position.set(q.position.x - c.x, q.position.y - b.min.y, q.position.z - c.z); h.add(q); h.scale.setScalar(k); h.position.y = .22; h.rotation.y = .5; if (gold) q.traverse(m => { if (m.isMesh) m.material = GOLDM() }); add(g, cyl(.8, .88, .2, 32), gold ? '#fff3b8' : CAPC[i % 6], 0, .1); return g;
+  const g = grp(), q = FIG[s][i][1](), b = new T.Box3().setFromObject(q), z = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = Math.min(2 / Math.max(z.x, z.z), 2 / z.y), h = grp(g); q.position.set(q.position.x - c.x, q.position.y - b.min.y, q.position.z - c.z); h.add(q); h.scale.setScalar(k); h.position.y = .22; h.rotation.y = .5; if (gold) q.traverse(m => { if (m.isMesh) m.material = GOLDM() }); add(g, cyl(.8, .88, .2, 32), gold ? '#fff3b8' : CAPC[i % 6], 0, .1); return g;
 }
 const figPic = (s, i, gold) => thumb('fig' + s + i + (gold ? 'g' : ''), () => figM(s, i, gold));
 function gachaM(col) { // 앞(+z)에 손잡이와 나오는 구멍이 있다
@@ -79,9 +79,9 @@ function openGacha(s) {
   const [hx, hz, col] = GACHA[s], sc = new T.Scene(), m = { sc, home: [hx, hz + 2.6, '또 뽑으러 오자!'], bar: 1, tune: 'play' }, L = FIG[s], M1 = gachaM(col), tray = []; sc.background = canvasTex(8, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffd6ea'); g.addColorStop(1, '#fff3cf'); c.fillStyle = g; c.fillRect(0, 0, w, h) });
   add(sc, cyl(14, 14, .2, 60), '#ffe9c2', 0, -.16, 0, { flat: 1 }); add(sc, cyl(3.4, 3.4, .06, 48), '#ffc9dd', 0, -.02, 0, { flat: 1 }); sc.add(M1.g); const table = grp(sc, 3, 0, 1); add(table, rbox(2.3, .26, 1.5, .12), W, 0, 1.15); for (const x of [-.8, .8]) add(table, cyl(.1, .1, 1.1), '#ffb3cf', x, .55, 0); for (let i = 0; i < GC; i++) { const q = grp(table, (i - 1) * .68, 1.62, .1); add(q, starGeo(.34, .12), mat('#ffcf2e', { emissive: '#ffb300', emissiveIntensity: .35 }), 0, 0, 0, { r: [0, 1.57, 0] }); q.userData.gs = 1; tray.push(q) }
   let ph = 'pay', held = false, last = 0, turn = 0, tick = 0, shake = 0, cap = null, fig = null, t = 0, won = null, idle = 0;
-  const show = () => info(`장난감 모으기 ${L.filter((_, i) => S.pay.fig[s + i]).length} / ${L.length}`), btns = more => bar(`<button data-pm="shelf" aria-label="모은 장난감 보기"><img alt="" src="${figPic(s, 0)}"></button>${more ? `<button data-pm="more" class="ok" aria-label="또 뽑기">${starTag(GC)}</button>` : ''}`);
+  const show = () => info(`장난감 모으기 ${L.filter((_, i) => S.pay.fig[s + i]).length} / ${L.length}`), btns = more => bar(`<button data-pm="shelf" aria-label="모은 장난감 보기"><img alt="" src="${thumb('capsule', () => capM('#ff5a80').g)}"></button>${more ? `<button data-pm="more" class="ok pm1" aria-label="또 뽑기">${starTag(GC)}</button>` : ''}`);
   const toPay = () => { ph = S.pay.slot >= GC ? 'turn' : 'pay'; turn = 0; if (cap) sc.remove(cap.g); if (fig) sc.remove(fig); cap = fig = null; won = null; tray.forEach((q, i) => { q.visible = i >= S.pay.slot && i < S.pay.slot + S.stars; q.fly = null }); show(); btns(); idle = 0; if (ph === 'turn') talk('손잡이를 빙글빙글 돌려 봐!'); else if (S.stars < GC - S.pay.slot) talk('별이 모자라! 별을 더 모아서 오자!'); else talk('별 세 개를 눌러서 넣어 봐!') };
-  m.cam = a => [0.7, 3.1, clamp(8.2 / 2 / Math.tan(.314) / Math.min(a, 1.25), 11, 26), .7, 2.75, 0];
+  m.cam = a => [0.7, 2.9, clamp(8.9 / 2 / Math.tan(.314) / Math.min(a, 1.25), 11.5, 27), .7, 2.62, 0];
   m.start = () => { starBox(1); sc.add(kid.g); kid.g.position.set(-3.1, 0, .6); kid.g.rotation.set(0, .5, 0); kid.pose = 'stand'; toPay() }; m.stop = () => { starBox(); bar(''); hideHow() };
   const coin = () => { const i = S.pay.slot, q = tray[i]; if (!q || q.fly || !pay(1, () => spotOf3(q))) return; S.pay.slot++; paySave(); q.fly = { t: 0, x: q.position.x, y: q.position.y, z: q.position.z }; idle = 0; say(NUMK[S.pay.slot] + '!'); if (S.pay.slot >= GC) { ph = 'x'; wait(m, 1.1, () => { ph = 'turn'; talk('손잡이를 빙글빙글 돌려 봐!') }) } };
   const spotOf3 = q => { const v = new T.Vector3(); q.getWorldPosition(v); return [v.x, v.y, v.z] }, fing = () => { const c = onScreen(0, 1.55, 1.3), f = fingerAt(); return Math.atan2(f[0] - c[0], f[1] - c[1]) };
@@ -106,7 +106,7 @@ $('pbody').addEventListener('click', e => { const b = e.target.closest('[data-fi
 const ROCK = { m: [3.6, 35.4, () => makeCar('#ffb01f'), .5, '#58a6ff', '흔들흔들 자동차'], r: [-2.6, -87.9, () => { const o = makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b'); o.seat = [0, 2.75, -.25]; return o }, .4, '#ff9cc6', '흔들흔들 공룡'], s: [199.8, 26.2, () => makeBoat(), .52, '#5ccf76', '흔들흔들 배'] };
 function rockM(k) { const [x, z, f, s, col, name] = ROCK[k], g = grp(V.sc, x, 0, z), base = grp(g), o = f(), sw = grp(g, 0, 1.1, 0); add(base, rbox(2.9, .6, 2.3, .22), col, 0, .3); add(base, rbox(2.5, .12, 1.9, .05), W, 0, .63); add(base, cyl(.2, .26, .6, 16), '#5b6180', 0, .9); add(base, rbox(.6, 1.1, .5, .12), '#ffd93b', 1.75, .55, .7); add(base, rbox(.1, .3, .05, .02), K, 1.75, .85, .96, { flat: 1 }); add(base, starGeo(.17, .06), '#ff7a59', 1.75, .5, .97, { r: [0, 1.57, 0], flat: 1 }); bake([base], stillMat); o.g.scale.setScalar(s); o.g.position.y = k === 's' ? .52 : .05; o.g.rotation.y = Math.PI / 2.6; sw.add(o.g); V.obs.push({ x, z, w: 1.6, d: 1.15 }); const a = V.act(g, name, x, z + 2.3, 1.2, () => openRock(k), 4); a.v = '타 보기'; a.cost = 1; return { g, o, sw, s, x, z, name } }
 function openRock(k) {
-  const r = ROCKS[k]; if (!r) return; const again = () => askPay({ name: r.name, pic: thumb('rock' + k, () => { const o = ROCK[k][2](); o.g.rotation.y = .6; return o.g }), n: 1, q: '탈까?', then: () => payOpen(1, [r.x + 1.75, .9, r.z + 1], () => rideRock(k, r)) }); again();
+  const r = ROCKS[k]; if (!r) return; const again = () => askPay({ name: r.name, pic: thumb('rock' + k, () => { const o = ROCK[k][2](); o.g.rotation.y = .6; return o.g }, null, 440), n: 1, q: '탈까?', then: () => payOpen(1, [r.x + 1.75, .9, r.z + 1], () => rideRock(k, r)) }); again();
 }
 function rideRock(k, r) {
   const m = { home: [r.x, r.z + 2.5, '재미있었다! 또 타자!'], eye: [r.x - 1.6, 3.1, r.z + 8.2, r.x, 2.1, r.z, 44] }; let t = 0, amp = .12, n = 0, off; const end = 16;
@@ -124,7 +124,7 @@ const SNACK = {
   star: ['별사탕', '#fff3b8', g => { add(g, cyl(.05, .05, 1.1, 8), W, 0, .3); add(g, starGeo(.55, .2), '#ffd93b', 0, 1.15, 0, { r: [0, 1.57, 0] }) }, ['#ffd93b', '#fff3b8'], '걸을 때마다 별이 나와!'],
   heart: ['하트 솜사탕', '#ffe1ef', g => { add(g, cyl(.05, .05, 1.1, 8), W, 0, .3); for (const s of [-1, 1]) { add(g, ball(.36, 18), '#ff9cc6', s * .24, 1.28); add(g, ball(.3, 18), '#ff9cc6', s * .12, 1, 0) } add(g, ball(.24, 16), '#ff9cc6', 0, .82) }, ['#ff5a80', '#ff9cc6'], '걸을 때마다 하트가 나와!'],
   bow: ['무지개 주스', '#d3e8ff', g => { ['#ff4b3e', '#ffb01f', '#ffe24a', '#5ccf76', '#58a6ff'].forEach((c, i) => add(g, cyl(.36 + i * .03, .33 + i * .03, .2, 24), c, 0, .1 + i * .2)); add(g, cyl(.04, .04, 1, 8), W, .12, 1.2, 0, { r: [0, 0, -.2] }) }, ['#ff4b3e', '#ffb01f', '#ffe24a', '#5ccf76', '#58a6ff', '#9a63e0'], '걸을 때마다 무지개가 나와!']
-}, SC = 2, TRAIL = { t: 0, c: null, x: 0, z: 0 }, CARTS = { m: [17, 10.2], s: [207, 29.4] };
+}, SC = 2, TRAIL = { t: 0, c: null, x: 0, z: 0 }, CARTS = { m: [14.4, 10.6], s: [212.4, 28] };
 const snackPic = k => thumb('snk' + k, () => mk(SNACK[k][2]));
 function cartM(x, z) { const g = grp(V.sc, x, 0, z), b = grp(g); add(b, rbox(3.2, 1.3, 1.6, .2), '#ff86b5', 0, 1.1); add(b, rbox(3.5, .18, 1.9, .07), W, 0, 1.84); for (const s of [-1, 1]) { add(b, cyl(.5, .5, .16, 26), '#5b6180', s * 1.05, .5, .88, { r: [1.57, 0, 0] }); add(b, cyl(.2, .2, .2, 18), '#ffd93b', s * 1.05, .5, .9, { r: [1.57, 0, 0] }); add(b, cyl(.07, .07, 2.3), W, s * 1.5, 3, 0) } for (let i = 0; i < 7; i++) add(b, rbox(.52, .2, 2.3, .09), i % 2 ? W : '#ff5a80', -1.56 + i * .52, 4.2, 0, { r: [.12, 0, 0] }); Object.keys(SNACK).forEach((k, i) => { const q = grp(b, i - 1, 1.95, .2); q.scale.setScalar(.72); SNACK[k][2](q) }); bake([b], stillMat); V.obs.push({ x, z, w: 1.8, d: 1 }); const a = V.act(g, '간식 수레', x, z + 2.5, 1.2, openSnack, 5.2); a.v = '사 먹기'; a.cost = SC }
 function openSnack() { panel('간식 수레', `<div class="cards snks">${Object.entries(SNACK).map(([k, s]) => `<button data-snk="${k}" style="background:${s[1]}"><img alt="" src="${snackPic(k)}"><b>${s[0]}</b><span>${starTag(SC)}</span></button>`).join('')}</div>`, 'bus', true); say('무엇을 먹을까? 하나에 별 2개!') }
@@ -138,18 +138,18 @@ function trailStep(dt) { if (TRAIL.t <= 0) return; TRAIL.t -= dt; const d = Math
 /* ================= 불꽃놀이: 밤하늘을 누르면 그 자리에서 불꽃이 터진다 ================= */
 const FX = -1, FZ = 46.5, FC = 10, FN = 10;
 function shellM(x, y, z, kind) { // 불꽃 하나: 점 백여 개가 사방으로 퍼지며 떨어진다. 그리는 묶음은 하나
-  const n = 150, g = new T.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), d = [], pal = [['#ff5a80', '#ffd6e4'], ['#ffd93b', '#fff6c8'], ['#58c6ff', '#e0f6ff'], ['#7dff9b', '#f0ffe8'], ['#c79bff', '#ffd6ff'], ['#ff5a48', '#ffd93b', '#58a6ff', '#5ccf76', '#ff9cc6']][kind % 6], q = new T.Color();
+  const n = 240, g = new T.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), d = [], pal = [['#ff5a80', '#ffd6e4'], ['#ffd93b', '#fff6c8'], ['#58c6ff', '#e0f6ff'], ['#7dff9b', '#f0ffe8'], ['#c79bff', '#ffd6ff'], ['#ff5a48', '#ffd93b', '#58a6ff', '#5ccf76', '#ff9cc6']][kind % 6], q = new T.Color();
   for (let i = 0; i < n; i++) { const a = i / n * TAU; let v; if (kind % 4 === 1) { const s = Math.abs(((a / TAU * 5) % 1) - .5) * 2, r = lerp(.48, 1.15, s); v = [Math.sin(a) * r, Math.cos(a) * r, rnd(-.1, .1)] } else if (kind % 4 === 2) v = [16 * Math.sin(a) ** 3 / 15, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 15, rnd(-.1, .1)]; else { const u = rnd(-1, 1), b = rnd(0, TAU), w = Math.sqrt(1 - u * u), r = i % 3 ? 1 : .55; v = [Math.cos(b) * w * r, u * r, Math.sin(b) * w * r] } d.push(v); q.set(pick(pal)); c.set([q.r, q.g, q.b], i * 3) }
-  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); const mt = new T.PointsMaterial({ size: 1, map: DOT(), vertexColors: true, transparent: true, depthWrite: false, fog: false }), o = new T.Points(g, mt); o.frustumCulled = false; o.raycast = () => { }; let t = 0; const R = 8.5;
-  o.tick = dt => { t += dt; const k = R * (1 - Math.exp(-2.6 * t)), f = 1.5 * t * t; for (let i = 0; i < n; i++) p.set([x + d[i][0] * k, y + d[i][1] * k - f, z + d[i][2] * k], i * 3); g.attributes.position.needsUpdate = true; mt.opacity = clamp(2.1 - t * .95, 0, 1); mt.size = .95 * clamp(1.25 - t * .35, .2, 1.1); return t < 2.2 }; o.tick(.01); o.end = () => { o.parent?.remove(o); g.dispose(); mt.dispose() }; return o;
+  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); const mt = new T.PointsMaterial({ size: 1, map: DOT(), vertexColors: true, transparent: true, depthWrite: false, fog: false }), o = new T.Points(g, mt); o.frustumCulled = false; o.raycast = () => { }; let t = 0; const R = 9.5;
+  o.tick = dt => { t += dt; const k = R * (1 - Math.exp(-2.6 * t)), f = 1.5 * t * t; for (let i = 0; i < n; i++) p.set([x + d[i][0] * k, y + d[i][1] * k - f, z + d[i][2] * k], i * 3); g.attributes.position.needsUpdate = true; mt.opacity = clamp(2.1 - t * .95, 0, 1); mt.size = 1.3 * clamp(1.25 - t * .35, .2, 1.1); return t < 2.2 }; o.tick(.01); o.end = () => { o.parent?.remove(o); g.dispose(); mt.dispose() }; return o;
 }
 let dot = null; const DOT = () => dot ??= canvasTex(64, 64, x => { const g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64) });
 function askFire() { askPay({ name: '불꽃놀이', pic: thumb('firew', () => mk(rocketsM)), n: FC, q: '할까?', then: () => payOpen(FC, [FX, 1.6, FZ], openFire) }) }
 const rocketsM = g => [[-.75, '#ff5a80', 0], [0, '#58a6ff', .5], [.75, '#ffd93b', .1]].forEach(([x, c, y], i) => { add(g, cyl(.045, .045, 2.2, 8), '#a5673f', x, 1.1 + y, 0); add(g, cyl(.26, .26, 1, 20), c, x, 2.1 + y, .1); add(g, cyl(.02, .36, .6, 20), W, x, 2.9 + y, .1); add(g, cyl(.27, .27, .16, 20), W, x, 1.9 + y, .1) });
 function openFire() {
-  const was = weather, m = { home: [FX, FZ + 2.6, '불꽃이 정말 예뻤다!'], eye: [FX, 3, FZ + 4, FX, 11, FZ + 34, 62] }, up = [], sh = [], FAR = FZ + 40; let n = 0, t = 0, fin = 0, out = 0;
+  const was = weather, m = { home: [FX, FZ + 2.6, '불꽃이 정말 예뻤다!'], eye: [FX + .5, 3.2, 62.4, FX + .5, 12, 92, 62] }, up = [], sh = [], FAR = 101; let n = 0, t = 0, fin = 0, out = 0;
   const show = () => info(`불꽃놀이 ${n} / ${FN}`), shoot = (x, y) => { const o = add(V.sc, ball(.3, 10), glow('#fff3b8', 1), FX + (x - FX) * .3, 1, FAR, { flat: 1 }); up.push({ o, x0: o.position.x, x, y, t: 0, k: n + fin }); tone(500, 1700, 0, .75, 'sine', .07); noise(0, .6, 900, .05, 2600) };
-  m.start = () => { WX.hold = nowS() + 300000; setWeather('night'); show(); V.sc.add(kid.g); kid.g.position.set(FX - 2.2, 0, FZ + 11); kid.g.rotation.set(0, 0, 0); kid.pose = 'stand'; talk('깜깜한 밤하늘이야! 하늘을 콕 누르면 불꽃이 올라가!') };
+  m.start = () => { WX.hold = nowS() + 300000; setWeather('night'); show(); V.sc.add(kid.g); kid.g.position.set(FX - .5, 0, 69.5); kid.g.rotation.set(0, .2, 0); kid.pose = 'stand'; talk('깜깜한 밤하늘이야! 하늘을 콕 누르면 불꽃이 올라가!') };
   m.stop = () => { for (const u of up) V.sc.remove(u.o); for (const s of sh) s.end(); WX.hold = nowS() + 20000; setWeather(was) };
   m.down = () => { if (n >= FN || up.length > 4) return; const [x, y] = onPlane(FAR); n++; show(); shoot(clamp(x, FX - 30, FX + 30), clamp(y, 9, 31)); if (n === FN) setTimeout(() => MINI === m && finale(), 1500) };
   const finale = () => { talk('마지막이야! 펑펑 터진다!'); for (let i = 0; i < 9; i++) setTimeout(() => { if (MINI !== m) return; fin++; shoot(FX + [-20, 20, -10, 10, 0, -24, 24, -12, 12][i], [20, 20, 26, 26, 29, 13, 13, 17, 17][i]) }, 500 + i * 330); wait(m, 6.6, () => { if (!m.out) { m.out = 1; closeMini(...m.home) } }) };
@@ -162,14 +162,14 @@ function openFire() {
 }
 
 /* ================= 별나무: 꾹 누르고 있으면 별이 나무로 쏟아진다. 별을 먹을수록 커지고 새로운 것이 생긴다 ================= */
-const TX = -9.4, TZ = -41.8, GROW = [5, 10, 10, 15, 20, 20, 25, 30, 30, 35], FULL = GROW.reduce((a, b) => a + b), RAIN = 20;
+const TX = -14.6, TZ = -41.6, GROW = [5, 10, 10, 15, 20, 20, 25, 30, 30, 35], FULL = GROW.reduce((a, b) => a + b), RAIN = 20;
 const GSAY = ['나무가 쑥 자랐다!', '잎이 몽글몽글 자랐다!', '꽃이 활짝 피었다!', '등불이 반짝반짝 켜졌다!', '그네가 생겼다!', '무지개가 떴다!', '작은 집이 생겼다!', '별 열매가 열렸다!', '반짝이 띠를 둘렀다!', '꼭대기에 왕별이 떴다! 별나무가 다 자랐다!'];
 const stageOf = n => { let i = 0, a = 0; while (i < GROW.length && n >= a + GROW[i]) a += GROW[i++]; return [i, n - a] }, TR = { g: null, top: null, s: -1 };
 function starTree(s) { // s: 자란 만큼 0~10
-  const g = grp(), b = grp(g), h = 1.2 + s * .34, k = .55 + s * .055, leaf = ['#8be08f', '#7bd98a', '#9be79a']; add(b, cyl(1.9, 2.1, .3, 40), W, 0, .12); add(b, cyl(1.7, 1.7, .1, 40), '#a06a43', 0, .28); add(b, cyl(.2 * k + .05, .5 * k, h, 18), '#a5744c', 0, .3 + h / 2); for (let i = 0; i < 4; i++) add(b, capsule(.13 * k, .5 * k), '#a5744c', Math.cos(i * 1.57 + .5) * .5 * k, .38, Math.sin(i * 1.57 + .5) * .5 * k, { r: [Math.sin(i * 1.57 + .5) * 1.1, 0, -Math.cos(i * 1.57 + .5) * 1.1] });
+  const g = grp(), b = grp(g), h = 1.2 + s * .34, k = .55 + s * .055, leaf = ['#8be3a0', '#6fd39a', '#a9ecaa']; add(b, cyl(1.9, 2.1, .3, 40), W, 0, .12); add(b, cyl(1.7, 1.7, .1, 40), '#a06a43', 0, .28); add(b, cyl(.2 * k + .05, .5 * k, h, 18), '#a5744c', 0, .3 + h / 2); for (let i = 0; i < 4; i++) add(b, capsule(.13 * k, .5 * k), '#a5744c', Math.cos(i * 1.57 + .5) * .5 * k, .38, Math.sin(i * 1.57 + .5) * .5 * k, { r: [Math.sin(i * 1.57 + .5) * 1.1, 0, -Math.cos(i * 1.57 + .5) * 1.1] });
   const Y = .3 + h + .9 * k, R = (s < 1 ? .55 : 1.05 + s * .15), blobs = s < 2 ? [[0, 0, 0, 1]] : [[0, .15, 0, 1], [-.95, -.2, .1, .72], [.95, -.2, .1, .72], [0, -.15, .75, .7], [0, -.1, -.7, .7], [0, .85, 0, .72]]; blobs.forEach(([x, y, z, r], i) => add(b, ball(1, 20), leaf[i % 3], x * R, Y + y * R, z * R, { s: [r * R, r * R * .9, r * R] }));
   const skin = (a, e, o = 1) => { const i = e > .6 ? 5 : a < 1.2 ? 2 : a > 1.9 ? 1 : 3, q = blobs[i]; return [q[0] * R + Math.cos(a) * q[3] * R * o, Y + q[1] * R + (e - .5) * q[3] * R, q[2] * R + Math.abs(Math.sin(a)) * q[3] * R * o] };
-  if (s > 2) for (let i = 0; i < 22; i++) { const a = i * 2.4, q = blobs[i % blobs.length], e = Math.sin(i * 1.7) * .6, c = Math.sqrt(1 - e * e); add(b, ball(.15, 10), ['#ff9cc6', W, '#ffd93b', '#ff86b5'][i % 4], q[0] * R + Math.cos(a) * c * q[3] * R, Y + q[1] * R + e * q[3] * R * .9, q[2] * R + Math.sin(a) * c * q[3] * R, { s: [1.2, 1, 1.2], flat: 1 }) }
+  if (s > 2) for (let i = 0; i < 42; i++) { const a = i * 2.4, q = blobs[i % blobs.length], e = Math.sin(i * 1.7) * .6, c = Math.sqrt(1 - e * e); add(b, ball(.2, 10), ['#ff9cc6', W, '#ffd93b', '#ff86b5'][i % 4], q[0] * R + Math.cos(a) * c * q[3] * R, Y + q[1] * R + e * q[3] * R * .9, q[2] * R + Math.sin(a) * c * q[3] * R, { s: [1.2, 1, 1.2], flat: 1 }) }
   if (s > 3) for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .62 * R; add(b, cyl(.02, .02, .5, 6), '#5b6180', x, Y - .75 * R, .95 * R); add(b, ball(.22, 14), glow(['#ffb01f', '#ff5a80', '#58a6ff'][i % 3], .8), x, Y - .75 * R - .4, .95 * R) }
   if (s > 4) { const x = 1.35 * R; for (const d of [-.3, .3]) add(b, cyl(.03, .03, Y - .9, 6), W, x + d, (Y + .9) / 2, .35); add(b, rbox(.9, .12, .45, .05), '#ff7a59', x, .9, .35) }
   if (s > 5) ['#ff4b3e', '#ffb01f', '#ffe24a', '#5ccf76', '#58a6ff', '#9a63e0'].forEach((c, i) => add(b, torus(3.5 - i * .17, .09, Math.PI), c, 0, Y - .8, -1.6));
@@ -180,11 +180,11 @@ function starTree(s) { // s: 자란 만큼 0~10
 }
 function treeShow() { const [s] = stageOf(S.pay.tree); if (TR.s === s) return; TR.s = s; if (TR.g) TR.at.remove(TR.g); TR.g = starTree(s); TR.at.add(TR.g) }
 function openTree() {
-  const m = { home: [TX, TZ + 4.6, '별나무야, 또 올게!'] }; let held = false, tk = 0, n = 0, grow = 0, idle = 0, done = 0, told = 0, rain = 0;
+  const m = { home: [TX, TZ + 4.6, '별나무야, 또 올게!'] }; let held = false, tk = 0, n = 0, grow = 0, idle = 0, next = false, rain = 0;
   const eye = () => { const h = TR.g.yy; return [TX + .4, 2.2 + h * .25, TZ + 9.5 + h * 1.35, TX, h * .62 + .5, TZ, 50] }, need = () => { const [s, q] = stageOf(S.pay.tree); return s < GROW.length ? [q, GROW[s]] : [(S.pay.tree - FULL) % RAIN, RAIN] }, show = () => { const [a, b] = need(); info(`별나무 ${a} / ${b}`); gauge(a / b, '#ffd93b') };
   m.eye = eye(); const ask = () => talk(S.stars ? '화면을 꾹 누르면 별나무가 별을 먹어!' : '별이 다 떨어졌어! 별을 더 모아서 오자!');
   m.start = () => { starBox(1); V.sc.add(kid.g); kid.g.position.set(TX - 2.9, 0, TZ + 2.6); kid.g.rotation.set(0, 1.9, 0); kid.pose = 'stand'; show(); ask() }; m.stop = () => { starBox(); gauge(); treeShow() };
-  m.down = () => { if (grow) return; held = true; tk = 0; idle = 0; kid.pose = 'work'; if (!S.stars) { held = false; snd.no(); ask() } }; m.how = () => !grow && S.stars ? [[TX, TR.g.yy * .7, TZ + 2]] : null;
+  m.down = () => { if (grow) { next = true; return } held = true; tk = 0; idle = 0; kid.pose = 'work'; if (!S.stars) { held = false; snd.no(); ask() } }; m.how = () => !grow && S.stars ? [[TX, TR.g.yy * .7, TZ + 2]] : null;
   const up = () => {
     const [s, q] = stageOf(S.pay.tree), full = s >= GROW.length && S.pay.tree > FULL; held = false; grow = .01; kid.pose = 'cheer'; kid.feel('joy', 4); snd.yay(); if (!full) { treeShow(); talk(GSAY[s - 1]); [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, i * .12, .35, 'triangle', .15)) } else { rain = 3.4; talk('우와! 별비가 내린다!') }
     for (let i = 0; i < 5; i++) setTimeout(() => MINI === m && burst(V.sc, TX + rnd(-2, 2), TR.g.yy + rnd(0, 2), TZ + 1.6, undefined, 26, 7), i * 260);
@@ -192,7 +192,7 @@ function openTree() {
   m.step = dt => {
     kid.step(dt, 0); if (held && pid === null) { held = false; if (!grow) kid.pose = 'stand' }
     if (held && (tk -= dt) < 0) { tk = Math.max(.1, .24 - n * .006); if (!S.stars) { held = false; kid.pose = 'stand'; snd.no(); ask() } else { stars(-1); S.pay.tree++; paySave(); n++; pb.lastChild.textContent = S.stars; flyStar([TX + rnd(-1, 1), TR.g.yy + rnd(-.4, .6), TZ + 1.5], 0, 34); const [a, b] = need(); tone(440 * 2 ** ((a || b) / b), 620 * 2 ** ((a || b) / b), .1, .12, 'triangle', .1); jelly(TR.g, .25); show(); if (!a) up() } }
-    if (grow) { grow += dt; const k = Math.min(1, grow / .9); TR.g.scale.setScalar(rain ? 1 : .8 + .2 * k + Math.sin(k * 9) * .09 * (1 - k)); if (grow > 3.2) { grow = 0; n = 0; TR.g.scale.setScalar(1); kid.pose = 'stand'; show(); if (!S.stars) ask() } }
+    if (grow) { grow += dt; const k = Math.min(1, grow / .9); TR.g.scale.setScalar(rain ? 1 : .8 + .2 * k + Math.sin(k * 9) * .09 * (1 - k)); if (grow > 3.2) { grow = 0; n = 0; TR.g.scale.setScalar(1); kid.pose = 'stand'; show(); if (!S.stars) ask(); else if (next && pid !== null) m.down(); next = false } }
     if (rain > 0) { rain -= dt; for (let i = 0; i < 2; i++) burst(V.sc, TX + rnd(-7, 7), rnd(8, 12), TZ + rnd(-1, 5), ['#ffd93b', '#fff3b8'], 1, 1, 5) } const e = eye(); m.eye = m.eye.map((v, i) => lerp(v, e[i], Math.min(1, dt * 2))); if (!held && !grow && (idle += dt) > 9) { idle = 0; if (S.stars) ask() }
   };
   eyeMini(m, 'main');
@@ -206,7 +206,7 @@ function payInit() {
   TR.at = grp(V.sc, TX, 0, TZ); treeShow(); V.obs.push({ x: TX, z: TZ, r: 2 }); const a = V.act(TR.at, '별나무', TX, TZ + 3.7, 1.4, openTree, 7); a.v = '별 주기';
   V.steps.push((dt, t) => { TR.g.top.rotation.y += dt * 1.3; TR.g.top.position.y += Math.sin(t * 2.4) * dt * .25; if (P.ride?.paid) P.ride.paid = now; trailStep(dt) });
 }
-MPL.main.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], ['뽑기 기계', GACHA.m[0], GACHA.m[1] + 2.4, GACHA.m[1], () => thumb('mpgac', () => gachaM(GACHA.m[2]).g)], ['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))]);
+MPL.main.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], ['뽑기 기계', GACHA.m[0], GACHA.m[1] + 2.4, GACHA.m[1], () => thumb('mpgac', () => gachaM(GACHA.m[2]).g)], ['간식 수레', CARTS.m[0], CARTS.m[1] + 2.5, CARTS.m[1], () => snackPic('heart')], ['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))]);
 MPL.rain.push(['뽑기 기계', GACHA.r[0], GACHA.r[1] + 2.4, GACHA.r[1], () => thumb('mpgacr', () => gachaM(GACHA.r[2]).g)]); MPL.sun.push(['뽑기 기계', GACHA.s[0], GACHA.s[1] + 2.4, GACHA.s[1], () => thumb('mpgacs', () => gachaM(GACHA.s[2]).g)]);
 share({ FIG, openGacha, rideRock, openFire, openTree, SNACK, payLines: () => [...Object.values(FIG).flat().flatMap(([n]) => [n + '!', `반짝반짝 황금 ${n}!`]), ...Object.values(ROCK).map(r => r[5] + '!'), ...Object.values(SNACK).flatMap(s => [s[0] + '!', s[4]]), ...GSAY.flatMap(s => s.match(/[^!]+!/g).map(q => q.trim()))] });
 })();
