@@ -16,11 +16,12 @@ const two = () => H.p[1].some(Boolean), wide = p => p.every(d => !d || d === RMA
 
 /* ---------- 열고 닫기, 되돌리기 ---------- */
 function startEdit() {
-  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1 }; kid.g.visible = false; marks = grp(H.sc);
+  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); wallSee(.5); EC = { x: P.x, z: P.z - 1.5, d: 1 }; kid.g.visible = false; marks = grp(H.sc);
   const m = mat('#ffc52e', { emissive: '#ffc52e', emissiveIntensity: .6 }); cellBox = grp(H.sc); for (const s of [-1, 1]) { add(cellBox, rbox(RW - .1, .12, .16, .05), m, 0, .12, s * (RD / 2 - .12), { flat: 1 }); add(cellBox, rbox(.16, .12, RD - .1, .05), m, s * (RW / 2 - .12), .12, 0, { flat: 1 }) }
   ecFit(); deco('item'); undoShow(); talk(load('roomhint', 0) ? '가구를 끌어서 옮겨 봐!' : '가구를 끌어서 옮겨 봐! 방 단추를 누르면 집이 넓어져!'); save('roomhint', 1)
 }
-function endEdit() { edit = null; kid.g.visible = true; drag = null; pinch = null; FPT.clear(); pickItem(null); outHide(); H.sc.remove(marks, cellBox); cam.clearViewOffset(); lift = 0; document.body.classList.remove('edit', 'dragging'); H.save(); storeys(); nbBar(); [P.x, P.z] = inHome(P.x, P.z); collide(.6); kid.g.position.set(P.x, 0, P.z); snd.yay(); cheer(); hud() }
+const wallSee = o => G('gapwall', () => new T.MeshStandardMaterial({ color: '#fff4dd', roughness: .75, transparent: true })).opacity = o; // 꾸밀 때는 방 사이 벽이 비친다
+function endEdit() { edit = null; wallSee(1); kid.g.visible = true; drag = null; pinch = null; FPT.clear(); pickItem(null); outHide(); H.sc.remove(marks, cellBox); cam.clearViewOffset(); lift = 0; document.body.classList.remove('edit', 'dragging'); H.save(); storeys(); nbBar(); [P.x, P.z] = inHome(P.x, P.z); collide(.6); kid.g.position.set(P.x, 0, P.z); snd.yay(); cheer(); hud() }
 const mark0 = () => { HIST.push(JSON.stringify(H.data())); if (HIST.length > 40) HIST.shift(); undoShow() }, undoShow = () => $('e-undo').disabled = !HIST.length;
 function undoDeco() { const s = HIST.pop(); if (!s) return; pickItem(null); H.open(JSON.parse(s)); H.save(); undoShow(); snd.no(); ecFit(); deco(decoTab) }
 $('e-undo').onclick = undoDeco; $('deco-ok').onclick = endEdit;
@@ -52,7 +53,7 @@ function deco(t) {
   if (['item', 'toy', 'hang'].includes(t)) box.innerHTML = Object.keys(FURN).filter(k => !FURN[k][3] && !locked('f:' + k) && (t === 'hang') === HANG.has(k) && (t === 'hang' || (t === 'toy') === TOYF(k))).map(k => `<button data-k="${k}" aria-label="${FURN[k][0]}"><img alt="" src="${thumb('f' + k, () => makeFurn(k, FCOL[firstCol(k)]))}"><span>${FURN[k][0]}</span></button>`).join('');
   else if (t === 'out') box.innerHTML = outList();
   else if (t === 'store') box.innerHTML = H.L.st.length ? H.L.st.map(([k, c, s, n], i) => `<button data-st="${i}" aria-label="${FURN[k][0]}"><img alt="" style="scale:${[.75, .9, 1.05][s]}" src="${thumb('f' + k + 'c' + c, () => makeFurn(k, FCOL[c]))}"><span>${FURN[k][0]}</span>${n > 1 ? `<em>${n}</em>` : ''}</button>`).join('') : `<p>${ico('box')} 가구를 치우면 여기에 들어와요</p>`;
-  else if (t === 'room') box.innerHTML = `<button data-rm="wide" ${wide(H.p[H.fl]) ? 'disabled' : ''}>${ico('widen')}<span>한꺼번에 넓히기</span></button><button data-rm="up">${ico(H.fl ? 'down' : 'up')}<span>${two() ? H.fl ? '1층 가기' : '2층 가기' : '2층 만들기'}</span></button><p><b class="k1">+</b> 방 만들기 <b class="k2">−</b> 방 치우기 <b class="k3">ㅣ</b> 칸막이 없음, 짧게, 길게</p>`;
+  else if (t === 'room') box.innerHTML = `<button data-rm="wide" ${wide(H.p[H.fl]) ? 'disabled' : ''}>${ico('widen')}<span>한꺼번에 넓히기</span></button><button data-rm="up">${ico(H.fl ? 'down' : 'up')}<span>${two() ? H.fl ? '1층 가기' : '2층 가기' : '2층 만들기'}</span></button><p><b class="k1">+</b> 방 만들기 <b class="k2">−</b> 방 치우기 <b class="k3">ㅣ</b> 칸막이: 벽, 문, 없음</p>`;
   else if (t === 'wall' || t === 'floor') { const L = t === 'wall' ? WALLS : FLOORS, f = t === 'wall' ? wallTex : floorTex; box.innerHTML = L.map((w, i) => `<button data-i="${i}" aria-label="${t === 'wall' ? '벽지' : '바닥'} ${i + 1}"><i style="background-image:url(${thumbs[t + i] ??= f(w).image.toDataURL('image/jpeg', .7)})"></i></button>`).join('') }
   box.scrollLeft = 0; CELL = cellAt(EC.x, EC.z); showMarks();
 }
@@ -71,8 +72,8 @@ function showMarks() {
     if (canAdd(p, c, r)) { const g = grp(marks, colX(c), 0, rowZ(r)); g.userData.mark = { k: 'add', c, r }; add(g, rbox(RW - .5, .14, RD - .5, .07), mat('#5ccf76', { transparent: true, opacity: .45 }), 0, .02, 0, { flat: 1 }); const q = grp(g, 0, .3, 0); add(q, cyl(1.7, 1.7, .2, 40), '#3fae67', 0, -.05, 0, { flat: 1 }); plus(q, W); plus(grp(q), W).rotation.y = Math.PI / 2; g.userData.q = q }
     if (canCut(p, c, r)) { const g = grp(marks, colX(c) + 3.1, .35, rowZ(r) + 2.9); g.userData.mark = { k: 'cut', c, r }; add(g, cyl(1.05, 1.05, .25, 32), '#ff5a48', 0, 0, 0, { flat: 1 }); plus(grp(g, 0, .15, 0), W, .62) }
   }
-  // 칸막이 단추: 회색은 없음, 노란색에 짧은 줄과 긴 줄은 지금 길이. 작은 손가락도 잘 눌리게 안 보이는 큰 공을 겹친다
-  for (let r = 0; r < RMAX; r++) for (let c = 0; c < 3; c++) if (gapOn(p, c, r)) { const k = H.L.g[H.fl][r * 3 + c], g = grp(marks, RX0 + RW * (c + 1), 3.6, RZ0 + RD * r + 2.5); g.userData.mark = { k: 'gap', c, r }; add(g, cyl(1, 1, .2, 32), k ? '#ffc52e' : '#b9bfd6', 0, 0, 0, { r: [1.57, 0, 0], flat: 1 }); add(g, rbox(.3, k === 1 ? .65 : 1.35, .14, .05), W, 0, 0, .1, { flat: 1 }); add(g, ball(1.35, 10), W, 0, 0, 0, { flat: 1 }).visible = false }
+  // 칸막이 단추: 회색은 없음, 노란색은 짧은 줄이 짧은 벽, 긴 줄이 벽, 문 모양이 문 있는 벽. 작은 손가락도 잘 눌리게 안 보이는 큰 공을 겹친다
+  for (let c = 0; c < 3; c++) gapKinds(p, H.L.g[H.fl], c).forEach((k, r) => { const g = grp(marks, RX0 + RW * (c + 1), 3.6, RZ0 + RD * r + 2.5); g.userData.mark = { k: 'gap', c, r }; const bar = (w, h, x, y) => add(g, rbox(w, h, .14, .05), W, x, y, .1, { flat: 1 }); add(g, cyl(1, 1, .2, 32), k ? '#ffc52e' : '#b9bfd6', 0, 0, 0, { r: [1.57, 0, 0], flat: 1 }); if (k === 2) { bar(.2, 1.1, -.4, -.05); bar(.2, 1.1, .4, -.05); bar(1, .2, 0, .5) } else bar(.3, k === 1 ? .65 : 1.35, 0, 0); add(g, ball(1.35, 10), W, 0, 0, 0, { flat: 1 }).visible = false });
 }
 // 방 모양을 바꾼 다음: 다시 그리고, 없어진 방의 가구는 치우고, 계단은 남은 방으로 옮긴다
 function reshape(p, fl = H.fl) {
@@ -83,7 +84,10 @@ const newWin = (c, fl) => H.add(['window', colX(c), 4.4, 0, 1 + c, 1, fl]);
 function addRoom(c, r, fl = H.fl) { const p = [...H.p[fl]], near = p[c - 1] > 0 ? c - 1 : c + 1; p[c] = r + 1; if (r) H.L.f[fl * 12 + r * 4 + c] = H.L.f[fl * 12 + (r - 1) * 4 + c]; else if (p[near]) { H.L.w[fl * 4 + c] = H.L.w[fl * 4 + near]; H.L.f[fl * 12 + c] = H.L.f[fl * 12 + near] } reshape(p, fl); if (!r) newWin(c, fl) }
 function useMark(m) {
   mark0(); const p = H.p[H.fl]; if (m.k === 'add') { addRoom(m.c, m.r); burst(H.sc, colX(m.c), 2, rowZ(m.r), undefined, 30, 7); return done('방이 생겼다! 집이 넓어졌어!') }
-  if (m.k === 'gap') { const g = H.L.g[H.fl], i = m.r * 3 + m.c; g[i] = (g[i] + 1) % 3; H.build(); H.save(); snd.tap(); talk(['칸막이를 치웠어!', '칸막이가 생겼어!', '칸막이가 길어졌어! 문으로 지나다녀!'][g[i]]); return showMarks() }
+  if (m.k === 'gap') { // 없음 → (맨 뒤 칸만 짧게) → 벽 → 문 → 없음. 벽으로 다 막히게 되면 바로 문으로 넘어간다
+    const g = H.L.g[H.fl], i = m.r * 3 + m.c, now = gapKinds(p, g, m.c)[m.r], k = m.r ? [3, 3, 0, 2][now] : [1, 3, 0, 2][now], put = k => g[i] = m.r && k === 3 ? 1 : k; put(k); let to = gapKinds(p, g, m.c); if (k === 3 && to.includes(2) && !to.some((_, r) => g[r * 3 + m.c] === 2)) { put(2); to = gapKinds(p, g, m.c) }
+    H.build(); H.save(); snd.tap(); talk(['칸막이를 치웠어!', '칸막이가 생겼어!', '문이 생겼어! 문으로 지나다녀!', '벽이 생겼어!'][to[m.r]]); return showMarks();
+  }
   const q = [...p]; q[m.c]--; burst(H.sc, colX(m.c), 1, rowZ(m.r), ['#fff', '#cfd3df'], 26, 5); if (!q.some(Boolean)) { H.fl = 0; H.L.p[1] = q; for (const o of H.all.filter(o => o.fl || o.t === 'stairs')) o.t.startsWith('stair') ? H.del(o) : stash(o); H.build() } else reshape(q); done('방을 치웠어! 되돌리기를 누르면 다시 생겨!'); whole();
 }
 function widen() { if (wide(H.p[H.fl])) return; mark0(); H.p[H.fl].forEach((d, c) => d && d < RMAX && addRoom(c, d)); for (let i = 0; i < 4; i++) setTimeout(() => edit && burst(H.sc, rnd(-9, 9), 3, rnd(0, 8), undefined, 24, 6), i * 200); done('우와! 집이 아주 넓어졌어!'); whole() }
