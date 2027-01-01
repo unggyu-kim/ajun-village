@@ -62,7 +62,7 @@ const back = o => { if (o.hang) return inHome(o.x, -1.6, .8, 1, 1); const b = o.
 const sitOn = (o, p, dur, text, fx, rot) => { attach(o.m, ...p, 'sit', rot); kid.g.scale.setScalar(1 / o.g.scale.x); talk(text); fx?.(); chain([dur], [.01, () => detach(...back(o), 0)]) };
 const foods = [['사과', p => { add(p, ball(.24), '#ff4b3e'); add(p, cyl(.02, .02, .14), wood2, 0, .27) }], ['바나나', p => add(p, torus(.28, .09, 2.4), '#ffd93b')], ['당근', p => add(p, cyl(.13, .02, .55), '#ff8a2e', 0, 0, 0, { r: [0, 0, 1.2] })], ['생선구이', p => { add(p, ball(.26), '#8fa9c9', 0, 0, 0, { s: [1.3, .7, .4] }); add(p, cyl(.01, .2, .25, 4), '#8fa9c9', -.4, 0, 0, { r: [0, 0, -1.57], s: [1, 1, .3] }) }], ['딸기', p => { add(p, ball(.22), '#ff4b5e', 0, 0, 0, { s: [1, 1.2, 1] }); add(p, cyl(.02, .16, .1, 6), '#3fae67', 0, .25) }]];
 const HOMEACT = {
-  bed: o => { attach(o.m, 0, 1.2, .5, 'sleep', [-Math.PI / 2, 0, 0]); kid.g.scale.setScalar(1 / o.g.scale.x); const b = add(o.m, rbox(2.32, 1, 2.7, .4), FCOL[o.c], 0, 1.18, .65); $('night').classList.add('on'); talk('아이 졸려. 잘 자!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, .8 + i * .42, .6, 'sine', .1)); chain([5.2], [.01, () => { $('night').classList.remove('on'); o.m.remove(b); detach(...back(o), 0); cheer(2); snd.yay(); talk('좋은 아침!') }]) },
+  bed: o => { const p = prop(o.t); attach(o.m, ...p.lie.at(-1), 'sleep', [-Math.PI / 2, 0, 0]); kid.g.scale.setScalar(1 / o.g.scale.x); const b = bedQuilt(o, p.lie.length - 1); $('night').classList.add('on'); talk('아이 졸려. 잘 자!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, .8 + i * .42, .6, 'sine', .1)); chain([5.2], [.01, () => { $('night').classList.remove('on'); o.m.remove(b); detach(...back(o), 0); cheer(2); snd.yay(); talk('좋은 아침!') }]) },
   piano: () => openPiano(), desk: () => openDraw(), wardrobe: () => openCloset(),
   sofa: o => sitOn(o, [-.4, .5, .3], 2.6, '푹신푹신하다!'), chair: o => sitOn(o, [0, .3, .1], 2, '의자에 앉았다!'),
   toilet: o => sitOn(o, [0, .42, .25], 3, '쉬이이! 응가도 했다!', () => { noise(.3, 1.4, 2600, .05); setTimeout(() => { snd.water(); talk('물 내리고, 손 씻으러 가자!') }, 2700) }),
@@ -73,6 +73,7 @@ const HOMEACT = {
   lamp: o => { snd.tap(); const m = o.m.children[2]; m.material = m.material.clone(); m.material.emissiveIntensity = m.lit ? .45 : 1.3; m.lit = !m.lit }, teddy: () => { cheer(); snd.star(); talk('곰돌아, 사랑해!') },
   dinotoy: o => { snd.roar(); hop(o); talk('공룡이다! 크앙!') }, rextoy: o => { snd.roar(); hop(o); talk('나는 티라노다!') }, cartoy: o => { snd.horn(); hop(o); talk('빵빵!') }, balloon: o => { hop(o); snd.star(); talk('풍선이 둥실둥실!') }, shelf: () => { snd.tap(); cheer(); talk(pick(['무슨 책을 읽을까? 공룡 책!', '옛날 옛날에, 아기 공룡이 살았어요!'])) }, tent: o => sitOn(o, [0, .1, .6], 2.6, '여기는 비밀 기지야!'), plant: o => { snd.water(); talk('물을 주자. 쑥쑥 자라라!'); hop(o) }, frame: () => { snd.star(); cheer(); talk('내가 그린 그림이야!') }
 };
+const bedQuilt = (o, i = 0) => { const p = prop(o.t), [w, h, d, x, y, z] = p.q, a = p.lie[i], b = p.lie[0]; return add(o.m, rbox(w, h, d, .4), p.qc || FCOL[o.c], x + a[0] - b[0], y + a[1] - b[1], z + a[2] - b[2]) }; // 누운 사람 위에 덮는 이불
 const hop = o => { o.hop = 1 };
 function eat() { const [n, f] = pick(foods), g = grp(kid.b, 0, 1.45, .85); f(g); P.h = 0; kid.g.rotation.y = 0; kid.pose = 'work'; talk(n + '! 냠냠냠!'); setTimeout(snd.bite, 400); chain([.5, k => g.scale.setScalar(k)], [1.5, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star(); burst(H.sc, P.x, 2.4, P.z + .6) }]) }
 
@@ -203,6 +204,6 @@ async function boot() {
 }
 const begin = () => { try { ac() } catch { } started = true; $('panel').hidden || closePanel(true); $('intro').classList.add('gone'); document.body.classList.add('play'); snd.yay(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 2500); chat(byMe(), '안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!'); setTimeout(sayWarm, 2500); JOY.hint(); setTimeout(() => JOY.used || busy || CHAT.on || mode !== 'town' || talk('화면을 누르고 밀면 걸어갈 수 있어!'), 6500); autoNet(); $('b-miss').classList.add('hint'); setTimeout(() => $('b-miss').classList.remove('hint'), 9000) };
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
-share({ gl, R, cam, camAt, ray, v3, v2, S, P, lights, scene, onStage, anim, chain, turnTo, cheer, back, foods, HOMEACT, hop, SLOTS, thumbs, xy, find, ptr, angle,
+share({ gl, R, cam, camAt, ray, v3, v2, S, P, lights, scene, onStage, anim, chain, turnTo, cheer, back, foods, HOMEACT, bedQuilt, hop, SLOTS, thumbs, xy, find, ptr, angle,
   camP, want, look, begin });
 })();

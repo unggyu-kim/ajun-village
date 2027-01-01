@@ -18,4 +18,4 @@ def go(a):
         return # 전에 만든 목소리는 그대로 둔다
     subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-map_metadata','-1','-ac','1','-ar','24000','-b:a','48k','-write_xing','1',f'{G}/say/{k}.mp3'],check=True)
 list(ThreadPoolExecutor(4).map(go,zip(C,K)))
-open(G+'/say-list.js','w').write("// say/ 폴더에 있는 목소리 파일 이름(일곱 글자씩). 대사 글자로 만든 번호이며 say.js가 찾아 쓴다\nconst SAY_LIST = '"+''.join(sorted(K))+"';\n")
+open(G+'/say-list.js','w').write("// say/ 폴더에 있는 목소리 파일 이름(일곱 글자씩). 대사 글자로 만든 번호이며 say.js가 찾아 쓴다\n(() => {\nconst SAY_LIST = '"+''.join(sorted(K))+"';\nshare({ SAY_LIST });\n})();\n")
