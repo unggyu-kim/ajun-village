@@ -30,8 +30,9 @@ let sdk = null; const loadSdk = () => sdk ??= ['app', 'auth', 'database'].reduce
 async function connect() { await loadSdk(); const c = await firebase.auth().signInAnonymously(); N.uid = c.user.uid; N.db = firebase.database(); N.db.ref('.info/serverTimeOffset').on('value', s => N.off = s.val() || 0) }
 const slow = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('timeout')), 15000))]);
 let joining = 0, retryT = 0;
-/* 비밀번호: 기기마다 처음 한 번. 맞는지는 Firebase 규칙이 확인하고, 모든 기기를 합쳐 하루 20번까지만 시도할 수 있다 */
-let pw = '', pwBusy = 0, pwMsg = '';
+/* 비밀번호: 기기마다 처음 한 번. 맞는지는 Firebase 규칙이 확인하고, 모든 기기를 합쳐 하루 20번까지만 틀릴 수 있다. 맞게 넣은 것은 세지 않는다 */
+let pw = '', pwBusy = 0, pwMsg = '', pwOpen = 0;
+const pwWhen = () => { const d = new Date(pwOpen - N.off); return `${d.getDate() === new Date().getDate() ? '오늘' : '내일'} ${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}` };
 function askPass(msg = '') { pwMsg = msg; panel('비밀번호 넣기', `<div class="gate"><p class="note big">부모님이 처음 한 번만 넣어 주세요</p><div class="dots">${'●'.repeat(pw.length) || '&nbsp;'}</div><p class="note" role="status">${pwMsg || '비밀번호를 넣으면 친구들과 만나고 말할 수 있어요.'}</p><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'].map(k => `<button data-pw="${k}" aria-label="${k === 'del' ? '지우기' : k === 'ok' ? '확인' : k}">${k === 'del' ? ico('back') : k === 'ok' ? ico('check') : k}</button>`).join('')}</div><div class="netrow"><button data-pw="solo">혼자 놀기</button></div></div>`, 'net') }
 $('pbody').addEventListener('click', async e => {
   const k = e.target.closest('button')?.dataset.pw; if (k === undefined || pwBusy) return; snd.tap();
@@ -41,18 +42,23 @@ $('pbody').addEventListener('click', async e => {
   pwBusy = 1; askPass('확인하고 있어요'); let res; try { res = await tryPass(pw) } catch (x) { console.warn('pass', x?.code || x?.message); res = 'net' } pwBusy = 0; pw = '';
   if (res === 'ok') { save('pwbad', { n: 0, t: 0 }); N.locked = 0; snd.star(); townUp(); const nx = askPass.next; askPass.next = null; if (nx) { if (started) enterTown(); return nx() } await enterTown(); if (N.on) { closePanel(true); talk('친구 마을에 왔어!') } return }
   if (res === 'bad') save('pwbad', { n: (w.n >= 5 ? 0 : w.n) + 1, t: Date.now() });
-  if (!$('panel').hidden && $('pbody').querySelector('.gate')) askPass({ bad: '비밀번호가 달라요. 다시 넣어 주세요.', full: '오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.', net: '연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.' }[res]);
+  if (!$('panel').hidden && $('pbody').querySelector('.gate')) askPass({ bad: '비밀번호가 달라요. 다시 넣어 주세요.', full: `여러 기기에서 많이 넣어서 잠깐 잠겼어요. 비밀번호가 맞는지는 아직 확인하지 못했어요. ${pwWhen()}에 다시 넣거나, 이미 들어온 기기의 부모님 설정에서 잠금을 풀어 주세요.`, net: '연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.' }[res]);
 });
 async function tryPass(code) {
   const TS = firebase.database.ServerValue.TIMESTAMP, G = N.db.ref('gate'), denied = e => { if (/permission/i.test(e?.code || e?.message)) return true; throw e };
   for (let i = 0; i < 4; i++) {
-    const m = (await slow(G.child('m').once('value'))).val(), same = m && nowS() - m.d < 86400000; if (same && m.n >= 20) return 'full';
+    const m = (await slow(G.child('m').once('value'))).val(), same = m && nowS() - m.d < 86400000; if (same && m.n >= 20) { pwOpen = m.d + 864e5; return 'full' }
     const wait = m ? 5400 - (nowS() - m.t) : 0; if (wait > 0) await new Promise(ok => setTimeout(ok, Math.min(wait, 6000)));
     if (await slow(G.set({ g: code, m: { u: N.uid, t: TS, d: same ? m.d : TS, n: same ? m.n + 1 : 1 } })).catch(denied)) continue; // 다른 기기와 겹쳤으면 다시
-    if (!await slow(N.db.ref('pass/' + N.uid).set(code)).catch(denied)) return 'ok';
+    if (!await slow(N.db.ref('pass/' + N.uid).set(code)).catch(denied)) { passBack(G); return 'ok' }
     if ((await slow(G.child('m/u').once('value'))).val() === N.uid) return 'bad';
   }
   return 'net';
+}
+const passBack = async G => { try { const m = (await G.child('m').once('value')).val(); if (m?.u === N.uid && m.n > 0) await G.child('m').set({ u: N.uid, t: firebase.database.ServerValue.TIMESTAMP, d: m.d, n: m.n - 1 }) } catch { } }; // 맞게 넣었으면 센 것을 되돌린다. 규칙이 예전 것이면 그냥 둔다
+async function passFree() { // 이미 들어온 기기에서 잠금을 푼다
+  try { await slow(netUp()); await slow(N.db.ref(`rooms/${CH[0]}/meta`).once('value')) } catch (e) { return isNo(e) ? '이 기기에도 마을 비밀번호를 먼저 넣어야 풀 수 있어요.' : '연결이 잘 안 돼요. 잠시 뒤에 다시 눌러 주세요.' }
+  try { const G = N.db.ref('gate/m'), m = (await slow(G.once('value'))).val(); if (m?.n > 0) await slow(G.set({ u: N.uid, t: firebase.database.ServerValue.TIMESTAMP, d: m.d, n: 0 })); return '잠금을 풀었어요. 이제 다른 기기에서 비밀번호를 넣을 수 있어요.' } catch (e) { return isNo(e) ? 'Firebase에 새 규칙을 먼저 올려야 풀 수 있어요.' : '연결이 잘 안 돼요. 잠시 뒤에 다시 눌러 주세요.' }
 }
 async function enterTown() { // 자리 있는 마을을 찾아 들어간다. 안 되면 혼자 놀다가 조금 뒤 다시 시도
   if (joining || N.on || N.solo) return; joining = 1; clearTimeout(retryT);
