@@ -20,14 +20,17 @@ const joyWay = () => { const a = Math.atan2(camAt.x - cam.position.x, camAt.z - 
 
 /* ---------- 가까이 가면 뜨는 단추: 건물은 들어가기, 탈것은 타기, 나머지는 해 보기 ---------- */
 
+// 나무(act.rest)는 지나갈 때마다 단추가 뜨지 않게, 그 앞에 잠깐 멈춰 섰을 때만 뜬다
+let sx = 0, sz = 0, st = 0;
 function nearest1() {
+  if (Math.hypot(P.x - sx, P.z - sz) > .04) { sx = P.x; sz = P.z; st = now }
   if (!started || busy || SEA.f || CO?.held || GD.sit || edit || selfie || tag || TGO || N.tag || RC || RAID?.on || (mode !== 'town' && mode !== 'home')) return null; const held = putNear(); if (held !== undefined) return held; const o = P.ride; let best = null, bd = 9;
   if (mode === 'home') { if (o) return null; for (const i of H.items) { if (!HOMEACT[i.t] || prop(i.t).k === 'rug') continue; const [x, z] = back(i), d = Math.min(Math.hypot(i.x - P.x, i.z - P.z) - i.rad, Math.hypot(x - P.x, z - P.z)); if (d < 1.15 && d < bd) { bd = d; best = { key: i, name: HVERB[i.t]?.[0] || FURN[i.t][0], v: HVERB[i.t]?.[1] || '해 보기', i: 'hand', run: () => { hop(i); go(x, z, { run: () => HOMEACT[i.t](i), r: .7 }) } } } } return best }
   if (o && (o.kind === 'plane' || o.kind === 'guest' || P.y > .3)) return null; if (boatRide()) return diveAt();
-  for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 2.4 && d < bd) { bd = d; const c = V.rides.some(r => r.act === a); best = { key: a, name: a.name, v: a.v || (c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기'), i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) } } }
+  for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur)) || (a.rest && (now - st < .3 || !a.rest()))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 2.4 && d < bd) { bd = d; const c = V.rides.some(r => r.act === a); best = { key: a, name: a.name, v: a.v || (c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기'), i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) } } }
   return best || diveAt();
 }
-function nearStep() { const n = nearest1(); if (n?.key === nearBy?.key && n?.v === nearBy?.v) { if (n) nearBy = n; return } nearBy = n; const b = $('b-go'); b.hidden = !n; $('b-put').hidden = !n || !!P.ride || artOf(n.key) < 0; if (n) { b.innerHTML = `${ico(n.i)}<span><small>${n.name}</small><b>${n.v}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v) } }
+function nearStep() { const n = nearest1(); if (n) n.p = mode === 'town' ? costOf(n.key) : 0; if (n?.key === nearBy?.key && n?.v === nearBy?.v && n?.p === nearBy?.p) { if (n) nearBy = n; return } nearBy = n; const b = $('b-go'); b.hidden = !n; $('b-put').hidden = !n || !!P.ride || artOf(n.key) < 0; if (n) { b.innerHTML = `${ico(n.i)}<span><small>${n.name}</small><b>${n.v}${n.p ? starTag(n.p) : ''}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v + (n.p ? ` 별 ${n.p}개` : '')) } }
 $('b-go').onclick = () => { if (busy || !nearBy) return; snd.tap(); nearBy.run() };
 share({ JOY, joyWay });
 })();
