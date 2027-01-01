@@ -61,7 +61,7 @@ function playSlide() { snd.tap(); kid.g.rotation.y = 0; chain([.5, k => { P.x = 
 function gotStar(s) { stars(1); snd.star(); burst(V.sc, s.position.x, s.position.y, s.position.z, ['#ffd93b', '#fff3b8'], 14, 4); if (S.stars % 10 === 0) { talk(`우와! 별을 ${S.stars}개 모았어!`); snd.yay(); for (let i = 0; i < 5; i++) setTimeout(() => burst(V.sc, P.x + rnd(-6, 6), P.y + rnd(5, 9), P.z - 3, undefined, 34, 7, 6), i * 350); if (!P.ride) cheer(3) } }
 
 /* ---------- 집 안에서 하는 일 ---------- */
-const back = o => { if (o.hang) return inHome(o.x, -1.6, .8, 1, 1); const b = o.on || o, d = b.rad + .8; return inHome(b.x + Math.sin(b.r) * d, b.z + Math.cos(b.r) * d, .8, 1, 1) };
+const back = o => { if (o.hang && !o.w) return inHome(o.x, -1.6, .8, 1, 1); const b = o.on || o, d = b.rad + .8; return inHome(b.x + Math.sin(b.r) * d, b.z + Math.cos(b.r) * d, .8, 1, 1) };
 const sitOn = (o, p, dur, text, fx, rot) => { attach(o.m, ...p, 'sit', rot); kid.g.scale.setScalar(1 / o.g.scale.x); talk(text); fx?.(); chain([dur], [.01, () => detach(...back(o), 0)]) };
 const foods = [['사과', p => { add(p, ball(.24), '#ff4b3e'); add(p, cyl(.02, .02, .14), wood2, 0, .27) }], ['바나나', p => add(p, torus(.28, .09, 2.4), '#ffd93b')], ['당근', p => add(p, cyl(.13, .02, .55), '#ff8a2e', 0, 0, 0, { r: [0, 0, 1.2] })], ['생선구이', p => { add(p, ball(.26), '#8fa9c9', 0, 0, 0, { s: [1.3, .7, .4] }); add(p, cyl(.01, .2, .25, 4), '#8fa9c9', -.4, 0, 0, { r: [0, 0, -1.57], s: [1, 1, .3] }) }], ['딸기', p => { add(p, ball(.22), '#ff4b5e', 0, 0, 0, { s: [1, 1.2, 1] }); add(p, cyl(.02, .16, .1, 6), '#3fae67', 0, .25) }]];
 const HOMEACT = {
@@ -104,10 +104,10 @@ const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersec
  const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
   if (edit) return decoDown(e); if (hvDown(e)) return; if (started && pid !== null && mode === 'mini') MINI.tap2?.(); if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
-  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden || MINI.joy) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && SEA.f) return fishTap();
+  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden || MINI.joy) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (SH.t) return shTap(); if (!edit && SEA.f) return fishTap();
   if (P.ride?.kind !== 'guest') { if (!AUTO) { P.act = null; P.tx = null; P.way = null } JOY.start(e) } else tapAt();
 });
-gl.addEventListener('pointermove', e => { if (edit) return decoMove(e); if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } });
+gl.addEventListener('pointermove', e => { if (edit) return decoMove(e); if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (shMove(e)) return; if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } });
 const up = e => { if (edit) return decoUp(e); if (e.pointerId !== pid) return; pid = null; P.held = 0; const t = JOY.end(); if (t && mode === 'mini') MINI.tapUp?.(); if (t && e.type === 'pointerup' && !busy && !edit && (mode === 'town' || mode === 'home')) { v2.set(t.x, t.y); ptr.copy(v2); tapAt() } drag = null };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 // 콕 누르기: 가까이 있는 것만 만진다. 멀리 있으면 걸어가지 않고 가까이 가 보자고 알려 준다
@@ -123,7 +123,7 @@ function tapDo() {
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
 function tapSmall(hit) {
   if (P.ride) return null; let best = null, bd = 48;
-  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2; if (d < bd) { bd = d; best = a } }
+  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2 / (a.wide || 1); if (d < bd) { bd = d; best = a } }
   return best;
 }
 let camX = 4.5;

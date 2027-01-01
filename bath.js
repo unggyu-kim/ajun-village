@@ -46,7 +46,7 @@ Object.assign(FURN, bathHang, {
 });
 for (const k in bathHang) HANG.add(k);
 const bathAct = {
-  mirror: o => { hop(o); kid.pose = 'work'; P.h = Math.PI; kid.g.rotation.y = Math.PI; snd.star(); burst(H.sc, o.x, o.y, o.z + .6, ['#fff', '#cdeeff', '#ffe28a'], 16, 3); talk('멋지다!'); chain([1.5], [.01, () => { place(P.x, P.z, 0); cheer() }]) },
+  mirror: o => { hop(o); kid.pose = 'work'; P.h = kid.g.rotation.y = o.r + Math.PI; snd.star(); burst(H.sc, o.x, o.y, o.z + .6, ['#fff', '#cdeeff', '#ffe28a'], 16, 3); talk('멋지다!'); chain([1.5], [.01, () => { place(P.x, P.z, 0); cheer() }]) },
   towel: o => { hop(o); snd.tap(); burst(H.sc, o.x, o.y, o.z + .6, ['#fff', '#ffd9ec'], 12, 3); cheer(); talk('뽀송뽀송! 깨끗해졌어!') },
   shower: o => { attach(o.m, 0, .24, .1, 'stand'); kid.g.scale.setScalar(1 / o.g.scale.x); snd.water(); talk('아이 시원해!'); for (let i = 0; i < 9; i++) setTimeout(() => { if (mode !== 'home') return; if (i % 2) snd.bubble(); const a = H.sc, k = SIZE[o.s]; burst(a, o.x, .06 + 3.4 * k, o.z, ['#8fd6ff', '#cdeeff', '#fff'], 12, 1.6, 0) }, i * 380); chain([3.6], [.01, () => { detach(...back(o), 0); cheer(2); snd.yay() }]) }
 };

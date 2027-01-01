@@ -98,6 +98,17 @@ async function main() {
       document.getElementById('e-undo').click(); out.push(pos() === was); for (let i = 0; i < 8; i++) await drag([500, 120], 0, 220); await wait(1500); const w = at('window'); out.push(w[1] > 90 && w[1] < innerHeight - $('deco').offsetHeight); endEdit(); return out.join();
     }); if (r !== Array(9).fill(true).join()) throw Error('가구 옮기기가 다르게 움직임 ' + r); await g.run(1000);
   }]);
+  // 옆벽과 안쪽 벽에 걸기: 보던 벽에 걸리고, 저장했다 열어도 그대로고, 벽이 없어지면 창고로 간다. 예전 집과 이상한 기록은 뒷벽에 둔다
+  jobs.push(['deco:side', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(() => {
+      const out = [], L = H.data(), a = wallArr(''); for (const r of [0, 1]) a[5 * WZ + r] = 1; a[WV + WNX + 3] = 1; L.p = [[0, 1, 1, 0], [0, 0, 0, 0]]; L.wl = [wallStr(a), '']; L.ow = ['', '']; L.items = [['window', 0, 4.4, 0, 1]]; H.open(L, 1); place(4, 2, 0); startEdit(); deco('hang');
+      for (let i = 0; i < 3; i++) { $('e-tilt').click(); putNew('wallclock', 0); for (const g of H.wallG[0].children) g.scale.y = 1 } const w = () => H.items.filter(o => o.w).map(o => o.w).join(''); out.push(w());
+      const s = JSON.stringify(H.data()); H.open(JSON.parse(s)); out.push(JSON.stringify(H.data()) === s); const o = H.items.find(o => o.w === 'r'), b = back(o); out.push(b[0] < o.x - 1);
+      const bad = JSON.parse(s); bad.items = [['wallclock', 0, 3, 0, 0, 1, 0, 0, 'l900.00'], ['wallclock', -40, 3, 0, 0, 1, 0, 0, 'r3.00'], ['wallclock', -5, 3, 0, 0]]; H.open(bad); out.push(w() === '' && H.items.every(o => o.x > -9 && o.z === WALLZ)); H.open(JSON.parse(s)); startEdit();
+      const n = H.L.st.reduce((n, i) => n + i[3], 0); H.L.wl[0] = ''; H.build(); hangOff(); out.push(w(), H.L.st.reduce((n, i) => n + i[3], 0) - n); endEdit(); return out.join();
+    }); if (!/^(lrh),true,true,true,r,2$/.test(r)) throw Error('옆벽에 걸기가 다르게 움직임 ' + r); await g.run(1000);
+  }]);
   jobs.push(['deco', async g => { await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => startEdit()); await g.run(1000); if (!await g.page.evaluate(() => !!edit)) throw Error('꾸미기가 열리지 않음'); for (let i = 0; i < 9; i++) { await g.page.evaluate(i => $('decotabs').children[i].click(), i); await g.run(300); await poke(g, 8, 200) } }]);
   const chunk = (l, n) => l.reduce((a, x, i) => (i % n ? a.at(-1).push(x) : a.push([x]), a), []);
   for (const l of chunk(L.acts, 8)) jobs.push(['acts:' + l.join('·'), async (g, sub) => { for (const k of l) { await g.page.evaluate(k => { const a = V.acts.find(a => a.name === k); if (!a) return; place(a.x, a.z); a.run() }, k); await g.run(1500); await poke(g, 3); if (!await home(g)) throw Error(k + '에서 마을로 돌아오지 못함'); sub(k) } }]);
@@ -137,7 +148,10 @@ async function main() {
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다
   for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
     await g.page.evaluate(k => goTown(k), k); await g.run(2600); const f = await g.page.evaluate(k => { const own = Object.keys(WMAT).find(f => WMAT[f][3] === k && f !== 'coco'), t = [...WOOD, ...V.trees].find(t => t.f === own && townAt(t.x, t.z) === k); if (!t) return ''; const [x, z] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [t.x + Math.sin(i * .785) * 2.6, t.z + Math.cos(i * .785) * 2.6]).find(([x, z]) => openAt(x, z)) || [t.x, t.z + 2.6]; S.nt.it = {}; place(x, z, 0); window.TT = t; return own }, k); if (!f) throw Error('이 마을에만 있는 나무가 없음'); await g.run(1200);
-    for (let i = 0; i < 2; i++) { await g.page.evaluate(() => ntShake(TT)); await g.run(2600); await g.page.evaluate(() => { const d = NT.drops[0]; if (d) { P.x = d.x; P.z = d.z } }); await g.run(900); for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops[0]; if (d) { P.x = d.x; P.z = d.z } return !!d }); j++) await g.run(250) }
+    for (let i = 0; i < 2; i++) { // 게이지: 가만히 있으면 내려가고, 톡톡 누르면 차서 떨어진다. 떨어진 것은 지나가기만 해서는 줍지 못하고 눌러야 줍는다
+      await g.page.evaluate(() => { shStart(TT); shTap(); shTap(); shTap() }); await g.run(300); const a = await g.page.evaluate(() => SH.g); await g.run(1500); const b = await g.page.evaluate(() => SH.g); if (!(a > .2 && b < a)) throw Error(`게이지가 이상함 ${a} ${b}`);
+      await g.page.evaluate(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(2600); const n = await g.page.evaluate(() => { const d = NT.drops[0]; if (!d?.a) return -1; P.x = d.x; P.z = d.z; return NT.drops.length }); if (n < 1) throw Error('열매가 떨어지지 않음'); await g.run(600); if (await g.page.evaluate(() => NT.drops.length) !== n) throw Error('누르지 않았는데 주워짐');
+      for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops.find(d => d.a); if (d && !busy) d.a.run(); return !!NT.drops.length }); j++) await g.run(1300) }
     const r = await g.page.evaluate(f => [S.nt.it[f], TT.fr, NT.bugs.filter(b => !bugIn(b.i, townAt(b.x, b.z)) && !(Math.hypot(b.x - TT.x, b.z - TT.z) < 8 && bugIn(b.i, townAt(TT.x, TT.z)))).map(b => BUGS[b.i][0])], f); if (r[0] !== 2 || r[1] !== 0) throw Error(`재료를 얻지 못함: ${f} ${r}`); if (r[2].length) throw Error('다른 마을 곤충이 나옴: ' + r[2]); await back(g);
   }]);
   // 그림자를 눌러 재료를 보고 뚝딱 만들어 놓기, 색 고르기, 별가게에서 사기

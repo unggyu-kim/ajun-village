@@ -98,7 +98,7 @@ function ntShake(t) {
     else talk(n ? FELL[t.f] : '열매가 자라고 있어! 조금만 기다리자!')
   }]);
 }
-function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 120 }) }
+function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 240 }) }
 function ntTake(d) {
   V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(5); return talk('선물이다! 별 다섯 개!') }
   S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk(d.k === 'leaf' ? '나뭇잎을 주웠다!' : '나뭇가지를 주웠다!'); if ((d.t.got = (d.t.got || 0) + 1) < 2) return say((WMAT[d.k] || NTFRUIT[d.k])[0] + '!'); d.t.got = 0; stars(2); cheer(); talk('다 주웠어! 별 두 개!');
@@ -235,12 +235,12 @@ STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', 
 function natureInit() {
   const g = makeMuseum(); g.position.set(MUS.x, 0, MUS.z); V.sc.add(g); V.obs.push({ x: MUS.x, z: MUS.z, w: 5.9, d: 4 }); V.act(g, '박물관', MUS.x, MUS.z + 6.3, 1.4, () => openMuseum(), 9.5).door = 1; V.tall.push({ g, w: 8, d: 3.6 });
   add(V.sc, rbox(13, .06, 2.4, .03), '#f3e3bd', .3, .03, MUS.z + 6.3, { flat: 1 });
-  V.trees.forEach((t, i) => { t.f = t.k ? 'cone' : NTKIND[i % 5]; t.sh = 0; if (townAt(t.x, t.z) === 'dino') woodSwap(t, 'amber'); ntHang(t); const a = V.act(t.g, t.n || NTFRUIT[t.f][0] + ' 나무', t.x, t.z, 1.9, () => ntShake(t), 4); a.v = '흔들기'; a.calm = 1; a.rest = () => t.fr > 0 }); woodInit();
+  V.trees.forEach((t, i) => { t.f = t.k ? 'cone' : NTKIND[i % 5]; t.sh = 0; if (townAt(t.x, t.z) === 'dino') woodSwap(t, 'amber'); ntHang(t); const a = V.act(t.g, t.n || NTFRUIT[t.f][0] + ' 나무', t.x, t.z, 1.9, () => shStart(t), 4); a.v = '흔들기'; a.calm = 1; a.rest = () => t.fr > 0 }); woodInit(); shInit();
   ntSpots(); V.steps.push(ntStep);
 }
 function ntStep(dt) {
   for (const t of V.trees) { if (t.sh) { t.sh = Math.max(0, t.sh - dt * .9); t.g.rotation.z = Math.sin(t.sh * 34) * t.sh * .11 } if (!t.fr && (t.grow -= dt) < 0) ntHang(t); for (const m of t.m) if (m.scale.x < m.to) m.scale.setScalar(Math.min(m.to, m.scale.x + dt * 1.2)) }
-  for (const d of [...NT.drops]) { if (d.a < 1) { d.a = Math.min(1, d.a + dt * 1.7); const k = d.a, b = k < .7 ? 1 - (k / .7) ** 2 : 0; d.g.position.set(lerp(d.x0, d.x, k), .3 + b * (d.y0 - .3) + (k >= .7 ? Math.sin((k - .7) / .3 * 3.14) * .5 : 0), lerp(d.z0, d.z, k)); if (k >= .7 && !d.th) { d.th = 1; noise(0, .06, 400, .15) } } else { d.g.rotation.y += dt * 1.5; if (!busy && P.y < 1 && Math.hypot(P.x - d.x, P.z - d.z) < (P.ride ? 2.4 : 1.35)) { ntTake(d); continue } if ((d.life -= dt) < 0) { V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1) } } }
+  for (const d of [...NT.drops]) { if (d.a < 1) { d.a = Math.min(1, d.a + dt * 1.7); const k = d.a, b = k < .7 ? 1 - (k / .7) ** 2 : 0; d.g.position.set(lerp(d.x0, d.x, k), .3 + b * (d.y0 - .3) + (k >= .7 ? Math.sin((k - .7) / .3 * 3.14) * .5 : 0), lerp(d.z0, d.z, k)); if (k >= .7 && !d.th) { d.th = 1; noise(0, .06, 400, .15) } } else { if (!d.a1) { d.a1 = 1; layOut(d, ({ gift: ['선물'], wood: ['나뭇가지'], leaf: ['나뭇잎'] }[d.k] || WMAT[d.k] || NTFRUIT[d.k])[0], () => ntTake(d)) } if (d.a) d.g.rotation.y += dt * 1.5; if (d.a && (d.life -= dt) < 0) { layOff(d); V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1) } } }
   if (NT.day !== today()) ntSpots(); for (const s of NT.spots) s.g.sp.forEach((q, i) => { const k = (now * .5 + i / 3) % 1; q.position.set(Math.sin(i * 2.1 + 1) * .6, .2 + k * 1.3, Math.cos(i * 2.1 + 1) * .6); q.rotation.y = 1.57 + Math.sin(now * 3) * .6; q.scale.setScalar(Math.sin(k * 3.14) + .01) }); ntBugs(dt); ntNight(dt);
 }
 // 할 일에서 고른 놀이까지 강아지나 파랑새가 데려다준다(guide.js). 안내하는 동안에는 위에 놀이 이름과 X가 떠서 언제든 그만둘 수 있다
