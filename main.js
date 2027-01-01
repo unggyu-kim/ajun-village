@@ -157,6 +157,7 @@ function camera(k) {
   else if (mode === 'town' && NT.sky) { want.set(P.x, 2.3, P.z + 11 * tall); look.set(P.x, 5.6, P.z - 8); k *= .6 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
   else if (mode === 'home' && edit) decoCam(tall);
+  else if (mode === 'home' && lfCam(tall)) k *= .7;
   else if (mode === 'home') { const b = H.box?.[H.fl] || { x0: -18, x1: 18, z1: 4.4 }, m = cam.aspect < 1 ? 2 : 5, mid = (b.x0 + b.x1) / 2; camX = b.x1 - b.x0 > m * 2 ? clamp(P.x, b.x0 + m, b.x1 - m) : mid; if ((H.deep?.[H.fl] || 1) > 1 || H.wide?.[H.fl]) { const z = clamp(P.z, -1, b.z1 - 3); want.set(camX, 10.5 * tall, z + 16.5 * tall); look.set(camX, 1.3, z - .8) } else { want.set(camX, 5.2, 17.2 * tall); look.set(camX, 2.25, -.8) } } // 앞으로 넓힌 집은 조금 위에서 내려다본다
   else if (SEA.f) { fishCam(tall); k *= .8 }
   else if (chatCam(tall)) k *= .7;
