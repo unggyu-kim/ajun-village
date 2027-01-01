@@ -5,8 +5,9 @@ Object.assign(IC, { towns: '<path d="M4 25L15 14l11 11v17H4z" fill="#ff7a59"/><p
 /* ---------- 필요할 때 짓기 ----------
    townLazy(마을, [짓는 일들]): 걸어서 다가가면 한 장면에 하나씩 짓고, 놀러 가면 화면이 가려진 동안 한꺼번에 짓는다.
    지은 것은 그 마을 묶음 g에 모은다. 멀어지면 묶음을 통째로 빼서 그리지도 움직이지도 않고, 돌아오면 다시 끼운다 */
-const N3 = { x: 160, z: 12, r: 62 }, onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1;
-const TWN = {}, TWC = { rain: () => N2, sun: () => N3 }, twFar = (t, x, z) => Math.hypot(x - t.c.x, z - t.c.z) - t.c.r;
+const N3 = { x: 160, z: 12, r: 62 }, PKC = { x: -178, z: 0, r: 46 }, onPark = (x = P.x, z = P.z) => Math.hypot(x - PKC.x, z - PKC.z) < PKC.r + 1;
+const onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1 || onPark(x, z); // 걸어서 이어지지 않은 마을: 햇살마을과 놀이공원
+const TWN = {}, TWC = { rain: () => N2, sun: () => N3, park: () => PKC }, twFar = (t, x, z) => Math.hypot(x - t.c.x, z - t.c.z) - t.c.r;
 function townLazy(k, todo) { TWN[k] = { c: TWC[k](), todo, steps: [], g: grp(), on: false } }
 function townPart(t) { // 하나 짓고, 새로 생긴 것과 움직임을 묶음으로 옮긴다
   const l = V.sc.children, n = l.length, m = V.steps.length; t.todo.shift()(); for (const o of l.slice(n)) t.g.add(o); t.steps.push(...V.steps.splice(m)); if (!t.todo.length) signs();
@@ -14,7 +15,7 @@ function townPart(t) { // 하나 짓고, 새로 생긴 것과 움직임을 묶�
 const townOn = (t, on) => { if (t.on === on) return; t.on = on; on ? V.sc.add(t.g) : V.sc.remove(t.g) };
 function townNow(x, z) { for (const k in TWN) { const t = TWN[k]; if (twFar(t, x, z) > 45) continue; while (t.todo.length) townPart(t); townOn(t, true) } } // place()에서 부른다
 function townStep() {
-  if (mode !== 'town') return; for (const k in TWN) { const t = TWN[k], d = started ? twFar(t, P.x, P.z) : 999; if (d < 45 && t.todo.length) townPart(t); townOn(t, d < (t.on ? 60 : 45)); if (t.on) for (const f of t.steps) f(lastDt, now) }
+  if (mode !== 'town' && !MINI?.town) return; for (const k in TWN) { const t = TWN[k], d = started ? twFar(t, P.x, P.z) : 999; if (d < 45 && t.todo.length) townPart(t); townOn(t, d < (t.on ? 60 : 45)); if (t.on) for (const f of t.steps) f(lastDt, now) }
 }
 
 /* ---------- 마을 이름과 도착하는 자리 ---------- */
@@ -22,9 +23,10 @@ const TOWNS = {
   main: { name: '아준이네 마을', c: '#ffd9d2', at: [1, -18.3], pic: () => housePic('home'), hi: '아준이네 마을에 왔다!' },
   rain: { name: '무지개마을', c: '#d3e8ff', at: [7, -87.5], pic: () => thumb('twr', () => { const g = grp(), r = makeRainbow(); r.scale.setScalar(.34); r.position.z = -3; g.add(r, makeSchool()); return g }), hi: '무지개마을에 놀러 왔다!' },
   sun: { name: '햇살마을', c: '#fff0b8', at: [154, 26], pic: () => thumb('tws', () => { const g = grp(); ['haechan', 'juwoo'].forEach((k, i) => { const h = makeHouse({ ...HOUSES[k], name: '햇살', w: 8 }); h.position.x = i ? 5 : -5; h.position.z = i ? 0 : -3; g.add(h) }); sunM(g, 0, 9.5, 2, 1.7); return g }), hi: '햇살마을에 놀러 왔다!' },
+  park: { name: '놀이공원', c: '#ffe1ef', at: [PKC.x, PKC.z + 38], mk: () => { const g = grp(), c = makeCarousel().g; c.position.set(-4, 0, 2); g.add(c); const w = grp(g, 4, 7, -4); for (let i = 0; i < 8; i++) { const a = i * .785; add(w, cyl(.09, .09, 6, 8), W, Math.cos(a) * 3, Math.sin(a) * 3, 0, { r: [0, 0, a + 1.57] }); add(w, ball(.95, 14), ['#ff5a80', '#ffd93b', '#58a6ff', '#5ccf76'][i % 4], Math.cos(a) * 6, Math.sin(a) * 6, .2) } add(w, torus(6, .22), '#58a6ff'); for (const s of [-1, 1]) add(g, cyl(.25, .3, 8, 10), W, 4 + s * 1.9, 3.5, -4.4, { r: [0, 0, s * .5] }); return g }, pic: () => thumb('twp', () => TOWNS.park.mk()), hi: '놀이공원에 왔다! 표를 사러 가자!' },
   dino: { name: '공룡 마을', c: '#dff5d8', at: [-36.5, 9], pic: () => faceOf('dino'), hi: '공룡 마을에 놀러 왔다!' }
 };
-const townAt = (x, z) => onSun(x, z) ? 'sun' : z < -76 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 ? 'rain' : x < -33 && Math.hypot(x, z) < 68 && z > -14 && z < 27 ? 'dino' : 'main';
+const townAt = (x, z) => onPark(x, z) ? 'park' : onSun(x, z) ? 'sun' : z < -76 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 ? 'rain' : x < -33 && Math.hypot(x, z) < 68 && z > -14 && z < 27 ? 'dino' : 'main';
 const sunM = (g, x, y, z, s = 1) => { const q = grp(g, x, y, z), c = mat('#ffd93b', { emissive: '#ffb300', emissiveIntensity: .25 }); q.scale.setScalar(s); add(q, ball(.8, 26), c, 0, 0, 0, { s: [1, 1, .6] }); for (let i = 0; i < 10; i++) { const a = i * .6283; add(q, capsule(.13, .3), c, Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0, { r: [0, 0, a + 1.57] }) } for (const s of [-1, 1]) { add(q, ball(.09, 10), K, s * .27, .12, .46, { flat: 1 }); add(q, ball(.11, 10), '#ff9a6b', s * .46, -.12, .38, { s: [1, .7, .5], flat: 1 }) } add(q, torus(.2, .035, Math.PI), K, 0, -.08, .48, { r: [0, 0, Math.PI], flat: 1 }); return q };
 
 /* ---------- 놀러가기 ---------- */
@@ -68,5 +70,5 @@ function lighthouse(x, z) { // 등대: 누르면 불빛이 빙 돈다
   const r = grp(g, 0, 9.4, 0), m = new T.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0, depthWrite: false }); for (const s of [-1, 1]) add(r, cyl(.3, 1.7, 9, 14), m, s * 5, 0, 0, { r: [0, 0, s * 1.5708], flat: 1 }).castShadow = false; r.visible = false; let on = 0;
   V.obs.push({ x, z, r: 2.4 }); V.tall.push({ g, w: 3.5, d: 1.8 }); V.steps.push(dt => { const k = weather === 'night' ? 1 : 0; on = Math.max(k, on - dt); r.visible = on > 0; if (on) { r.rotation.y += dt * 1.6; m.opacity = Math.min(1, on) * .38 } }); const a = V.act(g, '등대', x, z + 3.8, 1.4, () => { on = 9; snd.star(); cheer(1.6); talk('반짝반짝! 등대가 바닷길을 비춰 준다!') }, 8); a.v = '등대 켜기';
 }
-share({ N3, onSun, TWN, TOWNS, townAt, hereTown, sunM, noTrip });
+share({ N3, PKC, onPark, onSun, TWN, TOWNS, townAt, hereTown, sunM, noTrip });
 })();
