@@ -1,0 +1,124 @@
+// 배경 음악, 주변 소리, 발소리. 음악은 tune/*.mp3이고, 만드는 방법은 tools/music/README.md
+/* 어디에 있는지를 보고 저절로 고른다. 새 마을이나 놀이는 아래 한 가지만 하면 된다
+   - 마을: TUNES에 마을 이름(TOWNS의 이름)으로 곡을 넣는다. 다른 마을 곡을 같이 쓰려면 TOWNS.이름.tune = 'sun'
+   - 놀이 화면: openMini(m) 전에 m.tune = 'battle'. 음악이 없어야 하면 m.tune = 'none'. 적지 않으면 'play'
+   - 그 밖(물속, 몬스터가 쳐들어온 동안): tuneAt(() => 물속인가 && 'deep'). 이름을 돌려주는 동안 그 곡이 먼저 나온다
+   말소리가 나오면 음악이 작아지고, 친구와 이어져 있으면 더 작아지고, 내 마이크를 켜면 음악이 꺼진다(음악이 마이크로 다시 들어가지 않게) */
+let soundPrefs; // 다른 파일도 읽고 바꾸는 값: { v: 음악 크기 0~3, a: 주변 소리 0/1 }
+(() => {
+share({ tuneAt, tuneNow, musicSet, musicFlip, stepKind });
+const PAD = .1, VOL = [0, .12, .22, .36], RULES = []; // PAD: 파일 앞뒤에 덧붙은 이음매(초)
+// len: 한 바퀴의 길이(초). v: 곡마다 크기 맞추기, on: 쉬지 않고 이어지는 곡
+const TUNES = {
+  main: { len: 73.84615 }, rain: { len: 65.45455 }, sun: { len: 66.20690 }, dino: { len: 76.8 }, park: { len: 54 }, sea: { len: 68.57143 }, home: { len: 68.57143, v: .85 }, play: { len: 65.08475, v: .7, on: 1 }, battle: { len: 55.65217, v: .9, on: 1 }
+};
+soundPrefs = Object.assign({ v: 2, a: 1 }, raw('music', {}));
+function musicSet(k, v) { soundPrefs[k] = v; if (k === 'v' && v) soundPrefs.was = v; rawSave('music', soundPrefs); tick() }
+function musicFlip() { musicSet('v', soundPrefs.v ? 0 : soundPrefs.was || 2) }
+function tuneAt(f) { RULES.push(f) }
+
+/* ---------- 어떤 곡을 틀까 ---------- */
+const shown = id => !$(id).hidden, sleeping = () => $('night').classList.contains('on');
+const quiet = () => !started || !soundOn || document.hidden || shown('bye') || micOpen() || CALL; // 음악도 주변 소리도 멈출 때
+function tuneNow() {
+  if (quiet() || song || shown('piano') || sleeping()) return null; for (const f of RULES) { const k = f(); if (k) return k === 'none' ? null : k }
+  if (mode === 'mini') { const k = MINI?.tune || 'play'; return k === 'none' ? null : k } if (mode === 'home') return 'home'; if (mode !== 'town') return 'play'; if (onPu()) return null; // 푸의 꽃동산에는 그곳의 음악이 따로 있다
+  if (boatRide() || atSea()) return 'sea'; const t = townAt(P.x, P.z), k = TOWNS[t]?.tune || t; return TUNES[k] ? k : 'main';
+}
+
+/* ---------- 음악 틀기 ---------- */
+const bufs = new Map(), at = {}; let B = null, cur = null, want = null, wantT = 0, rest = 0, again = 0, playId = 0;
+async function fetchTune(k) { // 한 번 받은 곡은 기기에 두고 다시 받지 않는다. 곡을 고치면 tune-1의 숫자를 올린다
+  const u = `tune/${k}.mp3`; let box = null, r = null; try { box = await caches.open('tune-1'); r = await box.match(u) } catch { }
+  if (!r) { r = await fetch(u); if (!r.ok) throw Error(u); box?.put(u, r.clone()).catch(() => { }) } return r.arrayBuffer();
+}
+function tuneBuf(k) { // 풀어 놓은 곡은 자리를 많이 차지해서 두 곡만 둔다
+  let p = bufs.get(k); if (p) bufs.delete(k); else {
+    p = fetchTune(k).then(b => new Promise((ok, no) => { let c; try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 32000) } catch { c = ac() } c.decodeAudioData(b, ok, no) })); p.catch(() => setTimeout(() => bufs.get(k) === p && bufs.delete(k), 15000));
+  } bufs.set(k, p); while (bufs.size > 2) bufs.delete(bufs.keys().next().value); return p;
+}
+// 소리 길: 곡 -> 밤에는 부드럽게(lp) -> 음악 크기(m) -> 게임 소리(out). 주변 소리는 a로 모은다. 아이폰에서 소리 장치가 새로 만들어지면 다시 잇는다
+function bus() {
+  const c = ac(); if (B?.c === c) return B; B = { c, lp: c.createBiquadFilter(), m: c.createGain(), a: c.createGain(), w: null }; B.lp.type = 'lowpass'; B.lp.frequency.value = 12000; B.m.gain.value = B.a.gain.value = 0; B.lp.connect(B.m).connect(out(c)); B.a.connect(out(c)); cur = null; return B;
+}
+const to = (p, v, s = .4) => { if (p.to === v) return; p.to = v; p.setTargetAtTime(v, B.c.currentTime, s) };
+const where = q => { const l = TUNES[q.k].len; return (q.from + (B.c.currentTime - q.t0)) % l };
+function fade(s = .5) { const q = cur; if (!q) return; cur = null; at[q.k] = where(q); q.g.gain.setTargetAtTime(0, B.c.currentTime, s / 3); try { q.s.stop(B.c.currentTime + s * 2) } catch { } }
+async function play(k) {
+  const id = ++playId; let b; try { b = await tuneBuf(k) } catch (e) { return void console.warn('net tune', e?.message) } if (id !== playId || cur || want !== k || tuneNow() !== k || !soundPrefs.v) return; // 받는 동안 다른 곳으로 갔으면 틀지 않는다
+  bus(); const c = B.c, s = c.createBufferSource(), g = c.createGain(), t = TUNES[k], from = at[k] || 0; s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + t.len; g.gain.value = 0; g.gain.setTargetAtTime(t.v || 1, c.currentTime, from ? .5 : .12); s.connect(g).connect(B.lp); s.start(0, PAD + from); cur = { k, s, g, t0: c.currentTime, from };
+}
+const talking = () => saying.length > 0 || !!window.speechSynthesis?.speaking;
+let last = 0;
+function tick() {
+  const t = performance.now(), dt = Math.min(1, (t - last) / 1000); last = t; const k = soundPrefs.v ? tuneNow() : null;
+  if (k !== want) { want = k; wantT = k && cur && mode === 'town' ? 1.2 : 0; rest = again = 0; playId++ } // 마을 경계에서 왔다 갔다 해도 곡이 자꾸 바뀌지 않게 조금 기다린다
+  if (!started || !AC) return; if (AC.state !== 'running' && !document.hidden) return; bus(); const n = weather === 'night' && mode === 'town', s = talking();
+  to(B.lp.frequency, n ? 1500 : 12000, .8); to(B.m.gain, VOL[soundPrefs.v] * (s ? .4 : 1) * (inCall() ? .7 : 1) * (n ? .8 : 1), s ? .06 : .5); wantT = Math.max(0, wantT - dt); rest = Math.max(0, rest - dt);
+  if (cur && cur.k !== want && !wantT) fade(want ? .7 : .4);
+  // 두 바퀴 돌면 잠깐 쉬면서 새소리와 파도 소리만 들려준다
+  if (cur && !TUNES[cur.k].on && B.c.currentTime - cur.t0 > TUNES[cur.k].len * 2 - cur.from) { const q = cur.k; fade(2.5); at[q] = 0; rest = 20; again = 0 } 
+  again = Math.max(0, again - dt); if (!cur && want && !rest && !wantT && !again) { again = 20; play(want) } // 못 받았으면 20초 뒤에 다시 받아 본다
+  around(dt, s, n);
+}
+
+/* ---------- 주변 소리: 파도, 새, 갈매기, 풀벌레, 눈바람. 모두 그때그때 만들어 낸다 ---------- */
+let call = 2, call2 = 5;
+const hiss = c => { const b = c.createBuffer(1, c.sampleRate * 5, c.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; p = .97 * p + .1 * w; d[i] = p + w * .12 } for (let i = 0, n = c.sampleRate * .2 | 0; i < n; i++) { const k = i / n; d[i] = d[i] * k + d[d.length - n + i] * (1 - k) } return b }; // 바닥이 묵직한 쉬이 소리
+function winds() { // 바람과 파도는 늘 도는 소리 하나씩이고, 크기만 바꾼다. 파도는 느린 물결 둘이 크기를 밀고 당긴다
+  if (B.w) return B.w; const c = B.c, b = hiss(c), lane = (type, f, q) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; l.type = type; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; s.connect(l).connect(g).connect(B.a); s.start(0, Math.random() * 4); return { g: g.gain, l, g0: g } };
+  const swell = (par, f, d) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = d; o.connect(g).connect(par); o.start() };
+  const sea = lane('lowpass', 750, .3), sw = c.createGain(); sea.g0.disconnect(); sea.g0.connect(sw).connect(B.a); sw.gain.value = .55; swell(sw.gain, .11, .3); swell(sw.gain, .073, .15); swell(sea.l.frequency, .11, 320); const wind = lane('bandpass', 420, 1.1); swell(wind.l.frequency, .09, 170); const roof = lane('lowpass', 520, .2); return B.w = { sea: sea.g, wind: wind.g, roof: roof.g };
+}
+function chirp(f, f2, t, len, v, pan = 0, type = 'sine') { // 새소리 한 마디. 왼쪽, 오른쪽에서 들린다
+  const c = B.c, o = c.createOscillator(), g = c.createGain(), s = c.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f2, s + len); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + Math.min(.02, len * .3)); g.gain.linearRampToValueAtTime(0, s + len); o.connect(g); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(B.a) } else g.connect(B.a); o.start(s); o.stop(s + len + .02);
+}
+const CRY = {
+  tweet(p, v) { const f = rnd(2500, 3500), n = 2 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) chirp(f * rnd(.95, 1.1), f * rnd(1.15, 1.45), i * .13, .08, v, p) },
+  trill(p, v) { const f = rnd(3000, 3900); for (let i = 0; i < 7; i++) chirp(f, f * .82, i * .06, .05, v * .8, p); chirp(f * .9, f * 1.25, .46, .16, v, p) },
+  cuckoo(p, v) { chirp(700, 690, 0, .2, v * 1.3, p); chirp(560, 550, .32, .32, v * 1.3, p) },
+  gull(p, v) { const n = 2 + Math.random() * 2 | 0; for (let i = 0; i < n; i++) { chirp(1050, 1500, i * .38, .1, v * .55, p, 'triangle'); chirp(1500, 880, i * .38 + .09, .22, v * .55, p, 'triangle') } },
+  whoop(p, v) { const f = rnd(420, 560); for (let i = 0; i < 4; i++) chirp(f * (1 + i * .12), f * (1.45 + i * .15), i * .2, .15, v, p) }, // 공룡 마을의 숲속 새
+  frog(p, v) { for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) chirp(330, 260, i * .42 + j * .035, .03, v * .9, p, 'triangle') },
+  cricket(p, v) { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) chirp(4300, 4250, i * .34 + j * .045, .03, v * .5, p) },
+  owl(p, v) { chirp(400, 380, 0, .22, v, p); chirp(390, 370, .34, .14, v * .8, p); chirp(400, 360, .56, .42, v, p) }
+};
+const BIRDS = { main: ['tweet', 'tweet', 'trill'], rain: ['cuckoo', 'trill', 'tweet'], sun: ['gull', 'tweet', 'trill'], dino: ['whoop', 'whoop', 'trill'], sea: ['gull'] };
+// 물가까지의 거리. 배를 타거나 바다 위면 0
+function shoreD() { let d = 99; if (boatRide()) return 0; for (const [x, z, r] of [[0, 0, 67], [N2.x, N2.z, N2.r], ...SEA.isles.map(i => [i.x, i.z, i.r])]) { const q = r - Math.hypot(P.x - x, P.z - z); if (q > -3) d = d === 99 ? q : Math.max(d, q) } return d === 99 ? 0 : Math.max(0, d) }
+function around(dt, s, n) {
+  const on = soundPrefs.a && !quiet(); to(B.a.gain, on ? (s ? .5 : 1) * (inCall() ? .6 : 1) : 0, s ? .08 : .4); if (!on && !B.w) return; const w = winds(), town = mode === 'town' && !onPu(), near = town ? Math.max(0, 1 - shoreD() / 24) ** 1.6 * (P.y > 4 ? .4 : 1) : 0, wet = weather === 'rain', cold = weather === 'snow';
+  to(w.sea, near * .1, .6); to(w.wind, town && cold ? .09 : P.ride?.kind === 'plane' && P.y > 4 ? .12 : 0, .8); to(w.roof, mode === 'home' && wet ? .07 : 0, .6); if (!on || !town || s) return;
+  const k = boatRide() || atSea() ? 'sea' : townAt(P.x, P.z), pan = () => rnd(-.8, .8);
+  if ((call -= dt) < 0) { call = n ? rnd(1.6, 3) : rnd(3, 8); if (n) { if (!(k === 'sea')) CRY.cricket(pan(), .02) } else if (wet) { if (k !== 'sea' && Math.random() < .5) CRY.frog(pan(), .035) } else if (!cold) CRY[pick(BIRDS[TOWNS[k]?.birds || k] || BIRDS.main)](pan(), .03) }
+  if ((call2 -= dt) < 0) { call2 = rnd(14, 26); if (n) CRY.owl(pan(), .035); else if (near > .35 && !wet && !cold) CRY.gull(pan(), .03) }
+}
+
+/* ---------- 발소리: 밟은 곳마다 다르다 ---------- */
+// 길은 땅에 깔린 납작한 판이라, 마을이 지어진 다음 한 번 훑어서 자리를 적어 둔다
+let pads = [], padKey = '';
+const DOWN = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 4);
+const padsNow = () => {
+  const l = Object.values(TWN), key = l.map(t => +t.on + ':' + t.todo.length).join(); if (key === padKey || l.some(t => t.on && t.todo.length)) return pads; padKey = key; pads = []; const b = new T.Box3();
+  V.sc.updateMatrixWorld(); V.sc.traverseVisible(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.castShadow || o.material.transparent || !o.material.color) return; const g = o.geometry, t = g.type; if (t === 'RingGeometry' || t === 'CircleGeometry' || g.attributes.position.count > 3000) return;
+    g.boundingBox || g.computeBoundingBox(); b.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (b.max.y > .25 || b.max.y < .01 || b.max.y - b.min.y > .14 || (b.max.x - b.min.x) * (b.max.z - b.min.z) < 4) return;
+    const h = o.material.color.getHSL({}), q = g.boundingBox, box = t === 'BoxGeometry' && q; // 네모난 판은 크기로, 나머지(고리 모양 찻길, 여럿을 합친 길)는 위에서 내려다보고 안다
+    pads.push({ b: b.clone(), m: box && o.matrixWorld.clone().invert(), y: b.max.y, k: h.s < .2 || h.l < .5 ? 'stone' : 'path', has: () => box ? pv.x >= q.min.x && pv.x <= q.max.x && pv.z >= q.min.z && pv.z <= q.max.z : (DOWN.ray.origin.set(P.x, 3, P.z), DOWN.intersectObject(o, false).length > 0) });
+  }); pads.sort((a, b) => b.y - a.y); return pads;
+}, pv = new T.Vector3();
+function stepKind() {
+  if (mode === 'home') return 'wood'; if (mode !== 'town') return 'path'; if (onPier() || (Math.abs(P.x - N2.x) < 4 && P.z < -60 && P.z > -82)) return 'wood'; if (weather === 'snow') return 'snow'; if (weather === 'rain' && Math.random() < .35) return 'wet';
+  for (const p of padsNow()) { if (P.x < p.b.min.x || P.x > p.b.max.x || P.z < p.b.min.z || P.z > p.b.max.z) continue; if (p.m) pv.set(P.x, p.y, P.z).applyMatrix4(p.m); if (p.has()) return p.k }
+  return shoreD() < 5.5 ? 'sand' : 'grass';
+}
+const STEPS = {
+  grass: r => noise(0, .08, 900 * r, .075, 500), path: r => { noise(0, .05, 1500 * r, .07, 800); tone(150 * r, 90, 0, .05, 'sine', .07) }, stone: r => { noise(0, .03, 2300 * r, .08, 1500); tone(230 * r, 150, 0, .045, 'triangle', .07) },
+  wood: r => { tone(210 * r, 130, 0, .07, 'sine', .15); noise(0, .03, 800 * r, .06) }, sand: r => noise(0, .15, 2600 * r, .055, 1300), snow: r => { noise(0, .07, 1700 * r, .09, 1100); noise(.06, .09, 2400 * r, .07, 1400) }, wet: r => { noise(0, .1, 1300 * r, .09, 500); tone(420 * r, 900, .03, .06, 'sine', .035) }
+};
+let foot = 0; snd.step = () => { foot ^= 1; STEPS[stepKind()]((foot ? 1 : .88) * rnd(.94, 1.06)) };
+
+/* ---------- 늘 살펴보기 ---------- */
+document.addEventListener('visibilitychange', tick); setInterval(tick, 200);
+share({ TUNES, BIRDS });
+})();
