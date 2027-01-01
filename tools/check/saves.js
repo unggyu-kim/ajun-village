@@ -41,8 +41,8 @@ T['백업 개수와 파일'] = async o => {
 };
 T['과자 도시는 온 가족이 갖다준 것을 더함'] = async o => { // candy.js: town/c의 kc 기록. 캐릭터나 이웃집으로 읽히지 않아야 한다
   const g = await o({ save: {} }); await g.run(1500);
-  const q = await g.page.evaluate(() => { const k = Object.keys(PH[0].need)[0], rec = (o, n) => ({ o, h: '', d: JSON.stringify({ c: { [k]: n } }), t: 1 }), got = () => cdAt().got[k]; S.candy.c = { [k]: 2 }; S.candy.id = 'kc0000000001'; cdIn({}); const a = got(); cdIn({ kc0000000002: rec('남', 3) }); const b = got(); cdIn({ kc0000000002: rec('남', 3), kc0000000001: rec('남2', 2) }); const c = got(); cdIn({ kc0000000002: { o: 'x', d: '{깨짐' } }); return [a, b, c, got(), Object.keys(readTown({ kc0000000002: rec('남', 3) })).length, S.candy.id !== 'kc0000000001'] });
-  must(JSON.stringify(q) === '[2,5,5,0,0,true]', '합이 다름: ' + JSON.stringify(q)); await again(g); return g;
+  const q = await g.page.evaluate(() => { const k = Object.keys(PH[0].need)[0], rec = (o, n) => ({ o, h: '', d: JSON.stringify({ c: { [k]: n } }), t: 1 }), got = () => cdAt().got[k]; S.candy.c = { [k]: 1 }; S.candy.id = 'kc0000000001'; cdIn({}); const a = got(); cdIn({ kc0000000002: rec('남', 2) }); const b = got(); cdIn({ kc0000000002: rec('남', 2), kc0000000001: rec('남2', 1) }); const c = got(); cdIn({ kc0000000002: { o: 'x', d: '{깨짐' } }); return [a, b, c, got(), Object.keys(readTown({ kc0000000002: rec('남', 2) })).length, S.candy.id !== 'kc0000000001'] });
+  must(JSON.stringify(q) === '[1,3,3,0,0,true]', '합이 다름: ' + JSON.stringify(q)); await again(g); return g;
 };
 T['처음 온 아이'] = async o => { const g = await o({ save: {} }); await g.run(8000); must(await g.page.evaluate(() => S.stars) === 0, '별이 0이 아님'); must(!(await g.page.evaluate(baks)).length, '기록이 없는데 백업함'); return g };
 

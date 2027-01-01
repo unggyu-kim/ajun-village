@@ -17,6 +17,7 @@ def nat(n):
     if n==20:return '스무'
     return T[n//10]+O[n%10]
 def norm(x):
+    x=x.replace('ㄷ자 ','디귿자 ').replace('ㄱ자 ','기역자 ') # 주방 모양
     x=re.sub(r'^(\S) (더하기|빼기) (\S+) (\S!)$',r'\1, \2 \3, \4',x) # 식은 또박또박 끊어 읽는다
     x=re.sub(r'(\d+)개',lambda m:(nat(int(m[1])) if int(m[1])<=100 else sino(int(m[1])))+' 개',x)
     x=re.sub(r'(\d+)마리',lambda m:(nat(int(m[1])) if int(m[1])<=100 else sino(int(m[1])))+' 마리',x)

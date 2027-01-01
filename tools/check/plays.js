@@ -73,6 +73,19 @@ async function main() {
   for (const k of L.menu) jobs.push(['menu:' + k, async g => { await began(g, k => { openMenu(); document.querySelector(`[data-menu="${k}"]`).click() }, k); await poke(g, 16) }]);
   for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
   for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
+  // 꾸밀 때의 손가락: 고르지 않은 가구는 끌리지 않고, 고른 것만 옮겨지고, 벽 위쪽까지 볼 수 있다
+  jobs.push(['deco:hand', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { const L = H.data(); L.p = [[0, 1, 1, 0], [0, 0, 0, 0]]; L.items = [['sofa', 3, 1, 0, 1], ['teddy', -2, 1.6, 0, 7], ['window', 0, 4.6, 0, 1]]; H.open(L); place(0, 1, 0); startEdit() }); await g.run(2500);
+    const r = await g.page.evaluate(async () => {
+      const wait = n => new Promise(ok => setTimeout(ok, n)), ev = (t, x, y, id = 11) => gl.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 11 }));
+      const at = t => { const o = H.items.find(o => o.t === t), v = o.g.position.clone(); v.y += .5; v.project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }, pos = () => JSON.stringify(H.data().items);
+      const drag = async (p, dx, dy, up = 1) => { ev('pointerdown', ...p); for (let i = 1; i < 7; i++) { ev('pointermove', p[0] + dx * i / 6, p[1] + dy * i / 6); await wait(50) } if (up) ev('pointerup', p[0] + dx, p[1] + dy); await wait(400) }, out = [], was = pos();
+      await drag(at('sofa'), 60, 20); out.push(pos() === was); const q = at('teddy'); ev('pointerdown', ...q); ev('pointerup', ...q); await wait(1500); out.push(!$('itemtools').hidden, pos() === was);
+      await drag(at('sofa'), 40, 0); out.push(pos() === was); await wait(1500); await drag(at('teddy'), 70, 0); const of = (s, t) => JSON.parse(s).find(i => i[0] === t).join(), same = t => of(was, t) === of(pos(), t); out.push(!same('teddy'), same('sofa') && same('window'));
+      const now1 = pos(); await wait(1500); await drag(at('teddy'), 40, 0, 0); ev('pointerdown', 50, 200, 12); ev('pointerup', 50, 200, 12); ev('pointerup', 300, 200); out.push(pos() === now1);
+      document.getElementById('e-undo').click(); out.push(pos() === was); for (let i = 0; i < 8; i++) await drag([500, 120], 0, 220); await wait(1500); const w = at('window'); out.push(w[1] > 90 && w[1] < innerHeight - $('deco').offsetHeight); endEdit(); return out.join();
+    }); if (r !== Array(9).fill(true).join()) throw Error('가구 옮기기가 다르게 움직임 ' + r); await g.run(1000);
+  }]);
   jobs.push(['deco', async g => { await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => startEdit()); await g.run(1000); if (!await g.page.evaluate(() => !!edit)) throw Error('꾸미기가 열리지 않음'); for (let i = 0; i < 9; i++) { await g.page.evaluate(i => $('decotabs').children[i].click(), i); await g.run(300); await poke(g, 8, 200) } }]);
   const chunk = (l, n) => l.reduce((a, x, i) => (i % n ? a.at(-1).push(x) : a.push([x]), a), []);
   for (const l of chunk(L.acts, 8)) jobs.push(['acts:' + l.join('·'), async (g, sub) => { for (const k of l) { await g.page.evaluate(k => { const a = V.acts.find(a => a.name === k); if (!a) return; place(a.x, a.z); a.run() }, k); await g.run(1500); await poke(g, 3); if (!await home(g)) throw Error(k + '에서 마을로 돌아오지 못함'); sub(k) } }]);
@@ -109,10 +122,16 @@ async function main() {
     for (const [t, pose] of l) { const r = await g.page.evaluate(t => { const L = H.data(); L.items = [[t, 2, 0, 0, 0]]; H.open(L); const o = H.items.find(o => o.t === t); HOMEACT[t](o); if (!$('panel').hidden) document.querySelectorAll('#pbody [data-fp]')[1]?.click(); return [kid.pose, kid.g.parent === o.m] }, t); if (r[0] !== pose || !r[1]) throw Error(`${t}: 자세가 ${pose}가 아님 (${r})`); await g.run(7000); if (await g.page.evaluate(() => kid.g.parent !== H.sc || !!busy)) throw Error(t + '에서 일어나지 못함') }
   }]);
 
+  // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다
+  for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
+    await g.page.evaluate(k => goTown(k), k); await g.run(2600); const f = await g.page.evaluate(k => { const own = Object.keys(WMAT).find(f => WMAT[f][3] === k && f !== 'coco'), t = [...WOOD, ...V.trees].find(t => t.f === own && townAt(t.x, t.z) === k); if (!t) return ''; const [x, z] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [t.x + Math.sin(i * .785) * 2.6, t.z + Math.cos(i * .785) * 2.6]).find(([x, z]) => openAt(x, z)) || [t.x, t.z + 2.6]; S.nt.it = {}; place(x, z, 0); window.TT = t; return own }, k); if (!f) throw Error('이 마을에만 있는 나무가 없음'); await g.run(1200);
+    for (let i = 0; i < 2; i++) { await g.page.evaluate(() => ntShake(TT)); await g.run(2600); await g.page.evaluate(() => { const d = NT.drops[0]; if (d) { P.x = d.x; P.z = d.z } }); await g.run(900); for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops[0]; if (d) { P.x = d.x; P.z = d.z } return !!d }); j++) await g.run(250) }
+    const r = await g.page.evaluate(f => [S.nt.it[f], TT.fr, NT.bugs.filter(b => !bugIn(b.i, townAt(b.x, b.z)) && !(Math.hypot(b.x - TT.x, b.z - TT.z) < 8 && bugIn(b.i, townAt(TT.x, TT.z)))).map(b => BUGS[b.i][0])], f); if (r[0] !== 2 || r[1] !== 0) throw Error(`재료를 얻지 못함: ${f} ${r}`); if (r[2].length) throw Error('다른 마을 곤충이 나옴: ' + r[2]); await back(g);
+  }]);
   // 그림자를 눌러 재료를 보고 뚝딱 만들어 놓기, 색 고르기, 별가게에서 사기
   jobs.push(['make:craft', async g => {
     await g.page.evaluate(() => enterHouse()); await g.run(2000);
-    const r = await g.page.evaluate(() => { const bad = GCRAFT.filter(c => Object.keys(c[1]).some(k => !GIT[k])).map(c => c[0]); startEdit(); document.querySelector('[data-sh=seat]').click(); const q = document.querySelector('#decolist [data-lk=cloudsofa]'); if (!q) return '그림자가 없음'; q.click(); if ($('pbody').querySelector('[data-gmk]')) return '재료가 없는데 만들 수 있음'; closePanel(true); S.nt.it.cotton = 8; S.nt.it.pearl = 3; q.click(); $('pbody').querySelector('[data-gmk]').click(); return bad.length ? '모르는 재료: ' + bad : '' });
+    const r = await g.page.evaluate(() => { const bad = GCRAFT.filter(c => Object.keys(c[1]).some(k => !GIT[k])).map(c => c[0]); startEdit(); document.querySelector('[data-sh=seat]').click(); const q = document.querySelector('#decolist [data-lk=cloudsofa]'); if (!q) return '그림자가 없음'; q.click(); if ($('pbody').querySelector('[data-gmk]')) return '재료가 없는데 만들 수 있음'; closePanel(true); for (const k in COST.cloudsofa) S.nt.it[k] = COST.cloudsofa[k] + (k === 'pearl'); q.click(); $('pbody').querySelector('[data-gmk]').click(); return bad.length ? '모르는 재료: ' + bad : '' });
     if (r) throw Error(r); await g.run(2500); for (let i = 0; i < 8; i++) { await g.page.evaluate(() => MINI?.down?.({})); await g.run(300) } await g.run(7000);
     const e = await g.page.evaluate(() => [has('f:cloudsofa'), S.nt.it.cotton, S.nt.it.pearl, !!MINI]); if (!e[0] || e[1] !== 0 || e[2] !== 1 || e[3]) throw Error('뚝딱 결과가 다름 ' + e);
   }], ['make:color', async g => {
@@ -166,6 +185,37 @@ async function main() {
     let e; for (let i = 0; i < 20; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.y > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit').length]); if (e[0] === 'sit' && e[1] && e[2]) break } // 모여 앉는 데 걸리는 시간은 서 있던 곳에 따라 다르다
     if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('식탁에 모여 앉지 않음 ' + e); await g.run(14000);
     const z = await g.page.evaluate(() => [P.y, !!busy, H.items.every(o => Math.abs(o.g.rotation.y - o.r) < .01)]); if (z.join() !== '0,false,true') throw Error('먹고 나서 제자리로 돌아오지 않음 ' + z);
+  }]);
+
+  // 주방: 세 모양을 놓아도 가구가 없어지지 않고, 끌어다 가까이 대면 착 붙고, 되돌리기가 된다
+  jobs.push(['kitchen:set', async g => {
+    await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { startEdit(); for (const o of H.items.filter(o => prop(o.t).fit)) H.del(o); document.querySelector('[data-sh=cook]').click() }); await g.run(800);
+    const k0 = await g.page.evaluate(() => { const r = [!!document.querySelector('[data-ks=i]'), !!document.querySelector('[data-ks=u]')]; document.querySelector('[data-ks=i]').click(); r.push(H.items.filter(o => prop(o.t).fit).map(o => o.t).sort().join()); document.querySelector('.kset[data-lk=kcorner]').click(); r.push(!!document.querySelector('#pbody .need')); closePanel(true); $('e-undo').click(); return r }); if (k0.join('/') !== 'true/false/kcount,kcount,ksink,kstove/true') throw Error('처음 주방이 다름 ' + k0);
+    await g.page.evaluate(() => { for (const t of ['kcorner', 'kdraw', 'koven', 'kcup', 'khood', 'ktools']) if (locked('f:' + t)) S.own.push('f:' + t); document.querySelector('[data-sh=cook]').click() }); await g.run(500);
+    const has0 = await g.page.evaluate(() => { const n = {}; for (const o of H.all) if (!prop(o.t).fit) n[o.t] = (n[o.t] || 0) + 1; return n });
+    for (const [k, n, c] of [['u', 8, 2], ['l', 6, 1], ['i', 4, 0]]) {
+      await g.page.evaluate(k => document.querySelector(`[data-ks=${k}]`).click(), k); await g.run(1200);
+      const r = await g.page.evaluate(has0 => { const l = H.items.filter(o => prop(o.t).fit), lost = Object.keys(has0).filter(t => H.all.filter(o => o.t === t).length + H.L.st.filter(q => q[0] === t).reduce((a, q) => a + q[3], 0) < has0[t]); return [l.length, l.filter(o => o.t === 'kcorner').length, kitMates(l[0]).length, lost.join()] }, has0);
+      if (r[0] !== n || r[1] !== c || r[2] !== n || r[3]) throw Error(`${k} 주방이 다름(조각, 모서리, 이어진 조각, 없어진 가구): ${r}`);
+    }
+    const s = await g.page.evaluate(() => { document.querySelector('[data-ks=u]').click(); const bad = []; for (const t of ['kstove', 'kdraw', 'ksink', 'koven']) { const o = H.items.find(o => o.t === t), was = [o.x, o.z, Math.sin(o.r), Math.cos(o.r)]; o.x += .45; o.z += .4; o.r = 0; kitSnap(o, []); if ([o.x, o.z, Math.sin(o.r), Math.cos(o.r)].some((v, i) => Math.abs(v - was[i]) > .03)) bad.push(t + ' ' + was.map(v => v.toFixed(2)) + ' -> ' + [o.x, o.z, o.r].map(v => v.toFixed(2))) } return bad.join(' | ') }); if (s) throw Error('조각이 제자리에 붙지 않음 ' + s);
+const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filter(o => prop(o.t).fit).length }); if (u !== 4) throw Error('되돌리기가 안 됨 ' + u); await g.page.evaluate(() => { kitSet('u'); endEdit() }); await g.run(1500);
+    // 가족도 새 가스레인지 앞에서 밥을 차리고 부른다
+    await g.page.clock.setSystemTime(new Date('2027-01-04T18:00:00+09:00')); await g.page.evaluate(() => { S.food.meal = 0 }); let near = 9; for (let i = 0; i < 70 && near > 2.6; i++) { await g.run(500); near = await g.page.evaluate(() => { const o = H.items.find(o => o.t === 'kstove'); return Math.min(...Object.values(FR).filter(f => f.old && f.k.g.parent === H.sc).map(f => Math.hypot(f.k.g.position.x - o.x, f.k.g.position.z - o.z))) }) } if (near > 2.6) throw Error('밥때가 됐는데 아무도 새 가스레인지에 가지 않음 ' + near);
+  }]);
+  // 요리: 손가락 안내(m.how)를 그대로 따라 하면 모든 요리가 끝까지 되고, 중간에 나가도 괜찮다
+  const C9 = await g0.page.evaluate(() => Object.keys(COOK));
+  for (const [n, l] of chunk(C9, 3).entries()) jobs.push(['cook:' + l.join('·'), async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); const shape = ['u', 'l', 'i', ''][n % 4]; if (shape) { await g.page.evaluate(k => { for (const t of ['kcorner', 'kdraw', 'koven']) if (locked('f:' + t)) S.own.push('f:' + t); startEdit(); kitSet(k); endEdit() }, shape); await g.run(1500) }
+    const pt = (t, p) => g.page.evaluate(([t, p]) => gl.dispatchEvent(new PointerEvent(t, { clientX: p[0], clientY: p[1], pointerId: 5, isPrimary: true, buttons: t === 'pointerup' ? 0 : 1 })), [t, p]);
+    for (const r of l) {
+      await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, r); await g.run(1500); const sh = await g.page.evaluate(() => MINI.peek().shape); if (shape && sh !== shape) throw Error('집과 주방 모양이 다름 ' + sh); let ok = 0, last = '';
+      for (let i = 0; i < 200; i++) {
+        await g.run(400); const q = await g.page.evaluate(() => { if (!MINI) return window.DONE ? 'done' : null; const h = MINI.how(); last = MINI.peek().ph; return { ph: last, h: h && h.map(p => { const v = new THREE.Vector3(...p).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }) }; var last }); if (q === 'done') { ok = 1; break } if (!q?.h) continue; last = q.ph;
+        if (q.h.some(p => p[0] < 0 || p[1] < 0 || p[0] > 1180 || p[1] > 820)) throw Error(`${r} ${q.ph}: 눌러야 할 곳이 화면 밖`); await pt('pointerdown', q.h[0]); await g.run(60); for (let a = 1; a < q.h.length; a++) for (let k = 1; k <= 5; k++) { const [u, v] = [q.h[a - 1], q.h[a]]; await pt('pointermove', [u[0] + (v[0] - u[0]) * k / 5, u[1] + (v[1] - u[1]) * k / 5]); await g.run(48) } if (q.ph === 'milk') await g.run(2200); await pt('pointerup', q.h.at(-1));
+      } if (!ok) throw Error(`${r}: ${last}에서 끝나지 않음`); await g.run(800);
+    }
+    await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, l[0]); await g.run(5000); await g.page.evaluate(() => $('mini-x').click()); await g.run(1500); if (await g.page.evaluate(() => !!MINI || window.DONE || !kid.g.visible || kid.g.parent !== H.sc)) throw Error('중간에 나오면 이상함');
   }]);
 
   // 꽃을 따서 꽃병에 꽂으면 집 기록에 남고, 치우면 가방으로 돌아온다. 기찻길을 손으로 그리고 손님 셋을 태우면 별을 받고 길이 남는다
