@@ -5,7 +5,7 @@ let RAID = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ raidDue, raidNow, raidStep, raidTap, raidHelp, raidGot, raidCam });
 S.raid = { n: 0, t: 0, off: 0, ...load('raid', {}) }; // n: 막아 낸 횟수, t: 이 시각이 지나야 다시 온다, off: 부모님이 꺼 둠
-const AX = 0, AZ = 2, AR = 10, raidSave = () => save('raid', S.raid); let play = 0, soon = 0;
+const AX = 0, AZ = 2, AR = 10, raidSave = () => save('raid', S.raid); let play = 0, soon = 0, tuned = 0; // tuned: 싸울 때 음악을 정해 두었는지(music.js는 이 파일보다 늦게 열린다)
 const KINDS = [['jelly', '#6fdc8a'], ['mush', '#ff6a5a'], ['bat'], ['jelly', '#ffb3d1'], ['ghost', '#f4f7ff'], ['mush', '#58b8f5']];
 const BOSS = [['jelly', 2, '#58c8f0', '젤리 대장'], ['mush', 2, '#9a63e0', '버섯 대장'], ['ghost', 1.9, '#ffd6ea', '유령 대장'], ['rock', 1.8, '#c99a6a', '돌멩이 대장']], bossOf = () => BOSS[S.raid.n % BOSS.length];
 // 새벽 4시가 지나야 다음 날로 치고, 절반은 하루를 더 쉰다
@@ -137,7 +137,7 @@ const foe = () => { const l = live(), o = l.sort((a, b) => far(a) - far(b))[0]; 
 MISS.raid = {
   name: '마을 지키기', c: '#e6dcff', sur: 1, make: () => monM('jelly', '#58c8f0'), end: '마을을 지켰어! 모두 힘을 합쳤어!', // sur: 저절로만 시작하므로 할 일 화면에는 나오지 않는다
   begin() {
-    RAID = { w: 0, mons: [], help: [], on: 0, age: 0, lost: 0, sor: 0, idle: 0, gauge: 0, guard: 0, gcool: 0, inv: 0, swing: 0, spin: 0, cool: 3, told: 0, oops: 0, nt: 1, tgt: null, hit: null, net: MISS.raid.net || 0 }; MISS.raid.net = 0; rest1(); wave(1); callAll(); for (const t of [0, .28, .56]) { tone(988, 980, t, .5, 'sine', .16); tone(1976, 1970, t, .3, 'sine', .05) } if (!RAID.net) tell(2300);
+    RAID = { w: 0, mons: [], help: [], on: 0, age: 0, lost: 0, sor: 0, idle: 0, gauge: 0, guard: 0, gcool: 0, inv: 0, swing: 0, spin: 0, cool: 3, told: 0, oops: 0, nt: 1, tgt: null, hit: null, net: MISS.raid.net || 0 }; MISS.raid.net = 0; if (!tuned) { tuned = 1; tuneAt(() => RAID?.on && 'battle') } rest1(); wave(1); callAll(); for (const t of [0, .28, .56]) { tone(988, 980, t, .5, 'sine', .16); tone(1976, 1970, t, .3, 'sine', .05) } if (!RAID.net) tell(2300);
   },
   steps: [
     { t: '분수대로 가자!', pic: pic1, at: () => ({ x: AX, z: AZ, kind: 1 }), ok: () => RAID.age > 4.4 && P.y < 1 && near(AX, AZ, P.ride ? 15 : 12), done: () => P.ride && dismount() },
