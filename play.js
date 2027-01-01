@@ -40,7 +40,7 @@ function moreTown(V, { sc, build, act, strip, ride }) {
   V.pud = grp(sc); for (const [x, z, r] of [[-5, -9, 1.3], [4, 9, 1.5], [-9, 2, 1.2], [9.5, -3, 1.4], [-2, -14, 1.5], [18, -12.5, 1.2], [-20, 20, 1.6], [0, 26, 1.3], [27, 6, 1.3], [-33, 6, 1.5], [-14, -18.6, 1]]) { const p = grp(V.pud, x, .085, z); add(p, cyl(r, r, .015, 28), mat('#8fc6ee', { roughness: .08 }), 0, 0, 0, { s: [1.25, 1, .8], flat: 1 }); p.r = r } V.pud.visible = false;
   V.pools = grp(sc); const pool = glowTex([[0, 191, 170, 104], [1, 0, 0, 0]]); for (const [x, z] of [[-8, -9.4], [8, -9.4], [-8, 13.4], [8, 13.4], [22.4, 2], [-22.4, 2], [-14, -18.5], [-24, -34.5], [-11, 38], [11, 38]]) { const m = new T.Mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ map: pool, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(x, .14, z); V.pools.add(m) } V.pools.visible = false;
   const sm = V.man = grp(sc, 3.5, 0, -7.9); sm.b = [add(sm, ball(1.05), W, 0, .95), add(sm, ball(.75), W, 0, 2.35), grp(sm, 0, 3.4, 0)]; const h = sm.b[2]; add(h, ball(.56), W); for (const s of [-1, 1]) { add(h, ball(.075), K, s * .2, .1, .5); add(sm.b[2], G('twig', () => tube([[0, 0, 0], [.5, .25, 0], [1, .6, 0]], [.07, .05, .02], 10, 6)), wood2, s * .65, -1, 0, { r: [0, s > 0 ? 0 : Math.PI, 0] }) } add(h, G('nose', () => new T.ConeGeometry(.1, .5, 12)), '#ff8a2e', 0, -.02, .72, { r: [1.57, 0, 0] }); add(h, cyl(.62, .62, .07), '#e8392c', 0, .45); add(h, cyl(.4, .42, .5), '#e8392c', 0, .7); add(h, torus(.5, .13), '#58a6ff', 0, -.5, 0, { r: [1.57, 0, 0] }); for (let i = 0; i < 3; i++) add(h, ball(.07), '#5a3522', 0, -.8 - i * .3, .68 + i * .06);
-  sm.a = act(sm, '눈사람', 3.5, -5.2, 1.4, () => buildSnowman(), 3); sm.n = 0; sm.visible = false;
+  sm.a = act(sm, '눈사람', 3.5, -5.2, 1.4, () => buildSnowman(), 3); sm.n = 0; showAct(sm.a, false, V);
   /* 산 물건과 만든 것, 그림 다시 놓기 */
   for (const k of S.own) if (k !== 't-car') /* 회전목마는 놀이공원으로 이사 갔다(park.js) */ OLDSHOP.find(s => s[0] === k)?.[5]?.(true, V); if (S.robot) putRobot(V); if (S.mycar) putCar(V); S.stick.forEach((u, i) => u && putSticker(V, u, i));
 }
@@ -50,7 +50,7 @@ let wetT = 0, rainN = null; const WN = { sun: '해가 떴다! 반짝반짝!', ni
 const greens = [['#54c274', '#dff3ea'], ['#62cf7d', '#e6f6ee'], ['#49b86d', '#d8efe5'], ['#7bdc90', '#f4fbf8'], ['#2f955b', '#cfe8e0'], ['#3da868', '#e4f3ee']];
 function setWeather(w) {
   weather = w; const L = lights.town, n = w === 'night'; V.sc.background = V.sky[w]; V.sc.fog.color.set({ sun: '#bfe9fb', night: '#2b3a80', rain: '#b4c4d1', snow: '#dfecf6' }[w]); LOOK.snow.value = w === 'snow' ? 1 : 0; L.hemi.intensity = { sun: 1.95, night: 1, rain: 1.75, snow: 1.75 }[w]; L.hemi.color.set({ sun: '#d9ecff', night: '#8f9ff0', rain: '#dbe6f2', snow: '#dfebff' }[w]); L.intensity = { sun: 3, night: .9, rain: 1, snow: 1.9 }[w]; L.color.set({ sun: '#ffe6bc', night: '#a9b8ff', rain: '#fff0d4', snow: '#fff0dc' }[w]);
-  V.rain.visible = V.pud.visible = w === 'rain'; V.snow.visible = V.white.visible = V.man.visible = w === 'snow'; V.pools.visible = n; if (w === 'snow') { V.man.n = 0; snowmanLook() }
+  V.rain.visible = V.pud.visible = w === 'rain'; V.snow.visible = V.white.visible = w === 'snow'; showAct(V.man.a, w === 'snow'); /* 눈사람은 눈 올 때만 */ V.pools.visible = n; if (w === 'snow') { V.man.n = 0; snowmanLook() }
   for (const [a, b] of greens) mat(a).color.set(w === 'snow' ? b : a); mat('#fff3c4', { emissive: '#ffe28a', emissiveIntensity: .5 }).emissiveIntensity = n ? 1.4 : .5; const wm = mat('#9fe0ff', { roughness: .15, emissive: '#5fb7e8', emissiveIntensity: .12 }); wm.emissive.set(n ? '#ffcf5e' : '#5fb7e8'); wm.emissiveIntensity = n ? .85 : .12;
   kid.umb.visible = false; $('b-sky').innerHTML = ico(w); rainSound();
 }
@@ -58,7 +58,8 @@ function rainSound() { const want = weather === 'rain' && soundOn && mode === 't
 $('b-sky').onclick = () => { snd.tap(); $('skies').hidden = !$('skies').hidden }; $('skies').innerHTML = Object.keys(WN).map(k => `<button data-w="${k}" aria-label="${{ sun: '맑은 날', night: '밤', rain: '비', snow: '눈' }[k]}">${ico(k)}</button>`).join('');
 $('skies').onclick = e => { const w = e.target.closest('[data-w]')?.dataset.w; if (!w) return; $('skies').hidden = true; snd.star(); wipe(() => { setWeather(w); talk(WN[w]) }) };
 const snowmanLook = () => V.man.b.forEach((b, i) => { b.visible = i < V.man.n || (i === 0 && !V.man.n); if (i === 0) b.scale.setScalar(V.man.n ? 1 : .45), b.position.y = V.man.n ? .95 : .42 });
-function buildSnowman() { const m = V.man; if (m.n >= 3) { cheer(); snd.star(); return talk('안녕, 눈사람아!') } const i = m.n; m.n++; kid.pose = 'work'; snd.step(); chain([1, k => { snowmanLook(); m.b[i].scale.setScalar(.35 + k * .65) }], [.01, () => { kid.pose = 'stand'; burst(V.sc, 3.5, 2 + i, -7.9, ['#fff', '#e6f4ff'], 20, 4); if (m.n < 3) { snd.star(); talk(['데굴데굴! 눈을 한 번 더 굴리자!', '이제 얼굴을 만들자!'][i]) } else { snd.yay(); cheer(2.5); talk('눈사람 완성! 별 한 개!'); stars(1) } }]) }
+const makingMan = () => weather === 'snow' && V.man.n > 0 && V.man.n < 3 && Math.hypot(P.x - 3.5, P.z + 7.9) < 12; // 눈사람을 만드는 중에는 날씨가 저절로 바뀌지 않는다
+function buildSnowman() { const m = V.man; if (!m.visible) return; /* 걸어가는 사이에 눈이 그쳤다 */ if (m.n >= 3) { cheer(); snd.star(); return talk('안녕, 눈사람아!') } const i = m.n; m.n++; kid.pose = 'work'; snd.step(); chain([1, k => { snowmanLook(); m.b[i].scale.setScalar(.35 + k * .65) }], [.01, () => { kid.pose = 'stand'; burst(V.sc, 3.5, 2 + i, -7.9, ['#fff', '#e6f4ff'], 20, 4); if (m.n < 3) { snd.star(); talk(['데굴데굴! 눈을 한 번 더 굴리자!', '이제 얼굴을 만들자!'][i]) } else { snd.yay(); cheer(2.5); talk('눈사람 완성! 별 한 개!'); stars(1) } }]) }
 
 /* ---------- 미션 ---------- */
 const M = { cur: null, i: 0, hp: 0, n: 0, list: [] }, near = (x, z, r) => Math.hypot(P.x - x, P.z - z) < r;
@@ -194,5 +195,5 @@ function playStep(dt) {
 }
 // 갈 곳을 알려 준다. 땅에서는 강아지나 파랑새가 앞장서고(guide.js), 배와 비행기와 경주에서는 화살표가 나온다
 function target(a) { if (!a || leadTo(a)) return; const d = Math.hypot(a.x - P.x, a.z - P.z), h = Math.atan2(a.x - P.x, a.z - P.z), r = P.ride ? 4.4 : 2.3; V.arrow.visible = !selfie; V.arrow.position.set(a.x, (a.kind || M.cur === 'fire' ? 5 : 3.2) + Math.sin(now * 5) * .35, a.z); if (d > r + 3) { V.guide.visible = !selfie; V.guide.position.set(P.x + Math.sin(h) * r, .55 + Math.sin(now * 6) * .1, P.z + Math.cos(h) * r); V.guide.rotation.y = h; V.guide.scale.setScalar(P.ride ? 1.5 : 1) } }
-share({ starTag, OLDSHOP, askBuy, openShop, has, NUMK, WN, M, near, flame, MISS, step, txt, SHOP, locked, LABN, parts, PC, PS, pet, closePet, foodPic, dishPic, hopPet });
+share({ starTag, OLDSHOP, askBuy, openShop, has, NUMK, WN, M, near, flame, MISS, step, txt, SHOP, locked, LABN, parts, PC, PS, pet, closePet, foodPic, dishPic, hopPet, makingMan });
 })();
