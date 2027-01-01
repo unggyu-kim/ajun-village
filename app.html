@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>아준이네 마을</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아준이네 마을">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;width:100%;height:var(--full,100%);position:fixed;inset:0;overflow:hidden;background:#8fd6f5;touch-action:none}body{position:relative}
+iframe{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0}
+#safe{position:absolute;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+</style></head><body><i id="safe"></i>
+<script>
+// 휴대폰과 태블릿에서 게임을 담는 틀. 아이폰은 웹 게임이 화면 방향을 잠그지 못하게 해서, 세로로 들면 게임(index.html)을 통째로 90도 눕혀 늘 가로로 보이게 한다.
+// 게임은 자기 화면이 가로인 줄 알고 돌아가고, 손가락 자리는 브라우저가 알아서 맞춰 준다. 글자를 넣을 때만 자판과 방향이 맞게 잠깐 세운다
+const box = document.createElement('iframe'), safe = document.getElementById('safe'), root = document.documentElement;
+const TEXT = e => !!e?.matches?.('textarea,input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])');
+const TURN = window.TURN = {
+  on: false, typing: 0,
+  fit() {
+    const P = Math.max(screen.width, screen.height), Q = Math.min(screen.width, screen.height), W = innerWidth; let H = innerHeight; const [w, h] = W > H ? [P, Q] : [Q, P];
+    // 아이폰 홈 화면 앱은 높이를 카메라 부분만큼 짧게 알려줄 때가 있어, 실제 화면 높이로 맞춘다
+    if (navigator.standalone && W === w && h - H > 0 && h - H <= 100) { H = h; root.style.setProperty('--full', h + 'px') } else root.style.removeProperty('--full');
+    // 태블릿에서 창을 나눠 좁게 쓰는 것은 세로로 든 것이 아니다
+    const held = H > W && (Q < 600 || !/^land/.test(screen.orientation?.type || '')); TURN.on = held && !TURN.typing && matchMedia('(pointer:coarse)').matches;
+    const on = TURN.on, s = box.style; s.width = (on ? H : W) + 'px'; s.height = (on ? W : H) + 'px'; s.transform = on ? `translateX(${W}px) rotate(90deg)` : 'none';
+    // 노치와 아래쪽 막대 자리도 게임이 누운 방향에 맞춰 알려 준다
+    const p = getComputedStyle(safe), t = p.paddingTop, r = p.paddingRight, b = p.paddingBottom, l = p.paddingLeft, g = box.contentDocument?.documentElement?.style; if (g) { const v = on ? [r, b, l, t] : [t, r, b, l];['--st', '--sr', '--sb', '--sl'].forEach((k, i) => g.setProperty(k, v[i])) }
+  },
+  async full() { try { if (!document.fullscreenElement && !matchMedia('(display-mode:fullscreen)').matches) await root.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape') } catch { } },
+  // 게임이 열릴 때마다 부른다
+  join(d) {
+    TURN.typing = 0; TURN.fit();
+    // 갤럭시 같은 안드로이드에서는 놀이를 시작하거나 화면을 누를 때 주소창 없이 꽉 채우고, 진짜로 가로로 잠근다. 로그인과 사진 고르기는 누른 것을 바로 써야 해서 건드리지 않는다
+    if (/Android/.test(navigator.userAgent)) d.defaultView.addEventListener('click', e => { if (d.body.classList.contains('play') && !e.target.closest?.('#login,#panel,label,input,textarea')) TURN.full() });
+    d.addEventListener('focusin', e => { if (!TEXT(e.target) || TURN.typing) return; const was = TURN.on; TURN.typing = 1; TURN.fit(); if (was) setTimeout(() => e.target.scrollIntoView?.({ block: 'center' }), 400) });
+  }
+};
+// 자판을 닫으면 다시 눕힌다. 글자 칸이 화면에서 사라질 때는 알림이 오지 않을 수 있어 직접 살핀다
+let gone = 0; setInterval(() => { if (!TURN.typing) return; if (TEXT(box.contentDocument?.activeElement)) return void (gone = 0); if (++gone > 2) { gone = TURN.typing = 0; scrollTo(0, 0); TURN.fit() } }, 200);
+const later = () => { TURN.fit(); setTimeout(TURN.fit, 350); setTimeout(TURN.fit, 1200) }; for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, later); screen.orientation?.addEventListener?.('change', later);
+document.addEventListener('gesturestart', e => e.preventDefault());
+box.title = '아준이네 마을'; box.allow = 'camera; microphone; autoplay; fullscreen; web-share; clipboard-write; clipboard-read'; box.src = './' + location.search + location.hash; document.body.append(box); TURN.fit();
+</script></body></html>
