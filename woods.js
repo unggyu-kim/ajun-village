@@ -49,7 +49,7 @@ function woodSwap(t, k) { t.g.parent.remove(t.g); t.g = grp(V.sc, t.x, 0, t.z); 
 function fruits(t) { const k = t.kind + t.fr; if (!FM[k]) { const g = mk(g => { for (const p of t.at.slice(0, t.fr)) { const q = grp(g, ...p); q.scale.setScalar(1.15); FR(t.f)[1](q) } }); bake([g]); g.traverse(o => o.castShadow = false); FM[k] = g } return FM[k].clone() }
 const hangOn = t => { for (const m of t.m) m.parent?.remove(m); t.m = []; if (t.fr && t.at.length) { const g = fruits(t); t.g.add(g); t.m = [g] } };
 function slotFor(t) {
-  let s = SLOT.find(q => !q.t); if (!s) { s = { g: grp(V.sc) }; const hit = add(s.g, cyl(1.5, 1.1, 4, 8), new T.MeshBasicMaterial({ visible: false }), 0, 2, 0, { flat: 1 }); hit.castShadow = hit.receiveShadow = false; s.a = V.act(s.g, '', 0, 0, 1.9, () => s.t && ntShake(s.t), 4); s.a.v = '흔들기'; s.a.calm = 1; s.a.rest = () => !!s.t && s.t.fr > 0; s.g.userData.still3 = 1; SLOT.push(s) }
+  let s = SLOT.find(q => !q.t); if (!s) { s = { g: grp(V.sc) }; const hit = add(s.g, cyl(1.5, 1.1, 4, 8), new T.MeshBasicMaterial({ visible: false }), 0, 2, 0, { flat: 1 }); hit.castShadow = hit.receiveShadow = false; s.a = V.act(s.g, '', 0, 0, 1.9, () => s.t && shStart(s.t), 4); s.a.v = '흔들기'; s.a.calm = 1; s.a.rest = () => !!s.t && s.t.fr > 0; s.g.userData.still3 = 1; SLOT.push(s) }
   s.t = t; t.g = s.g; s.g.visible = true; s.g.position.set(t.x, 0, t.z); s.g.scale.setScalar(t.s); s.g.rotation.z = 0; s.a.name = t.n; s.a.x = t.x; s.a.z = t.z; s.a.still = undefined; hangOn(t);
 }
 const free = s => { for (const m of s.t.m) s.g.remove(m); s.t.m = []; s.t.g = null; s.t = null; s.g.visible = false; s.g.position.x = s.a.x = 1e5 };
@@ -58,7 +58,7 @@ function woodStep(dt) {
   for (const s of SLOT) if (s.t?.sh) { s.t.sh = Math.max(0, s.t.sh - dt * .9); shk = s.t }
   if ((wt -= dt) > 0) return; wt = .4; for (const t of WOOD) if (!t.fr && now > t.grow) { t.fr = 2; t.got = 0; if (t.g) hangOn(t) }
   const near = []; if (started) for (const t of WOOD) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < 32) near.push([d, t]) } near.sort((a, b) => a[0] - b[0]); near.length = Math.min(10, near.length); const keep = new Set(near.map(q => q[1]));
-  for (const s of SLOT) if (s.t && !keep.has(s.t) && !s.t.sh) free(s); for (const t of keep) if (!t.g) slotFor(t);
+  for (const s of SLOT) if (s.t && !keep.has(s.t) && !s.t.sh && SH.t !== s.t) free(s); for (const t of keep) if (!t.g) slotFor(t);
 }
 function woodInit() { for (const [x, z] of [[-12, 57], [15, 60], [20, 56], [36, 50], [28, 55], [216.5, 19.5], [216, 5]]) woodAdd(x, z, 1.2, 'palm'); for (const [i, l] of [[0, [[-7, -5], [7, -6], [8, 3]]], [1, [[-9, -4], [8, -7]]], [3, [[-9, -5], [10, 1], [-10, 4]]]]) for (const [x, z] of l) woodAdd(ISLES[i][1] + x, ISLES[i][2] + z, 1.1, 'palm'); V.steps.push(woodStep) }
 // 지금 서 있는 마을. 바다 위나 집 안이면 ''
