@@ -415,3 +415,5 @@ body[data-mode=mini] #numq:not([hidden])~#toast{top:calc(clamp(92px,17vh,140px) 
 @keyframes nwin{from{transform:scale(.8)}60%{transform:scale(1.05)}}@keyframes nwnow{50%{transform:scale(1.05) translateY(-4px)}}@keyframes nwtap{45%,60%{transform:translate(-14%,-16%) scale(.86)}}@keyframes nwpush{0%{transform:translateX(-90%)}20%{transform:translateX(-90%) scale(.88)}80%,100%{transform:translateX(40%) scale(.88)}}
 @media(max-height:500px){.nwdots i{width:30px;height:30px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.nwpic>*,.nwhand.tap,.nwhand.push,.nwbtn .now{animation:none}}
+/* 생활 놀이(daily.js), 영어 친구(eng.js) */
+#numq .dyar{width:.85em;height:.85em;margin:.14em .1em;display:block}#numq .dyh{display:flex;align-items:center;gap:8px}#numq .dyh img{height:clamp(54px,11.5vh,92px);width:auto;display:block}#minibar .dyw{width:clamp(96px,18vh,150px)}@media(orientation:portrait){#minibar .dyw{width:27vw;max-width:130px}}@media(max-height:500px) and (orientation:landscape){#minibar .dyw{width:92px}#numq .dyh img{height:46px}}
