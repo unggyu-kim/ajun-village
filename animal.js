@@ -38,7 +38,7 @@ function anMeet(n) {
   }
   n.o.wave = 3; snd.star(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800); if (!n.met) { n.met = 1; return talk(s.w ? `안녕! 나는 ${nm}! ${eulreul(GIT[s.w][0])} 갖고 싶어!` : `안녕! 나는 ${nm}!`) } if (s.w) return talk(`${eulreul(GIT[s.w][0])} 갖고 싶어! ${GIT[s.w][2]}`); n.o.joy = 1.5; talk(pick(['오늘도 신나게 놀자!', '아까 준 선물 정말 좋아!', '놀러 와 줘서 고마워!']));
 }
-BIG.folk = ['동물 이웃', '#ffe4c9', () => mk(g => { for (const [k, x] of [['bam', -.75], ['dubu', .75]]) { const o = makeAnim(k); o.g.position.x = x; o.arms[1].rotation.z = 2.3; g.add(o.g) } }), () => { const l = [...NBR].sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)), n = l.find(q => S.nt.it[anSt(q.k).w] > 0) || l.find(q => !q.met) || l[0]; NT.go = [n.x, n.z]; opMark('folk'); talk(`${ANIM[n.k][0]} 집에 놀러 가자!`) }];
+BIG.folk = ['동물 이웃', '#ffe4c9', () => mk(g => { for (const [k, x] of [['bam', -.75], ['dubu', .75]]) { const o = makeAnim(k); o.g.position.x = x; o.arms[1].rotation.z = 2.3; g.add(o.g) } }), () => { const l = [...NBR].sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)), n = l.find(q => S.nt.it[anSt(q.k).w] > 0) || l.find(q => !q.met) || l[0]; ntLead('folk', [n.x, n.z]); talk(`${ANIM[n.k][0]} 집에 놀러 가자!`) }];
 
 /* ---------- 계절 ---------- */
 const SEAD = () => window.seaDate || new Date(), seaOf = d => ['winter', 'spring', 'summer', 'autumn'][Math.floor((d.getMonth() + 1) % 12 / 3)];
@@ -75,7 +75,7 @@ function evShow() {
   const k = evNow(); if (k === EVX.k) return; if (EVX.g) { V.sc.remove(EVX.g); V.acts.splice(V.acts.indexOf(EVX.a), 1); V.obs.splice(V.obs.indexOf(EVX.o), 1); nearBy = null } EVX.k = k; EVX.g = null; if (!k) return;
   const g = EVX.g = grp(V.sc, EVP[0], 0, EVP[1]); EVT[k][6](g); EVX.free = bake(g.bell ? [g, g.bell] : [g]); EVX.o = { x: EVP[0], z: EVP[1], r: 1.9 }; V.obs.push(EVX.o); EVX.a = V.act(g, EVT[k][0], EVP[0], EVP[1] + .6, 2.4, evPlay, 4.4); EVX.a.v = EVT[k][2];
 }
-if (evNow()) BIG.evt = ['특별한 날', '#ffe1e1', () => mk(g => EVT[evNow() || 'child'][6](g)), () => { NT.go = [EVP[0], EVP[1] + 3]; opMark('evt'); talk('오늘은 특별한 날이야! 화살표를 따라가자!') }];
+if (evNow()) BIG.evt = ['특별한 날', '#ffe1e1', () => mk(g => EVT[evNow() || 'child'][6](g)), () => { ntLead('evt', [EVP[0], EVP[1] + 3]); talk('오늘은 특별한 날이야! 화살표를 따라가자!') }];
 
 function animHut(k) { // 이웃 집과 문패. 무지개마을에 있는 집은 그 마을을 지을 때 짓는다
   const [nm, , [x, z], , , , , hut] = ANIM[k], hs = grp(V.sc, x, 0, z); hut(hs); add(hs, rbox(1, 1.45, .3, .3), ANIM[k][5], 0, .75, k === 'gil' ? 1.12 : k === 'chum' ? 1.25 : 1.6); add(hs, ball(.09, 8), '#ffd93b', .28, .75, k === 'gil' ? 1.32 : k === 'chum' ? 1.45 : 1.8); bake([hs]); V.obs.push({ x, z, r: 1.9 });

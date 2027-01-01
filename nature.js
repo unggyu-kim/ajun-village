@@ -94,7 +94,7 @@ function ntSwing(b) {
 }
 function ntCard(pic, name, sub, n) { const c = $('catch'); c.innerHTML = `<img alt="" src="${pic}"><b>${name}</b><span>${sub} ${ico('star')}${n}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2800) }
 function ntGot(b) {
-  const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); ntGone(b); NT.find = 0; snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); stars(n ? 1 : 3); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 1 : 3); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 20, '곤충을 모두 모았어! 별 스무 개!') || ntTell()
+  const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); ntGone(b); if (NT.find) ntStop(); snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); stars(n ? 1 : 3); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 1 : 3); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 20, '곤충을 모두 모았어! 별 스무 개!') || ntTell()
 }
 function ntAll(k, l, got, s, t) { if (S.nt[k] || !l.every((_, i) => got[i])) return 0; S.nt[k] = 1; ntSave(); setTimeout(() => { stars(s); snd.yay(); talk(t) }, 3000); return 1 }
 const ntTell = () => { if (!S.nt.told) { S.nt.told = 1; ntSave(); setTimeout(() => mode === 'town' && talk('박물관에 전시했어! 다리 가는 길 옆 박물관에 가 보자!'), 3200) } };
@@ -171,7 +171,7 @@ function openMuseum() {
   m.peek = () => ({ at, q: q.length, L }); m.bar = 1; musM = m; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const d = e.target.closest('[data-mu]')?.dataset; if (d && MINI === musM) musM.hall(+d.mu) });
-BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { NT.find = 90; NT.go = null; opMark('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
+BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { ntLead('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
 STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', makeMuseum)];
 
 /* ---------- 마을에 놓기 ---------- */
@@ -186,5 +186,16 @@ function ntStep(dt) {
   for (const d of [...NT.drops]) { if (d.a < 1) { d.a = Math.min(1, d.a + dt * 1.7); const k = d.a, b = k < .7 ? 1 - (k / .7) ** 2 : 0; d.g.position.set(lerp(d.x0, d.x, k), .3 + b * (d.y0 - .3) + (k >= .7 ? Math.sin((k - .7) / .3 * 3.14) * .5 : 0), lerp(d.z0, d.z, k)); if (k >= .7 && !d.th) { d.th = 1; noise(0, .06, 400, .15) } } else { d.g.rotation.y += dt * 1.5; if (!busy && P.y < 1 && Math.hypot(P.x - d.x, P.z - d.z) < (P.ride ? 2.4 : 1.35)) { ntTake(d); continue } if ((d.life -= dt) < 0) { V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1) } } }
   if (NT.day !== today()) ntSpots(); for (const s of NT.spots) s.g.sp.forEach((q, i) => { const k = (now * .5 + i / 3) % 1; q.position.set(Math.sin(i * 2.1 + 1) * .6, .2 + k * 1.3, Math.cos(i * 2.1 + 1) * .6); q.rotation.y = 1.57 + Math.sin(now * 3) * .6; q.scale.setScalar(Math.sin(k * 3.14) + .01) }); ntBugs(dt); ntNight(dt);
 }
-// 곤충 잡기를 골랐을 때: 가장 가까운 곤충까지 화살표로 알려 준다(playStep 끝에서 불린다)
-function ntGuide(dt) { if (NT.go) { if (M.cur || atSea() || onPu() || near(...NT.go, 4)) NT.go = null; else return target({ ...erVia({ x: NT.go[0], z: NT.go[1] }), kind: 1 }) } if (!NT.find) return; if (M.cur || (NT.find -= dt) <= 0 || farOff() || onPu()) return void (NT.find = 0); const b = NT.bugs.reduce((a, q) => !a || Math.hypot(q.x - P.x, q.z - P.z) < Math.hypot(a.x - P.x, a.z - P.z) ? q : a, null); if (b) target({ x: b.x, z: b.z }); else NT.t = Math.min(NT.t, .2) }
+// 할 일에서 고른 놀이까지 화살표로 알려 준다. 안내하는 동안에는 위에 놀이 이름과 X가 떠서 언제든 그만둘 수 있다
+const ntOn = () => !!(NT.go || NT.find);
+function ntLead(k, go) { NT.k = k; NT.go = go || null; NT.find = go ? 0 : 60; NT.lim = 180; NT.aim = null; opMark(k); ntChip() } // go가 없으면 가까운 곤충을 따라간다(60초). 있으면 도착하거나 3분이 지나면 끝난다
+function ntStop() { if (!ntOn()) return; NT.go = NT.aim = null; NT.find = 0; if (!M.cur) $('chip').hidden = true }
+function ntChip() { const c = $('chip'); c.querySelector('img')?.remove(); $('chiptext').textContent = BIG[NT.k][0]; $('chiptext').insertAdjacentHTML('beforebegin', `<img alt="" src="${thumb('B' + NT.k, BIG[NT.k][2])}">`); c.hidden = mode !== 'town' }
+function ntGuide(dt) { // playStep 끝에서 불린다
+  if (!ntOn()) return; if (M.cur || onPu()) return ntStop();
+  if (NT.go) return atSea() || near(...NT.go, 4) || (NT.lim -= dt) <= 0 ? ntStop() : target({ ...erVia({ x: NT.go[0], z: NT.go[1] }), kind: 1 });
+  if ((NT.find -= dt) <= 0 || farOff()) { NT.find = NT.find || 1; return ntStop() }
+  // 한 마리를 정하면 그 곤충만 따라간다. 다른 곤충이 훨씬 가까울 때만 바꿔서 화살표가 왔다 갔다 하지 않는다
+  const far = q => Math.hypot(q.x - P.x, q.z - P.z), b = NT.bugs.reduce((a, q) => !a || far(q) < far(a) ? q : a, null); if (!NT.bugs.includes(NT.aim) || (b !== NT.aim && far(b) < far(NT.aim) * .5 - 1)) NT.aim = b;
+  if (NT.aim) target({ x: NT.aim.x, z: NT.aim.z }); else NT.t = Math.min(NT.t, .2)
+}

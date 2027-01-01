@@ -50,4 +50,4 @@ function visitInit() {
   likePut(); storeys();
   V.steps.push(() => { for (const g of [V.home, ...Object.values(V.hs)]) for (const q of g.userData.spin || []) q.rotation.z += .03 });
 }
-BIG.nbroom = ['이웃 방 꾸미기', '#e3f0ff', () => mk(g => { const o = makeAnim('gil'); o.g.position.x = -.8; g.add(o.g); const s = makeFurn('starlight', '#ffd93b'); s.position.set(.9, 1.6, 0); g.add(s) }), () => { const l = NBK.filter(k => !nbSt(k).rd), k = pick(l.length ? l : NBK), [x, z] = ANIM[k][2]; NT.go = [x - 2.2, z + 2]; opMark('nbroom'); talk('이웃 집에 놀러 가서 방을 꾸며 주자!') }];
+BIG.nbroom = ['이웃 방 꾸미기', '#e3f0ff', () => mk(g => { const o = makeAnim('gil'); o.g.position.x = -.8; g.add(o.g); const s = makeFurn('starlight', '#ffd93b'); s.position.set(.9, 1.6, 0); g.add(s) }), () => { const l = NBK.filter(k => !nbSt(k).rd), k = pick(l.length ? l : NBK), [x, z] = ANIM[k][2]; ntLead('nbroom', [x - 2.2, z + 2]); talk('이웃 집에 놀러 가서 방을 꾸며 주자!') }];
