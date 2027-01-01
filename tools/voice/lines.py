@@ -34,7 +34,7 @@ for i,s in enumerate(srcs):
             if '<' not in m and not m.startswith((' ',',','!')) and not m.endswith(' '): word(m)
 iyo=lambda w:w+('이에요' if (ord(w[-1])-44032)%28 else '예요')
 # 글자 사이에 이름이나 숫자가 끼는 이름표
-W+=D['WORDS']+[f'{n} 환자' for n in ('곰돌이','로봇','티라노','고래','공룡','아기 공룡')]+[f'{n}쌓기' for n in ('동전','공룡','블럭')]+[f'{s} 근처' for s in D['ISLES']]+[iyo(r) for r in D['RELS']]+[f'{f} 자르기' for f in D['FOOD']]+[f'{i}등' for i in range(1,12)]+['흙 싣기','바퀴','푸의 꽃동산 가기','더 필요해요','꽃을 한 송이 심었어요','마리째','1층 가기','2층 가기']
+W+=D['WORDS']+[f'{n} 환자' for n in ('곰돌이','로봇','티라노','고래','공룡','아기 공룡')]+[f'{n}쌓기' for n in ('동전','공룡','블럭','자동차')]+[f'{s} 근처' for s in D['ISLES']]+[iyo(r) for r in D['RELS']]+[f'{f} 자르기' for f in D['FOOD']]+[f'{i}등' for i in range(1,12)]+['흙 싣기','바퀴','푸의 꽃동산 가기','더 필요해요','꽃을 한 송이 심었어요','마리째','방 만들기 방 치우기','1층 가기','2층 가기']
 # 숫자: 0~100, 몇백, 그리고 세는 말. 241개는 "200" + "41개"로 이어 읽는다(say.js의 numPlan)
 W+=['중에서','별','개',*map(str,range(0,101)),*map(str,range(200,1000,100)),*map(str,range(1000,10000,1000)),*[f'{n}개' for n in range(0,101)],*[f'별 {n}개' for n in range(1,101)],*[f'{n}마리' for n in range(1,31)],*[f'{n}층' for n in range(1,10)],*[f'{n}마리째' for n in range(1,51)]]
 json.dump(list(dict.fromkeys(W)),open('ui.json','w'),ensure_ascii=False)
