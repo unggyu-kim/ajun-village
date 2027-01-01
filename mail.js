@@ -6,6 +6,7 @@ Object.assign(IC, { mail: '<rect x="4" y="10" width="40" height="29" rx="6" fill
 const MNUM = { 1: '한', 2: '두', 3: '세', 4: '네', 5: '다섯', 6: '여섯', 8: '여덟', 10: '열', 12: '열두', 15: '열다섯', 25: '스물다섯', 50: '쉰', 150: '백오십' };
 const mMiss = k => () => thumb('m' + k, MISS[k].make), mBig = k => () => thumb('B' + k, BIG[k][2]);
 const DEED = {
+  city: { t: [1, 5, 15], s: n => `과자 도시를 ${n} 번 지었구나!`, m: '과자 도시를 또 많이 지었구나!', h: '과자 도시를 지으면 편지가 와!', p: () => cityPic('castle'), c: '#ffe1ef', o: 'candy' },
   bug: { t: [3, 10, 25, 50], s: n => `곤충을 ${n} 마리 잡았구나!`, m: '곤충을 또 많이 잡았구나!', h: '곤충을 잡으면 편지가 와!', p: () => ntPic(0), c: '#d6f3cf', o: 'bug' },
   fire: { t: [2, 6, 15], s: n => `불을 ${n} 번이나 껐구나!`, m: '불을 또 많이 껐구나!', h: '불을 끄면 편지가 와!', p: mMiss('fire'), c: '#ffd9d2', o: 'fire' },
   egg: { t: [2, 6, 15], s: n => `숨은 알 찾기를 ${n} 번 했구나!`, m: '숨은 알을 또 많이 찾았구나!', h: '숨은 알을 찾으면 편지가 와!', p: mMiss('egg'), c: '#dff5d8', o: 'egg' },
@@ -47,7 +48,7 @@ const mailPlays = () => opAll() ? [] : OPENS.filter(([k, n]) => n > (S.opn.s || 
 function mailList() { const l = [], p = mailPlays(); if (p.length) l.push({ play: p }); for (const k in DEED) for (let i = 0; mailNeed(k, i) <= (S.mail.n[k] || 0); i++) if (!S.mail.got[k + i]) l.push({ k, i }); return l }
 
 /* ---------- 우체통: 내가 사는 집 앞. 집 꾸미기에서 우체통을 골랐으면 그 우체통이 그대로 내 우체통이다 ---------- */
-const MB = { g: null, n: 0, told: 0, wait: 0, sig: '' }, mailHome = () => { const k = myHouse(), h = k ? HOUSES[k] : { x: -14, z: -24 }, o = (k ? HL[k] : mine0)?.L?.o?.[3]; return [h.x + 2.15, h.z + (o ? 4.3 : 4.95), +!o] };
+const MB = { g: null, n: -1, told: 0, wait: 0, sig: '' }, mailHome = () => { const k = myHouse(), h = k ? HOUSES[k] : { x: -14, z: -24 }, o = (k ? HL[k] : mine0)?.L?.o?.[3]; return [h.x + 2.15, h.z + (o ? 4.3 : 4.95), +!o] };
 const envM = () => { const g = grp(); add(g, rbox(1.1, .76, .12, .06), '#fff8ea', 0, 0); for (const s of [-1, 1]) add(g, rbox(.66, .06, .05, .02), '#e2b988', s * .26, .12, .06, { r: [0, 0, s * .6], flat: 1 }); add(g, ball(.13, 14), '#ff5a80', 0, -.06, .07, { s: [1, 1, .5], flat: 1 }); return g };
 function mailInit() {
   const g = MB.g = grp(V.sc), box = MB.box = grp(g); OMAIL[1](box); const top = MB.top = grp(g, 0, 3, 0); top.add(envM()); top.visible = false; MB.ob = { x: 0, z: 0, r: .25 }; V.obs.push(MB.ob);
