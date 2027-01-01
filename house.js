@@ -23,16 +23,16 @@ const inHome = (x, z, ps, pb, pf) => H.p ? clampIn(H.p[H.fl], x, z, ps, pb, pf) 
 const runOk = p => { const on = p.map((d, c) => d ? c : -1).filter(c => c >= 0); return !on.length || on.at(-1) - on[0] === on.length - 1 }; // 옆으로 끊기지 않고 이어졌는지
 // 저장된 집을 확인해서 지금 모양으로 바꾼다. 다른 기기에서 온 값도 여기를 지난다
 function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 문을 저절로 달지 않는다
-  const n = (v, m, d = 0) => Number.isInteger(v) && v >= 0 && v < m ? v : d, old = L.v !== 2, rd = (v, m) => Number.isInteger(v) && v >= 0 && v <= m ? v : 0;
+  const n = (v, m, d = 0) => Number.isInteger(v) && v >= 0 && v < m ? v : d, old = L.v !== 2, rd = (v, m) => Number.isInteger(v) && v >= 0 && v <= m ? v : 0, n2 = v => Number.isInteger(v) && v > 0 ? n(v % 100, FCOL.length + 1) + n(v / 100 | 0, FCOL.length + 1) * 100 : 0;
   let p = old ? [[1, 1, 1, 1], [0, 0, 0, 0]] : [0, 1].map(k => [0, 1, 2, 3].map(c => rd(L.p?.[k]?.[c], RMAX))); if (!p[0].some(Boolean) || !runOk(p[0])) p[0] = p[0].map(d => d || 1); if (!runOk(p[1])) p[1] = p[1].map(d => d || 1);
   const w = Array.from({ length: 8 }, (_, i) => n(L.w?.[i], WALLS.length, i < 4 ? 0 : n(L.w?.[i - 4], WALLS.length))), f = []; for (let i = 0; i < 24; i++) f[i] = n(L.f?.[i], FLOORS.length, i >= 4 ? f[i % 12 >= 4 ? i - 4 : i - 12] : 0);
   const g = [0, 1].map(k => Array.from({ length: 9 }, (_, i) => n(L.g?.[k]?.[i], i < 3 ? 4 : 3, i < 3 ? 1 : 0))), cnt = [0, 0], items = [];
   for (const i of [...(Array.isArray(L.items) ? L.items : []), ...(old ? WINS0 : [])]) {
     if (!Array.isArray(i) || !Object.hasOwn(FURN, i[0]) || !i.slice(1, 4).every(Number.isFinite)) continue; const fl = i[6] === 1 && p[1].some(Boolean) ? 1 : 0, hang = HANG.has(i[0]); if (cnt[fl]++ >= ITEMMAX + 3) continue;
-    let [, x, z] = i; if (hang) { if (!/^[lrh]\d/.test(i[8] || '')) x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl, n(i[7], FCOL.length + 1), ...i.slice(7, 9).filter(d => typeof d === 'string' && /^[a-z0-9.]{1,60}$/.test(d)).slice(0, 1)]);
+    let [, x, z] = i; if (hang) { if (!/^[lrh]\d/.test(i[8] || '')) x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl, n2(i[7]), ...i.slice(7, 9).filter(d => typeof d === 'string' && /^[a-z0-9.]{1,60}$/.test(d)).slice(0, 1)]);
   }
   if (p[1].some(Boolean)) for (const [t, fl] of [['stairs', 0], ['stairdn', 1]]) if (!items.some(i => i[0] === t && i[6] === fl)) { const c = p[fl].findIndex(Boolean); items.push([t, colX(c), 1, 0, 2, 1, fl]) }
-  const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, STMAX2).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99), ...(n(i[4], FCOL.length + 1) ? [i[4]] : [])]), ht = n(L.ht, 1e5);
+  const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, STMAX2).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99), ...(n2(i[4]) ? [i[4]] : [])]), ht = n(L.ht, 1e5);
   const wl = p.map((q, i) => { const s = wallRead(L.wl?.[i], q, g[i]); if (raw) return s; const a = wallArr(s); return wallDoors(q, a) ? wallStr(a) : s });
   const ft = [0, 1].map(k => floorRead(L.ft?.[k])), ow = [0, 1].map(k => typeof L.ow?.[k] === 'string' && /^[03]{0,45}$/.test(L.ow[k]) ? L.ow[k] : '');
   hangFix({ p, wl, ow, items });
@@ -67,7 +67,7 @@ Object.assign(FURN, {
 });
 // 작은 것은 탁자나 책장 위에 올라간다. [윗면 높이, 가로 반, 세로 반]
 const TOPH = { table: [1.38, 1.15, 1.15], desk: [1.44, 1.3, .62], orangetable: [1.34, 1.1, 1.1], bed: [1.12, 1, 1.7], sofa: [1.18, 1.25, .7], peachsofa: [1.1, 1.15, .6], shelf: [3.35, 1, .45], drum: [1.38, .75, .75], stove: [1.69, 1.8, .65], chair: [.9, .5, .45], logseat: [.9, .6, .6], fridge: [3.95, .9, .65], wardrobe: [4.17, 1.2, .65], piano: [2.4, 1.5, .5] };
-const furnOf = (t, c, c2) => makeFurn(t, FCOL[c], c2 ? FCOL[c2 - 1] : 0); // 저장된 색 번호로 가구 만들기
+const furnOf = (t, c, c2 = 0) => makeFurn(t, FCOL[c], FCOL[c2 % 100 - 1] || 0, FCOL[(c2 / 100 | 0) - 1] || 0); // c2: 둘째 색 번호 + 셋째 색 번호 × 100(0은 처음 색). 저장된 색 번호로 가구 만들기
 const canColor = t => !['eunwoo', 'gframe'].includes(t); // 아기 침대와 꽃동산 액자 말고는 모두 색을 바꾼다
 const SMALL = new Set(['teddy', 'dinotoy', 'rextoy', 'cartoy', 'robottoy', 'plant', 'lamp', 'balloon', 'pearlamp', 'cherryclock', 'pumplamp', 'cake', 'radio']), isSmall = t => SMALL.has(t) || /^nb/.test(t); // 새 가구는 props.js가 더한다
 const wallMat = k => G('wm' + k, () => texMat(wallTex(WALLS[k]))), floorMat = k => G('fm' + k, () => texMat(floorTex(FLOORS[k])));

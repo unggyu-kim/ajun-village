@@ -210,9 +210,10 @@ const FURN = {
 };
 // 색을 쓰지 않고 그린 가구(사과 의자, 반짝이 트리...)인지. 이런 가구는 제 색이 기본이고, FCOL의 여덟째부터 뒤의 색을 고르면 가장 큰 색만 물들인다
 const OWNC = {}, ownCol = t => OWNC[t] ??= !FURN[t][4] && !/\bc\b/.test(FURN[t][2].toString().replace(/^[^>]*>/, '')), TINT = new Map();
-function makeFurn(t, c, c2) { if (c2 && part2(t)) return paint(t, c, c2); const g = grp(); FURN[t][2](g, c); if (ownCol(t) && FCOL.indexOf(c) > 7) dye(g, c); return g }
+function makeFurn(t, c, c2, c3) { if (c2 && part2(t) || c3 && prop(t).c3) return paint(t, c, c2, 0, c3); const g = grp(); FURN[t][2](g, c); if (ownCol(t) && FCOL.indexOf(c) > 7) dye(g, c); return g }
 /* 둘째 색: 가구마다 색을 고를 수 있는 곳이 둘이다. 첫째는 가구를 만들 때 받는 색 c(침대의 이불, 소파의 몸통), 둘째는 나머지 가운데 가장 넓은 색(침대 틀, 소파 방석)과 그 비슷한 색.
-   둘째는 저절로 찾으므로 새 가구에 따로 적을 것이 없다. 잘못 찾으면 props.js의 종류 정보에 바꿀 곳의 처음 색을 c2로 적는다(둘째가 없어야 하면 c2: 0) */
+   둘째는 저절로 찾으므로 새 가구에 따로 적을 것이 없다. 잘못 찾으면 props.js의 종류 정보에 바꿀 곳의 처음 색을 c2로 적는다(둘째가 없어야 하면 c2: 0).
+   셋째 색: 피아노 의자처럼 따로 떨어진 곳이 하나 더 있으면 c3에 그 처음 색을 적는다. 둘째를 다른 곳으로 바꾸면 이미 칠해 둔 색이 옮겨 가므로, 나온 가구의 c2는 바꾸지 말고 c3을 더한다 */
 const MARK = '#0b1a2c', MARK2 = '#1c2b0d', PART2 = {}, WHITE = /c === W \? '(#\w{6})' : c/, hx = m => m.material.color.getHexString(), plainM = m => m.isMesh && !m.material.map; // MARK: 첫째 색 자리를 알아보려고 잠깐 칠하는 색. MARK2: 처음에는 첫째와 같은 색이지만 따로 칠할 수 있는 곳(딸기 침대의 이불)
 function part2(t) { // 둘째 색을 칠할 곳의 처음 색. 없으면 ''
   if (t in PART2) return PART2[t]; const own = prop(t).c2; if (own != null) return PART2[t] = own ? own.slice(1) : ''; const g = grp(), A = {}, mk = MARK.slice(1), p = new T.Vector3(), q = new T.Vector3(), r = new T.Vector3(), h = {}; let all = 0; FURN[t][2](g, MARK); g.updateMatrixWorld(true); let two = 0; g.traverse(m => { if (plainM(m) && hx(m) === MARK2.slice(1)) two = 1 }); if (two) return PART2[t] = MARK2.slice(1); const first = ownCol(t) ? sameAs(topOf(g), .07) : m => hx(m) === mk;
@@ -221,11 +222,11 @@ function part2(t) { // 둘째 색을 칠할 곳의 처음 색. 없으면 ''
 }
 function sameAs(hex, d) { const a = new T.Color('#' + hex).getHSL({}), b = {}; return m => { if (hx(m) === hex) return true; m.material.color.getHSL(b); const e = Math.abs(b.h - a.h); return b.l < .93 && a.s > .15 && b.s > .15 && Math.min(e, 1 - e) < d } }
 function tint(m, hex, c) { const k = m.material.uuid + hex + c; let q = TINT.get(k); if (!q) { const a = new T.Color('#' + hex).getHSL({}), b = m.material.color.getHSL({}), H = new T.Color(c).getHSL({}); q = m.material.clone(); hx(m) === hex ? q.color.set(c) : q.color.setHSL(H.h, H.s, clamp(H.l + (b.l - a.l) * .8, .05, .97)); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color); TINT.set(k, q) } m.material = q }
-// 두 곳을 따로 칠한다. only가 1이나 2면 그곳만 남기고 나머지는 흐리게(어디를 칠하는지 보여 주는 단추 그림)
-function paint(t, c, c2, only) {
-  const g = grp(), own = ownCol(t), p2 = part2(t), mk = MARK.slice(1), A = [], B = []; FURN[t][2](g, own ? c : MARK); g.updateMatrixWorld(true); const top = own ? topOf(g) : mk, first = own ? sameAs(top, .07) : m => hx(m) === mk, near = p2 && sameAs(p2, .03), next = m => near && near(m) && (hx(m) === p2 || !m.material.emissive.getHex());
-  g.traverse(m => { if (plainM(m)) first(m) ? A.push(m) : next(m) && B.push(m) }); if (!own) { if (c === W) c = (FURN[t][2].src || FURN[t][2]).toString().match(WHITE)?.[1] || c; for (const m of A) tint(m, mk, c) } else if (FCOL.indexOf(c) > 7) for (const m of A) tint(m, top, c); if (c2 || p2 === MARK2.slice(1)) for (const m of B) tint(m, p2, c2 || c);
-  if (only) { const s = new Set(only === 1 ? A : B), f = mat('#aab4c8', { transparent: true, opacity: .22, depthWrite: false }); g.traverse(m => { if (m.isMesh && !s.has(m)) m.material = f }) } return g;
+// 두 곳(있으면 셋째 곳까지)을 따로 칠한다. only가 1, 2, 3이면 그곳만 남기고 나머지는 흐리게(어디를 칠하는지 보여 주는 단추 그림)
+function paint(t, c, c2, only, c3) {
+  const g = grp(), own = ownCol(t), p2 = part2(t), mk = MARK.slice(1), p3 = prop(t).c3?.slice(1), A = [], B = [], C = []; FURN[t][2](g, own ? c : MARK); g.updateMatrixWorld(true); const top = own ? topOf(g) : mk, first = own ? sameAs(top, .07) : m => hx(m) === mk, near = p2 && sameAs(p2, .03), next = m => near && near(m) && (hx(m) === p2 || !m.material.emissive.getHex());
+  g.traverse(m => { if (plainM(m)) first(m) ? A.push(m) : p3 && hx(m) === p3 ? C.push(m) : next(m) && B.push(m) }); if (c3) for (const m of C) tint(m, p3, c3); if (!own) { if (c === W) c = (FURN[t][2].src || FURN[t][2]).toString().match(WHITE)?.[1] || c; for (const m of A) tint(m, mk, c) } else if (FCOL.indexOf(c) > 7) for (const m of A) tint(m, top, c); if (c2 || p2 === MARK2.slice(1)) for (const m of B) tint(m, p2, c2 || c);
+  if (only) { const s = new Set([A, B, C][only - 1]), f = mat('#aab4c8', { transparent: true, opacity: .22, depthWrite: false }); g.traverse(m => { if (m.isMesh && !s.has(m)) m.material = f }) } return g;
 }
 function topOf(g) { // 가장 넓게 보이는 색
   const v = new T.Vector3(), A = {}, a = {}; g.updateMatrixWorld(true);
