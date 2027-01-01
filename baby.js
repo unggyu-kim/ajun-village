@@ -3,7 +3,7 @@
    자리는 그 집의 가구 기록에 함께 적힌다. 기록에 없으면(처음이거나 예전 버전이 저장했을 때) 빈자리에 다시 놓는다.
    FURN에 보이지 않게 넣어서 가구 목록과 가구의 처음 색(차례로 정한다)은 그대로다 */
 (() => {
-share({ babyHome, babyMove, babyPat });
+share({ babyHome, babyPat });
 const BABY = 'eunwoo';
 Object.defineProperty(FURN, BABY, { value: ['은우', 1.4, (g, c) => {
   const w = '#fff4e2', skin = '#ffdcc6', quilt = c === W ? '#bfe0ff' : c, line = '#6b4a3f';
@@ -31,8 +31,6 @@ function babyHome(h, k) { // 집에 들어갈 때마다 맞춘다(friends.js의 
   const l = h.all.filter(o => o.t === BABY), on = babyIn(k); l.slice(on ? 1 : 0).forEach(h.del); if (!on || l.length) return;
   const bed = h.all.find(o => o.t === 'bed'), fl = bed?.fl || 0; h.add([BABY, ...h.free(BABY, bed ? bed.x + 2.8 : 0, bed ? bed.z + 1.2 : 0, fl), 0, 1, 1, fl]); h.all.unshift(h.all.pop()); h.settle(); // 맨 앞에 두어 가구가 꽉 차도 빠지지 않는다
 }
-// 꾸미기: 은우는 치울 수 없어서, 방이 없어지면 남은 방으로 옮긴다
-function babyMove(o, fl) { o.fl = fl; [o.x, o.z] = H.free(BABY, o.x, o.z, fl); H.put(o) }
 // 토닥이면 깨서 웃고, 한 번 더 토닥이면 잠든다. 앞에 서면 은우를 가리니까 침대 옆으로 비켜선다
 function babySide(o) {
   const bad = ([x, z]) => Math.hypot(x - o.x, z - o.z) < 1.6 ? 9 : H.items.reduce((n, q) => n + (q !== o && !q.hang && !q.on && q.rad ? Math.max(0, q.rad * .72 + .3 - Math.hypot(q.x - x, q.z - z)) : 0), 0), d = P.x < o.x ? -1 : 1;
