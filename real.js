@@ -8,14 +8,21 @@ const HAND = '<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M22 44V13q0-7
 let how = null;
 function hideHow() { how?.remove(); how = null }
 function showHow(pts, n = 3) {
-  hideHow(); const r = gl.getBoundingClientRect(), v = new T.Vector3(), at = pts.map(p => { v.set(...p).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] });
+  hideHow(); const r = gl.getBoundingClientRect(), v = new T.Vector3(), at = pts.map(p => { if (p.getBoundingClientRect) { const b = p.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2] } v.set(...p).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] });
   how = document.createElement('div'); how.id = 'how'; how.setAttribute('aria-hidden', 'true'); how.innerHTML = '<i></i>' + HAND; document.body.append(how);
   const tr = ([x, y], up) => `translate(${x}px,${y + (up ? 26 : 0)}px)`, f = [{ transform: tr(at[0], 1), opacity: 0, offset: 0 }, { transform: tr(at[0], 1), opacity: 1, offset: .12 }, { transform: tr(at[0]), opacity: 1, offset: .22 }];
   at.slice(1).forEach((p, i) => f.push({ transform: tr(p), opacity: 1, offset: .3 + .45 * (i + 1) / (at.length - 1) })); f.push({ transform: tr(at.at(-1)), opacity: 1, offset: .82 }, { transform: tr(at.at(-1), 1), opacity: 0, offset: 1 });
   how.animate(f, { duration: 2300, iterations: n, easing: 'ease-in-out', fill: 'both' }).onfinish = hideHow;
   how.firstChild.animate([{ scale: .2, opacity: 0 }, { scale: .2, opacity: 0, offset: .2 }, { scale: 1, opacity: .9, offset: .3 }, { scale: 1, opacity: .9, offset: .8 }, { scale: 1.5, opacity: 0 }], { duration: 2300, iterations: n });
 }
-addEventListener('pointerdown', hideHow, true);
+addEventListener('pointerdown', () => { hideHow(); rest = 0 }, true);
+/* 놀이가 m.how = () => 점들 을 두면, 시작할 때 한 번, 그리고 한참 가만히 있을 때마다 지금 할 일을 손가락이 보여 준다.
+   점은 [x, y, z]나 화면의 단추. 보여 줄 것이 없을 때는 빈 값을 돌려준다 */
+let rest = 0, last = null;
+setInterval(() => { const m = MINI; if (m !== last) { if (last?.how) hideHow(); last = m; rest = 4.5 } if (!m?.how || document.hidden || pid !== null) return; if ((rest += .5) < 7 || how) return; const p = (m.how() || []).filter(Boolean); if (p.length) { rest = -2; showHow(p, 2) } }, 500);
+// 아래 단추 가운데 하나: 골라야 할 때
+const barBtn = (q = '') => $('minibar').hidden ? null : [...$('minibar').querySelectorAll('button' + q)].find(b => b.offsetWidth);
+share({ barBtn });
 
 /* ---------- 아이 눈높이 ----------
    마을 안에서 그대로 하는 놀이. 마을이 계속 움직이고, 카메라만 아이 눈으로 들어간다.
