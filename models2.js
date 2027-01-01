@@ -32,7 +32,7 @@ function makeBalloon() { const g = grp(); for (let i = 0; i < 12; i++) add(g, G(
 function makeCarousel() {
   const g = grp(), o = { g, rot: grp(g, 0, 0, 0), horses: [] }; add(g, cyl(4.2, 4.4, .5, 48), '#ff86b5', 0, .25); add(o.rot, cyl(.5, .5, 5, 24), '#fff3d6', 0, 2.8); for (let i = 0; i < 12; i++) add(o.rot, G('cr', () => new T.ConeGeometry(4.6, 1.8, 6, 1, true, 0, Math.PI / 6)), mat(i % 2 ? W : '#ff5a80', { side: 2 }), 0, 6, 0, { r: [0, i * Math.PI / 6, 0] }); add(o.rot, ball(.35), '#ffc52e', 0, 7); for (let i = 0; i < 16; i++) add(o.rot, ball(.16), glow('#ffe28a'), Math.cos(i * .3927) * 4.5, 5.05, Math.sin(i * .3927) * 4.5);
   for (let i = 0; i < 6; i++) { const a = i * 1.047, h = grp(o.rot, Math.cos(a) * 3.1, 1.7, Math.sin(a) * 3.1), c = ['#8fd6f5', '#ffd93b', '#b98af0', '#5ccf76', '#ff9a3d', '#ffffff'][i]; h.rotation.y = -a; add(o.rot, cyl(.06, .06, 4.6), '#ffc52e', Math.cos(a) * 3.1, 2.8, Math.sin(a) * 3.1); add(h, ball(.55), c, 0, 0, 0, { s: [.7, .75, 1.25] }); add(h, capsule(.2, .5), c, 0, .5, .55, { r: [.5, 0, 0] }); add(h, ball(.27), c, 0, .85, .8, { s: [.8, .8, 1.3] }); add(h, rbox(.5, .14, .6, .06), '#ff5a48', 0, .42, -.05); for (const s of [-1, 1]) { add(h, ball(.045), K, s * .19, .95, .9); for (const z of [-.4, .4]) add(h, capsule(.09, .5), c, s * .2, -.55, z, { r: [z, 0, 0] }) } o.horses.push(h) } bake([g, o.rot, ...o.horses]);
-  o.step = (dt, t) => { o.rot.rotation.y += dt * .5; o.horses.forEach((h, i) => h.position.y = 1.8 + Math.sin(t * 2.4 + i * 1.7) * .4) }; return o;
+  o.step = (dt, t) => { o.rot.rotation.y -= dt * .5; o.horses.forEach((h, i) => h.position.y = 1.8 + Math.sin(t * 2.4 + i * 1.7) * .4) }; return o;
 }
 
 /* ---------- 공작소: 로봇 ---------- */
