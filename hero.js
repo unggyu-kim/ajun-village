@@ -1,7 +1,7 @@
 // 용사 놀이: 편지로 받는 장비, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
 let enterMon; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ heroGive, gainXp, lvShow, heroBack, monInit });
+share({ heroGive, goMon, gainXp, lvShow, heroBack, monInit });
 Object.assign(IC, {
   sword: '<path d="M40 5l-3 11-18 18-6-6L31 10z" fill="#dfe6f7" stroke="#8b93b8" stroke-width="2"/><path d="M10 25l13 13" stroke="#ffb01f" stroke-width="5"/><path d="M14 34l-7 7" stroke="#a5673f" stroke-width="6"/>',
   shield: '<path d="M24 4l17 6q1 24-17 34Q6 34 7 10z" fill="#3f9df5" stroke="#fff" stroke-width="2.500"/><path d="M24 11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd93b"/>',
@@ -104,7 +104,7 @@ function monIsleM() {
 }
 function monInit() { // seaInit 끝에서 부른다
   const s = MISLE, g = s.g = monIsleM(); g.position.set(s.x, 0, s.z); g.userData.isle = s; V.sc.add(g); s.mk = monIsleM; SEA.isles.push(s); sign(g.gate, s.name, '#d9402f', 4.2, 0, 6.6, .9); V.act(g.gate, s.name, s.x, s.z + 1.6, 1.8, () => landMon(), 9.6); V.obs.push({ x: s.x, z: s.z - 4.5, w: 5.4, d: 1.8 });
-  const b = V.build({ wall: '#efe3cf', roof: '#5b6180', name: '대장간', door: '#ff8a2e', w: 8 }, -18, 48.500, '대장간', () => { snd.door(); openGear(); say('어서 와! 멋진 장비를 골라 봐!') }); b.userData.act.via = 1; const q = grp(b, 5.4, 0, 3.600); add(q, cyl(.5, .6, .8, 16), '#a5673f', 0, .4); add(q, rbox(1.5, .4, .7, .1), '#5b6180', 0, 1, 0); const w = swordM(1); w.scale.setScalar(1.5); w.rotation.x = .9; w.position.set(0, 2.2, -.5); q.add(w); V.obs.push({ x: -12.6, z: 52.1, r: 1.2 }); lvShow();
+  const b = V.build({ wall: '#efe3cf', roof: '#5b6180', name: '대장간', door: '#ff8a2e', w: 8 }, -24, -40, '대장간', () => { snd.door(); openGear(); say('어서 와! 멋진 장비를 골라 봐!') }); b.userData.act.back = true; const q = grp(b, 5.4, 0, 3.600); add(q, cyl(.5, .6, .8, 16), '#a5673f', 0, .4); add(q, rbox(1.5, .4, .7, .1), '#5b6180', 0, 1, 0); const w = swordM(1); w.scale.setScalar(1.5); w.rotation.x = .9; w.position.set(0, 2.2, -.5); q.add(w); V.obs.push({ x: -18.6, z: -36.4, r: 1.2 }); lvShow();
 }
 const monCard = () => `<button data-hisle="1" style="background:#e6dcff"><img alt="" src="${stagePic(0)}"><b>몬스터 섬</b></button>`;
 function goMon() { // 할 일 화면에서: 배까지 걸어가 저절로 출발

@@ -184,7 +184,7 @@ function openCity() {
   panel('과자 도시', `<div class="cards cdcs">${CITY.map((s, i) => { const f = phOf(i), m = s.ph.length, k = clamp((n - f + (PH[n] && PH[n].si === i ? one(PH[n]) : 0)) / m, 0, 1); return `<button data-cds="${s.k}" class="${k >= 1 ? 'on' : k > 0 || n === f ? 'now' : 'far'}"><img alt="" src="${cityPic(s.k)}"><b>${s.n}</b><i><u style="width:${Math.round(k * 100)}%"></u></i></button>` }).join('')}</div>`, 'bus'); say(allDone() ? '과자 도시가 다 지어졌어!' : `지금은 ${PH[n].s.n}! 재료를 모아서 갖다주자!`);
 }
 $('pbody').addEventListener('click', e => {
-  const b = e.target.closest('[data-cdm],[data-cds]'); if (!b) return; snd.tap(); const { cdm: k, cds: s } = b.dataset; if (k) return say(GIT[k][0] + '! ' + GIT[k][2]); const q = CITY.find(q => q.k === s), i = CITY.indexOf(q);
+  const b = e.target.closest('[data-cdm],[data-cds]'); if (!b) return; snd.tap(); const { cdm: k, cds: s } = b.dataset; if (k) return whereOpen(k, openWant); const q = CITY.find(q => q.k === s), i = CITY.indexOf(q);
   if (cdAt().n < phOf(i)) return say('앞에 있는 것부터 지으면 나와!'); closePanel(true); if (!doneS(i)) return cityTalk(); autoGo({ x: X + q.go[0], z: Z + q.go[1], pic: cityPic(s), name: q.n });
 });
 function cityGo(k) {

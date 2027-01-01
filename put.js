@@ -55,13 +55,22 @@ function drop(id) {
   const o = LIVE[id]; if (!o) return; if (PUT.sit?.o === o) stand(); delete LIVE[id]; o.g.parent?.remove(o.g); for (const [l, q] of [[V.acts, o.a], [V.picks, o.g], [V.obs, o.ob]]) { const i = l.indexOf(q); if (i >= 0) l.splice(i, 1) } if (nearBy?.key === o.a) nearBy = null;
 }
 function make(id) {
-  const c = ALL[id], p = prop(c.p), rad = radOf(c.p, c.s), g = grp(par(c.x, c.z), c.x, 0, c.z), o = LIVE[id] = { id, t: c.p, x: c.x, z: c.z, s: c.s, rad, g, sig: sig(c), fan: 1 }; g.rotation.y = c.r * Math.PI / 4; o.m = makeFurn(c.p, FCOL[c.c]); o.m.scale.setScalar(SIZE[c.s]); g.add(o.m); o.sway = o.m.userData.sway;
+  const c = spotOf(id), p = prop(c.p), rad = radOf(c.p, c.s), g = grp(par(c.x, c.z), c.x, 0, c.z), o = LIVE[id] = { id, t: c.p, x: c.x, z: c.z, s: c.s, rad, g, sig: sig(c), fan: 1 }; g.rotation.y = c.r * Math.PI / 4; o.m = makeFurn(c.p, FCOL[c.c]); o.m.scale.setScalar(SIZE[c.s]); g.add(o.m); o.sway = o.m.userData.sway;
   const [ax, az] = [c.x + Math.sin(g.rotation.y) * (rad + .7), c.z + Math.cos(g.rotation.y) * (rad + .7)]; o.a = V.act(g, FURN[c.p][0], ax, az, .9, () => use(o), 3); Object.assign(o.a, { v: o.sway ? '그네 타기' : VERB[p.k] || '살펴보기', calm: 1, put: o });
   if (c.p !== 'flowerarch') { o.ob = { x: c.x, z: c.z, r: rad < .85 ? .4 : rad * .66, put: 1 }; V.obs.push(o.ob) } // 꽃 문은 지나다닐 수 있고, 가는 것에는 걸리지 않는다
   if (fresh.has(id)) { fresh.delete(id); if (Math.hypot(c.x - P.x, c.z - P.z) < 24 && started) { o.pop = 1; burst(V.sc, c.x, 1.6, c.z, undefined, 20, 5) } } return o;
 }
 // 새 건물이 지어져서 겹친 것: 아무에게도 보이지 않고, 놓은 사람에게는 되돌아온다
 const under = (x, z) => V.obs.some(o => !o.r && o.w > 2 && o.d > 1.5 && !o.put && Math.abs(x - o.x) < o.w - .2 && Math.abs(z - o.z) < o.d - .2);
+
+/* 아준이네 마을의 길과 건물을 다시 놓으면(square.js) 전에 놓은 것이 길이나 꽃밭, 건물에 걸릴 수 있다. 그러면 가장 가까운 잔디밭으로 비켜 세운다.
+   놓은 사람의 기기는 옮긴 자리를 기록에도 적고, 다른 기기는 그때까지 비켜 세워서 보여 주기만 한다 */
+const SHIFT = {}, hitNew = (x, z) => townAt(x, z) === 'main' && (sqFull(x, z, .2) || V.obs.some(o => !o.put && (o.r ? o.r > .5 && Math.hypot(x - o.x, z - o.z) < o.r + .3 : o.w > 1 && Math.abs(x - o.x) < o.w + .3 && Math.abs(z - o.z) < o.d + .3)));
+function spotOf(id) {
+  const c = ALL[id], h = SHIFT[id]; if (h?.sig === sig(c)) return h.to; if (!hitNew(c.x, c.z)) return c; FLAT = null; CELLS.clear(); let to = c;
+  find: for (let R = 1; R < 26; R += 1) for (let i = 0, n = Math.ceil(R * 5); i < n; i++) { const x = Math.round((c.x + Math.cos(i / n * 6.283) * R) * 10) / 10, z = Math.round((c.z + Math.sin(i / n * 6.283) * R) * 10) / 10; if (townAt(x, z) === 'main' && !putWhy(c.p, c.s, x, z, c.r, id)) { to = { ...c, x, z }; break find } }
+  SHIFT[id] = { sig: sig(c), to }; return to;
+}
 
 /* ---------- 놓을 수 있는 자리인지 ---------- */
 const RC2 = new T.Raycaster(), DOWN = new T.Vector3(0, -1, 0), FROM = new T.Vector3(), CELLS = new Map(); let FLAT = null, FKEY = '';
@@ -87,7 +96,7 @@ const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = cla
 let EDGES = null;
 function putWhy(k, s, x, z, r, me) { // 놓아도 되면 '', 아니면 왜 안 되는지
   const t = townAt(x, z), R0 = radOf(k, s), [fx, fz] = [x + Math.sin(r * Math.PI / 4) * (R0 + .7), z + Math.cos(r * Math.PI / 4) * (R0 + .7)]; if (!V.ground || atSea() || !built(x, z)) return 'grass'; if (t === 'candy') return 'city'; // 과자 도시는 건물이 들어설 자리라 비워 둔다
-  if (!grass(x, z)) return 'road'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (!grass(x + Math.cos(a) * (R0 + .35), z + Math.sin(a) * (R0 + .35))) return 'road' }
+  if (!grass(x, z) || (t === 'main' && sqFull(x, z, R0 + .35))) return 'road'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (!grass(x + Math.cos(a) * (R0 + .35), z + Math.sin(a) * (R0 + .35))) return 'road' }
   for (const a of V.acts) if (a.door && segD(x, z, [a.x, a.z - 4], [a.x, a.z + 3.5]) < R0 + 1.9) return 'door';
   EDGES ??= Object.keys(WALKTO).flatMap(a => WALKTO[a].filter(b => a < b).map(b => [WALK[a], WALK[b]])); if (EDGES.some(([a, b]) => segD(x, z, a, b) < R0 + 1.1)) return 'road';
   const gap = t === 'main' ? 1.7 : 1.3, skip = me && LIVE[me]?.ob; for (const o of V.obs) { if (o === skip) continue; const g = o.r && o.r <= .5 ? .8 : gap; if (o.r ? Math.hypot(x - o.x, z - o.z) < o.r + R0 + g : Math.abs(x - o.x) < o.w + R0 + g && Math.abs(z - o.z) < o.d + R0 + g) return 'near' }
@@ -164,7 +173,7 @@ function putStep(dt) {
   const nb = mode === 'town' && !h && !q && !busy && !P.ride && !$('b-go').hidden && nearBy?.key?.put, my = nb && own(nb.id); if (pick2.hidden === !!my) { pick2.hidden = !my; if (my) pick2.innerHTML = ico('pickup') } if (my) pick2.dataset.id = nb.id;
   if (mode !== 'town') return; if ((scan -= dt) < 0) { // 가까운 것만 세우고 보여 준다. 한 장면에 하나씩 만든다
     scan = .2; const day = wx !== weather; wx = weather; let one = 0;
-    for (const id of shownNow) { const c = ALL[id], o = LIVE[id]; if (!c) continue; const d = started ? Math.hypot(c.x - P.x, c.z - P.z) : 999; if (!o) { if (d < NEAR && !one && built(c.x, c.z)) { one = 1; scan = 0; if (under(c.x, c.z)) { shownNow.delete(id); if (c.m) { change(id, null); talk('새 건물이 생겨서 가방으로 돌아왔어!') } break } make(id) } continue } if (h?.id !== id) o.g.visible = d < NEAR; if (prop(o.t).k === 'light' && (o.hand !== weather) && !!o.m.userData.lit !== (weather === 'night')) propLight(o) } // 밤이 되면 저절로 켜진다
+    for (const id of shownNow) { const c = ALL[id], o = LIVE[id]; if (!c) continue; const d = started ? Math.hypot(c.x - P.x, c.z - P.z) : 999; if (!o) { if (d < NEAR && !one && built(c.x, c.z)) { one = 1; scan = 0; const q = spotOf(id); if (q !== c && own(id)) { change(id, { ...q }); break } if (under(q.x, q.z)) { shownNow.delete(id); if (c.m) { change(id, null); talk('새 건물이 생겨서 가방으로 돌아왔어!') } break } make(id) } continue } if (h?.id !== id) o.g.visible = d < NEAR; if (prop(o.t).k === 'light' && (o.hand !== weather) && !!o.m.userData.lit !== (weather === 'night')) propLight(o) } // 밤이 되면 저절로 켜진다
   }
   const seat = new Set(); for (const k in N.R) { // 앉아 있는 친구: 자리와 높이를 보고 알아본다
     const r = N.R[k]; if (r.d.m !== 0 || r.ro || !(r.d.y > .05) || !r.g.visible) continue; for (const id in LIVE) { const o = LIVE[id]; if (Math.abs(o.x - r.d.x) > 2 || Math.abs(o.z - r.d.z) > 2) continue; const s = seatsOf(o).find(s => { const [x, z] = at(o, s); return Math.hypot(x - r.d.x, z - r.d.z) < .25 }); if (!s) continue; r.k.pose = 'sit'; r.pt = .3; r.g.rotation.y = o.g.rotation.y; if (o.sway) { seat.add(id); o.sway.rotation.x = Math.sin(now * 2.5) * .6; v3.set(s[0], s[1] - o.sway.position.y, s[2]); o.sway.updateWorldMatrix(true, false); r.g.position.copy(o.sway.localToWorld(v3)) } break }

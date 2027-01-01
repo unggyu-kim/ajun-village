@@ -72,7 +72,9 @@ function kitMates(o) { if (o.hang || !half(o.t)) return [o]; const l = [o]; for 
    다음에 디딜 곳을 돌려준다. 안 막혔으면 그대로 간다 */
 let GR = null;
 const hits = (q, ax, az, bx, bz) => { // 선이 조리대 네모(.3만큼 부풀림)를 지나는지. 처음부터 그 안에 있으면 나가게 둔다
-  const c = Math.cos(q.r), s = Math.sin(q.r), k = SIZE[q.s], w = half(q.t) * k + .3, d = D * k + .3, f = (x, z) => [(x - q.x) * c - (z - q.z) * s, (x - q.x) * s + (z - q.z) * c], [x0, z0] = f(ax, az), [x1, z1] = f(bx, bz), is = (x, z) => Math.abs(x) < w && Math.abs(z) < d; if (is(x0, z0) || is(x1, z1)) return false;
+  const c = Math.cos(q.r), s = Math.sin(q.r), k = SIZE[q.s], f = (x, z) => [(x - q.x) * c - (z - q.z) * s, (x - q.x) * s + (z - q.z) * c], [x0, z0] = f(ax, az), [x1, z1] = f(bx, bz), is = (x, z, w, d) => Math.abs(x) < w && Math.abs(z) < d; let w = half(q.t) * k + .3, d = D * k + .3;
+  // 바짝 붙어 서 있으면(부딪힘은 동그라미로 재서, 조각 사이 틈에서는 몸통 안쪽까지 들어간다) 가운데 몸통만 본다. 그래야 바깥으로는 나가고, 조리대를 뚫고 건너편으로 가려다 멈춰 서지 않는다
+  if (is(x0, z0, w, d) || is(x1, z1, w, d)) { w -= .35; d -= .6; if (is(x0, z0, w, d) || is(x1, z1, w, d)) return false }
   let a = 0, b = 1; for (const [p, v, e] of [[x0, x1 - x0, w], [z0, z1 - z0, d]]) { if (Math.abs(v) < 1e-6) { if (Math.abs(p) >= e) return false; continue } const t = [(-e - p) / v, (e - p) / v].sort((m, n) => m - n); a = Math.max(a, t[0]); b = Math.min(b, t[1]) } return a < b;
 };
 function kitWay(x, z, tx, tz) {
@@ -99,7 +101,7 @@ const STAY = new Set(['stairs', 'stairdn', 'eunwoo']);
 /* 뒷벽을 따라 가장 알맞은 자리를 찾는다. 전에 쓰던 부엌이 있으면 그 자리부터. 그 자리에 있던 가구는 가까운 빈자리로 옮기고,
    자리가 없거나 새 주방과 겹치는 옛 부엌은 창고에 넣는다. 아무것도 없어지지 않고 되돌리기도 된다 */
 function kitSet(k) {
-  const [name, , , aisle] = SETS[k], [ps, hs] = setNow(k), fl = H.fl, segs = H.segs?.[fl] || [], floor = H.all.filter(o => o.fl === fl && !o.hang && !o.on && o.rad), old = floor.find(o => o.t === 'stove' || o.t === 'kstove'), b = H.box[fl], set = old && half(old.t) ? kitMates(old) : old ? [old] : [], ox = set.length ? set.reduce((a, o) => a + o.x, 0) / set.length : cam.position.x;
+  const [name, , , aisle] = SETS[k], [ps, hs] = setNow(k), fl = H.fl, segs = H.segs?.[fl] || [], floor = H.all.filter(o => o.fl === fl && !o.hang && !o.on && o.rad), old = floor.find(o => o.t === 'stove' || o.t === 'kstove'), b = H.box[fl], set = old && half(old.t) ? kitMates(old) : old ? [old] : [], ox = set.length ? set.reduce((a, o) => a + o.x, 0) / set.length : camAt.x;
   const spot = (o, x0) => ps.some(([, x, z]) => Math.hypot(o.x - x0 - x, o.z - BZ - z) < o.rad * .78 + .9) || aisle.some(([x, z]) => Math.hypot(o.x - x0 - x, o.z - BZ - z) < o.rad * .7 + 1.1); let best = null, bc = 1e9;
   for (let x0 = b.x0 + 3.4; x0 <= b.x1 - 3.4; x0 += .25) {
     if (!ps.every(([t, x, z]) => { const e = half(t) + .02, q = clampIn(H.p[fl], x0 + x, BZ + z, .8, .5, .9); return Math.hypot(q[0] - x0 - x, q[1] - BZ - z) < .02 && wallFree(x0, BZ + 1, x0 + x, BZ + z, segs) && wallFree(x0 + x - e, BZ + z, x0 + x + e, BZ + z, segs) })) continue;

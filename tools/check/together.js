@@ -47,7 +47,10 @@ const tap = g => g.page.evaluate(() => { const b = $('lfbar').querySelector('but
       const code = await B.page.evaluate(() => { for (let i = 0; i < 400; i++) { const n = i % 8, l = [...Array(64).keys()].sort(() => Math.random() - .5).slice(0, n).sort((a, b) => a - b); if (LFX.noSet(LFX.setNo(l)).join() !== l.join()) return l } const top = LFX.code(9, 4, 99, 99, LFX.setNo([57, 58, 59, 60, 61, 62, 63])); return Number.isSafeInteger(top) ? '' : top }); must(code === '', '손님 번호를 잃지 않고 주고받음', code);
     },
     async call() { // 밥때: 둘이 같이 있으면 한 사람이 한 번만 차린다
-      const [D, E, two] = await pair(noon); let e, cook = 0; for (let i = 0; i < 260 && !e; i++) { await link(two, 200); cook ||= await E.page.evaluate(() => LFX.ck()?.from === 'aaa'); e = await see(E) } const d = await see(D); must(cook && e?.from === 'aaa' && d?.from === null && d.k === 'meal', '밥때에는 한 기기가 차리고 친구도 함께 불림', [cook, d, e]);
+      const [D, E, two] = await pair(noon), ids = { aaa: D, bbb: E }; let d, e; const cook = {};
+      for (let i = 0; i < 260 && !(d && e); i++) { await link(two, 200); for (const k in ids) { const f = await ids[k].page.evaluate(() => LFX.ck()?.from); if (f) cook[k] = f } d = await see(D); e = await see(E) }
+      // 말하는 중이거나 하면 밥때를 세는 것이 늦어져서 누가 먼저 차릴지는 그때그때 다르다. 누가 차리든 한 기기만 차리고, 다른 기기는 그 기기를 따라야 한다
+      const lead = d?.from ? 'bbb' : 'aaa', fol = lead === 'aaa' ? 'bbb' : 'aaa', [l, f] = lead === 'aaa' ? [d, e] : [e, d]; must(cook[fol] === lead && !cook[lead] && f?.from === lead && l?.from === null && l.k === 'meal', '밥때에는 한 기기가 차리고 친구도 함께 불림', [cook, d, e]);
     }
   };
   const l = Object.keys(PARTS).filter(k => !only.length || only.includes(k)), fail = []; await Promise.all(l.map(k => PARTS[k]().catch(e => fail.push(k + ': ' + e.message)))); if (fail.length || !l.length) throw Error(fail.join('\n') || '그런 묶음이 없음');
