@@ -65,12 +65,17 @@ function bakery() { const g = grp(kid.b, 0, 1.45, .85); add(g, ball(.3, 16), '#e
 
 /* ---------- 아이들이 노는 곳 ---------- */
 const KIDSPOT = ['sun', 'sun2', 'yard', 'yard2', 'kg', 'kg2', 'school', 'field', 'pond'];
-const kidPick = f => { const l = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - WALK[f.node][0], WALK[k][1] - WALK[f.node][1]) < 34); return Math.random() < .5 ? pick(KIDSPOT.filter(k => k !== f.node)) : pick(l) };
+const NEARBY = strolls.filter(k => WALK[k][0] > -30 && WALK[k][0] < 30 && WALK[k][1] > -25 && WALK[k][1] < 40); // 처음부터 있는 어른들은 우리 마을 안을 걷는다. 그래야 엄마, 아빠를 금방 찾는다
+const kidPick = f => {
+  if (WALK[f.house] && f.node !== f.house && Math.random() < .3) return f.house; if (typeof f.id === 'number' && f.old) return pick(NEARBY.filter(k => k !== f.node)); // 가끔 자기 집에 들어간다
+  const l = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - WALK[f.node][0], WALK[k][1] - WALK[f.node][1]) < 34); return Math.random() < .5 ? pick(KIDSPOT.filter(k => k !== f.node)) : pick(l);
+};
+const goIn = (f, n) => { if (n === f.house && ER.q?.who !== f.id) { f.away = rnd(10, 25); f.rest = 1 } }; // 집에 들어가 있다가 다시 문 앞으로 나온다
 // 해찬이와 주우: 마을, 유치원, 옆동네 학교를 오가며 논다. 다음에 갈 자리를 돌려준다
 function palWalk(f, dt) {
   if (!f.node || now - (f.pw || -9) > .5) { f.node = nearNode(f.px, f.pz); f.way = []; f.rest = Math.min(f.rest || 0, 2); f.legT = 0; f.off ??= [rnd(-.7, .7), rnd(-.5, .5)] } f.pw = now;
-  if (!f.way.length) { if ((f.rest = (f.rest || 0) - dt) > 0) return null; const to = kidPick(f); if (WALK[to][0] > 90 !== WALK[f.node][0] > 90) { const [x, z] = WALK[to]; f.rest = 2; if (Math.hypot(P.x - f.px, P.z - f.pz) > 26 && Math.hypot(P.x - x, P.z - z) > 26) { f.px = x; f.pz = z; f.node = to } return null } f.way = route(f.node, to); f.legT = 0; f.leg = null } // 햇살마을은 길이 이어지지 않으므로 아무도 안 볼 때 건너간다
+  if (!f.way.length) { if ((f.rest = (f.rest || 0) - dt) > 0) return null; const to = kidPick(f); if (WALK[to][0] > 90 !== WALK[f.node][0] > 90) { const [x, z] = WALK[to]; f.rest = 2; if (Math.hypot(P.x - f.px, P.z - f.pz) > 26 && Math.hypot(P.x - x, P.z - z) > 26) { f.px = x; f.pz = z; f.node = to; goIn(f, to) } return null } f.way = route(f.node, to); f.legT = 0; f.leg = null } // 햇살마을은 길이 이어지지 않으므로 아무도 안 볼 때 건너간다
   const n = f.way[0], [x, z] = WALK[n]; if (f.leg !== n) { if (CROSS.has(f.node + n) && busy2(n)) return null; f.leg = n; f.legT = 0 } f.legT += dt;
-  if (Math.hypot(x + f.off[0] - f.px, z + f.off[1] - f.pz) < .6 || (f.legT > 16 && Math.hypot(P.x - f.px, P.z - f.pz) > 22)) { if (f.legT > 16) { f.px = x; f.pz = z } f.node = n; f.leg = null; f.legT = 0; f.way.shift(); if (!f.way.length) { const s = KIDSPOT.includes(n); f.rest = s ? rnd(6, 13) : rnd(1.5, 5); if (s) { f.k.pose = 'cheer'; f.pt = 3 } } }
+  if (Math.hypot(x + f.off[0] - f.px, z + f.off[1] - f.pz) < .6 || (f.legT > 16 && Math.hypot(P.x - f.px, P.z - f.pz) > 22)) { if (f.legT > 16) { f.px = x; f.pz = z } f.node = n; f.leg = null; f.legT = 0; f.way.shift(); if (!f.way.length) { const s = KIDSPOT.includes(n); f.rest = s ? rnd(6, 13) : rnd(1.5, 5); if (s) { f.k.pose = 'cheer'; f.pt = 3 } goIn(f, n) } }
   return [x + f.off[0], z + f.off[1]];
 }
