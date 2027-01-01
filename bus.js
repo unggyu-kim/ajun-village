@@ -1,7 +1,7 @@
 // 버스 타기: 정류장에서 갈 곳을 고르고, 버스 안에 앉아서 간다
 let BUS = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ busStops, openBus, busTap, busStep });
+share({ rideAway, busStops, openBus, busTap, busStep });
 const STOPS = {
   haechan: ['파란 지붕 집', '#cfe6ff', 134, 13.6, () => housePic('haechan')], juwoo: ['초록 지붕 집', '#d6f3cf', 174, 13.6, () => housePic('juwoo')], home: ['우리 집', '#ffd9d2', -14, -17.4, () => thumb('bh', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }))],
   school: ['학교', '#d3e8ff', 7, -131.4, () => thumb('bsc', () => makeSchool())], kinder: ['유치원', '#ffe1ef', 33, 40.4, () => thumb('bkg', () => makeHouse({ wall: '#fff0f5', roof: '#ff9a3d', name: '유치원', door: '#5ccf76', w: 8.6 }))],
@@ -10,7 +10,17 @@ const STOPS = {
 };
 let trip = null;
 function busStops(V, sc, l = [[-3.4, -19.2], [6.5, 23.6], [-33.2, 9], [31.6, 26]]) {
-  for (const [x, z] of l) { const g = grp(sc, x, 0, z); add(g, cyl(.09, .09, 3.4), '#5b6180', -1.6, 1.7); add(g, cyl(.75, .75, .14, 30), '#3f7df0', -1.6, 3.5, 0, { r: [1.57, 0, 0] }); add(g, rbox(.75, .42, .18, .1), '#ffd93b', -1.6, 3.55, .05); for (const q of [-.2, .2]) add(g, cyl(.09, .09, .2), K, -1.6 + q, 3.33, .06, { r: [1.57, 0, 0] }); for (const q of [-.7, 1.7]) add(g, cyl(.07, .07, 2.7), '#8b93b8', q, 1.35, -.6); add(g, rbox(3, .16, 1.7, .07), '#ff5a48', .5, 2.75, -.1); add(g, rbox(2.5, 1.7, .08, .04), glass(), .5, 1.5, -.62, { flat: 1 }); add(g, rbox(2.2, .16, .6, .06), '#d99a5b', .5, .7, -.25); for (const q of [-.3, 1.3]) add(g, rbox(.12, .65, .5, .04), '#5b6180', q, .34, -.25); V.obs.push({ x: x + .4, z: z - .3, r: 1.2 }); bake([g], stillMat); V.act(g, '버스 정류장', x, z + 1.7, 1.3, () => openBus(), 4.6) }
+  for (const [x, z] of l) { const g = grp(sc, x, 0, z); add(g, cyl(.09, .09, 3.4), '#5b6180', -1.6, 1.7); add(g, cyl(.75, .75, .14, 30), '#3f7df0', -1.6, 3.5, 0, { r: [1.57, 0, 0] }); add(g, rbox(.75, .42, .18, .1), '#ffd93b', -1.6, 3.55, .05); for (const q of [-.2, .2]) add(g, cyl(.09, .09, .2), K, -1.6 + q, 3.33, .06, { r: [1.57, 0, 0] }); for (const q of [-.7, 1.7]) add(g, cyl(.07, .07, 2.7), '#8b93b8', q, 1.35, -.6); add(g, rbox(3, .16, 1.7, .07), '#ff5a48', .5, 2.75, -.1); add(g, rbox(2.5, 1.7, .08, .04), glass(), .5, 1.5, -.62, { flat: 1 }); add(g, rbox(2.2, .16, .6, .06), '#d99a5b', .5, .7, -.25); for (const q of [-.3, 1.3]) add(g, rbox(.12, .65, .5, .04), '#5b6180', q, .34, -.25); V.obs.push({ x: x + .4, z: z - .3, r: 1.2 }); (V.stops ??= []).push({ x: x - .15, z: z - .1, w: 2.85, d: 1.6 }); bake([g], stillMat); V.act(g, '버스 정류장', x, z + 1.7, 1.3, () => openBus(), 4.6) }
+}
+// 탈것은 팻말까지 통째로 피해 간다(V.stops, main.js의 collide와 map.js의 길찾기). 걸을 때는 전처럼 의자 둘레만 막는다
+// 내릴 때 정류장이나 기다리는 자리에 걸쳐 있으면 가장 가까운 빈자리로 비켜 세운다
+function rideAway(o) {
+  if (o.kind === 'plane' || o.kind === 'boat' || o.kind === 'guest') return;
+  const L = ['truck', 'amb', 'dino'].includes(o.kind) ? 3.3 : 2.5, s = Math.abs(Math.sin(P.h)), c = Math.abs(Math.cos(P.h)), ex = s * L + c * 1.6, ez = c * L + s * 1.6;
+  const q = (V.stops || []).find(q => Math.abs(P.x - q.x) < 2.2 + ex && P.z > q.z - 1 - ez && P.z < q.z + 3.2 + ez); if (!q) return;
+  const free = ([x, z]) => V.obs.every(b => b.r && b.r <= .5 || Math.abs(x - b.x) > (b.r || b.w) + ex || Math.abs(z - b.z) > (b.r || b.d) + ez), far = ([x, z]) => Math.hypot(x - P.x, z - P.z);
+  const l = [[q.x - 2.3 - ex, P.z], [q.x + 2.3 + ex, P.z], [P.x, q.z - 1.1 - ez], [P.x, q.z + 3.3 + ez]].sort((a, b) => far(a) - far(b)), [x, z] = l.find(free) || l[0], x0 = P.x, z0 = P.z; P.x = x; P.z = z;
+  let t = 0; const f = dt => { t = Math.min(1, t + dt * 2.2); if (P.ride === o) t = 1; else { const k = t * t * (3 - 2 * t); o.g.position.x = lerp(x0, x, k); o.g.position.z = lerp(z0, z, k) } if (t === 1) setTimeout(() => V.steps.splice(V.steps.indexOf(f), 1)) }; V.steps.push(f);
 }
 function openBus() { if (P.ride?.kind === 'guest' || RC) return; if (M.cur) return talk('지금은 할 일을 하는 중이야!'); if (P.ride) { if (P.y > .3) return; dismount() } snd.horn(); panel('버스 타고 어디 갈까?', `<div class="cards stops">${Object.entries(STOPS).map(([k, s]) => `<button data-stop="${k}" style="background:${s[1]}"><img alt="" src="${s[4]()}"><b>${s[0]}</b></button>`).join('')}</div>`, 'bus'); say('버스를 타고 어디로 갈까?') }
 $('pbody').addEventListener('click', e => { const k = e.target.closest('[data-stop]')?.dataset.stop; if (k) { snd.tap(); closePanel(true); rideBus(k) } });
