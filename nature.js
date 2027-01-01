@@ -146,7 +146,7 @@ function ntBugs(dt) {
 }
 
 /* ---------- 화석 캐기: 날마다 세 곳이 반짝인다 ---------- */
-const DIGAT = [[-24, -33], [30, -36], [-39, -34], [18, 6], [-20, 24], [-23, 30], [37, 48], [-52, 14], [54, 14], [-1, -50], [36, 20], [-32, -4], [24, -52], [3, 53], [-33, 33], [16, -8]];
+const DIGAT = [[-20.5, -30.2], [30, -36], [-39, -34], [18, 6], [-38, 28], [-23, 30], [37, 48], [-52, 14], [54, 14], [-1, -50], [36, 20], [-32, -4], [24, -52], [3, 53], [-33, 33], [0, -8]];
 const ntDay = () => { const t = today(); if (S.nt.d !== t) { S.nt.d = t; S.nt.dug = [] } let h = +t.replace(/-/g, ''); const l = DIGAT.map((_, i) => i), o = []; for (let i = 0; i < 3; i++) o.push(l.splice(Math.floor(wxRand(h * 7 + i) * l.length), 1)[0]); return o };
 function ntCrack() { const g = grp(), m = mat('#6b4a2c', { roughness: 1 }); add(g, cyl(1.05, 1.05, .04, 26), '#c99b62', 0, .05, 0, { flat: 1 }); for (let i = 0; i < 5; i++) add(g, rbox(.17, .05, 1.5, .02), m, Math.sin(i * 1.2566) * .42, .08, Math.cos(i * 1.2566) * .42, { r: [0, i * 1.2566, 0], s: [1, 1, .6], flat: 1 }); g.sp = [0, 1, 2].map(i => add(g, starGeo(.16, .06), glow('#ffe27a', 1), 0, .5, 0, { flat: 1 })); return g }
 function ntSpots() { for (const s of NT.spots) { V.sc.remove(s.g); V.acts.splice(V.acts.indexOf(s.a), 1); V.picks.splice(V.picks.indexOf(s.g), 1) } NT.day = today(); NT.spots = ntDay().filter(i => !S.nt.dug.includes(i)).map(i => { const [x, z] = DIGAT[i], q = { x, z }; ntFree(q, 1.6); const g = ntCrack(); g.position.set(q.x, 0, q.z); V.sc.add(g); const s = { i, g }; s.a = V.act(g, '반짝이는 땅', q.x, q.z, 1.2, () => ntDig(s), 2.4); s.a.v = '파 보기'; s.a.small = 1; return s }) }

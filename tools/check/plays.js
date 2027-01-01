@@ -243,6 +243,12 @@ async function main() {
       await g.page.evaluate(([k, i]) => { closePanel(true); if (P.ride) dismount(); putStart(k, i); $('putbar').querySelector('[data-pu=box]').click() }, [k, id]); await g.run(600); if (await g.page.evaluate(i => PUT.all()[i] || PUT.live[i], id)) throw Error(k + ': 치워지지 않음');
     }
   }]);
+  jobs.push(['put:moved', async g => { // 길과 건물을 다시 놓은 자리에 걸린 것은 가까운 잔디밭으로 비켜 선다. 내 것은 기록도 바뀌고, 남의 것은 보이는 자리만 바뀐다
+    const at = { kpmovedaa: ['me', 9, -24], kpmovedbb: ['me', 0, 31], kpmovedcc: ['you', 16.5, -3], kpmoveddd: ['you', -11, 31], kpmovedee: ['me', -33, 30] };
+    await g.page.evaluate(at => { window.uid0 = N.uid; N.uid = 'me'; place(2, 14, 0); putIn(Object.fromEntries(Object.entries(at).map(([k, [o, x, z]], i) => [k, { o, h: '', t: i + 1, d: JSON.stringify({ p: 'parkbench', x, z, r: 0, c: 0, s: 1, b: 0 }) }]))) }, at); await g.run(5000);
+    const r = await g.page.evaluate(() => { const o = Object.fromEntries(Object.entries(PUT.all()).map(([k, c]) => [k, [c.x, c.z, PUT.live[k]?.x, PUT.live[k]?.z, PUT.live[k] ? PUT.why('parkbench', 1, PUT.live[k].x, PUT.live[k].z, 0, k) : '없음']])); N.uid = window.uid0; putIn({}); return o });
+    for (const k in at) { const [o, x, z] = at[k], q = r[k], stay = k === 'kpmovedee'; if (!q || q[2] === undefined) throw Error(k + ' 사라짐 ' + q); const far = Math.hypot(q[2] - x, q[3] - z); if (stay ? far : q[4] || !far || far > 20) throw Error(k + ' 비켜 선 자리가 이상함 ' + q); if ((Math.hypot(q[0] - x, q[1] - z) > 0) !== (o === 'me' && !stay)) throw Error(k + ' 기록이 다름 ' + q) }
+  }]);
   jobs.push(['put:park', async g => { // 매표소와 한 덩어리로 묶인 놀이공원 길에도 놓이지 않는다
     await g.page.evaluate(() => place(-178, 40, 0)); await g.run(300); await g.page.evaluate(() => place(8, 46, 0)); await g.run(300); // 갔다가 멀어져서 꺼진 다음 다시 간다
     const r = await g.page.evaluate(() => { PUT.why('lamppost', 1, 8, 43, 0); place(-178, 40, 0); return [[-178, 0], [-178, -12], [-190, -3.4], [-178, 5]].map(([x, z]) => PUT.why('lamppost', 1, x, z, 0)) }); if (r.some(q => q !== 'road')) throw Error('놀이공원 길에 놓임: ' + r);

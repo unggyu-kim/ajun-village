@@ -1,11 +1,10 @@
 // 놀이터: 노는 것을 한곳에 모은다. 미끄럼틀과 그네, 폴짝폴짝 동그라미, 그리고 모든 놀이를 고르는 알림판
 (() => {
 share({ yardInit });
-const YARD = { x: -14, z: 6 };
 function yardInit() {
-  const sc = V.sc; add(sc, rbox(12.4, .06, 14, .03), '#ffd9b8', -14.4, .012, 5.4, { flat: 1 });
-  ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0'].forEach((c, i) => add(sc, cyl(.42, .42, .05, 24), c, -9.4, .06, 4.6 - i * 1.15, { flat: 1 })); // 폴짝폴짝 동그라미
-  { const b = grp(sc, -8.6, 0, 8.4); for (const s of [-1, 1]) add(b, cyl(.14, .16, 3), '#b5743f', s * 1.5, 1.5); add(b, rbox(3.7, 1.9, .24, .12), '#b5743f', 0, 2.1); sign(b, '놀이터', '#ff6b57', 3.3, 0, 2.6, .15); [['#ffb01f', -1.1], ['#5ccf76', 0], ['#58a6ff', 1.1]].forEach(([c, x], i) => add(b, i === 1 ? ball(.3) : i ? starGeo(.36, .12) : rbox(.52, .52, .3, .08), c, x, 1.62, .2)); for (const s of [-1, 1]) add(b, rbox(2.3, .16, .8, .06), '#ffd93b', s * 1, 3.42, 0, { r: [0, 0, s * -.3] }); V.obs.push({ x: -8.6, z: 8.4, w: 1.9, d: .4 }); V.act(b, '놀이터 알림판', -8.6, 10.2, 1.3, openYard, 4.6) }
+  const sc = V.sc, [X, Z] = SQ.yard; squareInit(); add(sc, rbox(12.4, .06, 12.4, .03), '#ffd9b8', X - .4, .012, Z + .4, { flat: 1 });
+  ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0'].forEach((c, i) => add(sc, cyl(.42, .42, .05, 24), c, X + 4.6, .06, Z - .8 - i * 1.15, { flat: 1 })); // 폴짝폴짝 동그라미
+  { const b = grp(sc, X + 4.2, 0, Z + 2.6); for (const s of [-1, 1]) add(b, cyl(.14, .16, 3), '#b5743f', s * 1.5, 1.5); add(b, rbox(3.7, 1.9, .24, .12), '#b5743f', 0, 2.1); sign(b, '놀이터', '#ff6b57', 3.3, 0, 2.6, .15); [['#ffb01f', -1.1], ['#5ccf76', 0], ['#58a6ff', 1.1]].forEach(([c, x], i) => add(b, i === 1 ? ball(.3) : i ? starGeo(.36, .12) : rbox(.52, .52, .3, .08), c, x, 1.62, .2)); for (const s of [-1, 1]) add(b, rbox(2.3, .16, .8, .06), '#ffd93b', s * 1, 3.42, 0, { r: [0, 0, s * -.3] }); V.obs.push({ x: X + 4.2, z: Z + 2.6, w: 1.9, d: .4 }); V.act(b, '놀이터 알림판', X + 4.2, Z + 4.4, 1.3, openYard, 4.6) }
 }
 function yardFriend() { const l = Object.values(FR).filter(f => !f.away && !f.racing).sort((a, b) => Math.hypot(a.px - P.x, a.pz - P.z) - Math.hypot(b.px - P.x, b.pz - P.z)); return l[0] }
 function openYard() {
