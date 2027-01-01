@@ -1,9 +1,9 @@
 # 말하는 대사 전체 목록. 숫자와 이름이 바뀌는 대사는 가능한 값을 모두 넣는다.
 import re,json,sys,os
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
-UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
+UI=set("하루에 많아야 한 번 와서 장난을 치고, 가족과 함께 막아요. 다치거나 잃는 것은 없어요.|마을에서 놀고 있으면 1분 안에 와요. 밤이거나 다른 놀이를 하는 중이면 끝난 다음에 와요.|가끔 오기|오지 않기|지금 불러 보기|아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
-for f in "dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag furn2 roads news park hop".split():
+for f in "dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag furn2 roads news park hop".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -62,7 +62,7 @@ for r,ks in D['RECIPE']:
     add(f'{r} 완성! 별 세 개!')
     for c in itertools.product(('한','두','세'),repeat=len(ks)): add(f'오늘은 {r} 재료를 사자! '+', '.join(f'{k} {q} 개' for k,q in zip(ks,c)))
 for p in ('로봇 친구','우리 집','공룡 마을','그림방','병원'): add(f'{p}에 배달하자!',f'{p}에도 배달하자!')
-for e in ('불을 다 껐어! 최고의 소방관!','공룡이 다 나았어! 고마워!','택배 배달 끝! 정말 잘했어!','알 다섯 개를 다 찾았어!','둘이 힘을 합쳤어! 최고의 팀이야!'): add(e+' 별 열 개!')
+for e in ('불을 다 껐어! 최고의 소방관!','공룡이 다 나았어! 고마워!','택배 배달 끝! 정말 잘했어!','알 다섯 개를 다 찾았어!','둘이 힘을 합쳤어! 최고의 팀이야!','마을을 지켰어! 모두 힘을 합쳤어!'): add(e+' 별 열 개!')
 for s in D['SONGS']: add(f'{s}! 반짝이는 건반을 눌러 봐!')
 for b in D['BUILDS']: add(f'이제 크레인으로 {b}! 짓자!',f'{b}! 완성! 별 열 개!')
 for n in N[:7]: add(n+'!',f'안녕! 나는 {yap(n)}!',n+('이랑' if (ord(n[-1])-44032)%28 else '랑')+' 같이 영차, 영차!') # 돌아다니는 원래 캐릭터들
