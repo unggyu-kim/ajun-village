@@ -12,7 +12,7 @@ const floorTex0 = ([bg, k]) => canvasTex(512, 512, (c, w, h) => { c.fillStyle = 
    집은 두 층이고, 한 층은 가로 네 칸(c), 앞으로 세 칸(r)까지다. 한 칸은 가로 9, 깊이 8.4. 모든 칸은 뒷벽에서부터 앞으로 이어진다.
    L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), items: [가구, x, z, 돌린 각, 색, 크기, 층], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
    예전에 저장한 집(v 없음)은 네 칸이 옆으로 늘어선 1층짜리로 읽고, 늘 있던 창문 셋과 액자를 벽걸이로 넣는다 */
-const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, SIZE = [.75, 1, 1.35];
+const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, STMAX2 = 60, SIZE = [.75, 1, 1.35];
 const WINS0 = [['window', -12.3, 4.4, 0, 1], ['window', -4.5, 4.4, 0, 5], ['window', 16.5, 4.3, 0, 2], ['frame', 6.2, 4.25, 0, 7]];
 const LAYOUT0 = { w: [0, 1, 2, 3], f: [0, 1, 2, 3], items: [['bath', -15.6, -2.2, 0, 6], ['toilet', -12.3, -2.5, 0, 1], ['sink', -10.2, -2.9, 0, 3], ['bed', -7.1, -1.4, 0, 1], ['desk', -4, -2.8, 0, 2], ['wardrobe', -1.6, -2.9, 0, 5], ['rextoy', -4.6, .4, .5, 4], ['rug', 4.7, .3, 0, 0], ['piano', 1.8, -2.4, 0, 0], ['sofa', 5.3, -2.5, 0, 1], ['lamp', 7.8, -2.8, 0, 2], ['teddy', 3.4, 1.4, .4, 7], ['stove', 11.3, -2.8, 0, 3], ['fridge', 14.8, -2.7, 0, 1], ['table', 14.6, .4, 0, 6], ['chair', 12.6, .6, 1.2, 0], ['plant', 17, -2.9, 0, 0]] };
 const colX = c => RX0 + RW * (c + .5), rowZ = r => RZ0 + RD * (r + .5);
@@ -32,7 +32,7 @@ function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 �
     let [, x, z] = i; if (hang) { x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl]);
   }
   if (p[1].some(Boolean)) for (const [t, fl] of [['stairs', 0], ['stairdn', 1]]) if (!items.some(i => i[0] === t && i[6] === fl)) { const c = p[fl].findIndex(Boolean); items.push([t, colX(c), 1, 0, 2, 1, fl]) }
-  const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, 30).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99)]), ht = n(L.ht, 1e5);
+  const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, STMAX2).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99)]), ht = n(L.ht, 1e5);
   const wl = p.map((q, i) => { const s = wallRead(L.wl?.[i], q, g[i]); if (raw) return s; const a = wallArr(s); return wallDoors(q, a) ? wallStr(a) : s });
   const ft = [0, 1].map(k => floorRead(L.ft?.[k])), ow = [0, 1].map(k => typeof L.ow?.[k] === 'string' && /^[03]{0,45}$/.test(L.ow[k]) ? L.ow[k] : '');
   return { v: 2, p, w, f, ft, g, wl, ow, items, o, st, ht };
@@ -117,6 +117,6 @@ function makeStage() {
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) add(sc, cyl(.42, .5, 9, 16), i % 2 ? '#e8486a' : '#f56a86', s * (3.4 + i * .75), 3.6, -3.2 + Math.abs(i % 2) * .2);
   return sc;
 }
-share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor,
+share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, STMAX2, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor,
   SMALL, isSmall, floorMat });
 })();
