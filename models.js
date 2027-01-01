@@ -220,7 +220,7 @@ function part2(t) { // 둘째 색을 칠할 곳의 처음 색. 없으면 ''
   const k = Object.keys(A).sort((a, b) => A[b] - A[a])[0]; return PART2[t] = k && A[k] > all * .04 ? k : '';
 }
 function sameAs(hex, d) { const a = new T.Color('#' + hex).getHSL({}), b = {}; return m => { if (hx(m) === hex) return true; m.material.color.getHSL(b); const e = Math.abs(b.h - a.h); return b.l < .93 && a.s > .15 && b.s > .15 && Math.min(e, 1 - e) < d } }
-function tint(m, hex, c) { const k = m.material.uuid + '>' + c; let q = TINT.get(k); if (!q) { const a = new T.Color('#' + hex).getHSL({}), b = m.material.color.getHSL({}), H = new T.Color(c).getHSL({}); q = m.material.clone(); hx(m) === hex ? q.color.set(c) : q.color.setHSL(H.h, H.s, clamp(H.l + (b.l - a.l) * .8, .05, .97)); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color); TINT.set(k, q) } m.material = q }
+function tint(m, hex, c) { const k = m.material.uuid + hex + c; let q = TINT.get(k); if (!q) { const a = new T.Color('#' + hex).getHSL({}), b = m.material.color.getHSL({}), H = new T.Color(c).getHSL({}); q = m.material.clone(); hx(m) === hex ? q.color.set(c) : q.color.setHSL(H.h, H.s, clamp(H.l + (b.l - a.l) * .8, .05, .97)); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color); TINT.set(k, q) } m.material = q }
 // 두 곳을 따로 칠한다. only가 1이나 2면 그곳만 남기고 나머지는 흐리게(어디를 칠하는지 보여 주는 단추 그림)
 function paint(t, c, c2, only) {
   const g = grp(), own = ownCol(t), p2 = part2(t), mk = MARK.slice(1), A = [], B = []; FURN[t][2](g, own ? c : MARK); g.updateMatrixWorld(true); const top = own ? topOf(g) : mk, first = own ? sameAs(top, .07) : m => hx(m) === mk, near = p2 && sameAs(p2, .03), next = m => near && near(m) && (hx(m) === p2 || !m.material.emissive.getHex());

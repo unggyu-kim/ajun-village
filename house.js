@@ -67,11 +67,11 @@ Object.assign(FURN, {
 // 작은 것은 탁자나 책장 위에 올라간다. [윗면 높이, 가로 반, 세로 반]
 const TOPH = { table: [1.38, 1.15, 1.15], desk: [1.44, 1.3, .62], orangetable: [1.34, 1.1, 1.1], bed: [1.12, 1, 1.7], sofa: [1.18, 1.25, .7], peachsofa: [1.1, 1.15, .6], shelf: [3.35, 1, .45], drum: [1.38, .75, .75], stove: [1.69, 1.8, .65], chair: [.9, .5, .45], logseat: [.9, .6, .6], fridge: [3.95, .9, .65], wardrobe: [4.17, 1.2, .65], piano: [2.4, 1.5, .5] };
 const furnOf = (t, c, c2) => makeFurn(t, FCOL[c], c2 ? FCOL[c2 - 1] : 0); // 저장된 색 번호로 가구 만들기
-const canColor = t => !['eunwoo'].includes(t); // 아기 침대 말고는 모두 색을 바꾼다
+const canColor = t => !['eunwoo', 'gframe'].includes(t); // 아기 침대와 꽃동산 액자 말고는 모두 색을 바꾼다
 const SMALL = new Set(['teddy', 'dinotoy', 'rextoy', 'cartoy', 'robottoy', 'plant', 'lamp', 'balloon', 'pearlamp', 'cherryclock', 'pumplamp', 'cake', 'radio']), isSmall = t => SMALL.has(t) || /^nb/.test(t); // 새 가구는 props.js가 더한다
 const wallMat = k => G('wm' + k, () => texMat(wallTex(WALLS[k]))), floorMat = k => G('fm' + k, () => texMat(floorTex(FLOORS[k])));
 function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 가구를 적어 두는 일(없으면 구경만 하는 집)
-  const sc = new T.Scene(), H = { sc, all: [], items: [], steps: [], picks: [], fl: 0, rooms: [grp(sc), grp(sc)], wallG: [new T.Group(), new T.Group()], floorG: [new T.Group(), new T.Group()], ow: [], wl: [], segs: [], wide: [], mine: !guest || !!keep };
+  const sc = new T.Scene(), H = { sc, all: [], items: [], steps: [], picks: [], fl: 0, rooms: [grp(sc), grp(sc)], wallG: [new T.Group(), new T.Group()], floorG: [new T.Group(), new T.Group()], ow: [], wl: [], segs: [], wide: [], mine: !guest || !!keep, own: !guest };
   // 방 모양 그리기
   H.build = () => {
     for (const fl of [0, 1]) {
@@ -83,8 +83,8 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
     }
     H.p = H.L.p; H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
   };
-  H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl || o.c2) l.push(o.s); if (o.fl || o.c2) l.push(o.fl); if (o.c2) l.push(o.c2); return l }) } };
-  H.save = () => { if (guest && !keep) return; H.L = H.data(); keep ? keep(H.L) : homeSave(H.L) };
+  H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.filter(o => !o.auto).map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl || o.c2) l.push(o.s); if (o.fl || o.c2) l.push(o.fl); if (o.c2) l.push(o.c2); return l }) } };
+  H.save = () => { if (guest && !keep) return; if (edit && HIST.length) for (const o of H.all) o.auto = 0; H.L = H.data(); keep ? keep(H.L) : homeSave(H.L) };
   const sift = () => { H.items = H.all.filter(o => o.fl === H.fl); H.picks = H.items.map(o => o.g); for (const o of H.all) o.g.visible = o.fl === H.fl };
   H.add = ([t, x, z, r = 0, c = 0, s = 1, fl = 0, c2 = 0]) => { const hang = HANG.has(t), o = { t, x, z: hang ? WALLZ : z, y: hang ? z : 0, r: hang ? 0 : r, c, s, fl, hang, c2 }; o.g = grp(sc); H.all.push(o); H.make(o); sift(); return o };
   H.make = o => { if (o.m) o.g.remove(o.m); o.m = furnOf(o.t, o.c, o.c2); o.rad = FURN[o.t][1] * SIZE[o.s]; o.g.add(o.m); o.g.scale.setScalar(SIZE[o.s]); o.g.userData.item = o; if (o.m.userData.pic && H.art) o.m.userData.pic.material = H.art; H.put(o) };
@@ -96,7 +96,7 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
   H.settle = () => H.all.forEach(H.put);
   H.del = o => { sc.remove(o.g); H.all.splice(H.all.indexOf(o), 1); sift(); H.settle() };
   H.go = fl => { H.fl = H.p[1].some(Boolean) ? fl : 0; H.rooms.forEach((g, i) => g.visible = i === H.fl); sift(); sc.background.set(H.fl ? '#bfe3ff' : '#f7d9b0') };
-  H.open = (L, raw) => { H.L = normL(JSON.parse(JSON.stringify(L)), raw); for (const o of H.all) sc.remove(o.g); H.all = []; H.build(); H.L.items.forEach(H.add); H.settle(); H.go(H.fl) };
+  H.open = (L, raw) => { H.L = normL(JSON.parse(JSON.stringify(L)), raw); for (const o of H.all) sc.remove(o.g); H.all = []; H.build(); H.L.items.forEach(H.add); H.settle(); frameHome(H); H.go(H.fl) };
   // 가까운 빈자리 찾기
   H.free = (t, x, z, fl = H.fl) => {
     const rad = FURN[t][1], hang = HANG.has(t); let b = [x, z], bd = 1e9; for (const q of rectsOf(H.p[fl])) for (let i = q.x0 + Math.max(.8, rad); i <= q.x1 - Math.max(.8, rad) + .01; i += .6) for (let j = hang ? 1.6 : RZ0 + .6 + Math.min(1.4, rad); j <= (hang ? 4.6 : q.z1 - .7 - Math.min(1.2, rad)); j += .6) {
@@ -106,7 +106,7 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
   H.hang = u => { if (!u) return; new T.TextureLoader().load(u, t => { t.colorSpace = T.SRGBColorSpace; H.art = new T.MeshBasicMaterial({ map: t }); for (const o of H.all) if (o.m.userData.pic) o.m.userData.pic.material = H.art }) };
   sc.background = new T.Color('#f7d9b0'); H.open(guest || homeLoad()); if (!guest) H.hang(load('art', null));
   H.sel = add(sc, torus(1, .07), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .5 }), 0, .15, 0, { r: [Math.PI / 2, 0, 0], flat: 1 }); H.sel.visible = false;
-  let tick = 0; H.steps.push(dt => { wallStep(H, dt); const min = (tick += dt) > 15; if (min) tick = 0; for (const o of H.items) { if (o.sing > 0) { o.sing -= dt; o.m.rotation.z = o.sing > 0 ? Math.sin(tick * 12) * .09 : 0 } o.m.userData.robot?.step(dt); if (min) o.m.userData.clock?.() } });
+  let tick = 0; H.steps.push(dt => { wallStep(H, dt); if (H.own && started) gWatch(); const min = (tick += dt) > 15; if (min) tick = 0; for (const o of H.items) { if (o.sing > 0) { o.sing -= dt; o.m.rotation.z = o.sing > 0 ? Math.sin(tick * 12) * .09 : 0 } o.m.userData.robot?.step(dt); if (min) o.m.userData.clock?.() } });
   return H;
 }
 

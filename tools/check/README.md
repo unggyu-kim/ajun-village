@@ -8,6 +8,7 @@ node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버�
 node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node speed.js      # 1분. 곳마다 얼마나 무거운지
+node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
 ```
