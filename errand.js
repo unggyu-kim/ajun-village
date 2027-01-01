@@ -22,7 +22,7 @@ const isFam = n => { const me = N.me ?? 0; if (n === me) return false; if (typeo
 function erWho() { const on = Object.values(N.R).filter(r => isFam(r.d.n)); if (on.length) { const r = pick(on); return { who: r.d.n, id: r.id } } const f = Object.values(FR).filter(f => isFam(f.id) && !f.away); if (f.length) return { who: pick(f).id }; return { who: pick([3, 4].filter(n => n !== (N.me ?? 0))) } }
 const erMax = () => S.errand.n < 3 ? 3 : S.errand.n < 8 ? 5 : 10;
 function erNew() { let k; do k = pick(ERKEY); while (k === ER.last || (S.errand.n < 1 && !['apple', 'banana', 'berry', 'carrot'].includes(k))); ER.last = k; return { k, n: ERI[k] ? 1 + Math.random() * erMax() | 0 : 0, ...erWho() } } // 첫 심부름은 가까운 마트부터
-const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), erFace = q => q.id && N.R[q.id] ? remoteFace(N.R[q.id]) : faceFor(q.who, wearFor(q.who)), erSay = q => (typeof q.who === 'number' ? iga(erName(q)) : '가족이') + ' 부탁이 있대! ' + erAsk(q);
+const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), erFace = q => q.id && N.R[q.id] ? remoteFace(N.R[q.id]) : faceFor(q.who, npcWear(q.who)), erSay = q => (typeof q.who === 'number' ? iga(erName(q)) : '가족이') + ' 부탁이 있대! ' + erAsk(q);
 // 물건은 그림을 숫자만큼 늘어놓아 글을 몰라도 알 수 있다
 const erShow = q => `<span class="ern${q.n < 4 ? " big" : ""}">${Array.from({ length: q.n || 1 }, () => `<img alt="" src="${erPic(q.k)}">`).join('')}</span>`;
 let erT = 0;
@@ -37,7 +37,7 @@ const erAt = n => { const a = V.acts.find(a => a.name === n); return a ? { x: a.
 // 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 놀러가기 표지판부터 가리킨다
 const erVia = p => { if (P.ride?.kind === 'plane') return p; const s = goSign(p); if (s) return s; const l = nextWay(p.x, p.z), w = l?.find((q, i) => { const d = Math.hypot(q[0] - P.x, q[1] - P.z), n = l[i + 1]; return d > 5 && !(n && Math.hypot(n[0] - P.x, n[1] - P.z) < Math.hypot(n[0] - q[0], n[1] - q[1])) }); /* 이미 지나온 길목은 건너뛰어, 화살표가 뒤를 가리키지 않는다 */ return w ? { x: w[0], z: w[1] } : p };
 const erFolk = () => { const q = ER.q, r = q.id && N.R[q.id]; if (r) return r.d.m === 0 && r.py < 1 && !atSea() ? { r, x: r.px, z: r.pz } : null; const f = FR[q.who]; return f && !f.away && !f.on ? { f, x: f.px, z: f.pz } : null };
-const erTo = () => { const f = ER.q.id || typeof ER.q.who === 'string' ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
+const erTo = () => { const f = ER.q.id || FR[ER.q.who] ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
 function erBack(end) {
   const who = () => typeof ER.q.who === 'number' && ER.q.id ? hante(erName(ER.q)) + ' 가져다주자!' : ER.q.id || FR[ER.q.who] ? '가족에게 가져다주자!' : '우리 집으로 가져가자!';
   return { t: ERI[ER.q.k] ? who : () => who().replace('가져다주자', '가자').replace('가져가자', '가자'), pic: () => erFace(ER.q), at: () => { const p = erTo(); if (p.f && near(p.x, p.z, 14)) { p.f.stay = 1; p.f.quiet = 4 } return erVia(p) }, ok: () => { const p = erTo(); return P.y < 1 && near(p.x, p.z, P.ride ? 7 : 3.2) }, done: erDone };
