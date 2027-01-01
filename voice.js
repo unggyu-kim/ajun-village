@@ -12,8 +12,9 @@ async function addRelay() {
   } catch (e) { console.warn('relay', e.message) }
 }
 async function viaRelay(p) { try { const s = await p.pc.getStats(); let r = false; s.forEach(x => { if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') r = [x.localCandidateId, x.remoteCandidateId].some(i => s.get(i)?.candidateType === 'relay') }); p.relay = r } catch { } }
+// 마이크는 접속할 때마다 꺼진 채로 시작하고 마이크 버튼을 눌러야 켜진다. 친구 목소리는 그대로 들린다
 // v: 이번 접속 번호(0이면 꺼짐), P: 친구별 연결, L: 음성을 켠 친구, quiet: 내가 소리를 끈 친구, pend: 아직 화면에 안 보이는 친구가 보낸 신호
-const VC = { want: load('voice', 1), mute: load('micoff', 0), v: 0, gen: 0, track: null, P: {}, L: {}, quiet: {}, pend: [], retry: {}, fails: {}, told: {} };
+const VC = { want: load('voice', 1), mute: 1, v: 0, gen: 0, track: null, P: {}, L: {}, quiet: {}, pend: [], retry: {}, fails: {}, told: {} };
 const vId = () => 1 + Math.floor(Math.random() * 2e9), session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t } catch { } };
 const micOpen = () => !!VC.track && !VC.mute;
 
@@ -46,7 +47,7 @@ async function openMic() {
   VC.asking = 0; vcShow(); if (g !== VC.gen && VC.v && !VC.mute) openMic();
 }
 function closeMic() { const t = VC.track; VC.track = null; VC.stream = null; VC.meter = null; if (t) { t.onended = null; t.stop(); session('playback') } for (const id in VC.P) VC.P[id].send?.replaceTrack(null).catch(() => { }) }
-function setMute(m) { VC.mute = m ? 1 : 0; save('micoff', VC.mute); if (VC.track) VC.track.enabled = !m; else if (!m) openMic(); if (VC.mine) vcPub().catch(() => { }); vcShow() }
+function setMute(m) { VC.mute = m ? 1 : 0; if (VC.track) VC.track.enabled = !m; else if (!m) openMic(); if (VC.mine) vcPub().catch(() => { }); vcShow() }
 function micLevel() { // 내 목소리가 들어가고 있는지 버튼에 보여 준다
   if (!micOpen() || !AC || AC.state !== 'running') return 0; const M = VC.meter;
   try { if (!M || M.ac !== AC) { const a = AC.createAnalyser(); a.fftSize = 512; const src = AC.createMediaStreamSource(VC.stream); src.connect(a); VC.meter = { ac: AC, a, src, b: new Float32Array(512) }; return 0 } M.a.getFloatTimeDomainData(M.b); let s = 0; for (const x of M.b) s += x * x; return Math.sqrt(s / 512) } catch { return 0 }
@@ -98,7 +99,7 @@ const vcMark = id => !VC.v ? '' : `<button class="ear" data-ear="${id}" aria-lab
 const vcNote = () => VC.v ? '목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.' : '글자, 사진, 목소리는 보내지 않아요.';
 $('b-mic').onclick = () => { if (micOpen()) { setMute(true); talk('내 마이크를 껐어!') } else { setMute(false); snd.tap() } };
 $('pbody').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.ear) { if (VC.P[d.ear]?.el?.paused && !VC.quiet[d.ear]) hearAll(); else VC.quiet[d.ear] = !VC.quiet[d.ear]; vcVol(); snd.tap(); showRoom() } if (d.voice) { VC.want = VC.want ? 0 : 1; save('voice', VC.want); snd.tap(); if (VC.want) vcStart(); else vcStop(); showRoom() } });
-document.addEventListener('visibilitychange', () => document.hidden ? vcStop() : vcStart()); // 화면을 벗어나면 마이크를 바로 끈다
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return vcStart(); vcStop(); if (!CALL) VC.mute = 1 }); // 화면을 벗어나면 마이크를 끄고, 돌아와도 꺼 둔다(통화 중일 때만 이어서 켠다)
 for (const e of ['touchend', 'click']) addEventListener(e, hearAll, { capture: true, passive: true });
 setInterval(vcTick, 1000);
 setInterval(() => { duck(); if (!VC.v) return; vcVol(); const my = micLevel(); if (my > .02) VC.said = Date.now(); $('b-mic').classList.toggle('loud', my > .02); for (const id in VC.P) { const r = N.R[id], l = VC.P[id].recv?.getSynchronizationSources?.()[0]?.audioLevel || 0; if (!r) continue; if (l > .02) { r.loud = Date.now(); if (!VC.quiet[id]) { VC.heard = r.loud; if (l > .04 && !mustHear() && (saying.length || window.speechSynthesis?.speaking)) hush() } } const s = spkOf(r); s.visible = !VC.quiet[id] && soundOn && Date.now() - (r.loud || 0) < 500; s.scale.setScalar(.6 + Math.min(.4, l)) } }, 150);
