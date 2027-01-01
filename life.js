@@ -16,7 +16,7 @@ const lfWho = A => A.f ? byPal(A.f) : byAnim(A.an, () => [A.x, A.z], () => A.o);
 const lfTurn = (A, h, dt) => { A.h += angle(h - A.h) * Math.min(1, dt * 8) };
 function lfPut(A, y = 0, rx = 0) { A.g.position.set(A.x, y, A.z); A.g.rotation.order = 'YXZ'; A.g.rotation.set(rx, A.h, 0) }
 // 한 걸음 걷는다. 가구에 부딪치면 비켜 가고, 거의 다 왔으면 그대로 다가간다
-function lfWalk(A, x, z, dt, v = A.v) { const d = Math.hypot(x - A.x, z - A.z); if (d < .22) return 0; const q = { x: A.x, z: A.z, h: A.h }, sp = stepTo(q, ...kitWay(A.x, A.z, ...gapWay(A.x, A.z, x, z)), v, dt); if (d > 1.5) inRoom(q, .35); A.x = q.x; A.z = q.z; A.h = q.h; return Math.max(sp, .5) }
+function lfWalk(A, x, z, dt, v = A.v) { const d = Math.hypot(x - A.x, z - A.z); if (d < .22) return 0; const q = { x: A.x, z: A.z, h: A.h }, sp = stepTo(q, ...kitWay(A.x, A.z, ...gapWay(A.x, A.z, x, z)), v, dt); A.sk = (A.sk || 0) + dt; if (A.sk > 1.2) { if (A.sx != null && Math.hypot(A.x - A.sx, A.z - A.sz) < .5) A.thru = 1.6; A.sk = 0; A.sx = A.x; A.sz = A.z } if (A.thru > 0) A.thru -= dt; else if (d > 1.5) inRoom(q, .35); A.x = q.x; A.z = q.z; A.h = q.h; return Math.max(sp, .5) }
 function lfFood(A, make, s = 1) { lfFood0(A); const g = A.food = grp(A.b, 0, A.an ? 1.1 : 1.35, A.an ? .75 : .85); make(g); g.scale.setScalar(s); g.s = s; return g }
 function lfFood0(A) { if (A.food) { A.food.parent?.remove(A.food); A.food = null } }
 
