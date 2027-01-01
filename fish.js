@@ -29,7 +29,7 @@ const MEET = [['돌고래', makeDolphin], ['고래', makeWhale]];
 const FI = { y: -1.06, dist: 5.8, hold: 0, told: 0, sh: [], rings: [], line: [], a: new T.Vector3(), b: new T.Vector3(), c: new T.Vector3(), up: new T.Vector3(0, 1, 0), n: 0 }; // y: 그림자가 놓이는 물 높이
 
 // 크기 단계: 1 작음, 2 보통, 3 큼. 클수록 그림자가 크고 여러 번 당겨야 한다
-const FTAPS = [0, 4, 7, 11], fishTier = cm => cm < 28 ? 1 : cm < 70 ? 2 : 3, fishLen = cm => .8 + Math.sqrt(clamp(cm, 6, 250) / 250) * 2.5; // 그림자와 들어 올린 물고기의 길이
+const FTAPS = [0, 8, 15, 24], FJERK = [0, .07, .11, .14], fishTier = cm => cm < 28 ? 1 : cm < 70 ? 2 : 3, fishLen = cm => .8 + Math.sqrt(clamp(cm, 6, 250) / 250) * 2.5; // 그림자와 들어 올린 물고기의 길이
 function fishInit() {
   const sc = V.sc; SEA.near = add(sc, ball(.26, 16), '#ff5a48', 0, -40, 0); add(SEA.near, dome(.27), W, 0, .01, 0); add(SEA.near, cyl(.035, .035, .34, 8), '#ffb01f', 0, .38); // 찌
   const rod = FI.rod = grp(null, 0, .98, .52); rod.rotation.x = .95; FI.j = []; let q = rod; add(rod, cyl(.075, .085, .62, 12), '#8a5a35', 0, -.05); add(rod, cyl(.14, .14, .16, 16), '#3f7df0', .14, .34, 0, { r: [0, 0, 1.57] }); FI.reel = grp(rod, .25, .34, 0); add(FI.reel, rbox(.05, .32, .07, .02), W, .02, .1, 0); add(FI.reel, ball(.06, 10), '#ff5a48', .07, .25, 0);
@@ -83,10 +83,10 @@ function fishTap(far) {
   const a = f.a + clamp(angle(Math.atan2(x - P.x, z - P.z) - f.a), -.8, .8), d = clamp(Math.hypot(x - P.x, z - P.z), 3.8, 9.2), nx = P.x + Math.sin(a) * d, nz = P.z + Math.cos(a) * d; if (overLand(nx, nz)) return void (f.want = null); f.tx = nx; f.tz = nz; snd.tap(); castSound(); fishPh('go');
 }
 function fishHook() { const f = SEA.f; f.need = FTAPS[f.s.n]; f.g = f.gs = 0; f.idle = f.tot = 0; f.jt = 1.6; f.d0 = Math.hypot(f.s.x - P.x, f.s.z - P.z); f.pa = Math.atan2(f.s.x - P.x, f.s.z - P.z); fishPh('pull'); $('now').innerHTML = '당겨!'; $('now').hidden = false; $('now').classList.add('pull'); $('fgauge').hidden = false; $('fgauge').className = 'n' + f.s.n; $('toast').classList.remove('on'); splash(f.s.x, f.s.z, 16, 6); snd.water(); say(f.s.n > 2 ? '우와! 엄청 큰 물고기다! 힘껏 당기자!' : '당겨! 당겨!'); FI.hold = 1; f.ht = 0; gaugeDraw() }
-function fishPull() { // 한 번 당기기. 오래 걸리면 조금씩 더 세져서 누구나 끝까지 할 수 있다
-  const f = SEA.f; f.g = Math.min(1, f.g + (f.tot > 12 ? 1.8 : 1) / f.need); f.kick = 1; f.idle = 0; const k = f.g; tone(260 + k * 420, 330 + k * 520, 0, .11, 'triangle', .13); for (let i = 0; i < 3; i++) noise(i * .035, .025, 3200, .07); const b = $('now'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (Math.random() < .6) splash(f.s.x, f.s.z, 6, 4); if (f.g >= .999) gotFish();
+function fishPull(w = 1) { // 한 번 당기기. 꾹 누르고만 있으면 절반 힘(w). 오래 걸리면 조금씩 더 세져서 누구나 끝까지 할 수 있다
+  const f = SEA.f; f.g = Math.min(1, f.g + w * (1 + clamp((f.tot - 12) / 6, 0, 2)) / f.need); f.kick = 1; f.idle = 0; const k = f.g; tone(260 + k * 420, 330 + k * 520, 0, .11, 'triangle', .13); for (let i = 0; i < 3; i++) noise(i * .035, .025, 3200, .07); const b = $('now'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (Math.random() < .6) splash(f.s.x, f.s.z, 6, 4); if (f.g >= .999) gotFish();
 }
-function gaugeDraw() { const f = SEA.f, e = $('fgauge'); e.style.setProperty('--g', f.gs.toFixed(3)); e.classList.toggle('full', f.gs > .75) }
+function gaugeDraw() { const f = SEA.f, e = $('fgauge'); e.style.setProperty('--g', f.gs.toFixed(3)); e.classList.toggle('full', f.gs > .75); e.classList.toggle('jerk', f.jk > .45) }
 const fishMk = s => s.odd != null ? FODD[s.odd][1]() : FISH[s.k][2]();
 function gotFish() { // 다 당겼다: 물 위로 튀어 올라 손에 들어온다. 기록은 바로 남긴다
   const f = SEA.f, s = f.s, odd = s.odd != null; $('now').hidden = $('fgauge').hidden = true; $('now').classList.remove('pull', 'hit'); FI.hold = 0; splash(s.x, s.z, 40, 10); splash(s.x, s.z, 20, 7); snd.water(); tone(300, 1300, 0, .45, 'sine', .14);
@@ -120,8 +120,8 @@ function fishStep(dt) {
   } else if (f.ph === 'bite') {
     const s = f.s; swim(s, f.tx, f.tz, 1, dt, s.len * .5); b.y = -1.25 + Math.sin(now * 20) * .12; bend = .55 + Math.sin(now * 18) * .08; sag = 0; if (Math.random() < dt * 5) splash(f.tx, f.tz, 4, 3); if (f.t > 6) { $('now').hidden = true; talk('괜찮아! 물고기가 또 올 거야!'); f.shy = s; s.gt = 0; f.bite = rnd(.8, 1.6); fishPh('wait') }
   } else if (f.ph === 'pull') { // 좌우로 버티는 물고기를 끌어온다
-    const s = f.s; f.tot += dt; f.idle += dt; if (FI.hold && (f.ht += dt) > .42) { f.ht = 0; fishPull(); if (f.ph !== 'pull') return } const fl = Math.floor(f.g * 3 + .001) / 3;
-    if (s.n > 1 && (f.jt -= dt) < 0) { f.jt = rnd(1.5, 2.6); f.g = Math.max(fl, f.g - (s.n > 2 ? .07 : .04)); f.jk = 1; splash(s.x, s.z, 14, 7); noise(0, .3, 900, .16, 400) } f.jk = Math.max(0, (f.jk || 0) - dt * 1.6); if (f.idle > 2.6) { f.idle = 0; say('영차영차! 단추를 눌러 봐!') }
+    const s = f.s; f.tot += dt; f.idle += dt; if (FI.hold && (f.ht += dt) > .42) { f.ht = 0; fishPull(.5); if (f.ph !== 'pull') return } const fl = Math.floor(f.g * 3 + .001) / 3;
+    if ((f.jt -= dt) < 0) { f.jt = rnd(1.5, 2.6); f.g = Math.max(fl, f.g - FJERK[s.n]); f.jk = 1; splash(s.x, s.z, 14, 7); noise(0, .3, 900, .16, 400) } f.jk = Math.max(0, (f.jk || 0) - dt * 1.6); if (f.idle > 2.6) { f.idle = 0; say('영차영차! 단추를 눌러 봐!') }
     f.gs = lerp(f.gs, f.g, Math.min(1, dt * 9)); gaugeDraw(); const d = lerp(f.d0, f.foot ? 3 : 3.7, f.gs) + f.jk * .7, a = f.pa + Math.sin(f.t * 1.9) * lerp(.24, .12, f.gs), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; s.h += angle(a + Math.cos(f.t * 1.9) * .9 - s.h) * Math.min(1, dt * 6); s.x = lerp(s.x, x, Math.min(1, dt * 6)); s.z = lerp(s.z, z, Math.min(1, dt * 6)); b.set(s.x, -1.3, s.z); if (Math.random() < dt * 7) splash(s.x, s.z, 3, 3.5); bend = .5 + s.n * .13 + f.kick * .35 + Math.sin(now * 16) * .04; lift = f.kick * .4; sag = 0; turn = a; FI.reel.rotation.x += dt * (f.kick * 26); 
   } else { // 자랑하기
     b.y = -40; kid.umb.visible = false; turn = Math.atan2(f.sx, f.sz); kid.head.getWorldPosition(FI.b); const k = clamp(f.t / .75, 0, 1), y = FI.b.y + .75 + f.mh; kid.rod = lerp(kid.rod, 1.75, Math.min(1, dt * 9)); const m = f.m; m.position.set(lerp(f.fx, FI.b.x, k), lerp(-1.2, y, k) + Math.sin(k * 3.14) * 1.5 + (k >= 1 ? Math.sin(now * 7) * .05 : 0), lerp(f.fz, FI.b.z, k)); const q = Math.atan2(f.sx, f.sz); m.rotation.set(0, q + (1 - k) * 6.28, k < 1 ? (1 - k) * 2 : Math.sin(now * 14) * .1 * Math.max(.25, 1.6 - f.t)); if (k < 1 && Math.random() < dt * 30) burst(V.sc, m.position.x, m.position.y, m.position.z, ['#fff', '#bfeeff'], 2, 2);
