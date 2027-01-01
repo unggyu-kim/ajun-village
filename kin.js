@@ -115,7 +115,7 @@ function edBody() {
 // 고를 수 있는 집. 한 가족에 집은 한 채라서, 식구가 이미 사는 집이 있으면 그 집만 나온다
 function edHome() {
   const e = ED, f = homeFam(null, e), hs = Object.keys(f.hs).filter(h => HOUSES[h]), one = f.aj ? 'home' : hs.includes(e.h) ? e.h : hs[0];
-  return { one, ok: k => { if (one) return k === one; if (k === 'home') return true; const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => nearTo(c, e.id || '', e.to)) } };
+  return { one, ok: k => { if (one) return k === one; if (k === 'home') return true; if (k === AUNT0 && !f.a5 && cleanName(e.nm).trim() !== '이모') return false; const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => nearTo(c, e.id || '', e.to)) } };
 }
 function drawEdit() { const top = $('pbody').querySelector('.edr')?.scrollTop || 0; panel(ED.id ? '캐릭터 고치기' : '새 캐릭터 만들기', `<div class="editor"><div class="edl"><img alt="" src="${edPic()}"><input id="ednm" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off" value="${cleanName(ED.nm)}"><p class="rel">${ED.as ? `${whoIs(ED.to)}의 ${ED.as}` : ''}</p><button data-ed="ok" class="ok">다 골랐어요</button></div><div class="edm"><div class="tabs2">${ETABS.map(([k, n]) => `<button data-ed="tab:${k}" aria-pressed="${k === ED.tab}">${n}</button>`).join('')}</div><div class="edr">${edBody()}</div></div></div>`, 'fam'); $('pbody').querySelector('.edr').scrollTop = drawEdit.tab === ED.tab ? top : 0; drawEdit.tab = ED.tab; $('ednm').oninput = e => { ED.nm = e.target.value }; $('ednm').onkeydown = e => { if (e.key === 'Enter') e.target.blur() } }
 function doEdit(a) {
