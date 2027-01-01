@@ -36,7 +36,7 @@ function nextInit() {
   { const q = grp(sc, N2.x, 0, -57); for (const s of [-1, 1]) { add(q, cyl(.24, .3, 5.4, 14), '#a06a43', s * 3.9, 2.7, 0); V.obs.push({ x: N2.x + s * 3.9, z: -57, r: .4 }) } add(q, rbox(8.6, .36, .4, .12), '#a06a43', 0, 5.3, 0); sign(q, '무지개마을', '#3f7df0', 5.4, 0, 4.5, .3); V.tall.push({ g: q, w: 5, d: .4 }) }
   townLazy('rain', [() => {
   // 마을을 도는 찻길, 다리에서 광장까지 이어지는 꽃길
-  makeRoads('rain', [[7, -108], [-3, -156], [-23, -128, 1], [37, -128, 1]]); makePaths([[7, -94, 6, 20], [7, -115, 5, 6], [7, -131, 5, 8], [-.5, -91.5, 10, 3], [13, -91.5, 8, 3], [-6.5, -96.5, 3, 11], [-9, -115.6, 4, 4], [23, -115.6, 4, 4], [0, -119, 14, 3], [15, -119, 14, 3], [-2.8, -140, 3, 24], [-1, -129.5, 11, 3], [17, -132.6, 18, 3], [-10, -161.4, 4, 3], [26, -161.6, 5, 5], [-31, -124.6, 8, 3], [45, -118.6, 8, 3]]);
+  makeRoads('rain', [[7, -108], [-3, -156], [-23, -128, 1], [37, -128, 1]]); makePaths([[7, -94, 6, 20], [7, -115, 5, 6], [7, -131, 5, 8], [-.5, -91.5, 10, 3], [13, -91.5, 8, 3], [-6.5, -96.5, 3, 11], [-9, -115.6, 4, 4], [23, -115.6, 4, 4], [0, -119, 14, 3], [15, -119, 14, 3], [-2.8, -140, 3, 24], [-1, -129.5, 11, 3], [17, -132.6, 18, 3], [-10, -161.4, 4, 3], [26, -161.6, 5, 5], [-31, -124.6, 8, 3], [45, -118.6, 8, 3], [18, -87.2, 20, 2.6], [-13.4, -95.9, 10, 2.6], [-21, -92.4, 9, 2.6]]);
   const q = grp(sc); add(q, cyl(7.6, 7.6, .06, 48), '#f6e6c3', 7, .035, -122, { flat: 1 }); add(q, cyl(6, 6, .07, 48), '#ffd7a8', 7, .04, -122, { flat: 1 }); ['#ff5a48', '#ff9a3d', '#ffd93b', '#5ccf76', '#58a6ff', '#8a6bf0'].forEach((c, i) => add(q, torus(5.4 - i * .42, .17), c, 7, .02, -122, { r: [Math.PI / 2, 0, 0], flat: 1 })); bake([q]);
   }, () => {
   // 학교
@@ -55,10 +55,10 @@ function nextInit() {
     const l = [1, .6, .6, .6].map(s => { const g = grp(q), d = duckM(g); bake([d]); g.scale.setScalar(s); return g }); q.t = 0; q.hop = 0; V.steps.push(dt => { q.t += dt * (q.hop ? 1.1 : .4); q.hop = Math.max(0, q.hop - dt); l.forEach((d, i) => { const a = q.t - i * .42 - (i ? .15 : 0); d.position.set(Math.cos(a) * 2.2, .1 + (q.hop ? Math.abs(Math.sin(now * 9 + i)) * .5 : 0), Math.sin(a) * 2.2); d.rotation.y = -a }) });
     V.act(q, '오리 연못', X + 5.2, Z, 1.2, () => { q.hop = 2.5; for (const t of [0, .25, .5]) tone(420, 300, t, .16, 'square', .06); burst(sc, X, 1, Z, ['#8fe3ff', '#ffffff'], 18, 4); talk(pick(['꽥꽥! 오리 가족이야!', '아기 오리가 졸졸 따라가네!'])) }, 3) }
   }, () => rainbowBed(-11.5, -141), () => jetPark(26, -169), () => { makeSignal('rain', 11.4, -102.4, 7, -108); roadCar('rain', 1.55, makeCar('#5ccf76'), .1, 5) }, () => { const r = makeRainbow(); r.scale.setScalar(1.7); r.position.set(N2.x, -2, N2.z - N2.r - 8); sc.add(r);
-  makeTrees([[1.8, -87.5, .9, 2], [1.8, -95, .9, 2], [1.8, -101.5, .9, 2], [12.4, -97, .9, 2], [-20, -91, 1.1], [-27, -97, 1.2, 1], [-34, -103, 1.1], [26, -87, 1.1, 1], [43, -99, 1.2], [47, -106, 1, 1], [-38, -114, 1.1, 1], [-43, -122, 1], [-44, -138, 1.2], [-38, -147, 1.1, 1], [-33, -157, 1.2], [-26, -168, 1.1, 1], [-20, -175, 1.2], [-1, -174, 1, 1], [17, -177, 1.2], [38, -170, 1.1, 1], [45, -158, 1.2], [51, -146, 1, 1], [55, -134, 1.1], [-15, -148.6, .9], [-15.6, -132, .9, 2], [12, -148.8, .95, 1], [1, -148.8, .95, 1], [29.5, -149, .9], [-16, -115.5, .8, 2], [30, -115.5, .8, 2], [29.6, -125, .8], [-15.5, -125, .8]]);
+  makeTrees([[1.8, -87.5, .9, 2], [1.8, -95, .9, 2], [1.8, -101.5, .9, 2], [12.4, -97, .9, 2], [-33.6, -96.4, 1.1, 1], [-34, -103, 1.1], [31.6, -89, 1.1, 1], [43, -99, 1.2], [47, -106, 1, 1], [-38, -114, 1.1, 1], [-43, -122, 1], [-44, -138, 1.2], [-38, -147, 1.1, 1], [-33, -157, 1.2], [-26, -168, 1.1, 1], [-20, -175, 1.2], [-1, -174, 1, 1], [17, -177, 1.2], [38, -170, 1.1, 1], [45, -158, 1.2], [51, -146, 1, 1], [55, -134, 1.1], [-15, -148.6, .9], [-15.6, -132, .9, 2], [12, -148.8, .95, 1], [1, -148.8, .95, 1], [29.5, -149, .9], [-16, -115.5, .8, 2], [30, -115.5, .8, 2], [29.6, -125, .8], [-15.5, -125, .8]]);
   makeLamps([[1.6, -98.2], [12.6, -101], [.6, -112.3], [13.4, -112.3], [-18.9, -119], [-18.9, -140], [32.9, -138], [32.9, -119], [-16, -161.8], [5, -160.2], [18, -160.2], [33, -161.8], [-28.9, -134], [42.9, -130]]); makeBenches([[.2, -125.6, .8], [13.8, -125.6, -.8], [20.6, -165.4, .7], [31.4, -165.4, -.7], [-6.4, -86, -.9]]);
   }, () => {
-  makeFlowers(N2, 190, ['#ff86b5', '#ffffff', '#ffd93b', '#ff7a59', '#c9a4f5'], (x, z) => onRoad('rain', x, z) || (Math.abs(x - 7) < 3.4 && z > -136) || Math.hypot(x - 7, z + 122) < 8 || (Math.abs(x - 22.5) < 7 && Math.abs(z + 141) < 5.4) || (Math.abs(x + 11.5) < 6.6 && Math.abs(z + 141) < 4.8) || (Math.abs(x + 7) < 5 && Math.abs(z + 99.5) < 3.4) || Math.hypot(x - 26, z + 169) < 7);
+  makeFlowers(N2, 190, ['#ff86b5', '#ffffff', '#ffd93b', '#ff7a59', '#c9a4f5'], (x, z) => onRoad('rain', x, z) || (Math.abs(x - 7) < 3.4 && z > -136) || Math.hypot(x - 7, z + 122) < 8 || (Math.abs(x - 22.5) < 7 && Math.abs(z + 141) < 5.4) || (Math.abs(x + 11.5) < 6.6 && Math.abs(z + 141) < 4.8) || (Math.abs(x + 7) < 5 && Math.abs(z + 99.5) < 3.4) || wkBusy(x, z) || Math.hypot(x - 26, z + 169) < 7);
   townStars([[7, -52], [7, -71], [7, -90], [7, -117], [-3, -153], [20, -108], [-23, -140], [37, -145], [-6.4, -95], [20, -135]]);
   }, () => animHut('dubu'), () => animHut('gil')]);
   parkCar('rain', -7, -99.5, '노랑 자동차');
@@ -103,13 +103,15 @@ function parkCar(k, x, z, name) {
 const KIDSPOT = ['sun', 'sun2', 'hide', 'sea1', 'yard', 'yard2', 'kg', 'kg2', 'school', 'field', 'pond', 'garden', 'jet'];
 const NEARBY = strolls.filter(k => WALK[k][0] > -30 && WALK[k][0] < 30 && WALK[k][1] > -25 && WALK[k][1] < 40); // 처음부터 있는 어른들은 우리 마을 안을 걷는다. 그래야 엄마, 아빠를 금방 찾는다
 const kidPick = f => {
+  const job = wkGoal(f); if (job) return job; // 출근하거나 퇴근하는 길(work.js)
   if (WALK[f.house] && f.node !== f.house && Math.random() < .3) return f.house; if (HOUSES[f.house] && isB(f.id) && Math.random() < .6) { const [x, z] = WALK[f.house], q = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - x, WALK[k][1] - z) < 34); if (q.length && Math.hypot(WALK[f.node][0] - x, WALK[f.node][1] - z) < 34) return pick(q) } // 이사 간 사람은 자기 집 둘레에서 더 오래 논다
   if (typeof f.id === 'number' && f.old) return pick(NEARBY.filter(k => k !== f.node)); // 가끔 자기 집에 들어간다
   const l = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - WALK[f.node][0], WALK[k][1] - WALK[f.node][1]) < 34); return Math.random() < .5 ? pick(KIDSPOT.filter(k => k !== f.node)) : pick(l);
 };
-const goIn = (f, n) => { if (n === f.house && ER.q?.who !== f.id) { f.away = rnd(10, 25); f.rest = 1 } }; // 집에 들어가 있다가 다시 문 앞으로 나온다
+const goIn = (f, n) => { if (wkIn(f, n)) return; if (n === f.house && ER.q?.who !== f.id) { f.away = rnd(10, 25); f.rest = 1 } }; // 집에 들어가 있다가 다시 문 앞으로 나온다
 // 해찬이와 주우: 마을, 유치원, 옆동네 학교를 오가며 논다. 다음에 갈 자리를 돌려준다
 function palWalk(f, dt) {
+  if (f.work) return wkSpot(f);
   if (!f.node || now - (f.pw || -9) > .5) { f.node = nearNode(f.px, f.pz); f.way = []; f.rest = Math.min(f.rest || 0, 2); f.legT = 0; f.off ??= [rnd(-.7, .7), rnd(-.5, .5)] } f.pw = now;
   if (!f.way.length) { if ((f.rest = (f.rest || 0) - dt) > 0) return null; const to = kidPick(f); if (WALK[to][0] > 90 !== WALK[f.node][0] > 90) { const [x, z] = WALK[to]; f.rest = 2; if (Math.hypot(P.x - f.px, P.z - f.pz) > 26 && Math.hypot(P.x - x, P.z - z) > 26) { f.px = x; f.pz = z; f.node = to; goIn(f, to) } return null } f.way = route(f.node, to); f.legT = 0; f.leg = null } // 햇살마을은 길이 이어지지 않으므로 아무도 안 볼 때 건너간다
   const n = f.way[0], [x, z] = WALK[n]; if (f.leg !== n) { if (CROSS.has(f.node + n) && busy2(n)) return null; f.leg = n; f.legT = 0 } f.legT += dt;

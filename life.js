@@ -1,7 +1,7 @@
 // 집에서 사는 재미: 가족이 가구를 스스로 쓰고, 냉장고 재료로 요리해서 같이 먹고, 친구를 불러 파티를 연다
 /* 벽과 문은 walls.js가 맡는다. 여기서는 gapWay(다음에 들를 자리)와 wallFree(사이에 벽이 없는지)만 불러 쓴다. 서버로 보내는 것은 없다 */
 (() => {
-share({ hpHome, lfSits, lfHere, lifeStep, lfSpend, lfFridge, lfTick, lfCam });
+share({ hpHome, lfSits, lfHere, lifeStep, lfFridge, lfTick, lfCam });
 Object.assign(IC, {
   party: '<path d="M7 41L17 14 33 31z" fill="#ffb01f"/><path d="M13 25l9 11M16 17l13 14" stroke="#ff5a80" stroke-width="3.500"/><circle cx="34" cy="10" r="3.500" fill="#58a6ff"/><circle cx="42" cy="21" r="3" fill="#5ccf76"/><circle cx="24" cy="7" r="2.800" fill="#ff5a80"/><path d="M27 18q2-7 9-4t7-5M32 23q6-3 9 4" fill="none" stroke="#b765d9" stroke-width="3.500"/>',
   blow: '<path d="M5 17h23a6 6 0 1 0-6-6M5 26h32a6 6 0 1 1-6 6M5 35h15a5 5 0 1 1-5 5" fill="none" stroke="#3f9df5" stroke-width="4.500"/>'
@@ -231,7 +231,7 @@ BIG.hparty = ['우리 집 파티', '#e6d8fb', hpPic, () => hpOpen()];
 DEED.hparty = { t: [1, 4, 10], s: n => `우리 집 파티를 ${n} 번 열었구나!`, m: '우리 집 파티를 또 많이 열었구나!', h: '우리 집에서 파티를 열면 편지가 와!', p: () => thumb('Bhparty', hpPic), c: '#e6d8fb' };
 {
   const cook = ['요리하기', '#ffd9d2', () => dishPic('fish'), () => openCook()], snack = o => ['간식 먹기', '#fff0b3', () => thumb('lfsnack', () => mk(FOOD.apple[1])), () => { if (o.t === 'fridge') o.open = 2.4; eat() }], party = ['파티 열기', '#e6d8fb', () => thumb('Bhparty', hpPic), () => hpOpen()], put = l => l.map(([n, c, p, f]) => [n, c, p(), f]);
-  HOMEACT.fridge = o => { o.open = 3; funPick('냉장고', '냉장고에서 무엇을 할까?', put([cook, snack(o)])) };
+  HOMEACT.fridge = o => { o.open = 3; funPick('냉장고', '냉장고에서 무엇을 할까?', put([cook, ...(atMine() ? [lunchCard()] : []), snack(o)])) };
   const eatAt = o => funPick('식탁', '식탁에서 무엇을 할까?', put([cook, snack(o), ...(atMine() ? [party] : [])]));
   for (const t of Object.keys(FURN)) if (prop(t).k === 'table') { HOMEACT[t] = eatAt; HVERB[t] = [FURN[t][0], '밥 먹기'] }
   HOMEACT[BABY] = babyPat; HVERB[BABY] = ['은우', '토닥토닥'];
@@ -240,5 +240,5 @@ DEED.hparty = { t: [1, 4, 10], s: n => `우리 집 파티를 ${n} 번 열었구�
   const b = document.createElement('button'); b.id = 'b-party'; b.hidden = true; b.innerHTML = ico('party'); b.setAttribute('aria-label', '파티 열기'); b.onclick = () => { if (!busy) { snd.tap(); hpOpen() } }; $('b-deco').before(b);
   hud = (h0 => () => { h0(); b.hidden = !atMine() || !H.p || !!LF.ev; if (LF.ev) $('b-deco').hidden = true })(hud);
 }
-share({ lfStock, LFU, fishLeft });
+share({ lfStock, lfSpend, LFG, LFU, fishLeft });
 })();

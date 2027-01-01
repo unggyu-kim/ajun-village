@@ -29,7 +29,7 @@ const sunM = (g, x, y, z, s = 1) => { const q = grp(g, x, y, z), c = mat('#ffd93
 
 /* ---------- 놀러가기 ---------- */
 const hereTown = () => mode === 'home' ? (H.who && HOUSES[H.who] ? townAt(HOUSES[H.who].x, HOUSES[H.who].z) : H.nbk ? townAt(...ANIM[H.nbk][2]) : 'main') : townAt(P.x, P.z);
-const noTrip = () => busy || RC || TGO || N.tag || (M.cur && M.cur !== 'errand');
+const noTrip = () => busy || RC || TGO || N.tag || (M.cur && !['errand', 'lunch'].includes(M.cur));
 function goTown(k) {
   if (noTrip() || (P.ride && P.y > .3)) return; const t = TOWNS[k], [x, z] = t.at, land = () => { P.h = 0; kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800); gather(); hud(); snd.yay(); burst(V.sc, x, 4, z, undefined, 30, 6, 6); talk(t.hi) };
   closePal(5); closePet(); if (mode === 'home') { lastTown = [x, z]; exitHouse(); return void setTimeout(land, 620) } snd.door(); wipe(() => { if (P.ride) boatRide() ? ashore() : dismount(); setMode('town'); place(x, z, 0); land() });
@@ -42,7 +42,7 @@ function townsInit() {
   SEA.isles.push({ i: SEA.isles.length, name: '햇살마을', x: CX, z: Z, r, calm: 1, col: '#fff0b8', marks: [], chest: { visible: false }, g, mk: () => grp() }); noticeBoard(1, -24);
   TWN.rain.todo.push(() => noticeBoard(13.6, -91.4));
   townLazy('sun', [() => {
-    makeRoads('sun', [[151, -12], [154, 32], [190, 14.5, 1], [118, 12.5, 1]]); makePaths([[X, 13.5, 62, 3], [X, -1, 3, 14], [151, -3.5, 5, 7], [X, 23, 5, 9], [134, 11.6, 4, 3], [174, 11.6, 4, 3], [128, -18, 4, 3], [143, -18, 4, 3], [158, -18, 4, 3], [174, -18.4, 8, 3], [197, 14.5, 6, 4], [148.5, 48, 3, 24], [144.5, 60, 11, 3], [161, 38.6, 24, 3], [171.5, 42, 3, 10], [178, 27.2, 5, 1.2]]);
+    makeRoads('sun', [[151, -12], [154, 32], [190, 14.5, 1], [118, 12.5, 1]]); makePaths([[X, 13.5, 62, 3], [X, -1, 3, 14], [151, -3.5, 5, 7], [X, 23, 5, 9], [134, 11.6, 4, 3], [174, 11.6, 4, 3], [128, -18, 4, 3], [143, -18, 4, 3], [158, -18, 4, 3], [174, -18.4, 8, 3], [197, 14.5, 6, 4], [148.5, 48, 3, 24], [144.5, 60, 11, 3], [161, 38.6, 24, 3], [171.5, 42, 3, 10], [178, 27.2, 5, 1.2], [183, -18, 14, 2.6], [139.5, 41, 18, 2.6], [131.6, 46, 2.6, 12], [127.6, 52.4, 8, 2.6]]);
     const p = grp(sc); add(p, cyl(7, 7, .06, 48), '#f6e6c3', X, .035, 12, { flat: 1 }); add(p, cyl(5.4, 5.4, .07, 48), '#ffe08a', X, .04, 12, { flat: 1 }); bake([p]); noticeBoard(163.5, 22.6); busStops(V, sc, [[170.5, 23.6]]);
     const q = grp(sc, X, 0, 22), b = grp(q); for (const s of [-1, 1]) { add(b, cyl(.24, .3, 5.4, 14), '#a06a43', s * 3.9, 2.7, 0); add(b, ball(.42, 16), '#ffd93b', s * 3.9, 5.5); V.obs.push({ x: X + s * 3.9, z: 22, r: .4 }) } add(b, rbox(8.6, .36, .4, .12), '#a06a43', 0, 5.3, 0); sunM(b, 0, 6.7, 0, .8); bake([b]); sign(q, '햇살마을', '#ff9a3d', 4.6, 0, 4.5, .3); V.tall.push({ g: q, w: 5, d: .4 });
   }, () => houseAt('haechan'), () => houseAt('juwoo'), () => houseAt('aunt'), () => houseAt('north1'), () => houseAt('north2'), () => {
@@ -53,7 +53,7 @@ function townsInit() {
     makeTrees([[146, 1.5, .9], [162, 1.5, .9], [126, -3.5, .9, 1], [182, -3.5, .9, 1], [143.5, 7, .8, 2], [164.5, 7, .8, 2], [127, 20, .9], [134, 23.5, .9, 2], [142, 22.5, .8, 1], [184, 20, .8, 2], [119, -28, 1.1, 1], [135.6, -28, 1, 1], [150.5, -29, 1.1], [166, -30, 1.1, 1], [183, -29, 1], [139, -38, 1.2], [152, -41, 1.1, 1], [168, -40, 1.2], [182, -39, 1, 1], [108, -12, 1.1], [104, 1, 1.1, 1], [107, 12, 1, 2], [104, 24, 1.2], [110, 36, 1, 1], [118, 43, .9], [129, 58, 1, 1], [134, 43.5, .9, 2], [158, 66, 1.1, 1], [168, 62, 1.1], [186, 58, 1, 1], [188, 44, 1.1], [197, 35, 1, 2], [205, 33, 1, 1], [199, -4, .9, 2], [199, -22, 1.1], [196, -33, 1, 1]]);
     makeLamps([[147.4, -6.2], [160.6, -6.2], [121.9, 2], [121.9, 20], [158.8, 27.9], [149.2, 27.9], [132, 27.9], [180.5, 27.9], [186.1, 8], [135.5, -17.9], [154.6, -17.9], [166, -17.9], [112.1, 6], [195.9, 8], [163, 36.3], [136, 37.9]]); makeBenches([[147.6, 9.4, .8], [160.4, 9.4, -.8], [166.5, 46.6, .4], [157, 41.5, .2], [199.5, 20, 1]]);
   }, () => {
-    makeFlowers(N3, 210, ['#ffd93b', '#ffb01f', '#ffffff', '#ff9cc6'], (x, z) => onRoad('sun', x, z) || snBusy(x, z) || Math.hypot(x - X, z - 12) < 7.5 || (Math.abs(z - 13.5) < 2 && Math.abs(x - X) < 32) || (Math.abs(x - X) < 3 && Math.abs(z - 8) < 18) || (Math.abs(x - 178) < 5 && Math.abs(z - 23) < 3.2));
+    makeFlowers(N3, 210, ['#ffd93b', '#ffb01f', '#ffffff', '#ff9cc6'], (x, z) => onRoad('sun', x, z) || snBusy(x, z) || wkBusy(x, z) || Math.hypot(x - X, z - 12) < 7.5 || (Math.abs(z - 13.5) < 2 && Math.abs(x - X) < 32) || (Math.abs(x - X) < 3 && Math.abs(z - 8) < 18) || (Math.abs(x - 178) < 5 && Math.abs(z - 23) < 3.2));
     townStars([[X, 2], [141, 13.5], [167, 13.5], [151, -12], [128, 32], [182, 32], [X, 37.5], [148.5, 52], [190, 14.5], [118, 2]]);
   }, () => roadCar('sun', 1.55, makeCar('#ff86b5'), .55, 5)]);
   parkCar('sun', 178, 23, '노랑 자동차');

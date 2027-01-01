@@ -1,6 +1,6 @@
 // 우리 가족 화면(가족 나무), 캐릭터 만들기와 고치기, 캐릭터 지우기
 (() => {
-share({ openFam, hiddenList, openEdit });
+share({ openFam, hiddenList, openEdit, openSee });
 const isKin = r => r && r[1] !== '친구', FEM = ['엄마', '할머니', '누나', '언니', '딸', '이모', '고모', '숙모', '손녀', '아내'], isFem = n => FEM.includes(relOf(n)?.[1]);
 const myPick = n => typeof n === 'string' ? isMine(n) : shown(n), numOr = v => /^\d+$/.test(v) ? +v : v, facePic = (n, cls = '') => `<img alt="" class="${cls}" src="${faceFor(n, wearFor(n))}">`;
 
@@ -74,7 +74,7 @@ const fullPic = n => thumb('full' + lookSig(n) + wearCode(wearFor(n)), () => { c
 function openSee(n) {
   if (typeof n === 'string' && !TOWN[n]) return openFam(); const own = typeof n === 'string', mine = myPick(n), h = homeOf(n), rel = relOf(n), near = [...pickList(), ...Object.keys(TOWN)].filter((m, i, l) => l.indexOf(m) === i && m !== n && relOf(m)?.[0] === n);
   const tie = (m, t) => `<button data-fam="see" data-n="${m}">${facePic(m)}<span><small>${t}</small>${whoIs(m)}</span></button>`;
-  panel(whoIs(n), `<div class="seeme"><div class="pic"><img alt="" src="${fullPic(n)}"></div><div class="inf"><p class="line">${ico('tree')}<span>${relText(n) ? iya(relText(n)).replace(/이야$/, '이에요').replace(/야$/, '예요') : own ? '아직 가족을 정하지 않았어요' : n ? '마을에 처음부터 살던 친구예요' : '우리 마을의 주인공이에요'}</span></p><p class="line">${ico('house')}<span>${h ? `${houseName(h)}에 살아요` : '아직 집이 없어요'}</span></p>${rel || near.length ? `<div class="near">${rel ? tie(rel[0], rel[1] === '친구' ? '친구' : '이어진 사람') : ''}${near.map(m => tie(m, relOf(m)[1])).join('')}</div>` : ''}${mine ? `<div class="netrow"><button data-fam="play" data-n="${n}" class="ok">이 캐릭터로 놀기</button>${own ? `<button data-fam="edit" data-n="${n}">${ico('pencil')} 고치기</button>` : ''}<button data-fam="del" data-n="${n}" class="bad">${ico('trash')} 삭제</button></div>` : ''}<div class="netrow"><button data-fam="list">가족 보기</button></div></div></div>`, 'fam');
+  panel(whoIs(n), `<div class="seeme"><div class="pic"><img alt="" src="${fullPic(n)}"></div><div class="inf"><p class="line">${ico('tree')}<span>${relText(n) ? iya(relText(n)).replace(/이야$/, '이에요').replace(/야$/, '예요') : own ? '아직 가족을 정하지 않았어요' : n ? '마을에 처음부터 살던 친구예요' : '우리 마을의 주인공이에요'}</span></p><p class="line">${ico('house')}<span>${h ? `${houseName(h)}에 살아요` : '아직 집이 없어요'}</span></p>${wkLine(n)}${rel || near.length ? `<div class="near">${rel ? tie(rel[0], rel[1] === '친구' ? '친구' : '이어진 사람') : ''}${near.map(m => tie(m, relOf(m)[1])).join('')}</div>` : ''}${mine ? `<div class="netrow"><button data-fam="play" data-n="${n}" class="ok">이 캐릭터로 놀기</button>${own ? `<button data-fam="edit" data-n="${n}">${ico('pencil')} 고치기</button>` : ''}${wkBtn(n)}<button data-fam="del" data-n="${n}" class="bad">${ico('trash')} 삭제</button></div>` : ''}<div class="netrow"><button data-fam="list">가족 보기</button></div></div></div>`, 'fam');
 }
 // 첫 화면 고르기: 누르면 표시만 바뀌고, 확인을 눌러야 바뀐다
 let HSEL = null;
