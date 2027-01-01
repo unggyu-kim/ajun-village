@@ -1,4 +1,4 @@
-// 바다: 선착장과 배, 하나씩 열리는 섬, 보물찾기, 낚시와 물고기 도감, 같이 노 젓기, 돌고래와 고래
+// 바다: 선착장과 배, 하나씩 열리는 섬, 보물찾기, 같이 노 젓기, 돌고래와 고래
 Object.assign(IC, {
   boat: '<path d="M5 29h38l-7 13H12z" fill="#ff5a48"/><path d="M23 5v22" stroke="#a06a43" stroke-width="3.500"/><path d="M26 6q14 8 12 19H26z" fill="#fff" stroke="#c9d3ea" stroke-width="1.500"/>',
   rod: '<path d="M7 42L31 7" stroke="#a06a43" stroke-width="4.500"/><path d="M31 7q8 6 7 20" fill="none" stroke="#6b6f86" stroke-width="2"/><circle cx="38" cy="31" r="5.500" fill="#ff5a48"/><path d="M32.500 31a5.500 5.500 0 0 0 11 0z" fill="#fff"/>',
@@ -8,7 +8,7 @@ Object.assign(IC, {
 const PIER = { x: -1, z0: 61, z1: 79 }, DOCK = { x: 2.9, z: 78.5, h: 0 };
 const SEA = { isles: [], goal: null, cam: 0, boost: 0, rowed: -9, f: null, pod: null, whale: null, slot: 0, warn: 0 };
 S.sea = Object.assign({ open: 1, fish: {}, done: 0 }, load('sea', {}));
-const seaSave = () => save('sea', S.sea), boatRide = () => P.ride && (P.ride.kind === 'boat' || P.ride.boat) ? P.ride : null, boatOf = o => o.boat || o;
+const seaSave = () => save('sea', S.sea), boatRide = () => P.ride && (P.ride.kind === 'boat' || P.ride.boat) ? P.ride : null;
 const isleAt = (x, z, m = 0) => SEA.isles.find(i => Math.hypot(x - i.x, z - i.z) < i.r + m), atSea = () => mode === 'town' && Math.hypot(P.x, P.z) > 70 && P.y < 3 && (P.z > -50 || !!boatRide()) && !onSun();
 
 /* ---------- 배 ---------- */
@@ -17,9 +17,8 @@ function makeBoat() {
   add(b, hull, '#ff5a48'); add(b, ball(1.02, 20), '#ff5a48', 0, .45, -3.05, { s: [1, .8, .5] }); add(b, rbox(2.5, .16, 4.6, .07), W, 0, 1.18, -.5); add(b, rbox(2.1, .2, 4.1, .08), '#d99a5b', 0, 1.24, -.5); for (const z of [-1.5, .1, 1.3]) add(b, rbox(2.1, .22, .6, .08), '#a5673f', 0, 1.42, z);
   add(b, cyl(.08, .08, 3.6, 12), W, 1.05, 2.9, -2.6); const flag = add(b, rbox(1.3, .8, .07, .03), '#ffd93b', 1.75, 4.2, -2.6); add(b, ball(.13, 10), '#ff5a48', 1.05, 4.75, -2.6);
   const oars = [-1, 1].map(s => { const o = grp(b, s * 1.25, 1.5, -.2); const q = grp(o); add(q, cyl(.07, .07, 3.4, 10), '#d99a5b', s * 1.1, 0, 0, { r: [0, 0, Math.PI / 2] }); add(q, rbox(.9, .09, .5, .04), '#ffb01f', s * 2.9, 0, 0); q.s = s; return q });
-  const rod = grp(b, .9, 1.7, -.9); add(rod, cyl(.035, .07, 3.6, 8), '#a06a43', .9, 1.3, .4, { r: [.25, 0, -.65] }); rod.visible = false;
   let t = rnd(0, 6), a = 0;
-  return { g, b, rod, kind: 'boat', seat: [0, 1.32, -1.35], speed: 12, step(dt, sp) { t += dt; a += dt * (sp > .5 ? 2.2 + sp * .22 : 0); b.position.y = -.72 + Math.sin(t * 1.7) * .09; b.rotation.z = Math.sin(t * 1.3) * .035; b.rotation.x = Math.sin(t * 1.1) * .025 - Math.min(.06, sp * .004); flag.rotation.y = Math.sin(t * 5) * .25; for (const q of oars) { q.rotation.y = q.s * Math.sin(a) * .55 * (sp > .5 ? 1 : .2); q.rotation.z = q.s * (-.3 + Math.cos(a) * .16) } } };
+  return { g, b, kind: 'boat', seat: [0, 1.32, -1.35], speed: 12, step(dt, sp) { t += dt; a += dt * (sp > .5 ? 2.2 + sp * .22 : 0); b.position.y = -.72 + Math.sin(t * 1.7) * .09; b.rotation.z = Math.sin(t * 1.3) * .035; b.rotation.x = Math.sin(t * 1.1) * .025 - Math.min(.06, sp * .004); flag.rotation.y = Math.sin(t * 5) * .25; for (const q of oars) { q.rotation.y = q.s * Math.sin(a) * .55 * (sp > .5 ? 1 : .2); q.rotation.z = q.s * (-.3 + Math.cos(a) * .16) } } };
 }
 
 /* ---------- 섬 ---------- */
@@ -66,7 +65,7 @@ function seaInit() {
     is.chest = makeChest(); g.add(is.chest); is.chest.visible = false; hideChest(is);
     if (i >= S.sea.open) { const c = is.mist = grp(sc, x, 0, z), f = mat('#eef6ff', { transparent: true, opacity: .93 }); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, q = k % 2 ? r + 1 : r * .55; add(c, ball(k % 3 ? 5.5 : 7, 14), f, Math.cos(a) * q, 1.5 + k % 3 * 2.4, Math.sin(a) * q, { flat: 1 }).castShadow = false } add(c, ball(8, 14), f, 0, 6, 0, { flat: 1 }); c.userData.isle = is }
   });
-  monInit(); SEA.near = add(sc, ball(.32, 14), '#ff5a48', 0, -40, 0); add(SEA.near, dome(.33), W, 0, .01, 0); // 찌
+  monInit(); fishInit();
 }
 const isOpen = is => !!is.mon || !!is.calm || is.i < S.sea.open; // 몬스터 섬(hero.js)은 처음부터 열려 있다. calm 섬(garden.js)은 부모님 메뉴로만 가고, 배로는 내릴 수 없고 지도에도 없다
 function openIsle(n) { if (n <= S.sea.open) return; for (let i = S.sea.open; i < n; i++) { const m = SEA.isles[i].mist; if (m) m.fade = 1 } S.sea.open = n; seaSave() }
@@ -135,34 +134,7 @@ function pulled(who) { // 배 주인 화면에서 힘을 모은다. 둘이 2.5�
 }
 function rowed(r) { if (P.ride?.kind !== 'boat' || r.d.c !== N.uid) return; snd.water(); if (!pulled(r.id)) talk(nmOf(r.d) + ': 영차!', true) }
 
-/* ---------- 낚시와 도감 ---------- */
-function fishM(c, d, { s = [1.25, .8, .5], tail = d, stripe, spike, eye = .16 } = {}) { const g = grp(); add(g, ball(1), c, 0, 0, 0, { s }); add(g, cyl(.02, .62, .8, 4), tail, -s[0] - .32, 0, 0, { r: [0, 0, -Math.PI / 2], s: [1, 1, .28] }); add(g, cyl(.02, .5, .6, 4), tail, -.1, s[1] + .12, 0, { r: [0, 0, .5], s: [1, 1, .2] }); for (const q of [-1, 1]) { add(g, ball(eye * 1.5, 12), W, s[0] * .6, s[1] * .28, q * s[2] * .74); add(g, ball(eye, 10), K, s[0] * .66, s[1] * .28, q * s[2] * .9); add(g, ball(.3, 10), tail, 0, -.15, q * s[2], { s: [1, .6, .3] }) } if (stripe) for (const x of [-.45, .3]) add(g, ball(1), stripe, x, 0, 0, { s: [.13, s[1] * .98, s[2] * 1.12] }); if (spike) for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1 - (i + .5) / 13, r = Math.sqrt(1 - y * y), m = add(g, cyl(.01, .07, .3, 5), spike, Math.cos(a) * r * s[0], y * s[1], Math.sin(a) * r * s[2]); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)) } return g }
-function octo(c, n, squid) { const g = grp(); add(g, ball(.85), c, 0, .5, 0, { s: squid ? [.62, 1.35, .62] : [1, 1.05, 1] }); if (squid) for (const s of [-1, 1]) add(g, cyl(.02, .5, .8, 4), c, s * .5, 1.4, 0, { r: [0, 0, s * -.8], s: [1, 1, .2] }); for (const s of [-1, 1]) { add(g, ball(.2, 12), W, s * .3, .42, squid ? .52 : .76); add(g, ball(.12, 10), K, s * .3, .42, squid ? .68 : .92) } for (let i = 0; i < n; i++) { const a = i / n * 6.283, x = Math.cos(a), z = Math.sin(a); add(g, tube([[x * .4, -.1, z * .4], [x * .7, -.7, z * .7], [x * 1.05, -.95, z * 1.05]], [.2, .16, .05], 8, 8), c) } return g }
-const FISH = [ // 이름, 사는 곳(섬 번호, 없으면 어디나), 모양
-  ['고등어', null, () => fishM('#4a86c9', '#2f5f9e', { s: [1.5, .62, .42], stripe: '#2f5f9e' })], ['흰동가리', null, () => fishM('#ff8a2e', '#ff6a1f', { stripe: W })], ['복어', null, () => fishM('#ffe08a', '#e0a93e', { s: [1.05, 1, 1], spike: '#e0a93e' })], ['분홍 해파리', null, () => { const g = grp(); add(g, dome(1), mat('#ff9cc6', { transparent: true, opacity: .85 }), 0, .2); for (let i = 0; i < 6; i++) { const a = i * 1.05; add(g, tube([[Math.cos(a) * .6, .2, Math.sin(a) * .6], [Math.cos(a) * .7, -.4, Math.sin(a) * .5], [Math.cos(a) * .5, -1.1, Math.sin(a) * .6]], [.1, .09, .03], 8, 6), '#ffc3dd') } for (const s of [-1, 1]) add(g, ball(.12, 10), K, s * .3, .5, .85); return g }],
-  ['꽃게', 0, () => { const g = grp(); add(g, ball(.9), '#ff5a48', 0, 0, 0, { s: [1.25, .7, .8] }); for (const s of [-1, 1]) { add(g, cyl(.05, .05, .5, 8), '#ff5a48', s * .35, .7, .3); add(g, ball(.17, 10), W, s * .35, .98, .3); add(g, ball(.1, 8), K, s * .35, 1, .43); add(g, ball(.42, 14), '#ff7a59', s * 1.55, .55, .3); add(g, capsule(.12, .5), '#ff5a48', s * 1.25, .15, .2, { r: [0, 0, s * -.8] }); for (let i = 0; i < 3; i++) add(g, capsule(.08, .6), '#e8482c', s * 1.15, -.5, -.4 + i * .35, { r: [0, 0, s * .8] }) } return g }], ['아기 거북이', 0, () => { const g = grp(); add(g, dome(1), '#3fae67', 0, -.1); add(g, cyl(1.05, 1, .22, 24), '#ffe08a', 0, -.15); add(g, ball(.4), '#a8df7e', 0, .1, 1.25); for (const s of [-1, 1]) { add(g, ball(.08, 8), K, s * .18, .2, 1.6); for (const z of [-.6, .7]) add(g, ball(.38, 12), '#a8df7e', s * .95, -.2, z, { s: [1.2, .4, .7] }) } g.rotation.x = .3; return g }],
-  ['문어', 1, () => octo('#e8605a', 8)], ['오징어', 1, () => octo('#ffc7b0', 7, 1)], ['무지개 물고기', 2, () => { const g = fishM('#8b7bff', '#ff6fae', { tail: '#ffd93b' }); for (const [x, c] of [[-.6, '#ff5a80'], [-.25, '#ffb01f'], [.1, '#ffe95c'], [.42, '#5ccf76']]) add(g, ball(1), c, x, 0, 0, { s: [.16, .82 - Math.abs(x) * .3, .53 - Math.abs(x) * .1] }); return g }], ['불가사리', 2, () => { const g = grp(); for (let i = 0; i < 5; i++) { const a = i * 1.2566; add(g, tube([[0, 0, 0], [Math.sin(a) * .7, Math.cos(a) * .7, 0], [Math.sin(a) * 1.35, Math.cos(a) * 1.35, 0]], [.42, .32, .1], 10, 10), '#ffb01f') } for (const s of [-1, 1]) add(g, ball(.11, 8), K, s * .18, .12, .42); return g }],
-  ['가오리', 3, () => { const g = grp(); add(g, ball(1), '#6d7fb8', 0, 0, 0, { s: [1.7, .3, 1.1] }); add(g, tube([[0, 0, -.9], [0, .1, -1.8], [.2, 0, -2.6]], [.14, .08, .02], 10, 8), '#6d7fb8'); for (const s of [-1, 1]) { add(g, ball(.2, 12), W, s * .36, .3, .72); add(g, ball(.12, 10), K, s * .36, .36, .86) } g.rotation.x = .5; return g }], ['황금 물고기', 3, () => { const g = fishM('#ffcf2e', '#ffb01f'); add(g, cyl(.35, .28, .35, 6), glow('#ffe95c', .5), .3, 1, 0); return g }]
-];
-const MEET = [['돌고래', makeDolphin], ['고래', makeWhale]];
-function startFish() { const o = boatRide(); if (!o) return; if (SEA.f) return stopFish(1); SEA.goal = null; SEA.f = { ph: 'go', t: 0, bite: rnd(1.6, 3.4) }; boatOf(o).rod && (boatOf(o).rod.visible = true); snd.tap(); tone(700, 200, .1, .35, 'sine', .1); setTimeout(() => SEA.f && snd.bubble(), 450); talk('낚싯대를 던졌다! 기다려 보자!'); hud() }
-function stopFish(q) { if (!SEA.f) return; SEA.f = null; SEA.near.position.y = -40; $('now').hidden = true; const o = boatRide(); if (o && boatOf(o).rod) boatOf(o).rod.visible = false; if (q) talk('낚시 끝!'); hud() }
-function fishTap() { const f = SEA.f; if (!f) return; if (f.ph !== 'bite') { if (f.t > 1) { snd.tap(); talk('쉿! 물고기가 올 때까지 기다리자!') } return } gotFish() }
-function gotFish(k) {
-  const isle = SEA.isles.filter(i => Math.hypot(P.x - i.x, P.z - i.z) < i.r + 34).map(i => i.i), l = []; FISH.forEach((f, i) => { if (f[1] === null || isle.includes(f[1])) for (let n = (S.sea.fish[i] ? 1 : 4) * (f[1] === null ? 1 : 2); n--;) l.push(i) }); k ??= pick(l); const n = S.sea.fish[k] || 0, f = FISH[k];
-  S.sea.fish[k] = n + 1; seaSave(); did('fish'); $('now').hidden = true; const b = SEA.near.position; burst(V.sc, b.x, .2, b.z, ['#bfeeff', '#fff'], 26, 7); snd.water(); snd.yay(); stars(n ? 1 : 3);
-  const c = $('catch'); c.innerHTML = `<img alt="" src="${thumb('fish' + k, f[2])}"><b>${f[0]}</b><span>${n ? `${n + 1}마리째!` : '새 물고기!'} ${ico('star')}${n ? 1 : 3}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2600); say(n ? `${f[0]}, 또 만났네!` : `${f[0]}! 새 물고기를 잡았다!`);
-  if (!S.sea.all && FISH.every((_, i) => S.sea.fish[i])) { S.sea.all = 1; seaSave(); setTimeout(() => { stars(20); snd.yay(); talk('물고기 도감을 다 채웠어! 별 스무 개!') }, 2800) } SEA.f = { ph: 'rest', t: 0, bite: 0 };
-}
-function fishStep(dt) {
-  const f = SEA.f, o = boatRide(); if (!f) return; if (!o || mode !== 'town') return stopFish(); f.t += dt; const b = SEA.near.position, s = Math.sin(P.h + 1.15), c = Math.cos(P.h + 1.15); b.x = P.x + s * 4.6; b.z = P.z + c * 4.6;
-  if (f.ph === 'go') { const k = Math.min(1, f.t / .5); b.x = lerp(P.x, b.x, k); b.z = lerp(P.z, b.z, k); b.y = Math.sin(k * 3.14) * 3 - .85 * k; if (k >= 1) { f.ph = 'wait'; f.t = 0 } }
-  else if (f.ph === 'wait') { b.y = -.85 + Math.sin(now * 3) * .07; if (f.t > f.bite) { f.ph = 'bite'; f.t = 0; $('now').hidden = false; $('toast').classList.remove('on'); tone(700, 1100, 0, .14, 'square', .07); tone(900, 1400, .16, .16, 'square', .07); say('지금이야!') } }
-  else if (f.ph === 'bite') { b.y = -1.05 + Math.sin(now * 22) * .16; if (Math.random() < dt * 9) burst(V.sc, b.x, -.8, b.z, ['#fff', '#bfeeff'], 3, 3); if (f.t > 4.5) { $('now').hidden = true; snd.no(); talk('앗, 도망갔다! 다시 기다려 보자!'); f.ph = 'wait'; f.t = 0; f.bite = rnd(1.4, 2.6) } }
-  else { b.y = -40; if (f.t > 2.4) stopFish() }
-}
-const bookCard = (img, name, on, sub) => `<div class="fi ${on ? 'on' : ''}"><img alt="" src="${img}"><b>${on ? name : '?'}</b><span>${sub}</span></div>`;
-function openBook() { stopFish(); const n = FISH.filter((_, i) => S.sea.fish[i]).length; panel(`물고기 도감 ${n} / ${FISH.length}`, `<div class="book">${FISH.map((f, i) => bookCard(thumb('fish' + i, f[2]), f[0], S.sea.fish[i], S.sea.fish[i] ? S.sea.fish[i] + '마리' : f[1] === null ? '바다 어디나' : isOpen(SEA.isles[f[1]]) ? ISLES[f[1]][0] + ' 근처' : '먼 섬 근처')).join('')}${MEET.map(([m, f], i) => bookCard(thumb('meet' + i, () => f()), m, S.sea['m' + i], S.sea['m' + i] ? '만났어요' : '바다에서 만나요')).join('')}</div>`, 'sea'); say('물고기 도감') }
+/* ---------- 바다 지도 (낚시와 물고기 도감은 fish.js) ---------- */
 function openSea() { stopFish(); panel('어디로 갈까?', `<div class="cards"><button data-sea="pier" style="background:#ffe9c7"><img alt="" src="${thumb('seahome', () => { const g = grp(); add(g, rbox(3, 2.2, 2.6, .15), '#fff1c9', 0, 1.1); add(g, cyl(.1, 2.6, 1.7, 4), '#e8482c', 0, 3, 0, { r: [0, .785, 0] }); add(g, rbox(.8, 1.3, .1, .05), '#3f7df0', 0, .7, 1.3); return g })}"><b>우리 마을</b></button>${SEA.isles.filter(i => !i.calm).map(i => `<button data-sea="${i.i}" class="${isOpen(i) ? '' : 'shut'}" style="background:${i.col || ISLES[i.i][6]}"><img alt="" src="${thumb('isle' + i.i, () => i.mk ? i.mk() : makeIsle(i.i).g)}"><b>${isOpen(i) ? i.name : '???'}</b></button>`).join('')}<button data-sea="book" style="background:#cdeeff"><img alt="" src="${thumb('fish1', FISH[1][2])}"><b>물고기 도감</b></button></div>`, 'sea'); say('어디로 갈까?') }
 const seaCard = () => `<button data-sea="go" style="background:#c9eefc"><img alt="" src="${thumb('boat', () => makeBoat().g)}"><b>배 타고 바다로</b></button>`;
 $('pbody').addEventListener('click', e => {
@@ -170,7 +142,7 @@ $('pbody').addEventListener('click', e => {
   if (k === 'go') { if (o) return o.kind === 'boat' ? openSea() : talk('벌써 배를 타고 있어!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (RC) endRace(); endMission(); const f = () => { if (P.ride) dismount(); talk('선착장으로 가자! 배가 기다리고 있어!'); go(V.boat.act.x, V.boat.act.z, V.boat.act) }; if (mode === 'home') { exitHouse(); return void setTimeout(f, 1100) } return f() }
   if (o?.kind === 'boat') sailTo(k === 'pier' ? k : SEA.isles[+k]);
 });
-$('b-map').onclick = () => { snd.tap(); openSea() }; $('b-fish').onclick = () => SEA.f?.ph === 'bite' ? gotFish() : startFish(); $('b-row').onclick = rowPush; $('now').onclick = () => fishTap();
+$('b-map').onclick = () => { snd.tap(); openSea() }; $('b-row').onclick = rowPush;
 
 /* ---------- 돌고래와 고래 ---------- */
 function makeDolphin() { const g = grp(); add(g, G('dol', () => tube([[0, 0, -2.1], [0, .12, -1], [0, .15, .4], [0, 0, 1.5], [0, -.12, 2.2]], [.1, .42, .62, .4, .1], 26, 16)), '#6fa8dc'); add(g, ball(.5, 14), '#f4fbff', 0, -.18, .5, { s: [.85, .7, 1.9] }); add(g, cyl(.02, .42, .75, 4), '#5b93c9', 0, .85, 0, { r: [-.5, .785, 0], s: [.35, 1, 1] }); for (const s of [-1, 1]) { add(g, ball(.42, 10), '#5b93c9', s * .62, -.15, .55, { s: [1, .18, .5], r: [0, s * -.5, s * -.4] }); add(g, ball(.42, 10), '#5b93c9', s * .4, 0, -2.2, { s: [1, .18, .55], r: [0, s * .5, 0] }); add(g, ball(.09, 8), K, s * .36, .14, 1.45) } return g }
