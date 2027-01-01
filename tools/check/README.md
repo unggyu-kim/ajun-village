@@ -12,6 +12,7 @@ node speed.js      # 1분. 곳마다 얼마나 무거운지
 node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
+node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
 ```
 
 PR을 올리거나 main이 바뀌면 GitHub Actions(`.github/workflows/check.yml`)가 모두 저절로 돌린다. **PR을 main의 최신 상태와 합친 다음, 검사가 모두 초록색일 때만 합친다.** main에 들어가면 바로 아이 기기에 나간다.
