@@ -207,4 +207,5 @@ function sunInit() {
   });
 }
 share({ snBusy, SNPAL, PZT, ICF, ICT });
+share({ snPal, snRun, snCard, snOk, snBar, snParty, snKid, snOpen });
 })();

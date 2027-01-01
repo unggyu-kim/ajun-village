@@ -6,6 +6,7 @@ Object.assign(IC, { mail: '<rect x="4" y="10" width="40" height="29" rx="6" fill
 const MNUM = { 1: '한', 2: '두', 3: '세', 4: '네', 5: '다섯', 6: '여섯', 8: '여덟', 10: '열', 12: '열두', 15: '열다섯', 25: '스물다섯', 50: '쉰', 150: '백오십' };
 const mMiss = k => () => thumb('m' + k, MISS[k].make), mBig = k => () => thumb('B' + k, BIG[k][2]);
 const DEED = {
+  city: { t: [1, 5, 15], s: n => `과자 도시를 ${n} 번 지었구나!`, m: '과자 도시를 또 많이 지었구나!', h: '과자 도시를 지으면 편지가 와!', p: () => cityPic('castle'), c: '#ffe1ef', o: 'candy' },
   bug: { t: [3, 10, 25, 50], s: n => `곤충을 ${n} 마리 잡았구나!`, m: '곤충을 또 많이 잡았구나!', h: '곤충을 잡으면 편지가 와!', p: () => ntPic(0), c: '#d6f3cf', o: 'bug' },
   fire: { t: [2, 6, 15], s: n => `불을 ${n} 번이나 껐구나!`, m: '불을 또 많이 껐구나!', h: '불을 끄면 편지가 와!', p: mMiss('fire'), c: '#ffd9d2', o: 'fire' },
   egg: { t: [2, 6, 15], s: n => `숨은 알 찾기를 ${n} 번 했구나!`, m: '숨은 알을 또 많이 찾았구나!', h: '숨은 알을 찾으면 편지가 와!', p: mMiss('egg'), c: '#dff5d8', o: 'egg' },
