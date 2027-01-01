@@ -417,3 +417,5 @@ body[data-mode=mini] #numq:not([hidden])~#toast{top:calc(clamp(92px,17vh,140px) 
 @media(prefers-reduced-motion:reduce){.nwpic>*,.nwhand.tap,.nwhand.push,.nwbtn .now{animation:none}}
 #numq .hgs{font-size:.62em;line-height:1.5}
 #minibar.side{left:calc(12px + env(safe-area-inset-left));translate:none;transform:none}
+#numq .kpi{height:1.05em;width:1.05em;object-fit:contain;margin:.05em 0}
+@media(min-height:501px){#minibar.rows{display:grid;grid-template-columns:repeat(5,auto)}}
