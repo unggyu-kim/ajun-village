@@ -18,7 +18,7 @@ function weatherStep() {
   const t = nowS(); if (t < WX.hold) return; const w = wxAt(t); if (w === weather) { WX.first = 0; return }
   if (!started) { if (WX.first) { WX.first = 0; setWeather(w) } return }
   if (mode !== 'town' || busy || RC || !$('fight').hidden || $('wipe').classList.contains('on') || CHAT.on || $('toast').classList.contains('on')) return; // 마을로 돌아오거나 하던 일이 끝나면 바뀐다
-  if (weather === 'snow' && V.man.n && V.man.n < 3 && Math.hypot(P.x - 3.5, P.z + 7.9) < 12) return; // 눈사람을 만드는 중
+  if (makingMan()) return; // 눈사람을 만드는 중
   wxFade(w); if (!M.cur && !CALL && !tag && !TGO && !N.tag && !boatRide() && ['phone', 'petbar', 'invite', 'ring'].every(i => $(i).hidden)) talk(WN[w]); // 미션이나 통화 중에는 말없이 바뀐다
 }
 $('skies').addEventListener('click', e => { if (e.target.closest('[data-w]')) WX.hold = nowS() + 240000 });

@@ -110,6 +110,19 @@ async function main() {
     }); if (!/^(lrh),true,true,true,r,2$/.test(r)) throw Error('옆벽에 걸기가 다르게 움직임 ' + r); await g.run(1000);
   }]);
   jobs.push(['deco', async g => { await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => startEdit()); await g.run(1000); if (!await g.page.evaluate(() => !!edit)) throw Error('꾸미기가 열리지 않음'); for (let i = 0; i < 9; i++) { await g.page.evaluate(i => $('decotabs').children[i].click(), i); await g.run(300); await poke(g, 8, 200) } }]);
+  // 눈사람은 눈 올 때만: 안 보일 때는 단추도 화살표도 없고 눌리지도 않는다. 만드는 중에는 날씨가 저절로 바뀌지 않는다
+  jobs.push(['snow:man', async g => {
+    const at = async w => { await g.page.evaluate(w => { WX.hold = 1e15; setWeather(w); place(3.5, -5.2, 0) }, w); await g.run(900); return g.page.evaluate(() => { const a = V.man.a; return [V.man.visible, V.acts.filter(q => q === a).length, V.picks.filter(q => q === V.man).length, nearBy?.key === a && !$('b-go').hidden].join() }) }, ON = 'true,1,1,true', OFF = 'false,0,0,false';
+    for (const [w, want] of [['sun', OFF], ['snow', ON], ['snow', ON], ['rain', OFF], ['night', OFF], ['snow', ON]]) { const r = await at(w); if (r !== want) throw Error(`날씨 ${w}에 눈사람이 다름: ${r}`) }
+    await g.page.evaluate(() => $('b-go').click()); await g.run(2500); const n = await g.page.evaluate(() => V.man.n); if (n !== 1) throw Error('눈사람이 만들어지지 않음: ' + n);
+    await g.page.evaluate(() => { WX.hold = 0; WX.len = 1000 }); await g.run(8000); if (await g.page.evaluate(() => weather) !== 'snow') throw Error('만드는 중에 눈이 그침');
+    for (let i = 2; i < 4; i++) { await g.page.evaluate(() => $('b-go').click()); await g.run(5000) } const r = await g.page.evaluate(() => { const n = V.man.n; WX.len = 180000; WX.hold = 1e15; setWeather('sun'); V.man.n = 0; V.man.a.run(); return [n, V.man.n, !!busy] }); if (r.join() !== '3,0,false') throw Error('눈이 그친 뒤에도 눈사람이 작동함: ' + r);
+  }]);
+  // 특별한 날이 지나면 장식과 함께 단추, 부딪히는 자리, 할 일이 모두 없어진다
+  jobs.push(['evt:gone', async g => {
+    const day = async d => { await g.page.evaluate(d => { window.seaDate = new Date(d) }, d); await g.run(2500); return g.page.evaluate(() => [V.acts, V.picks.map(o => o.userData.act)].map(l => l.filter(a => a && Object.values(EVT).some(e => e[0] === a.name)).length).join() + ',' + !!BIG.evt) };
+    const none = await day('2027-06-20T10:00'), on = await day('2027-05-05T10:00'), off = await day('2027-06-20T10:00'); await g.page.evaluate(() => { delete window.seaDate }); if (none !== '0,0,false' || !on.startsWith('1,1') || off !== '0,0,false') throw Error(`특별한 날 장식이 다름: ${none} / ${on} / ${off}`);
+  }]);
   const chunk = (l, n) => l.reduce((a, x, i) => (i % n ? a.at(-1).push(x) : a.push([x]), a), []);
   for (const l of chunk(L.acts, 8)) jobs.push(['acts:' + l.join('·'), async (g, sub) => { for (const k of l) { await g.page.evaluate(k => { const a = V.acts.find(a => a.name === k); if (!a) return; place(a.x, a.z); a.run() }, k); await g.run(1500); await poke(g, 3); if (!await home(g)) throw Error(k + '에서 마을로 돌아오지 못함'); sub(k) } }]);
   for (const l of chunk(L.furn, 10)) jobs.push(['furn:' + l.join('·'), async (g, sub) => {
