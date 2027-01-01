@@ -14,14 +14,14 @@ const NUMG = { count: ['공룡 세기', '#d6f3cf', () => dinoM(0).g], add: ['더
   ten: ['큰 수 만들기', '#e6dcff', () => { const g = grp(); rodM(g, 10).position.x = -.6; rodM(g, 10).position.x = 0; for (const y of [0, 1, 2]) rodM(g, 1, y).position.x = .7; return g }], mul: ['몇씩 몇 묶음', '#ffe9c4', () => { const g = grp(); for (const x of [-1.5, 1.5]) { const p = plateM(g, 2); p.position.x = x } return g }] };
 BIG.num = ['숫자 공부', '#fff0b3', () => blocks3(['1', '2', '3']), () => openNum()];
 
-openNum = function () {
+openNum = function (auto) { // auto: 학교 시간(bell.js). 고르지 않고 바로 시작한다
   const m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 12.6) / 2 / Math.tan(.314) / a, 12, 46); return [0, 3.4 + d * (a > 1 ? .24 : .3), d, 0, a > 1 ? .75 : .2, -.8] }, home: [7, -120.4, '숫자 놀이 또 하자!'], lum: [2.4, 2, [5, 15, 11], 13] }, sc = m.sc; sc.background = V.sky.sun;
   add(sc, new T.PlaneGeometry(160, 160), '#93d279', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); for (const [x, z, s] of [[-13, -11, 1.4], [-7, -13, 1.2], [8, -13, 1.3], [14, -10, 1.5], [0, -15, 1.4]]) tree(sc, x, z, s); for (let i = 0; i < 12; i++) add(sc, rbox(2, 1.1, .16, .06), ['#ff9a8f', '#ffe08a', '#a9dcf7', '#c9f0b8'][i % 4], -13 + i * 2.4, .55, -8);
   let set = grp(sc), kind = null, q = 0, up = 0, lv = 1, items = [], ans = 0, on = 0, asked = 0, miss = 0, idle = 0, bus = null, last = null, was = 0; const qbox = $('numq'), later = (s, f) => chain([s], [.01, () => MINI === m && f()]);
-  const clear = () => { sc.remove(set); set = grp(sc); items = []; bus = null; qbox.hidden = true; $('minibar').innerHTML = '' }, info = t => $('mini-info').textContent = t;
+  const clear = () => { sc.remove(set); set = grp(sc); items = []; bus = null; qbox.hidden = true; $('minibar').innerHTML = '' }, info = t => $('mini-info').textContent = auto ? t.replace(/ \d+ \/ \d+$/, '') : t;
   const cell = (i, n = 10) => n > 10 ? [(i % 10 - 4.5) * 1.2, i < 10 ? .9 : -1.2] : [(i % 5 - 2) * 2.25, i < 5 ? .9 : -1.5], hop1 = o => { o.j = 1 }, bar = h => { $('minibar').innerHTML = h; $('minibar').hidden = !h };
   const menu = () => { clear(); kind = null; info('숫자 공부'); bar(Object.entries(NUMG).filter(([k]) => stLv('num') >= ({ ten: 5, mul: 6 }[k] || 0)).map(([k, g]) => `<button data-num="${k}" style="background:${g[1]}"><img alt="" src="${thumb('num' + k, g[2])}"><span>${g[0]}</span></button>`).join('')); kid.pose = 'wave'; talk('어떤 숫자 놀이를 할까?') };
-  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.position.set(-6.5, 0, .6); kid.g.rotation.set(0, .45, 0); menu() }; m.stop = () => { qbox.hidden = true };
+  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.position.set(-6.5, 0, .6); kid.g.rotation.set(0, .45, 0); if (!auto) return menu(); kind = pick(['count', 'add', 'sub', 'ten', 'mul'].filter(k => { const v = stLv('num'); return k === 'count' ? v < 4 : k === 'ten' ? v > 4 : k === 'mul' ? v > 5 : v > 1 })); kid.pose = 'stand'; next() }; m.stop = () => { qbox.hidden = true };
   m.pick = k => { if (busy || kind) return; snd.tap(); kind = k; q = up = 0; kid.pose = 'stand'; next() };
   const next = () => { clear(); if (q >= 5) return finish(); q++; miss = 0; idle = 0; info(`${NUMG[kind][0]} ${q} / 5`); lv = fitLv(stQ('num')); ({ count: qCount, add: qAdd, sub: qSub, ten: qTen, mul: qMul })[kind]() };
   const fitLv = v => kind === 'count' ? Math.min(v, 2) : kind === 'ten' ? 6 : kind === 'mul' ? 7 : clamp(v, 3, 5); // 고른 놀이에 맞는 단계로

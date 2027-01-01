@@ -6,6 +6,7 @@
    stEnd('sci', 이름, 틀린 수, lv)            한 문제가 끝나면 한 번. 두 번 넘게 틀렸거나 답을 알려 줬으면 2를 넘긴다. 단계가 오르면 true
    stLv('sci')                               지금 단계
    규칙: 도움 없이 다섯 번 잇달아 맞히면 한 단계 위로(하루에 한 번까지). 최근 다섯 문제 가운데 셋이 힘들었으면 아이에게 말하지 않고 한 단계 아래로 */
+let stHook = null; // 한 문제가 끝날 때마다 불린다(bell.js의 학교 시간)
 (() => {
 share({ stAdd, stLv, stQ, stItem, stEnd, stMix, stPart, stPanel });
 const STUDY = {}, UP = 5, LAST = {}; let stFirst = {};
@@ -28,7 +29,7 @@ function stEnd(k, it, miss, lv = stLv(k)) {
   const r = stGet(k), v = stLv(k), m = STUDY[k].l.length; let up = false; r.n++; if (!miss) r.c++; ease[k] = miss >= 2 ? 2 : Math.max(0, (ease[k] || 0) - 1);
   if (it != null) { if (miss) r.x[it] = Math.min(9, (r.x[it] || 0) + 1); else if (r.x[it] && !--r.x[it]) delete r.x[it]; const ks = Object.keys(r.x); if (ks.length > 14) delete r.x[ks.sort((a, b) => r.x[a] - r.x[b])[0]] }
   if (lv >= v) { if (!miss) r.s++; else if (lv === v) r.s = 0 } if (lv === v) r.h = [...r.h, +(miss >= 2)].slice(-5);
-  if (!r.p) { if (r.s >= UP && v < m && r.d !== stDay()) { Object.assign(r, { v: v + 1, s: 0, h: [], d: stDay() }); up = true } else if (v > 1 && r.h.reduce((a, b) => a + b, 0) >= 3) Object.assign(r, { v: v - 1, s: 0, h: [] }) } stKeep(r); return up;
+  if (!r.p) { if (r.s >= UP && v < m && r.d !== stDay()) { Object.assign(r, { v: v + 1, s: 0, h: [], d: stDay() }); up = true } else if (v > 1 && r.h.reduce((a, b) => a + b, 0) >= 3) Object.assign(r, { v: v - 1, s: 0, h: [] }) } stKeep(r); stHook?.(k); return up;
 }
 function stMix(a, b) { const o = { ...a }; for (const k in b) if (!o[k] || (b[k].t || 0) > (o[k].t || 0)) o[k] = b[k]; return o } // 두 기기의 기록은 과목마다 나중에 한 쪽을 따른다
 
