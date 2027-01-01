@@ -108,7 +108,7 @@ const folkOnRoad = (x, z) => Object.values(FR).some(f => !f.away && f.leg && now
 /* ---------- 누르면 인사 ---------- */
 function greet(f) {
   if (!f.k || busy) return; P.h = Math.atan2(f.x - P.x, f.z - P.z); f.hold = 3; f.quiet = 25; f.hi = ((f.hi ?? -1) + 1) % f.say.length; kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800);
-  f.k.happy = 3; f.fan = 25; bark(f.pitch); burst(scene(), f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 14, 4, 3); setTimeout(() => talk(f.say[f.hi]), 380);
+  f.k.happy = 3; f.fan = 25; bark(f.pitch); burst(scene(), f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 14, 4, 3); setTimeout(() => chat(byMe(), f.say[f.hi], { next: () => { bark(f.pitch); f.k.happy = 2; chat(byDog(f), '멍멍! 멍!', { say: false }) } }), 380);
 }
 function tapFolk() {
   const l = DOGS.filter(f => f.k && f.k.g.visible && f.k.g.parent === scene()); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(l.map(f => f.k.g), true).filter(q => !q.object.isSprite)[0]; if (!h) return false; if (mode === 'town') { const b = ray.intersectObjects(V.picks, true)[0]; if (b && b.distance < h.distance) return false }

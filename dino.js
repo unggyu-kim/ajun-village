@@ -20,9 +20,9 @@ function dinoInit() {
   for (const [x, y, z, r] of [[0, .3, 0, .5], [.6, .22, .2, .4], [-.55, .22, .15, .42], [.1, .65, 0, .36]]) add(g, ball(r, 12), '#5cc979', PETAT[0] + 2.7 + x, y, -6.3 + z, { s: [1.1, .7, 1] });
   for (const i of [0, 1, 2]) boneM(g, -52.6 + i * 1.25, .55, -6.6 + i * .1, .8, 0);
   // 같이 사는 꼬마 공룡 둘
-  for (const [o, s, x, z, h, name, lines] of [[makeRex('#ff9a5c', '#e0702e'), .5, -41.6, 21.6, .3, '꼬마 티라노', ['크앙! 나는 꼬마 티라노야!', '우리 공룡 마을에 잘 왔어!']], [makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b'), .34, -52.8, -3.6, .7, '꼬마 공룡', ['안녕! 나는 꼬마 공룡이야!', '우리는 사이좋은 공룡 친구들이야!']]]) {
+  for (const [o, s, x, z, h, name, who, lines] of [[makeRex('#ff9a5c', '#e0702e'), .5, -41.6, 21.6, .3, '꼬마 티라노', 'rexkid', ['크앙! 나는 꼬마 티라노야!', '우리 공룡 마을에 잘 왔어!']], [makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b'), .34, -52.8, -3.6, .7, '꼬마 공룡', 'dinokid', ['안녕! 나는 꼬마 공룡이야!', '우리는 사이좋은 공룡 친구들이야!']]]) {
     o.head.scale.setScalar(1.35); o.g.scale.setScalar(s); o.g.position.set(x, 0, z); o.g.rotation.y = h; g.add(o.g); const q = { o, x, z, h, hop: 0 }; DINOS.push(q); V.obs.push({ x, z, r: .8 });
-    V.act(o.g, name, x + .6, z + 2, 1.1, () => { q.hop = 1; o.roar = 1; snd.roar(); burst(sc, x, 2.4, z, ['#ffd93b', '#5ccf76'], 12, 4); talk(pick(lines)) }, 3);
+    V.act(o.g, name, x + .6, z + 2, 1.1, () => { q.hop = 1; o.roar = 1; snd.roar(); burst(sc, x, 2.4, z, ['#ffd93b', '#5ccf76'], 12, 4); chat(byKey(who, () => [x, z]), pick(lines)) }, 3);
   }
 }
 function dinoStep(dt) {
@@ -43,7 +43,7 @@ function petStep(dt) {
   if (mode !== 'town' || !S.pet) return; const o = pet.o;
   if (!pet.told && started && !P.ride && !busy && !M.cur && (pet.wait = (pet.wait || 0) + dt) > 14) { pet.told = 1; if (!load('dinomv', 0)) { save('dinomv', 1); if (Math.hypot(P.x - pet.x, P.z - pet.z) > 14 && !farOff() && !onPu()) talk(S.pet.lv ? '내 공룡은 이제 공룡 마을에 살아! 만나러 가 볼까?' : '공룡 마을에 내 공룡 알이 있어! 깨우러 가 볼까?') } }
   if (!o) return petPut(); if (P.ride === o) { pet.out = 1; return petPut() }
-  if (!pet.g.visible) { const x = o.x ?? P.x, z = o.z ?? P.z, h = o.h || 0; petHome(); pet.x = x; pet.z = z; pet.h = h; pet.out = Math.hypot(x - PETAT[0], z - PETAT[1]) > 13; if (pet.out && Math.hypot(x - P.x, z - P.z) < 6) talk('태워 줘서 재밌었지? 나는 이따가 공룡 마을로 돌아갈게!') } // 내린 자리에 잠깐 있다가, 멀어지면 공룡 마을로 돌아간다
+  if (!pet.g.visible) { const x = o.x ?? P.x, z = o.z ?? P.z, h = o.h || 0; petHome(); pet.x = x; pet.z = z; pet.h = h; pet.out = Math.hypot(x - PETAT[0], z - PETAT[1]) > 13; if (pet.out && Math.hypot(x - P.x, z - P.z) < 6) chat(byKey('mydino', () => [pet.x, pet.z]), '태워 줘서 재밌었지? 나는 이따가 공룡 마을로 돌아갈게!') } // 내린 자리에 잠깐 있다가, 멀어지면 공룡 마을로 돌아간다
   const dx = P.x - pet.x, dz = P.z - pet.z, d = Math.hypot(dx, dz); if (pet.out && d > 24) petHome(); if (!$('petbar').hidden && d > 9) closePet();
   if (!pet.stay) {
     const open = !$('petbar').hidden, near = d < 4 + PS[S.pet.lv] * 3; let v = 0;
