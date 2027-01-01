@@ -1,14 +1,14 @@
 // 움직이기: 화면을 누른 자리에 연한 조이스틱이 생기고, 밀면 그쪽으로 간다. 콕 누르기는 가까이 있는 것에 인사하거나 만질 때만 쓴다
-const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null }; // x: 오른쪽, y: 화면 아래쪽(-1~1), m: 민 세기, press: 새로 밀기 시작했는지(전투용), tap: 콕 누른 것인지 가리는 중
+const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null, stop: -1e4 }; // stop: 밀다가 손을 뗀 때, x: 오른쪽, y: 화면 아래쪽(-1~1), m: 민 세기, press: 새로 밀기 시작했는지(전투용), tap: 콕 누른 것인지 가리는 중
 {
   const el = $('joy'), knob = el.firstElementChild; let cx = 0, cy = 0, r = 50;
   const put = () => { el.style.left = cx + 'px'; el.style.top = cy + 'px' }, halt = () => { P.held = 0; P.tx = null; P.way = null };
-  JOY.start = e => { JOY.id = e.pointerId; JOY.on = 0; JOY.tap = { t: performance.now(), x: ptr.x, y: ptr.y }; r = el.offsetWidth * .36 || 45; cx = e.clientX; cy = e.clientY; put(); knob.style.transform = ''; el.classList.add('on') };
+  JOY.start = e => { JOY.id = e.pointerId; JOY.on = 0; const t = performance.now(); JOY.tap = { t, x: ptr.x, y: ptr.y, no: t - JOY.stop < 400 }; /* 걷다가 막 멈추고 톡 누른 것은 걷던 손버릇으로 보고 넘긴다 */ r = el.offsetWidth * .36 || 45; cx = e.clientX; cy = e.clientY; put(); knob.style.transform = ''; el.classList.add('on') };
   JOY.push = e => {
     let x = e.clientX - cx, y = e.clientY - cy, d = Math.hypot(x, y); if (d > r * 1.5) { const k = (d - r * 1.5) / d; cx += x * k; cy += y * k; put(); x -= x * k; y -= y * k; d = r * 1.5 } // 손가락이 멀리 가면 동그라미가 따라온다
     const m = Math.min(1, d / r), k = d ? m * r / d : 0; knob.style.transform = `translate(${x * k}px,${y * k}px)`; const on = m > .24 ? 1 : 0; if (on && JOY.tap) { JOY.tap = null; JOY.press = 1; JOY.used = 1; el.classList.remove('teach') } if (JOY.on && !on) halt(); JOY.on = on; if (on) { JOY.x = x / d; JOY.y = y / d; JOY.m = .45 + m * .55 }
   };
-  JOY.end = () => { if (JOY.id === null) return null; if (JOY.on) halt(); const t = JOY.tap; JOY.id = null; JOY.on = 0; JOY.tap = null; el.classList.remove('on'); knob.style.transform = ''; return t && performance.now() - t.t < 600 ? t : null };
+  JOY.end = () => { if (JOY.id === null) return null; if (JOY.on) halt(); const t = JOY.tap, n = performance.now(); if (!t) JOY.stop = n; JOY.id = null; JOY.on = 0; JOY.tap = null; el.classList.remove('on'); knob.style.transform = ''; return t && !t.no && n - t.t < 600 ? t : null };
   addEventListener('blur', JOY.end); document.addEventListener('visibilitychange', () => { if (document.hidden) JOY.end() });
   JOY.hint = () => { if (JOY.used) return; el.style.left = el.style.top = ''; el.classList.add('teach'); setTimeout(() => el.classList.remove('teach'), 12000) }; // 처음에는 어떻게 움직이는지 잠깐 보여 준다
 }
