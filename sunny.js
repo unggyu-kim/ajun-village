@@ -210,5 +210,5 @@ function sunInit() {
     const s = grp(sc, 200.4, 0, 12); for (const q of [-1, 1]) add(s, cyl(.12, .14, 2.6), '#a06a43', q * 1.2, 1.3); bake([s], stillMat); sign(s, '바닷가', '#3f9df5', 3, 0, 2.5, .1); V.obs.push({ x: 200.4, z: 12, w: 1.6, d: .3 }); const a = V.act(g, '바닷가', ...SNP.swim, 1.4, () => openSwim(), 4.4); a.v = '물놀이 하기';
   });
 }
-share({ snBusy, SNPAL, PZT, ICF, ICT });
+share({ snTape, snPal, snRun, snCard, snOk, snBar, snParty, snKid, snOpen, snBusy, SNPAL, PZT, ICF, ICT });
 })();

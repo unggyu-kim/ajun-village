@@ -69,11 +69,11 @@ function railM(par, c) {
   return m;
 }
 // 나무 판: 테두리, 풀밭
-function boardM(g) { add(g, rbox(GX + .7, .12, GZ + .7, .06), '#d9a066', 0, .06); add(g, rbox(GX + .4, .03, GZ + .4, .01), '#a5dd8d', 0, .118, 0, { flat: 1 }) }
+function boardM(g, c) { for (const x of [-1, 1]) for (const z of [-1, 1]) add(g, cyl(.16, .16, .1, 20), c, x * (GX / 2 + .22), .12, z * (GZ / 2 + .22)); add(g, rbox(GX + .7, .12, GZ + .7, .06), '#d9a066', 0, .06); add(g, rbox(GX + .4, .03, GZ + .4, .01), '#a5dd8d', 0, .118, 0, { flat: 1 }) }
 
 /* ---------- 가구 ---------- */
 NEWF('trainset', '장난감 기차', 2.2, { k: 'play', toy: 1, c: 8 }, 60, (g, c) => {
-  const b = grp(g); b.scale.setScalar(.7); boardM(b); const q = grp(g); q.userData.live = 1; q.scale.setScalar(.7); const m = railM(q, c); m.set(first()); g.userData.fill = d => m.set(read(d) || first()); g.userData.tick = dt => m.run(dt, .9) });
+  const b = grp(g); b.scale.setScalar(.7); boardM(b, c); const q = grp(g); q.userData.live = 1; q.scale.setScalar(.7); const m = railM(q, c); m.set(first()); g.userData.fill = d => m.set(read(d) || first()); g.userData.tick = dt => m.run(dt, .9) });
 HVERB.trainset = ['장난감 기차', '기차놀이'];
 HOMEACT.trainset = o => openRail(o);
 
@@ -86,7 +86,7 @@ $('minibar').addEventListener('click', e => { const k = e.target.closest('[data-
 
 function openRail(o) {
   const SC = 1.62, own = H.mine, m = cameFrom({ sc: new T.Scene(), lum: [2.4, 1.8, [-5, 14, 8], 10] }, 0, 0, '기차놀이 또 하자!'), sc = m.sc, at = [o.x, o.z, o.fl]; funRoom(sc, '#d7e8ff', ['#e8bf8c', 'wood'], '#eaf3ff'); m.house = 1;
-  const big = grp(sc); big.scale.setScalar(SC); boardM(big); const R = railM(big, FCOL[o.c]), dots = grp(big), mark = grp(big); for (let i = 0; i < N; i++) add(dots, cyl(.1, .1, .02, 16), '#d9f5c0', cx(i), TOP + .01, cz(i), { flat: 1 }); bake([dots]); add(mark, torus(.3, .045), mat('#ffc52e', { emissive: '#ffb01f', emissiveIntensity: .8 }), 0, TOP + .12, 0, { r: [1.571, 0, 0], flat: 1 });
+  const big = grp(sc); big.scale.setScalar(SC); boardM(big, FCOL[o.c]); const R = railM(big, FCOL[o.c]), dots = grp(big), mark = grp(big); for (let i = 0; i < N; i++) add(dots, cyl(.1, .1, .02, 16), '#d9f5c0', cx(i), TOP + .01, cz(i), { flat: 1 }); bake([dots]); add(mark, torus(.3, .045), mat('#ffc52e', { emissive: '#ffb01f', emissiveIntensity: .8 }), 0, TOP + .12, 0, { r: [1.571, 0, 0], flat: 1 });
   let old = read(o.d) || (own && read(S.nt.tr)), q = old || { o: 0, p: [], k: first().k.map((k, i) => RING.includes(i) ? 0 : k), n: 2 }, ph = '', lev = 0, want = 0, v = 0, ride = 0, idle = 0, t = 0, done = 0, paid = 0, chuff = 0, pas = null, pi = Math.random() * 5 | 0, miss = 0, told = 0, soon = 0, dragOn = 0, cam0 = null, lastC = -1, count = 0;
   const bar = h => { $('minibar').innerHTML = h; $('minibar').hidden = !h }, info = s => $('mini-info').textContent = s, btn = (k, n, p, c, x = '') => `<button data-rl="${k}" class="${x}" style="background:${c}">${p}<span>${n}</span></button>`;
   const keep = () => { if (!own || ph !== 'run') return; const d = write(q), f = H.all.find(f => f.t === 'trainset' && f.x === at[0] && f.z === at[1] && f.fl === at[2]); S.nt.tr = d; ntSave(); if (f) { f.d = d; f.m.userData.fill?.(d); H.save() } };
