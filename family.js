@@ -71,11 +71,17 @@ const DOGS = [
 
 // 유나네 강아지. 케이크 손님이나 강아지 목욕처럼 DOGS를 차례로 쓰는 곳이 있어서 따로 둔다
 const JONG = { id: 'jong', name: '종석', mutt: 1, fat: 1, collar: '#ff5a48', v: 3.8, pitch: 1.1, owner: '유나', say: ['종석아, 안녕!', '하얀 종석이가 꼬리를 살랑살랑 흔들어!'] }, PUPS = [...DOGS, JONG];
-// 주인은 이름으로 찾는다(직접 만든 캐릭터라 번호를 미리 알 수 없다). 같은 이름이 여럿이면 지금 노는 캐릭터가 먼저다
-const ownersOf = f => Object.keys(TOWN).filter(k => TOWN[k].nm.replace(/ /g, '') === f.owner).sort((a, b) => played(b) - played(a) || (a < b ? -1 : 1));
-const dogHouse = f => { if (!f.owner) return 'home'; const l = ownersOf(f); return TOWN[l.find(k => TOWN[k].h)]?.h || 'home' };
-const dogDoor = f => { const h = HOUSES[dogHouse(f)]; return h ? [h.x, h.z + 6.2] : [-14, -19.2] };
-function ownerAt(f) { const l = ownersOf(f); if (l.includes(N.me)) return P; for (const k of l) { const r = Object.values(N.R).find(q => q.d.n === k); if (r) { if (r.d.m === 0 && r.py < 1) return { x: r.px, z: r.pz }; continue } const q = FR[k]; if (q && !q.away && !q.on && q.k.g.visible && q.k.g.parent === V.sc) return { x: q.px, z: q.pz } } return null }
+// 주인은 이름으로 찾는다(직접 만든 캐릭터라 번호를 미리 알 수 없다). "유나"가 먼저고, 없으면 "하유나", "유나야"처럼 적은 이름도 본다. 같은 이름이 여럿이면 지금 노는 캐릭터, 집이 있는 캐릭터 순서다
+function ownersOf(f) { const nm = k => TOWN[k].nm.replace(/ /g, ''), all = Object.keys(TOWN), same = all.filter(k => nm(k) === f.owner), l = same.length ? same : all.filter(k => nm(k).endsWith(f.owner) || [f.owner + '이', f.owner + '야'].includes(nm(k))); return l.sort((a, b) => played(b) - played(a) || !!TOWN[b].h - !!TOWN[a].h || (a < b ? -1 : 1)) }
+// 주인이 사는 집. 주인을 못 찾거나 주인이 집을 아직 안 골랐으면 빈 글자다(아준이네 집으로 가지 않는다)
+const dogHouse = f => { if (!f.owner) return 'home'; const k = ownersOf(f)[0]; return k ? TOWN[k].h : '' };
+// 주인이 곁에 없을 때 지내는 자리: 주인집 문 앞, 집이 없으면 주인을 마지막으로 본 자리, 그것도 없으면 공원
+const dogDoor = f => { const k = dogHouse(f), h = HOUSES[k]; return h ? [h.x, h.z + 6.2] : k ? [-14, -19.2] : f.at || [4.5, 13] };
+const onLand = (x, z) => Math.hypot(x, z) < 70 || z < -50 || onSun(x, z);
+function ownerAt(f) {
+  const l = ownersOf(f); let o = null; if (l.includes(N.me)) o = P; else for (const k of l) { const r = Object.values(N.R).find(q => q.d.n === k), q = FR[k]; if (r) { if (r.d.m === 0 && r.py < 1) o = { x: r.px, z: r.pz } } else if (q && !q.away && !q.on && q.k.g.parent === V.sc) o = { x: q.px, z: q.pz }; if (o) break }
+  if (o && !onLand(o.x, o.z)) return o === P ? P : null; if (o && !(o === P && P.y > 2)) f.at = [o.x, o.z]; return o;
+}
 
 /* ---------- 걷는 길: 점과 점을 잇는 산책길. 찻길은 횡단보도로만 건넌다 ---------- */
 const WALK = {
@@ -96,7 +102,7 @@ function bodyOf(f) { // 강아지 몸
   if (f.k) return; const k = f.k = makeDog(f); k.g.userData.folk = f; f.tag = nameTag(f.name); f.tag.position.y = 1.75; k.g.add(f.tag);
   const hit = add(k.g, ball(.95, 8), W, 0, .6, 0); hit.visible = false; // 작은 손가락으로도 잘 눌리게
 }
-function familyInit() { PUPS.forEach((f, i) => { f.x = -14 + i * 1.6 - 1.6; f.z = -19; f.h = 0; f.i = i; f.rest = 0; f.fan = 0 }) }
+function familyInit() { PUPS.forEach((f, i) => { [f.x, f.z] = f.owner ? dogDoor(f) : [-14 + i * 1.6 - 1.6, -19]; f.h = 0; f.i = i; f.rest = 0; f.fan = 0 }) }
 const homeNow = () => mode === 'home' ? H.who || 'home' : null;
 
 /* ---------- 움직이기 ---------- */
