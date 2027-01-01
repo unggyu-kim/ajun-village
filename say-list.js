@@ -216,6 +216,7 @@ const SAY_LIST = `
 03fn6pi
 03fqj25
 03fvrab
+03g2w01
 03gzc35
 03ilfpx
 03j78pm
@@ -3644,6 +3645,7 @@ const SAY_LIST = `
 1sb2vzl
 1scpu4n
 1sey8e0
+1sfm6wo
 1shqqw3
 1sjybsi
 1sjzad2
