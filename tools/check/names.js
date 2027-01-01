@@ -40,7 +40,7 @@ const DEVICE = ['acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide'
 const lib = read('lib.js'), list = n => [...lib.match(new RegExp(n + ' = \\[([^\\]]*)\\]'))[1].matchAll(/'(\w+)'/g)].map(m => m[1]), KEEP = [...list('PERCH'), ...list('PICS'), 'wear', ...DEVICE];
 for (const f of files) for (const m of read(f).matchAll(/\b(?:save|load|raw|rawSave)\('(\w+)'/g)) if (!KEEP.includes(m[1])) say(f, `저장 자리 "${m[1]}"이(가) 목록에 없습니다. 캐릭터마다 나눌 기록이면 lib.js의 PERCH에, 기기에 하나면 tools/check/names.js의 DEVICE에 넣으세요`);
 // 예전부터 쓰던 저장 자리가 사라지면 아이 기록이 안 보이게 된다
-for (const k of ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'home', 'errand', 'opn', 'nt', 'mail']) if (!list('PERCH').includes(k)) say('lib.js', `저장 자리 "${k}"을(를) PERCH에서 빼면 지금까지의 기록이 보이지 않게 됩니다`);
+for (const k of ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'home', 'errand', 'opn', 'nt', 'mail', 'raid']) if (!list('PERCH').includes(k)) say('lib.js', `저장 자리 "${k}"을(를) PERCH에서 빼면 지금까지의 기록이 보이지 않게 됩니다`);
 
 /* ---------- 버전 ---------- */
 const ver = html.match(/const VER = '([\d.]+)'/)?.[1], vs = [...html.matchAll(/\?v=([\d.]+)/g)].map(m => m[1]); if (!ver) say('index.html', 'VER가 없습니다');

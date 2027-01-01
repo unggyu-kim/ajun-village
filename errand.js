@@ -84,5 +84,5 @@ function erGot(r, k) {
   if (k === 21) { snd.yay(); burst(V.sc, P.x, 3, P.z, ['#ff5a80', '#ff9cc6'], 26, 4, 3); talk(iga(nmOf(r.d)) + ' 심부름을 해 줬어!', true); say('심부름을 해 줬어!'); return true } if (k === 22) { talk('다음에 한대!'); return true } if (k === 23) { snd.star(); talk('심부름을 간대!'); return true }
   if (!(k >= 1000 && k < 1000 + ERKEY.length * 20)) return false; const key = ERKEY[(k - 1000) / 20 | 0], n = (k - 1000) % 20; if (ERI[key] ? n < 1 || n > 10 : n) return true; if (!started || M.cur || RC || CALL || onStage() || boatRide() || atSea() || !$('invite').hidden || !$('draw').hidden) { emote(22, r.id); return true } if (!$('panel').hidden) closePanel(true); if (!$('phone').hidden) closePhone(); erRing({ k: key, n, who: r.d.n, id: r.id }); return true;
 }
-share({ ER, ERI, erVia });
+share({ ER, ERI, erVia, isFam });
 })();

@@ -116,7 +116,7 @@ function tapAt() {
   tapping = 1; try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
-  if (seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } }
+  if (raidTap()) return; if (seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } }
   else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
 }
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
@@ -177,6 +177,7 @@ function camera(k) {
   else if (mode === 'home') { const b = H.box?.[H.fl] || { x0: -18, x1: 18, z1: 4.4 }, m = cam.aspect < 1 ? 2 : 5, mid = (b.x0 + b.x1) / 2; camX = b.x1 - b.x0 > m * 2 ? clamp(P.x, b.x0 + m, b.x1 - m) : mid; if ((H.deep?.[H.fl] || 1) > 1 || H.wide?.[H.fl]) { const z = clamp(P.z, -1, b.z1 - 3); want.set(camX, 10.5 * tall, z + 16.5 * tall); look.set(camX, 1.3, z - .8) } else { want.set(camX, 5.2, 17.2 * tall); look.set(camX, 2.25, -.8) } homeView(1); if (hvG) k *= 2.5 } // 앞으로 넓힌 집은 조금 위에서 내려다본다
   else if (SEA.f) { fishCam(tall); k *= .8 }
   else if (chatCam(tall)) k *= .7;
+  else if (raidCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
@@ -199,7 +200,7 @@ function frame(ts) {
   if (sp && !P.ride && kid.pose === 'wave') kid.pose = 'stand'; kid.step(dt, P.ride ? 0 : sp); for (const o of V.rides) o === P.ride ? o.step(dt, sp) : mode === 'town' && o.step(dt, 0);
   if (mode === 'town') { for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still || a.calm) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !SEA.f && !selfie && !NT.sky; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 1.6); const t = (1 - o.hop) / 1.6, k = Math.exp(-6 * t) * Math.cos(18 * t) * .15; o.m.scale.set(1 + k * .6, 1 - k, 1 + k * .6); if (!o.hop) o.m.scale.set(1, 1, 1) } }
-  if (JOY.id !== null && JOY.id !== pid) JOY.end(); townStep(); autoStep(dt); nearStep(); heroBack(); playStep(dt); friendStep(dt); familyStep(dt); visitStep(dt); busStep(dt); raceStep(dt); netStep(dt); seatStep(); moonStep(dt); seaStep(dt); eventStep(dt); weatherStep(); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
+  if (JOY.id !== null && JOY.id !== pid) JOY.end(); townStep(); autoStep(dt); nearStep(); heroBack(); playStep(dt); friendStep(dt); familyStep(dt); visitStep(dt); busStep(dt); raceStep(dt); netStep(dt); seatStep(); moonStep(dt); seaStep(dt); eventStep(dt); raidStep(dt); weatherStep(); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
   speakStep(dt); stepBits(dt); feelPost(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2)));
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { const z = edit && decoTab === 'out' ? OZ : (H.deep?.[H.fl] || 1) > 1 ? camAt.z : 0; L.position.set(camAt.x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(camAt.x, 0, z); if (edit) decoStep(dt) }
   R.render(scene(), cam); phoneFrame?.();
