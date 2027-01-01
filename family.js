@@ -38,16 +38,16 @@ function makeDog(d) { // fat: 1이 보통, 클수록 통통하다
   add(b, ball(1, 26), F, 0, y, -.05, { s: [w, w * .95, .5 + fat * .06] }); fluff(b, 10, .13 * Math.sqrt(fat), w * .8, y, -.26, .16); add(b, ball(.24, 16), F, 0, y + .1, .36, { s: [.8 + fat * .25, 1.05, .9] });
   for (const x of [-1, 1]) for (const z of [-.3, .26]) { const l = grp(b, x * w * .58, y - w * .45, z), h = y - w * .45; add(l, capsule(.085 + fat * .015, Math.max(.05, h - .2)), F, 0, -h / 2 + .02); add(l, ball(.115, 12), F, 0, -h + .1, .04, { s: [1, .8, 1.25] }); o.legs.push(l) }
   const h = o.head = grp(b, 0, y + .4, .5); add(h, ball(.33, 24), F, 0, 0, 0, { s: [1.02 + (fat - 1) * .15, .96, .95] }); for (const [x, yy, z, r] of [[-.17, -.14, .2, .16], [.17, -.14, .2, .16], [0, -.2, .18, .15], [0, .27, .02, .18], [-.14, .23, .08, .14], [.14, .23, .08, .14]]) add(h, ball(r, 14), F, x, yy, z); add(h, ball(.15, 14), F, 0, -.07, .3, { s: [1.15, .85, .8] });
-  add(h, ball(.062, 12), K, 0, 0, .425, { s: [1.2, .9, .8] }); add(h, ball(.055, 10), '#ff8a96', 0, -.165, .385, { s: [1, 1.2, .5] }); o.eyes = [-1, 1].map(s => { const e = grp(h, s * .135, .075, .285); add(e, ball(.056, 12), K, 0, 0, 0, { flat: 1 }); add(e, ball(.02, 8), W, .015, .022, .045, { flat: 1 }); return e });
+  add(h, ball(.062, 12), K, 0, 0, .425, { s: [1.2, .9, .8] }); o.mouth = grp(h, 0, -.135, .385); add(o.mouth, ball(.055, 10), '#ff8a96', 0, -.03, 0, { s: [1, 1.2, .5] }); o.eyes = [-1, 1].map(s => { const e = grp(h, s * .135, .075, .285); add(e, ball(.056, 12), K, 0, 0, 0, { flat: 1 }); add(e, ball(.02, 8), W, .015, .022, .045, { flat: 1 }); return e });
   o.ears = [-1, 1].map(s => { const e = grp(h, s * .27, .14, -.02); e.s = s; add(e, ball(.15, 14), ear, s * .05, -.16, 0, { s: [.7, 1.45, .95] }); return e });
   o.tail = grp(b, 0, y + w * .5, -.46 - fat * .05); for (const [yy, z, r] of [[.06, -.04, .1], [.2, -.06, .13], [.31, .04, .14]]) add(o.tail, ball(r, 14), F, 0, yy, z);
   add(b, torus(.205, .04), collar, 0, y + .2, .4, { r: [1.05, 0, 0] }); add(b, ball(.05, 10), '#ffc52e', 0, y + .06, .62); add(h, ball(.06, 10), collar, .16, .36, .06); add(h, ball(.06, 10), collar, .27, .3, .06);
-  o.free = bake([b, ...o.legs, h, ...o.eyes, ...o.ears, o.tail]);
+  o.free = bake([b, ...o.legs, h, ...o.eyes, ...o.ears, o.tail, o.mouth]);
   return dogStep(o, fat);
 }
 function dogStep(o, fat) { // 걷기, 꼬리 흔들기, 눈 깜박이기: 모든 강아지가 같이 쓴다
   const { b } = o;
-  const h = o.head; o.step = (dt, sp = 0) => { o.happy = Math.max(0, o.happy - dt); o.t += dt * (sp ? 5 + sp * 2.2 : 2); const s = sp ? Math.sin(o.t * 1.7) : 0, j = o.happy ? Math.abs(Math.sin(now * 9)) : 0; o.legs.forEach((l, i) => l.rotation.x = s * .7 * (i === 0 || i === 3 ? 1 : -1)); b.position.y = j * .22 / fat + Math.abs(s) * .04; b.rotation.z = sp ? s * .05 * fat : 0; o.tail.rotation.z = Math.sin(now * (o.happy ? 22 : sp ? 13 : 6)) * (o.happy ? .8 : .45); h.rotation.z = sp ? 0 : Math.sin(o.t * .35) * .16; for (const e of o.ears) e.rotation.z = e.s * (.1 + Math.abs(s) * .25 + j * .4); const bl = o.t % 8 < .25 ? .12 : 1; for (const e of o.eyes) e.scale.y = bl }; return o;
+  let tk = 0; o.lip = v => { tk = Math.max(tk, v) }; const h = o.head; o.step = (dt, sp = 0) => { tk = Math.max(0, tk - dt * 6); o.mouth.scale.y = 1 + tk * 1.6; h.rotation.x = -tk * .3; o.happy = Math.max(0, o.happy - dt); o.t += dt * (sp ? 5 + sp * 2.2 : 2); const s = sp ? Math.sin(o.t * 1.7) : 0, j = o.happy ? Math.abs(Math.sin(now * 9)) : 0; o.legs.forEach((l, i) => l.rotation.x = s * .7 * (i === 0 || i === 3 ? 1 : -1)); b.position.y = j * .22 / fat + Math.abs(s) * .04; b.rotation.z = sp ? s * .05 * fat : 0; o.tail.rotation.z = Math.sin(now * (o.happy ? 22 : sp ? 13 : 6)) * (o.happy ? .8 : .45); h.rotation.z = sp ? 0 : Math.sin(o.t * .35) * .16; for (const e of o.ears) e.rotation.z = e.s * (.1 + Math.abs(s) * .25 + j * .4); const bl = o.t % 8 < .25 ? .12 : 1; for (const e of o.eyes) e.scale.y = bl }; return o;
 }
 /* ---------- 하얀 시골 강아지: 털이 짧고 다리와 주둥이가 길다. 귀 끝은 접히고 꼬리는 등 위로 말린다 ---------- */
 function makeMutt({ fat = 1, collar }) {
@@ -55,12 +55,12 @@ function makeMutt({ fat = 1, collar }) {
   add(b, ball(1, 26), F, 0, y, -.08, { s: [.25 * fat, .25 * fat, .5] }); add(b, ball(.27 * fat, 20), F, 0, y + .03, .24, { s: [.95, 1.08, 1] }); add(b, ball(.25 * fat, 18), F, 0, y + .01, -.36); add(b, capsule(.15, .2), F, 0, y + .22, .38, { r: [.55, 0, 0] });
   for (const x of [-1, 1]) for (const z of [-.36, .27]) { const l = grp(b, x * .15, y - .08, z), h = y - .08; if (z < 0) add(l, ball(.14, 14), F, 0, -.05, 0, { s: [.8, 1.25, 1.1] }); add(l, capsule(.07, h - .2), F, 0, -h / 2 + .02); add(l, ball(.095, 12), F, 0, -h + .085, .045, { s: [1, .8, 1.35] }); o.legs.push(l) }
   const h = o.head = grp(b, 0, y + .5, .5); add(h, ball(.3, 24), F, 0, 0, 0, { s: [1.04, .95, .95] }); for (const s of [-1, 1]) add(h, ball(.13, 14), F, s * .15, -.1, .14);
-  add(h, capsule(.115, .13), F, 0, -.085, .32, { r: [1.57, 0, 0], s: [1.12, 1, .9] }); add(h, ball(.066, 12), K, 0, -.035, .5, { s: [1.2, .85, .8] }); add(h, ball(.05, 10), '#ff8a96', 0, -.19, .4, { s: [1, .5, 1.3] });
+  add(h, capsule(.115, .13), F, 0, -.085, .32, { r: [1.57, 0, 0], s: [1.12, 1, .9] }); add(h, ball(.066, 12), K, 0, -.035, .5, { s: [1.2, .85, .8] }); o.mouth = grp(h, 0, -.17, .4); add(o.mouth, ball(.05, 10), '#ff8a96', 0, -.02, 0, { s: [1, .5, 1.3] });
   o.eyes = [-1, 1].map(s => { const e = grp(h, s * .125, .06, .252); add(e, ball(.05, 12), K, 0, 0, 0, { flat: 1 }); add(e, ball(.018, 8), W, .014, .02, .04, { flat: 1 }); return e });
   o.ears = [-1, 1].map(s => { const e = grp(h, s * .19, .2, -.02); e.s = s; add(e, cyl(.062, .115, .2, 12), C, s * .02, .08, 0, { s: [1, 1, .55], r: [0, 0, -s * .2] }); add(e, cyl(.02, .07, .17, 12), C, s * .05, .125, .075, { s: [1, 1, .45], r: [2.75, 0, s * .12] }); add(e, ball(.066, 12), C, s * .042, .185, .025, { s: [1, .6, .75] }); add(e, ball(.06, 10), PK, s * .01, .07, .055, { s: [.8, 1.2, .35] }); return e });
   o.tail = grp(b, 0, y + .14, -.52); for (let i = 0; i < 9; i++) { const a = i / 8 * 4.3; add(o.tail, ball(.085 - i * .003, 12), F, 0, .17 - Math.cos(a) * .17, -Math.sin(a) * .17) }
   add(b, torus(.165, .035), collar, 0, y + .26, .41, { r: [1.05, 0, 0] }); add(b, ball(.045, 10), '#ffc52e', 0, y + .13, .575);
-  o.free = bake([b, ...o.legs, h, ...o.eyes, ...o.ears, o.tail]); return dogStep(o, fat);
+  o.free = bake([b, ...o.legs, h, ...o.eyes, ...o.ears, o.tail, o.mouth]); return dogStep(o, fat);
 }
 const bark = (p = 1) => { for (const t of [0, .22]) { tone(620 * p, 330 * p, t, .11, 'sawtooth', .07); noise(t, .08, 1300 * p, .1) } };
 
