@@ -28,7 +28,7 @@ $('palbar').onclick = e => {
   if (k === 'tag') startTag(f); if (k === 'help') { const w = f.work; closePal(3); if (w) openWork(w) }
   if (k === 'join') { f.join = !f.join; chat(byMe(), f.join ? f.call + ', 같이 가자! 차도 같이 타자!' : f.call + ', 이따가 또 만나자!'); closePal(f.join ? 6 : 9); together(f, 'cheer', 1.4) }
 };
-const seatOf = o => { const s = o.seat; return o.kind === 'boat' ? [0, s[1] + .1, .25] : o.kind === 'art' ? [.7, s[1], s[2]] : o.ufo ? [0, 1.15, -1] : o.kind === 'plane' ? [0, .95, -1.6] : o.kind === 'dino' || o.kind === 'pet' ? [0, s[1] - .15, s[2] - 1.05] : [0, s[1] + .42, s[2] - 1.35] };
+const seatOf = o => { const s = o.seat; return o.kind === 'boat' ? [0, s[1] + .1, .25] : o.kind === 'art' ? [.7, s[1], s[2]] : o.ufo ? [0, 1.15, -1] : o.kind === 'plane' ? [0, .95, -1.6] : o.kind === 'rex' ? [0, s[1] - .3, s[2] - 1] : o.kind === 'dino' || o.kind === 'pet' ? [0, s[1] - .15, s[2] - 1.05] : [0, s[1] + .42, s[2] - 1.35] };
 /* 술래잡기 준비: 서로 떨어진 뒤 3, 2, 1을 세고 시작한다. at은 시작 시각(서버 시계라 두 기기가 같이 센다) */
 
 const openAt = (x, z) => V.obs.every(o => o.r ? Math.hypot(x - o.x, z - o.z) > o.r + .9 : Math.abs(x - o.x) > o.w + .9 || Math.abs(z - o.z) > o.d + .9);
