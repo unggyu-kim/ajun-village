@@ -99,7 +99,7 @@ const STAY = new Set(['stairs', 'stairdn', 'eunwoo']);
 /* 뒷벽을 따라 가장 알맞은 자리를 찾는다. 전에 쓰던 부엌이 있으면 그 자리부터. 그 자리에 있던 가구는 가까운 빈자리로 옮기고,
    자리가 없거나 새 주방과 겹치는 옛 부엌은 창고에 넣는다. 아무것도 없어지지 않고 되돌리기도 된다 */
 function kitSet(k) {
-  const [name, , , aisle] = SETS[k], [ps, hs] = setNow(k), fl = H.fl, segs = H.segs?.[fl] || [], floor = H.all.filter(o => o.fl === fl && !o.hang && !o.on && o.rad), old = floor.find(o => o.t === 'stove' || o.t === 'kstove'), b = H.box[fl], set = old && half(old.t) ? kitMates(old) : old ? [old] : [], ox = set.length ? set.reduce((a, o) => a + o.x, 0) / set.length : cam.position.x;
+  const [name, , , aisle] = SETS[k], [ps, hs] = setNow(k), fl = H.fl, segs = H.segs?.[fl] || [], floor = H.all.filter(o => o.fl === fl && !o.hang && !o.on && o.rad), old = floor.find(o => o.t === 'stove' || o.t === 'kstove'), b = H.box[fl], set = old && half(old.t) ? kitMates(old) : old ? [old] : [], ox = set.length ? set.reduce((a, o) => a + o.x, 0) / set.length : camAt.x;
   const spot = (o, x0) => ps.some(([, x, z]) => Math.hypot(o.x - x0 - x, o.z - BZ - z) < o.rad * .78 + .9) || aisle.some(([x, z]) => Math.hypot(o.x - x0 - x, o.z - BZ - z) < o.rad * .7 + 1.1); let best = null, bc = 1e9;
   for (let x0 = b.x0 + 3.4; x0 <= b.x1 - 3.4; x0 += .25) {
     if (!ps.every(([t, x, z]) => { const e = half(t) + .02, q = clampIn(H.p[fl], x0 + x, BZ + z, .8, .5, .9); return Math.hypot(q[0] - x0 - x, q[1] - BZ - z) < .02 && wallFree(x0, BZ + 1, x0 + x, BZ + z, segs) && wallFree(x0 + x - e, BZ + z, x0 + x + e, BZ + z, segs) })) continue;
