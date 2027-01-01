@@ -95,7 +95,7 @@ import itertools
 for r,ks in D['RECIPE']:
     add(f'{r} 완성! 별 세 개!')
     for c in itertools.product(('한','두','세'),repeat=len(ks)): add(f'오늘은 {r} 재료를 사자! '+', '.join(f'{k} {q} 개' for k,q in zip(ks,c)))
-for p in ('로봇 친구','우리 집','공룡 마을','그림방','병원'): add(f'{p}에 배달하자!',f'{p}에도 배달하자!')
+for p in ('로봇 친구','우리 집','공룡 마을','마트','병원'): add(f'{p}에 배달하자!',f'{p}에도 배달하자!')
 for e in ('불을 다 껐어! 최고의 소방관!','공룡이 다 나았어! 고마워!','택배 배달 끝! 정말 잘했어!','알 다섯 개를 다 찾았어!','둘이 힘을 합쳤어! 최고의 팀이야!','마을을 지켰어! 모두 힘을 합쳤어!'): add(e+' 별 열 개!')
 for s in D['SONGS']: add(f'{s}! 반짝이는 건반을 눌러 봐!')
 for b in D['BUILDS']: add(f'이제 크레인으로 {b}! 짓자!',f'{b}! 완성! 별 열 개!')
