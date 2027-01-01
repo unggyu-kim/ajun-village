@@ -123,7 +123,7 @@ function tapDo() {
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
 function tapSmall(hit) {
   if (P.ride) return null; let best = null, bd = 48;
-  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2 / (a.wide || 1); if (d < bd) { bd = d; best = a } }
+  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2; if (d < bd) { bd = d; best = a } }
   return best;
 }
 let camX = 4.5;

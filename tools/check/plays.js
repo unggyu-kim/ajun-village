@@ -136,11 +136,12 @@ async function main() {
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다
   for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
     await g.page.evaluate(k => goTown(k), k); await g.run(2600); const f = await g.page.evaluate(k => { const own = Object.keys(WMAT).find(f => WMAT[f][3] === k && f !== 'coco'), t = [...WOOD, ...V.trees].find(t => t.f === own && townAt(t.x, t.z) === k); if (!t) return ''; const [x, z] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [t.x + Math.sin(i * .785) * 2.6, t.z + Math.cos(i * .785) * 2.6]).find(([x, z]) => openAt(x, z)) || [t.x, t.z + 2.6]; S.nt.it = {}; place(x, z, 0); window.TT = t; return own }, k); if (!f) throw Error('이 마을에만 있는 나무가 없음'); await g.run(1200);
-    for (let i = 0; i < 2; i++) { // 게이지: 가만히 있으면 내려가고, 톡톡 누르면 차서 떨어진다. 떨어진 것은 지나가기만 해서는 줍지 못하고 눌러야 줍는다
+    for (let i = 0; i < 2; i++) { // 게이지: 가만히 있으면 내려가고, 톡톡 누르면 차서 떨어진다. 떨어진 것은 지나가면 주워진다
       await g.page.evaluate(() => { shStart(TT); shTap(); shTap(); shTap() }); await g.run(300); const a = await g.page.evaluate(() => SH.g); await g.run(1500); const b = await g.page.evaluate(() => SH.g); if (!(a > .2 && b < a)) throw Error(`게이지가 이상함 ${a} ${b}`);
-      await g.page.evaluate(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(2600); const n = await g.page.evaluate(() => { const d = NT.drops[0]; if (!d?.a) return -1; P.x = d.x; P.z = d.z; return NT.drops.length }); if (n < 1) throw Error('열매가 떨어지지 않음'); await g.run(600); if (await g.page.evaluate(() => NT.drops.length) !== n) throw Error('누르지 않았는데 주워짐');
-      for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops.find(d => d.a); if (d && !busy) d.a.run(); return !!NT.drops.length }); j++) await g.run(1300) }
-    const r = await g.page.evaluate(f => [S.nt.it[f], TT.fr, NT.bugs.filter(b => !bugIn(b.i, townAt(b.x, b.z)) && !(Math.hypot(b.x - TT.x, b.z - TT.z) < 8 && bugIn(b.i, townAt(TT.x, TT.z)))).map(b => BUGS[b.i][0])], f); if (r[0] !== 2 || r[1] !== 0) throw Error(`재료를 얻지 못함: ${f} ${r}`); if (r[2].length) throw Error('다른 마을 곤충이 나옴: ' + r[2]); await back(g);
+      await g.page.evaluate(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(2600); if (!await g.page.evaluate(() => NT.drops.length)) throw Error('열매가 떨어지지 않음');
+      for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops.find(d => d.a >= 1); if (d && !busy) { P.x = d.x; P.z = d.z } return !!NT.drops.length }); j++) await g.run(600) } // 위로 지나가면 주워진다
+    // 곤충은 태어난 자리(hx, hz)로 따진다. 마을 경계 옆에서 태어난 옆 마을 곤충이 몇 걸음 넘어오는 것은 괜찮다
+    const r = await g.page.evaluate(f => [S.nt.it[f], TT.fr, NT.bugs.filter(b => !bugIn(b.i, townAt(b.hx, b.hz)) && !(Math.hypot(b.x - TT.x, b.z - TT.z) < 8 && bugIn(b.i, townAt(TT.x, TT.z)))).map(b => BUGS[b.i][0])], f); if (r[0] !== 2 || r[1] !== 0) throw Error(`재료를 얻지 못함: ${f} ${r}`); if (r[2].length) throw Error('다른 마을 곤충이 나옴: ' + r[2]); await back(g);
   }]);
   // 재료 안내: 모든 재료에 어디서 나는지가 적혀 있고, 적힌 마을에 정말 갈 자리가 있고, 모자란 재료를 누르면 데려다준다
   jobs.push(['where:all', async g => {
