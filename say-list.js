@@ -57,6 +57,7 @@ const SAY_LIST = `
 00utghm
 00ws16i
 00wxs9o
+00xv6x6
 00yf6t6
 00yys7i
 00z6ryi
@@ -3834,6 +3835,7 @@ const SAY_LIST = `
 1tu8ana
 1tu922p
 1tubhxf
+1tudx15
 1tukmav
 1tw2ood
 1twd75j

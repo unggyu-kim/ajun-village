@@ -26,7 +26,7 @@ const wkModel = k => { if (k === 'school') return makeSchool(); const g = makeHo
 function wkPic(k) { return thumb('wk' + k, () => wkModel(k)) }
 const wkBusy = (x, z) => Object.values(WK).some(w => w.at && Math.abs(x - w.at[0]) < 5.6 && z > w.at[1] - 4.5 && z < w.at[1] + 7.6) || (Math.abs(z + 87.2) < 2 && x > 7 && x < 29) || (Math.abs(z + 95.9) < 2 && x > -19 && x < -8) || (Math.abs(z + 18) < 2 && x > 175 && x < 191) || (Math.abs(z - 41) < 2 && x > 129 && x < 149) || (Math.abs(x - 131.6) < 2 && z > 39 && z < 54); // 꽃을 심지 않을 곳
 function wkInit() {
-  for (const k in WK) { const w = WK[k]; w.node = k; if (!w.at) continue; const [x, z] = w.at; TWN[x > 90 ? 'sun' : 'rain'].todo.push(() => { const g = V.build({ ...w.h, name: w.n }, x, z, w.n, () => openWork(k)), d = grp(g); DECO[k](d); bake([d]); if (k === 'post') V.obs.push({ x: x + 3.1, z: z + 4.3, r: .6 }) }) }
+  for (const k in WK) { const w = WK[k]; w.node = k; if (!w.at) continue; const [x, z] = w.at; TWN[x > 90 ? 'sun' : 'rain'].todo.push(() => { const g = V.build({ ...w.h, name: w.n }, x, z, w.n, () => openWork(k)), d = grp(g); DECO[k](d); bake([d], stillMat); if (k === 'post') V.obs.push({ x: x + 3.1, z: z + 4.3, r: .6 }) }) }
 }
 
 /* ---------- 누가 어디서 일할까 ---------- */
