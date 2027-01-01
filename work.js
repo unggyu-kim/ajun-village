@@ -39,8 +39,16 @@ function wkOf(id) {
 function wkSave(id, j) { if (typeof id === 'string') { TOWN[id].j = j; chPush(id) } else { rawSave('job', { ...raw0(), [id]: j }); wkCard(id, j) } for (const k in FR) FR[k].jt = 0 }
 // 평일 아홉 시쯤 나가서 여섯 시쯤 돌아온다. 사람마다 몇 분씩 다르다. 주말에는 집에 있다
 function wkTime(f) { const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), s = String(f.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 6 * 5; return d.getDay() % 6 > 0 && t >= 530 + s && t < 1080 + s }
+// 내가 일터에 들어가면 밤이든 주말이든 그곳에 다니는 사람이 와 있다. 내가 멀리 갈 때까지는 집이나 마을에 보이지 않는다
+const VISIT = new Map();
+function wkStaff(k) { // 지금 일하는 사람, 우리 가족, 다른 사람 순서. 접속해 있는 사람도 들어간다
+  const me = N.me ?? 0, on = n => Object.values(FR).some(f => f.id === n && f.work === k), fam = n => isB(n) || isMine(n);
+  const l = [...new Set([4, ...Object.values(FR).map(f => f.id), ...Object.values(N.R).map(r => r.d.n)])].filter(n => n !== me && n !== 13 && wkOf(n) === k); return l.sort((a, b) => on(b) - on(a) || fam(b) - fam(a)).slice(0, 2);
+}
+function wkCall(k, l) { for (const n of l) { const f = Object.values(FR).find(f => f.id === n); if (!f || f.join || f.racing || ER.q?.who === n) continue; VISIT.set(n, k); f.jt = 0; if (pal === f) closePal(); if (!f.work) { if (f.basket) wkBasket(f, 0); wkSet(f, wkOn(f)) } } }
+function wkBye() { if (!VISIT.size || MINI) return; for (const [n, k] of VISIT) { const [x, z] = WK[k].door; if (mode === 'town' && Math.hypot(P.x - x, P.z - z) < 45) continue; VISIT.delete(n); for (const i in FR) if (FR[i].id === n) FR[i].jt = 0 } }
 const SEND = new Set(); // 도시락을 가져다줄 사람: 시각과 상관없이 회사에 있는다(lunch.js)
-function wkOn(f) { if (!((f.jt ||= 0) > now)) { f.jt = now + 1; f.job = wkOf(f.id); f.jo = !!f.job && (wkTime(f) || SEND.has(f.id)) } return f.jo && !f.join && ER.q?.who !== f.id ? f.job : '' }
+function wkOn(f) { if (!((f.jt ||= 0) > now)) { f.jt = now + 1; f.job = wkOf(f.id); f.jo = !!f.job && (wkTime(f) || SEND.has(f.id) || VISIT.has(f.id)) } return f.jo && !f.join && ER.q?.who !== f.id ? f.job : '' }
 function wkSend(id, on) { on ? SEND.add(id) : SEND.delete(id); const f = FR[id]; if (!f) return; f.jt = 0; if (on) { f.join = 0; if (pal === f) closePal(); if (f.work !== wkOn(f)) { if (f.work) wkOut(f); wkSet(f, f.job) } } }
 const inside = f => !!WK[f.work]?.at;
 function wkSpot(f) { const [x, z] = WK[f.work].door; return [x + (f.work === 'school' ? 5.6 : 3.1), z + .5] }
@@ -61,7 +69,7 @@ function wkIn(f, n) {
 }
 let wkBoot = 0;
 function wkStep(dt) {
-  wkBoot += dt;
+  wkBoot += dt; wkBye();
   for (const k in FR) {
     const f = FR[k], on = wkOn(f); if (f.basket && !f.bk?.parent) wkBasket(f, 1); if (f.basket && f.join) wkBasket(f, 0);
     if (f.work) { if (on !== f.work || f.on || f.join || f.come) { wkOut(f); if (f.join || f.come) f.back = 0; continue } if (inside(f)) { f.away = 3; continue } const d = Math.hypot(P.x - f.px, P.z - f.pz); if (mode === 'town' && d < 40 && (f.wt = (f.wt || 0) - dt) < 0 && !f.pt) { f.wt = rnd(4, 7); f.k.pose = d < 8 ? 'wave' : 'work'; f.pt = 2.4; if (d > 3.6) f.h = d < 8 ? Math.atan2(P.x - f.px, P.z - f.pz) : 0 } }
@@ -69,14 +77,13 @@ function wkStep(dt) {
     f.wk0 = 1;
   }
 }
-const wkPeople = k => Object.values(FR).filter(f => f.work === k);
 
 /* ---------- 일터 고르기: 가족 화면에서 어른을 누르면(kin.js) ---------- */
 const wkMine = n => oldOf(n) && (typeof n === 'string' ? isMine(n) : inAcct(n)); // 내 계정의 어른만 바꿀 수 있다
 function wkLine(n) { if (!oldOf(n)) return ''; const k = wkOf(n); return `<p class="line">${ico('bag2')}<span>${k ? WK[k].n + '에서 일해요' : '집에서 지내요'}</span></p>` }
 function wkBtn(n) { return wkMine(n) ? `<button data-wkjob="${n}">${ico('bag2')} 일터 고르기</button>` : '' }
 function wkChoose(n) { const now0 = wkOf(n); panel(`${whoIs(n)} 일터 고르기`, `<div class="cards">${Object.keys(WK).map(k => `<button data-wkset="${k}" data-n="${n}" class="${k === now0 ? 'wkon' : ''}" style="background:${WK[k].c}"><img alt="" src="${wkPic(k)}"><b>${WK[k].n}</b></button>`).join('')}<button data-wkset="none" data-n="${n}" class="${now0 ? '' : 'wkon'}" style="background:#ffe9d2"><img alt="" src="${housePic('home')}"><b>집에 있기</b></button></div>`, 'wkjob'); say('어디에서 일할까?') }
-function openJobs() { panel('어디로 일하러 갈까?', `<div class="cards">${Object.keys(WK).map(k => { const l = wkPeople(k).slice(0, 2); return `<button data-wk="${k}" style="background:${WK[k].c}"><img alt="" src="${wkPic(k)}"><b>${WK[k].n}</b>${l.length ? `<i class="wkf">${l.map(f => `<img alt="" src="${palFace(f.id)}">`).join('')}</i>` : ''}</button>` }).join('')}</div>`, 'wkjob'); say('어디로 일하러 갈까?') }
+function openJobs() { panel('어디로 일하러 갈까?', `<div class="cards">${Object.keys(WK).map(k => { const l = wkStaff(k); return `<button data-wk="${k}" style="background:${WK[k].c}"><img alt="" src="${wkPic(k)}"><b>${WK[k].n}</b>${l.length ? `<i class="wkf">${l.map(n => `<img alt="" src="${faceFor(n, wkWear(n))}">`).join('')}</i>` : ''}</button>` }).join('')}</div>`, 'wkjob'); say('어디로 일하러 갈까?') }
 $('pbody').addEventListener('click', e => {
   const d = e.target.closest('[data-wk],[data-wkjob],[data-wkset]')?.dataset; if (!d) return; const n = /^\d$/.test(d.n || d.wkjob) ? +(d.n || d.wkjob) : d.n || d.wkjob; snd.tap(); if (d.wk) { closePanel(true); return openWork(d.wk) } if (d.wkjob) return wkChoose(n);
   wkSave(n, d.wkset); snd.yay(); openSee(n); say(d.wkset === 'none' ? '집에 있기!' : WK[d.wkset].n + '!');
@@ -165,26 +172,31 @@ const JOBS = {
 };
 
 /* ---------- 일터에 들어가기 ---------- */
-// 일하는 사람 한 명. 사람이 없을 때는 로봇 친구가 지킨다
+// 우리 가족이나 이웃이 아무도 다니지 않는 일터를 지키는 마을 어른: [머리 모양, 키, 피부, 옷]
+const FOLK = {
+  office: [11, 'd', 1, { top: 'stripe', hair: 'black', acc: 'glasses' }], tv: [12, 'e', 2, { top: 'hoodie', hat: 'headph', hair: 'brown' }], vet: [5, 'd', 0, { top: 'doctor', hair: 'orange' }], post: [10, 'e', 1, { top: 'overall', hat: 'cap', hair: 'brown' }],
+  bread: [9, 'd', 1, { top: 'dots', pants: 'red', hair: 'brown' }], hosp: [7, 'e', 3, { top: 'doctor', acc: 'glasses', hair: 'black' }], school: [3, 'd', 0, { top: 'dots', acc: 'glasses', hair: 'black' }], pizza: [12, 'e', 2, { top: 'fire', hair: 'black' }]
+};
+function wkLook(n) { const [s, z, k] = FOLK[n.slice(1)]; return { s, z, k } }
+// 일하는 사람 한 명
 // 접속해 있는 사람이면 지금 입은 옷 그대로
 const wkWear = id => { const r = Object.values(N.R).find(r => r.d.n === id); return r ? wearOf(r.d.w) : npcWear(id) };
 function wkMan(id, k) {
-  if (id === null || id === undefined) { const o = makeRobot('#8fd0ff'); o.g.scale.setScalar(.92); const arms = o.arms; return { id: null, n: '로봇 친구', g: o.g, o, sp: 0, joy: 0, step(dt) { if (this.joy > 0) this.joy -= dt; o.step(dt, this.sp); this.y = this.joy > 0 ? Math.abs(Math.sin(now * 8)) * .35 : 0; if (this.busy && !this.sp) arms.forEach((a, i) => a.rotation.x = -1 + Math.sin(now * 9 + i * 2) * .25) }, mood() { this.joy = 2 } } }
-  const q = makeKid(wkWear(id), id); if (k === 'bread' || k === 'pizza') { chefHat(q); wkApron(q, '#ff7a59') } if (k === 'hosp' || k === 'vet') wkApron(q, '#9be0c4'); return { id, n: whoIs(id), g: q.g, o: q, sp: 0, y: 0, step(dt) { q.pose = this.pose || (this.busy && !this.sp ? 'work' : 'stand'); q.step(dt, this.sp) }, mood(m, t) { q.feel(m, t); } };
+  const folk = typeof id === 'string' && id[0] === '~', q = makeKid(folk ? { hat: 'none', top: 'stripe', pants: 'jean', shoes: 'black', acc: 'none', hair: 'brown', ...FOLK[k][3] } : wkWear(id), id); if (k === 'bread' || k === 'pizza') { chefHat(q); wkApron(q, '#ff7a59') } if (k === 'hosp' || k === 'vet') wkApron(q, '#9be0c4'); return { id, n: folk ? '마을 어른' : whoIs(id), g: q.g, o: q, sp: 0, y: 0, step(dt) { q.pose = this.pose || (this.busy && !this.sp ? 'work' : 'stand'); q.step(dt, this.sp) }, mood(m, t) { q.feel(m, t); } };
 }
 const WHI = { stamp: '도장 찍는 일을 도와줄래?', sort: '편지 나누는 일을 도와줄래?', bake: '굽는 일을 도와줄래?', cure: '아픈 친구를 같이 도와줄래?', film: '사진 찍는 일을 도와줄래?' };
 function wkOpen(k, o = {}) {
   const w = WK[k], m = cameFrom({ sc: new T.Scene(), cam: a => funCam(11.6, 6.3, a > 1.7 ? 2 : 2.5, 13, 31)(a), lum: [2.4, 1.6, [4, 12, 11], 10] }, ...w.door, '다음에 또 도와줘!'), sc = m.sc, run = snRun(), R = ROOM[k], room = grp(sc), trash = []; let n = 0, idle = 0, say9 = '', live = null, job = null;
   funRoom(sc, ...R[0]); R[1](room); const ct = grp(sc); if (w.job !== 'film') counter(ct, { office: '#8fb0dc', school: '#e0a868', post: '#d98a5f', vet: '#8fcfa0', hosp: '#8fc6e0' }[k]);
-  const ids = o.who !== undefined ? [o.who, ...wkPeople(k).map(f => f.id).filter(i => i !== o.who)] : wkPeople(k).map(f => f.id), men = (ids.length ? ids.slice(0, 2) : [null]).map(i => wkMan(i, k)), SLOT = w.job === 'film' ? [[-5.4, .2], [-6.9, -1.6]] : ['office', 'school'].includes(k) ? [[-4.9, -2], [-.7, -3.4]] : [[-4.6, -1.4], [-2.6, -2.7]], boss = men[0];
+  const all = wkStaff(k), ids = (o.who !== undefined ? [o.who, ...all.filter(i => i !== o.who)] : all.length ? all : ['~' + k]).slice(0, 2), men = ids.map(i => wkMan(i, k)), SLOT = w.job === 'film' ? [[-5.4, .2], [-6.9, -1.6]] : ['office', 'school'].includes(k) ? [[-4.9, -2], [-.7, -3.4]] : [[-4.6, -1.4], [-2.6, -2.7]], boss = men[0];
   men.forEach((q, i) => { q.g.position.set(SLOT[i][0], 0, SLOT[i][1]); q.g.rotation.y = .25; q.busy = 1; sc.add(q.g) }); if (boss.id === 4 || k === 'office') boss.g.rotation.y = .35;
   const a = { sc, run, m, k, room, trash, boss: boss.o, ask(t, quiet) { say9 = t; idle = 0; if (!quiet) talk(t) }, wake() { idle = 0 }, done() { n++; idle = 0; say9 = ''; snBar(''); for (const q of trash) sc.remove(q); trash.length = 0; kid.pose = 'cheer'; kid.feel?.('joy', 3); men.forEach(q => { q.mood('joy', 3); q.pose = 'cheer' }); snd.yay(); stars(3); did('work'); snParty(m, 4, 5, 5); talk('일을 도와줘서 고마워! 별 세 개!'); run.wait(3.6, () => { kid.pose = 'stand'; men.forEach(q => q.pose = ''); if (o.once) return closeMini(...m.home); live = job; job.start() }) } };
   const begin = () => { job = JOBS[w.job](a); live = job; job.start() };
-  m.start = () => { snKid(m, -.5); opMark('job'); $('mini-info').textContent = w.n; snBar(''); if (o.scene) return o.scene({ m, ct, sc, run, men, boss, room, begin: () => { boss.busy = 1; talk(WHI[w.job]); run.wait(2.4, begin) }, hold: q => m.hold = q }); kid.pose = 'wave'; boss.pose = boss.id === null ? '' : 'wave'; boss.mood('joy', 2); talk('어서 와! ' + w.t); run.wait(3, () => { boss.pose = ''; kid.pose = 'stand'; talk(WHI[w.job]); run.wait(2.2, begin) }) };
+  m.start = () => { wkCall(k, ids); m.men = ids; snKid(m, -.5); opMark('job'); $('mini-info').textContent = w.n; snBar(''); if (o.scene) return o.scene({ m, ct, sc, run, men, boss, room, begin: () => { boss.busy = 1; talk(WHI[w.job]); run.wait(2.4, begin) }, hold: q => m.hold = q }); kid.pose = 'wave'; boss.pose = 'wave'; boss.mood('joy', 2); talk('어서 와! ' + w.t); run.wait(3, () => { boss.pose = ''; kid.pose = 'stand'; talk(WHI[w.job]); run.wait(2.2, begin) }) };
   m.says = () => boss.o; m.down = () => live?.down?.(); m.move = () => live?.move?.(); m.pick = q => { o.pick?.(q); live?.pick?.(q) };
-  m.step = dt => { run.step(dt); const wide = cam.aspect > 1; if (!m.hold) kid.g.position.set(w.job === 'film' ? wide ? 6.3 : 3.6 : wide ? 4.7 : 3.3, 0, w.job === 'film' ? 1.2 : wide ? -.9 : -1.2); for (const q of men) { q.step(dt); if (q.id === null) q.g.position.y = q.y } live?.step?.(dt); if (m.kidSp) kid.step(dt, m.kidSp); if (say9 && live && (idle += dt) > 9) { idle = 0; talk(say9) } };
+  m.step = dt => { run.step(dt); const wide = cam.aspect > 1; if (!m.hold) kid.g.position.set(w.job === 'film' ? wide ? 6.3 : 3.6 : wide ? 4.7 : 3.3, 0, w.job === 'film' ? 1.2 : wide ? -.9 : -1.2); for (const q of men) { q.step(dt) } live?.step?.(dt); if (m.kidSp) kid.step(dt, m.kidSp); if (say9 && live && (idle += dt) > 9) { idle = 0; talk(say9) } };
   m.stop = () => { m.pack?.parent?.remove(m.pack); o.off?.() }; m.peek = () => ({ n, say9 }); snOpen(m);
 }
 openWork = function (k) { wkOpen(k) };
-share({ WK, wkBusy, wkGo, wkWear });
+share({ WK, wkBusy, wkGo, wkWear, wkLook, wkStaff });
 })();
