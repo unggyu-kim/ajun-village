@@ -112,8 +112,16 @@ function homeFam(me, e) {
   const aj = all.some(n => AJ.includes(n)), ids = [...all.filter(n => TOWN[n]), ...Object.keys(BH).filter(c => !AJ.includes(BH[c].b) && all.includes(nd(BH[c].b, c)))], hs = {}; for (const c of ids) { const h = resOf(c).h; if (c !== e?.id && h) hs[h] = (hs[h] || 0) + 1 }
   return { ids, aj, hs, fix: ids.filter(c => c !== e?.id && !isMine(c) && HOUSES[resOf(c).h]).map(c => resOf(c).h)[0] };
 }
+/* 이모네 집을 햇살마을로 옮기기(1.84.0). 햇살마을 밖에 있는 집은 무지개마을의 AUNT0 한 채뿐이라, 이모가 거기 살면 햇살마을의 빈집으로 식구가 모두 이사한다.
+   서버 기록은 이모의 계정만 고칠 수 있어서 그 계정의 기기가 켜질 때 저절로 한다. AUNTAT 뒤에 스스로 고른 집이면 그대로 둔다. 이모는 babyIn(baby.js)과 같게 찾는다 */
+const AUNT0 = 'mimi', AUNTAT = Date.UTC(2027, 0, 1, 18), SUNH = ['aunt', 'north1', 'north2', 'haechan', 'juwoo'];
+const isAunt = c => Object.values(BH).some(q => q.b === 5) ? BH[c]?.b === 5 : TOWN[c]?.nm === '이모' || TOWN[c]?.as === '이모', auntFam = f => !f.aj && f.ids.some(isAunt);
+const auntTo = (h, f) => h === AUNT0 && Object.keys(f.hs).length === 1 && auntFam(f) && f.ids.some(c => isAunt(c) && resOf(c).h === AUNT0 && resOf(c).t < AUNTAT) ? SUNH.find(k => !liveIn(k).length) : undefined; // 빈집이 없으면 그대로 산다
+function moveAll(h, k, by) { // 가구와 벽, 바닥, 받은 하트까지 그대로 새집에 옮겨 놓는다. 이모네가 아닌 사람이 남아 살면 그 집도 그대로 둔다
+  const L = readRoom(JSON.stringify(HL[h]?.L || HOUSES[h].home)); L.ht = (L.ht || 0) + likes(h); HL[k] = { by, L }; HPEND[k] = by; delete homes[k]; if (!liveIn(h).length) { delete HL[h]; delete HPEND[h]; delete homes[h] } rawSave('hl', HL); rawSave('hlp', HPEND);
+}
 // 식구가 여러 집에 나뉘어 살면 남길 집: 사람이 많은 집, 같으면 가구가 많은 집. 어느 기기에서 골라도 같다
-const oneOf = f => f.aj ? 'home' : Object.keys(f.hs).filter(h => HOUSES[h]).sort((a, b) => f.hs[b] - f.hs[a] || (HL[b]?.L.items.length || 0) - (HL[a]?.L.items.length || 0) || (a < b ? -1 : 1))[0];
+const oneOf = f => f.aj ? 'home' : Object.keys(f.hs).filter(h => HOUSES[h]).sort((a, b) => (auntFam(f) ? (a === AUNT0) - (b === AUNT0) : 0) || f.hs[b] - f.hs[a] || (HL[b]?.L.items.length || 0) - (HL[a]?.L.items.length || 0) || (a < b ? -1 : 1))[0];
 // 비우는 집의 가구를 이사 가는 집 창고에 넣는다. 은우와 계단은 가구가 아니라서 뺀다
 function packTo(from, k) {
   if (!HOUSES[from] || from === k || liveIn(from).length || (k === 'home' && !homeReady())) return; const A = HL[from]?.L, to = k === 'home' ? mine0.L : HL[k]?.L; if (!A || !to) return; const st = to.st.map(q => [...q]); for (const [t, c, s, n] of [...A.items.filter(i => !['stairs', 'stairdn', 'eunwoo'].includes(i[0])).map(i => [i[0], i[4], i[5], 1]), ...A.st]) { const e = st.find(q => q[0] === t && q[1] === c && q[2] === s); if (e) e[3] = Math.min(99, e[3] + n); else if (st.length < STMAX2) st.push([t, c, s, n]) }
@@ -123,9 +131,9 @@ function packTo(from, k) {
 // 서버의 기록을 다 받은 다음에, 내 캐릭터가 식구와 다른 집에 살고 있으면 한 집으로 모은다
 let fixT = 0;
 function homeFix() {
-  clearTimeout(fixT); const l = [...MY, ...Object.keys(BH).filter(isMine)], go = []; for (const c of l) { const b = BH[c]?.b, h = resOf(c)?.h; if (AJ.includes(b)) { go.push([c, h, 'home']); continue } if (!h) continue; const f = homeFam(c), k = oneOf(f); if (k && k !== h && (f.aj || Object.keys(f.hs).length > 1)) go.push([c, h, k]) }
+  clearTimeout(fixT); const l = [...MY, ...Object.keys(BH).filter(isMine)], go = []; for (const c of l) { const b = BH[c]?.b, h = resOf(c)?.h; if (AJ.includes(b)) { go.push([c, h, 'home']); continue } if (!h) continue; const f = homeFam(c), s = auntTo(h, f), k = s || oneOf(f); if (k && k !== h && (s || f.aj || Object.keys(f.hs).length > 1)) go.push([c, h, k, s ? 1 : h === AUNT0 && auntFam(f) ? 2 : 0]) }
   if (!go.length) return; if (edit || busy || !mine0 || $('wipe').classList.contains('on') || !homeReady() || (mode === 'home' && go.some(q => q.includes(H.who || 'home')))) return void (fixT = setTimeout(homeFix, 2000));
-  for (const [c, , k] of go) setHome(c, k); for (const [, h, k] of go) packTo(h, k); townLater(400); townSeen();
+  for (const [c, , k] of go) setHome(c, k); const done = new Set(); for (const [c, h, k, s] of go) if (!s) packTo(h, k); else if (s === 1 && !done.has(k)) { done.add(k); moveAll(h, k, c) } /* 2: 가구는 이모의 계정이 이미 옮겼다 */ townLater(400); townSeen();
 }
 
 /* ---------- 돌아다니는 사람들: 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터 ---------- */

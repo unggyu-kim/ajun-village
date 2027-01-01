@@ -3,7 +3,7 @@
    자리는 그 집의 가구 기록에 함께 적힌다. 기록에 없으면(처음이거나 예전 버전이 저장했을 때) 빈자리에 다시 놓는다.
    FURN에 보이지 않게 넣어서 가구 목록과 가구의 처음 색(차례로 정한다)은 그대로다 */
 (() => {
-share({ babyHome, babyPat });
+share({ babyIn, babyHome, babyPat });
 const BABY = 'eunwoo';
 Object.defineProperty(FURN, BABY, { value: ['은우', 1.4, (g, c) => {
   const w = '#fff4e2', skin = '#ffdcc6', quilt = c === W ? '#bfe0ff' : c, line = '#6b4a3f';
