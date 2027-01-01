@@ -67,7 +67,7 @@ Object.assign(FURN, {
 // 작은 것은 탁자나 책장 위에 올라간다. [윗면 높이, 가로 반, 세로 반]
 const TOPH = { table: [1.38, 1.15, 1.15], desk: [1.44, 1.3, .62], orangetable: [1.34, 1.1, 1.1], bed: [1.12, 1, 1.7], sofa: [1.18, 1.25, .7], peachsofa: [1.1, 1.15, .6], shelf: [3.35, 1, .45], drum: [1.38, .75, .75], stove: [1.69, 1.8, .65], chair: [.9, .5, .45], logseat: [.9, .6, .6], fridge: [3.95, .9, .65], wardrobe: [4.17, 1.2, .65], piano: [2.4, 1.5, .5] };
 const canColor = t => /\bc\b/.test(FURN[t][2].toString().replace(/^[^>]*>/, '')); // 색을 바꿀 수 있게 만든 가구인지
-const isSmall = t => ['teddy', 'dinotoy', 'rextoy', 'cartoy', 'robottoy', 'plant', 'lamp', 'balloon', 'pearlamp', 'cherryclock', 'pumplamp', 'cake', 'radio'].includes(t) || /^nb/.test(t);
+const SMALL = new Set(['teddy', 'dinotoy', 'rextoy', 'cartoy', 'robottoy', 'plant', 'lamp', 'balloon', 'pearlamp', 'cherryclock', 'pumplamp', 'cake', 'radio']), isSmall = t => SMALL.has(t) || /^nb/.test(t); // 새 가구는 props.js가 더한다
 const wallMat = k => G('wm' + k, () => texMat(wallTex(WALLS[k]))), floorMat = k => G('fm' + k, () => texMat(floorTex(FLOORS[k])));
 function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 가구를 적어 두는 일(없으면 구경만 하는 집)
   const sc = new T.Scene(), H = { sc, all: [], items: [], steps: [], picks: [], fl: 0, rooms: [grp(sc), grp(sc)], wallG: [new T.Group(), new T.Group()], floorG: [new T.Group(), new T.Group()], ow: [], wl: [], segs: [], wide: [], mine: !guest || !!keep };
@@ -118,5 +118,5 @@ function makeStage() {
   return sc;
 }
 share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor,
-  isSmall, floorMat });
+  SMALL, isSmall, floorMat });
 })();

@@ -22,7 +22,7 @@ const joyWay = () => { const a = Math.atan2(camAt.x - cam.position.x, camAt.z - 
 
 function nearest1() {
   if (!started || busy || SEA.f || CO?.held || GD.sit || edit || selfie || tag || TGO || N.tag || RC || (mode !== 'town' && mode !== 'home')) return null; const o = P.ride; let best = null, bd = 9;
-  if (mode === 'home') { if (o) return null; for (const i of H.items) { if (!HOMEACT[i.t]) continue; const [x, z] = back(i), d = Math.min(Math.hypot(i.x - P.x, i.z - P.z) - i.rad, Math.hypot(x - P.x, z - P.z)); if (d < 1.15 && d < bd) { bd = d; best = { key: i, name: HVERB[i.t]?.[0] || FURN[i.t][0], v: HVERB[i.t]?.[1] || '해 보기', i: 'hand', run: () => { hop(i); go(x, z, { run: () => HOMEACT[i.t](i), r: .7 }) } } } } return best }
+  if (mode === 'home') { if (o) return null; for (const i of H.items) { if (!HOMEACT[i.t] || prop(i.t).k === 'rug') continue; const [x, z] = back(i), d = Math.min(Math.hypot(i.x - P.x, i.z - P.z) - i.rad, Math.hypot(x - P.x, z - P.z)); if (d < 1.15 && d < bd) { bd = d; best = { key: i, name: HVERB[i.t]?.[0] || FURN[i.t][0], v: HVERB[i.t]?.[1] || '해 보기', i: 'hand', run: () => { hop(i); go(x, z, { run: () => HOMEACT[i.t](i), r: .7 }) } } } } return best }
   if (o && (o.kind === 'plane' || o.kind === 'guest' || boatRide() || P.y > .3)) return null;
   for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 2.4 && d < bd) { bd = d; const c = V.rides.some(r => r.act === a); best = { key: a, name: a.name, v: a.v || (c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기'), i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) } } }
   return best;
