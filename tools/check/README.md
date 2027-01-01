@@ -7,6 +7,7 @@ cd tools/check && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci      # 처음 한 �
 node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버전 번호
 node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
+node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것을 가리는지. 일부만: node cover.js big:pal work:
 node speed.js      # 1분. 곳마다 얼마나 무거운지
 node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
@@ -45,6 +46,7 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
    새 바닥은 `floors.js`의 `more(칸, [이름, 바탕색, 그리는 법, 색들...])`로 파일 맨 뒤에 더한다. 번호로 저장되므로 중간에 끼우지 않는다. `walls.js`의 `DIG` 글자 수(지금 104)까지 된다.
 3. 나가는 단추의 id는 `-x`로 끝낸다. 검사 도구가 그 단추로 놀이에서 나온다.
 4. 새로 저장할 것은 `lib.js`의 `PERCH`(캐릭터마다, 계정에도)나 `PICS`(캐릭터마다, 기기에만)에 넣는다. 그래야 캐릭터끼리 섞이지 않고 백업에도 들어간다. 지금 있는 저장 자리의 이름이나 모양은 바꾸지 않는다.
+   - 아래 단추(`#minibar`)는 휴대폰에서 둘까지면 저절로 오른쪽 구석에 세로로, 셋부터는 가운데 아래에 나온다. 만질 것을 가운데 아래와 오른쪽 아래 구석에 두지 않는다. `cover.js`가 `m.how`대로 놀아 보며 누르는 순간 놀이가 견주는 자리를 저절로 알아내서, 단추에 가리면 고장으로 친다. `m.how`가 모든 만질 것을 가리키지 않으면 `m.hits = () => [[x, y, z], ...]`를 더한다. 가려진 사진: `PIC=/tmp node cover.js big:이름`
 5. 화면에 3D가 많은 새 마을이나 놀이는 `speed.js`의 `AT`에 더하고 `node speed.js --save`.
 6. 새 대사와 새 글씨는 `tools/voice/README.md`대로 목소리를 만든다. 화면 글씨는 `read.js`가 저절로 읽어 준다. `plays.js`가 목소리 파일이 없는 글을 끝에 알려 준다(고장으로 치지는 않는다).
 7. 음악은 저절로 나온다. 새 마을이나 놀이에 제 음악을 주려면 `tools/music/README.md`.
