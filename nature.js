@@ -1,5 +1,4 @@
-// 자연 놀이: 나무 흔들기, 곤충 잡기, 화석 캐기, 모은 것을 직접 전시하는 박물관, 밤에 별똥별 소원 빌기
-let openMuseum; // 다른 파일도 읽고 바꾸는 값
+// 자연 놀이: 나무 흔들기, 곤충 잡기, 화석 캐기, 박물관 건물(안은 museum.js), 밤에 별똥별 소원 빌기
 (() => {
 share({ ntCard, ntHang, ntShake, makeMuseum, natureInit, ntLead, ntStop, ntGuide });
 Object.assign(IC, {
@@ -98,7 +97,7 @@ function ntShake(t) {
     else talk(n ? FELL[t.f] : '열매가 자라고 있어! 조금만 기다리자!')
   }]);
 }
-function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 240 }) }
+function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 120 }) }
 function ntTake(d) {
   V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(5); return talk('선물이다! 별 다섯 개!') }
   S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk(d.k === 'leaf' ? '나뭇잎을 주웠다!' : '나뭇가지를 주웠다!'); if ((d.t.got = (d.t.got || 0) + 1) < 2) return say((WMAT[d.k] || NTFRUIT[d.k])[0] + '!'); d.t.got = 0; stars(2); cheer(); talk('다 주웠어! 별 두 개!');
@@ -118,7 +117,7 @@ function ntPut(i, x, z, y = 0) {
 }
 function ntGone(b) { V.sc.remove(b.g); NT.bugs.splice(NT.bugs.indexOf(b), 1); V.acts.splice(V.acts.indexOf(b.a), 1); V.picks.splice(V.picks.indexOf(b.g), 1) }
 const ntIsle = t => ({ rain: N2, sun: N3, park: PKC, candy: CDC })[t] || { x: 0, z: 0, r: 64 };
-function ntSpawn(w) { const c = ntIsle(w); for (let n = 0; n < 12; n++) { const a = rnd(0, 6.283), r = rnd(8, 18), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; const t = townAt(x, z), l = BUGS.map((b, i) => i).filter(i => BUGS[i][2]?.includes(weather) && bugIn(i, t)); if (!l.length || Math.hypot(x - c.x, z - c.z) > c.r - 7 || (c.r === 64 && ntRoad(x, z)) || (ROADS[t] && onRoad(t, x, z)) || !ntClear(x, z, 1.3) || NT.bugs.some(b => Math.hypot(b.x - x, b.z - z) < 5)) continue; return ntPut(ntPickOf(l), x, z) } }
+function ntSpawn(w) { const c = ntIsle(w); for (let n = 0; n < 12; n++) { const a = rnd(0, 6.283), r = rnd(8, 18), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; const t = townAt(x, z), l = BUGS.map((b, i) => i).filter(i => BUGS[i][2]?.includes(weather) && bugIn(i, t)); if (!l.length || [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => townAt(x + a, z + b) !== t) || Math.hypot(x - c.x, z - c.z) > c.r - 7 || (c.r === 64 && ntRoad(x, z)) || (ROADS[t] && onRoad(t, x, z)) || !ntClear(x, z, 1.3) || NT.bugs.some(b => Math.hypot(b.x - x, b.z - z) < 5)) continue; return ntPut(ntPickOf(l), x, z) } }
 function ntNet() { if (!NT.net) { const g = NT.net = grp(null, 0, -.45, .02); add(g, cyl(.035, .045, 1.5, 8), '#d99a5b', 0, -.55); add(g, torus(.42, .045), '#58a6ff', 0, -1.7, 0); add(g, G('ntbag', () => new T.SphereGeometry(.42, 16, 10, 0, 6.3, 0, 1.6)), mat('#dff5ff', { transparent: true, opacity: .55, side: 2 }), 0, -1.7, 0, { r: [-1.57, 0, 0], s: [1, 1.3, 1], flat: 1 }) } kid.arms[1].add(NT.net); NT.net.visible = true }
 function ntSwing(b) {
   if (!NT.bugs.includes(b)) return; b.held = 1; P.h = Math.atan2(b.x - P.x, b.z - P.z); kid.g.rotation.y = P.h; ntNet(); kid.pose = 'lift'; opMark('bug');
@@ -147,7 +146,7 @@ function ntBugs(dt) {
 }
 
 /* ---------- 화석 캐기: 날마다 세 곳이 반짝인다 ---------- */
-const DIGAT = [[-24, -33], [30, -36], [-39, -34], [18, 6], [-20, 24], [-23, 30], [37, 48], [-52, 14], [54, 14], [-1, -50], [36, 20], [-32, -4], [24, -52], [3, 53], [-33, 33], [16, -8]];
+const DIGAT = [[-20.5, -30.2], [30, -36], [-39, -34], [18, 6], [-38, 28], [-23, 30], [37, 48], [-52, 14], [54, 14], [-1, -50], [36, 20], [-32, -4], [24, -52], [3, 53], [-33, 33], [0, -8]];
 const ntDay = () => { const t = today(); if (S.nt.d !== t) { S.nt.d = t; S.nt.dug = [] } let h = +t.replace(/-/g, ''); const l = DIGAT.map((_, i) => i), o = []; for (let i = 0; i < 3; i++) o.push(l.splice(Math.floor(wxRand(h * 7 + i) * l.length), 1)[0]); return o };
 function ntCrack() { const g = grp(), m = mat('#6b4a2c', { roughness: 1 }); add(g, cyl(1.05, 1.05, .04, 26), '#c99b62', 0, .05, 0, { flat: 1 }); for (let i = 0; i < 5; i++) add(g, rbox(.17, .05, 1.5, .02), m, Math.sin(i * 1.2566) * .42, .08, Math.cos(i * 1.2566) * .42, { r: [0, i * 1.2566, 0], s: [1, 1, .6], flat: 1 }); g.sp = [0, 1, 2].map(i => add(g, starGeo(.16, .06), glow('#ffe27a', 1), 0, .5, 0, { flat: 1 })); return g }
 function ntSpots() { for (const s of NT.spots) { V.sc.remove(s.g); V.acts.splice(V.acts.indexOf(s.a), 1); V.picks.splice(V.picks.indexOf(s.g), 1) } NT.day = today(); NT.spots = ntDay().filter(i => !S.nt.dug.includes(i)).map(i => { const [x, z] = DIGAT[i], q = { x, z }; ntFree(q, 1.6); const g = ntCrack(); g.position.set(q.x, 0, q.z); V.sc.add(g); const s = { i, g }; s.a = V.act(g, '반짝이는 땅', q.x, q.z, 1.2, () => ntDig(s), 2.4); s.a.v = '파 보기'; s.a.small = 1; return s }) }
@@ -173,7 +172,7 @@ function ntNight(dt) {
   if ((NT.wishT -= dt) < 0) { NT.wishT = rnd(45, 80); NT.wishOn = 12; b.hidden = false; tone(1500, 2400, 0, .4, 'sine', .08); ntMeteor(V.sc, P.x - 12, 8, P.z - 13, 13, -2.4); if (!CHAT.on && !$('toast').classList.contains('on')) talk('별똥별이다! 소원 빌기를 눌러 봐!') } if (!b.hidden && (NT.wishOn -= dt) < 0) b.hidden = true;
 }
 
-/* ---------- 박물관 ---------- */
+/* ---------- 박물관 건물. 안은 museum.js ---------- */
 const MUS = { x: -6, z: -53.5 };
 function makeMuseum() {
   const g = grp(), c = '#fff4e0', r = '#4f9fb8'; add(g, rbox(12, .5, 8.4, .15), '#d8cdb8', 0, .15, .3); add(g, rbox(10.8, 5, 6, .25), c, 0, 2.9, -.4); add(g, rbox(11.6, .5, 7.2, .15), W, 0, 5.5, 0); add(g, prism(11.4, 2.2, 6.6), r, 0, 5.75, 0); add(g, prism(8.6, 1.5, 6.8), c, 0, 5.9, 0);
@@ -181,53 +180,6 @@ function makeMuseum() {
   for (const s of [-1, 1]) { add(g, rbox(.95, 2.9, .16, .08), r, s * .5, 1.9, 2.62); add(g, ball(.1, 10), '#ffd93b', s * .14, 1.8, 2.76); windowAt(g, s * 3.45, 2.6, 2.6, 1.1) } add(g, rbox(3.4, .28, 1.5, .1), '#cfc4ae', 0, .5, 3.6); add(g, rbox(4.2, .24, 2.2, .1), '#e0d5be', 0, .24, 3.9);
   const h = mk(RBONE.skull); h.scale.setScalar(.62); h.position.set(-2.2, 4, 3.6); g.add(h); sign(g, '박물관', '#e8705a', 3.6, 0, 4.35, 3.1); return g;
 }
-const MHALL = [['곤충', -14, '#d6f3cf', () => ntPic(0)], ['공룡', 0, '#ffe9c7', () => ntFosPic(0)], ['바다', 14, '#cdeeff', () => thumb('fish1', FISH[1][2])], ['보물', 28, '#e6d8fb', () => trePic(0)], ['마을 곤충', 42, '#d3f3e8', () => ntPic(14)]];
-const ntShade = (g, m = mat('#59627f', { roughness: 1, transparent: true, opacity: .55 })) => { g.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false } }); return g };
-let musM = null; const BTOWN = ['rain', 'sun', 'dino', 'park', 'candy'], TTX = {}, townTex = t => { if (!TTX[t]) { TTX[t] = new T.TextureLoader().load(TOWNS[t].pic()); TTX[t].colorSpace = T.SRGBColorSpace } return TTX[t] };
-openMuseum = function () {
-  const m = { sc: new T.Scene(), lum: [2.3, 1.5, [6, 14, 13], 13], home: [MUS.x, MUS.z + 6.6, '박물관에 또 오자!'] }, sc = m.sc, L = [], TR = /^f[0-4]$/; let at = 1, cx = 0, idle = 0, sel = null, fly = null; sc.background = new T.Color('#f3e2c4');
-  m.cam = a => { const w = a > 1, d = clamp((w ? 16.6 : 12.6) / 2 / Math.tan(.314) / a, 15.5, 46); return [cx, w ? 5.2 : 6, d, cx, w ? 2.35 : 2.6, 0] };
-  const fl = texMat((() => { const t = floorTex(['#f0dcb8', 'tile']); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 8); return t })()); add(sc, new T.PlaneGeometry(112, 60), fl, 7, 0, 22, { r: [-1.57, 0, 0], flat: 1 });
-  MHALL.forEach(([n, x], i) => { const c = ['#cfeecb', '#ffe3b8', '#bfe6fb', '#dccdf7', '#c6ecdc'][i]; add(sc, new T.PlaneGeometry(13.6, 22), c, x, 11, -4.2, { flat: 1 }); add(sc, rbox(13.7, .5, .24, .08), W, x, .25, -4.1); add(sc, rbox(13.7, .4, .3, .1), W, x, 9, -4.1); sign(sc, n, ['#3fae67', '#ff8a3d', '#3f7df0', '#8b5cf0', '#2f9e8e'][i], 3, x, 8, -3.95); for (const s of [-1, 1]) { add(sc, cyl(.36, .42, 22, 20), W, x + s * 7, 11, -3.4) } });
-  // 모은 것 가운데 S.nt.nw에 있는 것은 아직 전시하지 않은 것(held)이라 그림자로 두고, 가방에서 골라 직접 놓으면 전시된다
-  const show = (f, k, name, hint, got, x, y, z, big = 1) => { const p = grp(sc, x, y, z), held = !!got && S.nt.nw.includes(k), on = !!got && !held, g = f(); p.add(on ? g : held ? ntShade(g, p.sh = mat('#59627f', { roughness: 1, transparent: true, opacity: .55 }).clone()) : ntShade(g)); p.userData.mu = p; Object.assign(p, { k, name, hint, on, held, mk: f, y0: y, s: big, pop: 0, m: g }); p.scale.setScalar(big); const b = new T.Box3().setFromObject(p); p.c = b.getCenter(new T.Vector3()); p.top = b.max.y; L.push(p); return p };
-  BUGS.slice(0, 12).forEach((b, i) => { const f = i % 6, r = i < 6 ? 0 : 1, x = -14 + (f - 2.5) * 2, h = r ? .9 : 2.5, z = r ? 1.1 : -1.7, f2 = () => { const g = b[3](); g.rotation.set(b[1] === 'air' ? .5 : .15, .35, 0); return g }; add(sc, cyl(.72, .8, h, 26), r ? '#ffffff' : '#f7f2e6', x, h / 2, z); add(sc, cyl(.8, .8, .14, 26), '#5ccf76', x, h, z); show(f2, 'b' + i, b[0], b[4], !!S.nt.bug[i], x, h + .4, z, .92) });
-  // 다른 마을 곤충: 한 줄이 한 마을이고, 줄마다 위에 어느 마을인지 그림이 걸려 있다
-  BTOWN.forEach((t, f) => { const x = 42 + (f - 2) * 2.5; add(sc, rbox(2, 1.9, .16, .12), W, x, 6.45, -3.9); add(sc, rbox(1.8, 1.7, .16, .1), TOWNS[t].c, x, 6.45, -3.84, { flat: 1 }); const im = new T.Mesh(new T.PlaneGeometry(1.6, 1.6), new T.MeshBasicMaterial({ map: townTex(t), transparent: true })); im.position.set(x, 6.45, -3.7); sc.add(im); BUGS.map((b, i) => i).filter(i => i > 11 && bugIn(i, t)).forEach((i, r) => { const h = [3.5, 2.45, 1.45][r], z = [-2.2, -.4, 1.5][r], b = BUGS[i]; add(sc, cyl(.72, .8, h, 26), r % 2 ? '#f7f2e6' : '#ffffff', x, h / 2, z); add(sc, cyl(.8, .8, .14, 26), TOWNS[t].c, x, h, z); show(() => { const g = b[3](); g.rotation.set(b[1] === 'air' ? .5 : .15, .35, 0); return g }, 'b' + i, b[0], b[4], !!S.nt.bug[i], x, h + .35, z, .8) }) });
-  { add(sc, rbox(9.6, .5, 3, .18), W, 0, .25, -1.6); add(sc, rbox(9.2, .12, 2.7, .05), '#c99b62', 0, .52, -1.6); Object.keys(RBONE).forEach((k, i) => { show(() => mk(RBONE[k]), 'f' + i, FOSSILS[i][0], '반짝이는 땅을 파 보자!', !!S.nt.fos[i], .2, .5, -1.6) }); [5, 6, 7].forEach((i, n) => { const x = (n - 1) * 3; add(sc, cyl(.85, .95, .9, 26), W, x, .45, 1.9); add(sc, cyl(.93, .93, .12, 26), '#ff9a3d', x, .9, 1.9); show(FOSSILS[i][1], 'f' + i, FOSSILS[i][0], '반짝이는 땅을 파 보자!', !!S.nt.fos[i], x, .95, 1.9, .55) }) }
-  { const x = 14; add(sc, rbox(12.4, 7, .3, .1), '#2b86c4', x, 3.9, -3.4); add(sc, rbox(12.8, .8, 2.6, .15), W, x, .4, -2.2); add(sc, rbox(12.4, .3, 2, .1), '#ffe2a3', x, .92, -2.3); add(sc, rbox(12.8, .4, .5, .12), W, x, 7.3, -3); for (const [a, h, c] of [[-5.4, 1.6, '#3fae67'], [-4.9, 1.1, '#5ccf76'], [5.2, 1.8, '#3fae67'], [4.7, 1.1, '#ff86b5'], [.8, .8, '#ff9a3d']]) add(sc, tube([[x + a, 1, -2.7], [x + a + .2, 1 + h * .5, -2.7], [x + a - .1, 1 + h, -2.7]], [.16, .13, .04], 10, 8), c); m.bub = Array.from({ length: 12 }, (_, i) => { const b = add(sc, ball(.09, 10), mat('#e6f8ff', { transparent: true, opacity: .7 }), x + (i * 3.7 % 11) - 5.5, 1, -2.4, { flat: 1 }); b.p = i / 12; return b });
-    const n = FISH.length, nc = n <= 12 ? 4 : Math.ceil(Math.sqrt(n * 1.65)), cw = 11.4 / nc, ch = 5.55 / Math.max(3, Math.ceil(n / nc)); // 물고기가 늘면 칸을 더 촘촘히 나눈다
-    FISH.forEach((f, i) => { const b = new T.Box3().setFromObject(f[2]()).getSize(v3), k = Math.min(Math.min(1.45, cw * .78) / b.x, Math.min(1.45, ch * .784) / b.y); const p = show(f[2], 's' + i, f[0], '배를 타고 낚시해 보자!', !!S.sea.fish[i], x + (i % nc - (nc - 1) / 2) * cw, 6.825 - ((i / nc | 0) + .5) * ch, -2.2, k); p.fish = 1 }) }
-  // 바닷속에서 캔 옛 보물(dive.js)
-  TRE.forEach((t, i) => { const r = i < 5 ? 0 : 1, x = 28 + (i % 5 - 2) * 2.4, h = r ? .9 : 2.7, z = r ? 1.1 : -1.7; add(sc, rbox(1.7, h, 1.5, .1), r ? '#ffffff' : '#f7f2e6', x, h / 2, z); add(sc, rbox(1.8, .16, 1.6, .06), '#8b5cf0', x, h, z); show(() => mk(t[1]), 't' + i, t[0], '바다에 잠수해서 보물 상자를 찾아보자!', !!S.sea.tre?.[i], x, h + .1, z, .72) });
-  const hallOf = p => p.k[0] === 'b' && +p.k.slice(1) > 11 ? 4 : 'bfst'.indexOf(p.k[0]), pic = p => { const i = +p.k.slice(1); return p.k[0] === 'b' ? ntPic(i) : p.k[0] === 'f' ? ntFosPic(i) : p.k[0] === 't' ? trePic(i) : thumb('fish' + i, FISH[i][2]) }, bag = () => L.filter(p => p.held);
-  const inf = () => { const l = L.filter(p => hallOf(p) === at); $('mini-info').textContent = `${MHALL[at][0]} ${l.filter(p => p.on).length} / ${l.length}` };
-  const bar = () => { const l = bag(), x = $('mubag')?.scrollLeft || 0; $('minibar').innerHTML = MHALL.map(([n, , c, p], i) => `<button data-mu="${i}" class="${i === at ? 'hint2' : ''}" style="background:${c}"><img alt="" src="${p()}"><span>${n}</span></button>`).join('') + (l.length ? `<div id="mubag" aria-label="가방">${l.map(p => `<button data-mub="${p.k}" aria-label="${p.name}" class="${p === sel ? 'hint2' : ''}"><img alt="" src="${pic(p)}"></button>`).join('')}</div>` : ''); if (at === 2) $('minibar').insertAdjacentHTML('beforeend', `<button data-mutank aria-label="수족관" style="background:#9fe6ff"><img alt="" src="${thumb('Btank', BIG.tank[2])}"><span>수족관</span></button>`); if (l.length) $('mubag').scrollLeft = x; inf() };
-  // 고른 것은 아이 머리 위에 들고, 놓을 자리는 노랗게 반짝이고 화살표가 콩콩 뛴다
-  const arrow = grp(sc), hand = grp(sc), ym = glow('#ffcf2e', .7); add(arrow, cyl(.34, .01, .5, 20), ym, 0, .25, 0, { flat: 1 }); add(arrow, cyl(.13, .13, .45, 14), ym, 0, .7, 0, { flat: 1 }); arrow.scale.setScalar(.7); arrow.visible = false; hand.visible = false;
-  const shine = (p, on) => { if (p?.sh) { p.sh.color.set(on ? '#ffd93b' : '#59627f'); p.sh.emissive.set(on ? '#ffb800' : '#000000'); p.sh.opacity = .55 } };
-  const choose = p => { shine(sel); sel = p; hand.clear(); arrow.visible = hand.visible = !!p; kid.pose = p ? 'lift' : 'stand'; if (!p) return; shine(p, 1); const g = p.mk(), b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()), k = 1.5 / Math.max(z.x, z.y, z.z); g.scale.multiplyScalar(k); g.position.sub(c.multiplyScalar(k)); hand.add(g); arrow.position.set(p.c.x, p.top + .2, p.c.z) };
-  const put = p => { if (fly) return; if (p !== sel) choose(p); arrow.visible = false; fly = { p, t: 0, a: hand.position.clone() }; grabFx(); snd.whoosh() };
-  const placed = p => {
-    fly = null; choose(null); S.nt.nw = S.nt.nw.filter(k => k !== p.k); ntSave(); p.held = 0; p.on = 1; p.clear(); p.add(p.m = p.mk()); p.pop = 1; p.up = 1; kid.pose = 'cheer'; setTimeout(() => MINI === m && !sel && (kid.pose = 'stand'), 1500); snd.yay(); burst(sc, p.c.x, p.c.y, p.c.z + 1, undefined, 26, 5); bar();
-    if (TR.test(p.k) && L.every(q => q.on || !TR.test(q.k))) { snd.roar(); for (const q of L) if (TR.test(q.k)) q.pop = .6; talk('티라노 뼈가 모두 이어졌어! 크앙!') } else talk(p.name + '! ' + (bag().length ? '전시했다!' : '모두 전시했어!'));
-  };
-  const near = p => { v3.copy(p.c).project(cam); return Math.hypot((v3.x - v2.x) * cam.aspect, v3.y - v2.y) < .36 };
-  m.pick = k => { const p = L.find(q => q.k === k); idle = 0; if (!p?.held || fly) return; if (p === sel) return put(p); at = hallOf(p); choose(p); bar(); snd.star(); talk(p.name + '! ' + '반짝이는 자리에 놓아 보자!') };
-  m.hall = i => { at = i; idle = 0; if (!fly && sel && hallOf(sel) !== i) choose(null); bar(); snd.tap(); talk(['곤충 전시관이야!', '공룡 전시관이야!', '바다 전시관이야!', '보물 전시관이야!', '다른 마을에 사는 곤충이야!'][i]) };
-  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.pose = 'wave'; const l = bag(); if (l.length) { at = hallOf(l[0]); talk('직접 전시해 보자! 아래 그림을 하나 골라 봐!') } else talk('박물관에 왔다! 전시품을 콕콕 눌러 봐!'); cx = MHALL[at][1]; bar() };
-  m.stop = () => { $('minibar').innerHTML = '' };
-  m.down = () => { idle = 0; if (fly) return; const p = find(L, 'mu'); if (sel && (p === sel || near(sel))) return put(sel); if (!p) return; if (p.held) return put(p); p.pop = 1; if (p.on) { snd.star(); burst(sc, p.c.x, p.c.y, p.c.z + 1, ['#ffd93b', '#fff'], 9, 3); talk(p.name + '!'); if (TR.test(p.k) && L.every(q => q.on || !TR.test(q.k))) snd.roar() } else { snd.tap(); talk(p.hint) } };
-  m.step = dt => {
-    cx = lerp(cx, MHALL[at][1], Math.min(1, dt * 4.5)); const w = cam.aspect > 1; kid.g.position.set(cx + (w ? -6.3 : -4), 0, w ? 2.6 : 4.4); kid.g.rotation.y = .6; if (kid.pose === 'wave' && idle > 1.6) kid.pose = 'stand';
-    if (sel) { sel.sh.opacity = .7 + Math.sin(now * 6) * .25; arrow.position.y = sel.top - .1 + Math.abs(Math.sin(now * 4)) * .35; hand.rotation.y = Math.sin(now * 1.6) * .5; if (!fly) hand.position.set(kid.g.position.x, 4.1, kid.g.position.z) }
-    if (fly) { const k = Math.min(1, fly.t += dt * 1.5), e = k * k * (3 - 2 * k); hand.position.lerpVectors(fly.a, fly.p.c, e); hand.position.y += Math.sin(k * 3.14) * 1.3; if (k >= 1) placed(fly.p) }
-    for (const p of L) { p.pop = Math.max(0, p.pop - dt * 1.7); const s = p.s * (p.up && p.pop > .6 ? (1 - p.pop) * 2.5 : 1 + Math.sin(p.pop * 12) * p.pop * .13); p.scale.setScalar(Math.max(.01, s)); if (p.on) p.m.tick?.(now + p.id, 0); if (p.fish && p.on) { p.position.y = p.y0 + Math.sin(now * 1.1 + p.id) * .13; p.rotation.y = Math.sin(now * .8 + p.id) * .35 } }
-    for (const b of m.bub) { b.p = (b.p + dt * .16) % 1; b.position.y = 1.2 + b.p * 5.7 } if ((idle += dt) > 14) { idle = 0; talk(sel ? '반짝이는 자리에 놓아 보자!' : bag().length ? '아래 그림을 하나 골라 봐!' : '전시품을 콕콕 눌러 봐!') }
-  };
-  m.peek = () => ({ at, sel, fly, L }); m.bar = 1; musM = m; openMini(m);
-};
-$('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d || !musM || MINI !== musM) return; if (d.mutank != null) { const h = [...musM.home]; snd.tap(); musM.stop(); return openTank(h) } if (d.mub) musM.pick(d.mub); else if (d.mu) musM.hall(+d.mu) });
 BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { ntLead('bug'); talk(leadSay() + ' 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
 STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', makeMuseum)];
 
@@ -240,14 +192,14 @@ function natureInit() {
 }
 function ntStep(dt) {
   for (const t of V.trees) { if (t.sh) { t.sh = Math.max(0, t.sh - dt * .9); t.g.rotation.z = Math.sin(t.sh * 34) * t.sh * .11 } if (!t.fr && (t.grow -= dt) < 0) ntHang(t); for (const m of t.m) if (m.scale.x < m.to) m.scale.setScalar(Math.min(m.to, m.scale.x + dt * 1.2)) }
-  for (const d of [...NT.drops]) { if (d.a < 1) { d.a = Math.min(1, d.a + dt * 1.7); const k = d.a, b = k < .7 ? 1 - (k / .7) ** 2 : 0; d.g.position.set(lerp(d.x0, d.x, k), .3 + b * (d.y0 - .3) + (k >= .7 ? Math.sin((k - .7) / .3 * 3.14) * .5 : 0), lerp(d.z0, d.z, k)); if (k >= .7 && !d.th) { d.th = 1; noise(0, .06, 400, .15) } } else { if (!d.a1) { d.a1 = 1; layOut(d, ({ gift: ['선물'], wood: ['나뭇가지'], leaf: ['나뭇잎'] }[d.k] || WMAT[d.k] || NTFRUIT[d.k])[0], () => ntTake(d)) } if (d.a) d.g.rotation.y += dt * 1.5; if (d.a && (d.life -= dt) < 0) { layOff(d); V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1) } } }
+  for (const d of [...NT.drops]) { if (d.a < 1) { d.a = Math.min(1, d.a + dt * 1.7); const k = d.a, b = k < .7 ? 1 - (k / .7) ** 2 : 0; d.g.position.set(lerp(d.x0, d.x, k), .3 + b * (d.y0 - .3) + (k >= .7 ? Math.sin((k - .7) / .3 * 3.14) * .5 : 0), lerp(d.z0, d.z, k)); if (k >= .7 && !d.th) { d.th = 1; noise(0, .06, 400, .15) } } else { d.g.rotation.y += dt * 1.5; if (!busy && P.y < 1 && Math.hypot(P.x - d.x, P.z - d.z) < (P.ride ? 2.4 : 1.35)) { ntTake(d); continue } if ((d.life -= dt) < 0) { V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1) } } }
   if (NT.day !== today()) ntSpots(); for (const s of NT.spots) s.g.sp.forEach((q, i) => { const k = (now * .5 + i / 3) % 1; q.position.set(Math.sin(i * 2.1 + 1) * .6, .2 + k * 1.3, Math.cos(i * 2.1 + 1) * .6); q.rotation.y = 1.57 + Math.sin(now * 3) * .6; q.scale.setScalar(Math.sin(k * 3.14) + .01) }); ntBugs(dt); ntNight(dt);
 }
 // 할 일에서 고른 놀이까지 강아지나 파랑새가 데려다준다(guide.js). 안내하는 동안에는 위에 놀이 이름과 X가 떠서 언제든 그만둘 수 있다
 const ntOn = () => !!(NT.go || NT.find);
-function ntLead(k, go) { NT.k = k; NT.go = go || null; NT.find = go ? 0 : 60; NT.lim = 180; NT.aim = null; opMark(k); ntChip() } // go가 없으면 가까운 곤충을 따라간다(60초). 있으면 도착하거나 3분이 지나면 끝난다
+function ntLead(k, go, chip) { NT.k = k; NT.chip = chip || null; NT.go = go || null; NT.find = go ? 0 : 60; NT.lim = 180; NT.aim = null; opMark(k); ntChip() } // go가 없으면 가까운 곤충을 따라간다(60초). 있으면 도착하거나 3분이 지나면 끝난다
 function ntStop() { if (!ntOn()) return; NT.go = NT.aim = null; NT.find = 0; if (!M.cur) $('chip').hidden = true }
-function ntChip() { const c = $('chip'); c.querySelector('img')?.remove(); $('chiptext').textContent = BIG[NT.k][0]; $('chiptext').insertAdjacentHTML('beforebegin', `<img alt="" src="${thumb('B' + NT.k, BIG[NT.k][2])}">`); c.hidden = mode !== 'town' }
+function ntChip() { const c = $('chip'); c.querySelector('img')?.remove(); $('chiptext').textContent = NT.chip?.[0] || BIG[NT.k][0]; $('chiptext').insertAdjacentHTML('beforebegin', `<img alt="" src="${NT.chip?.[1] || thumb('B' + NT.k, BIG[NT.k][2])}">`); c.hidden = mode !== 'town' }
 function ntGuide(dt) { // playStep 끝에서 불린다
   if (!ntOn()) return; if (M.cur || onPu()) return ntStop();
   if (NT.go) return atSea() || near(...NT.go, 4) || (NT.lim -= dt) <= 0 ? ntStop() : (q => target(q && { ...q, kind: 1 }))(erVia({ x: NT.go[0], z: NT.go[1] }));
@@ -256,5 +208,5 @@ function ntGuide(dt) { // playStep 끝에서 불린다
   const far = q => Math.hypot(q.x - P.x, q.z - P.z), b = NT.bugs.reduce((a, q) => !a || far(q) < far(a) ? q : a, null); if (!NT.bugs.includes(NT.aim) || (b !== NT.aim && far(b) < far(NT.aim) * .5 - 1)) NT.aim = b;
   if (NT.aim) target({ x: NT.aim.x, z: NT.aim.z }); else NT.t = Math.min(NT.t, .2)
 }
-share({ ntSave, ntRoad, bugIn, HANGAT, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
+share({ ntCrack, ntSave, ntRoad, bugIn, bugM, RBONE, MUS, HANGAT, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
 })();

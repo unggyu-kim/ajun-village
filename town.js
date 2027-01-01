@@ -57,7 +57,7 @@ function picsTo(c) {
   for (const k of PICS) { const v = localStorage.getItem('tt-' + k), q = `@${c}:${k}`; if (v == null) continue; const old = raw(q); if (old != null && k !== 'album') continue; localStorage.removeItem('tt-' + k); if (!rawSave(q, old ? [...old, ...JSON.parse(v)].slice(0, 14) : JSON.parse(v))) try { localStorage.setItem('tt-' + k, v) } catch { } }
 }
 if (ACCT) { const c = PERCH.some(k => raw('@0:' + k) != null) ? 0 : raw('me'); if (c != null) picsTo(c) }
-const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : TOWN[n], keepTown = () => { rawSave('town', rawH(TOWN)); rawSave('mych', MY); rawSave('chp', PEND) };
+const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : n[0] === '~' ? wkLook(n) : TOWN[n], keepTown = () => { rawSave('town', rawH(TOWN)); rawSave('mych', MY); rawSave('chp', PEND) };
 const isMine = k => MY.includes(k) || (!!ACCT && BH[k]?.o === ACCT.g), whoIs = n => typeof n === 'string' ? TOWN[n]?.nm || NAMES[BH[n]?.b]?.[0] || '친구' : NAMES[n]?.[0] || '친구';
 const callOf = n => { if (typeof n !== 'string') return NAMES[n]?.[1] || '친구야'; const c = TOWN[n], w = c?.nm || '친구'; if (c && SIZES[c.z][1] > 1.1) return w; return w.length > 2 && w.endsWith('이') && hasB(w.slice(0, -1)) ? w.slice(0, -1) + '아' : w + (hasB(w) ? '아' : '야') };
 // 처음부터 있던 캐릭터는 이 계정이 고른 집이 먼저다. 돌아다니는 사람이면 가족 계정이나 다른 계정의 같은 캐릭터가 고른 집을 따른다
@@ -80,7 +80,7 @@ const pickList = () => [...[0, 1, 2, 3, 4, 5, 6].filter(shown), ...MY];
 
 /* ---------- 집 ---------- */
 function houseAt(k) { const h = HOUSES[k]; V.hs[k] = V.build({ wall: h.wall, roof: h.roof, name: '빈집', door: h.door, w: 8.6 }, h.x, h.z, h.name, () => enterHouse(k)) } // 그 마을을 지을 때 불린다(towns.js). 아직 안 지은 집은 V.hs에 없다
-function mainStreets(V, strip) { auntView(); V.hs = {}; strip(24.5, 38.8, 25, 3, pave('#f3e3bd'), .025); for (const x of [-7, 17.5]) strip(x, -27.3, 4, 17, pave('#f3e3bd')); strip(-1.5, -33.9, 51, 4, pave('#f3e3bd'), .025) }
+function mainStreets(V) { auntView(); V.hs = {} } // 걷는 길은 square.js
 function signs() { if (!V?.hs) return; for (const k in HOUSES) { const g = V.hs[k], t = k === AUNT0 || liveIn(k).length ? houseName(k) : '빈집'; if (g && g.userData.t !== t) { g.userData.t = t; g.userData.resign(t); g.userData.act.name = t === '빈집' ? '빈집' : t } if (STOPS[k]) STOPS[k][0] = houseName(k) } STOPS.home[0] = myHouse() ? '아준이네 집' : '우리 집'; storeys() }
 const nearTo = (c, id, to) => isMine(c) || kinCh(c) || (typeof id === 'string' && !!TOWN[c] && (to === c || TOWN[c].to === id || (TOWN[c].to !== null && TOWN[c].to === to))), canJoin = k => { const f = homeFam(N.me ?? 0), l = liveIn(k); return !f.aj && (k !== AUNT0 || f.a5) && (!f.fix || f.fix === k) && (!l.length || l.some(c => nearTo(c, N.me, TOWN[N.me]?.to))) }; // 빈집이거나 가족이 사는 집. 가족의 집은 한 채뿐이라, 내가 옮길 수 없는 가족이 이미 사는 집이 있으면 그 집만 된다
 function houseHome(k) { const L = liveIn(k).length ? readRoom(HL[k]?.L) || HOUSES[k].home : EMPTY; return makeHome(L, L => { if (homeOf(N.me) !== k) return; HL[k] = { by: headOf(k), L: JSON.parse(JSON.stringify(L)) }; HPEND[k] = meId(); rawSave('hl', HL); rawSave('hlp', HPEND); townLater() }) }

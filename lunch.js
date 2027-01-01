@@ -77,7 +77,7 @@ $('pbody').addEventListener('click', e => {
 function lbVisit() {
   if (P.ride) return dismount(lbVisit); LB.away = 0; lbBag(0); if (LB.who !== null) wkSend(LB.who, 1); const dad = lbDad();
   wkOpen(lbKey(), { who: LB.who, once: 1, off: () => { if (!LB.given && M.cur === 'lunch') lbBag(1) }, scene({ m, ct, sc, run, men, boss, begin, hold }) {
-    hold(1); ct.visible = false; const g = kid.g, bag = grp(kid.b, 0, .62, .66), at = boss.g.position.clone(), rot = boss.g.rotation.y, [X, Z] = [-1, .1], tall = boss.id === null ? 1 : bigOf(boss.id); bag.scale.setScalar(.62); wrapM(bag); m.pack = bag; const tb = grp(sc, 3, 0, 1.9); add(tb, cyl(1.05, 1.05, .16, 28), '#fff0c9', 0, 1.1); add(tb, cyl(.16, .2, 1.05, 14), '#d99a5b', 0, .53); add(tb, cyl(.6, .66, .1, 22), '#d99a5b', 0, .05); kid.pose = 'work'; g.position.set(8, 0, Z); g.rotation.y = -1.57; m.kidSp = 3;
+    hold(1); ct.visible = false; const g = kid.g, bag = grp(kid.b, 0, .62, .66), at = boss.g.position.clone(), rot = boss.g.rotation.y, [X, Z] = [-1, .1], tall = bigOf(boss.id); bag.scale.setScalar(.62); wrapM(bag); m.pack = bag; const tb = grp(sc, 3, 0, 1.9); add(tb, cyl(1.05, 1.05, .16, 28), '#fff0c9', 0, 1.1); add(tb, cyl(.16, .2, 1.05, 14), '#d99a5b', 0, .53); add(tb, cyl(.6, .66, .1, 22), '#d99a5b', 0, .05); kid.pose = 'work'; g.position.set(8, 0, Z); g.rotation.y = -1.57; m.kidSp = 3;
     run.go(1.6, k => g.position.x = lerp(8, 1.5, k), () => {
       m.kidSp = 0; boss.busy = 0; boss.mood('wow', 1.6); boss.o.act?.('wow'); lbTell(); talk((N.me ?? 0) !== 0 ? '우와! 회사까지 와 줬구나!' : dad ? '우와! 우리 아준이가 회사에 왔네!' : '우와! 아준이가 회사에 왔네!'); run.wait(2.4, () => {
         boss.sp = 3; boss.pose = ''; boss.g.rotation.y = 1.3; run.go(1.1, k => boss.g.position.set(lerp(at.x, X, k), 0, lerp(at.z, Z, k)), () => { // 달려와서 꼭 안아 준다
@@ -87,7 +87,7 @@ function lbVisit() {
       const kinds = [...new Set(LB.items.map(i => i[0]))].slice(0, 3); // 무엇이 들었는지 하나씩 보고 좋아한다
       const see = i => { if (i >= kinds.length) return yum(); const k = kinds[i]; LB.items.forEach((t, n) => { if (t[0] === k) jelly(q[n], .5) }); boss.mood('joy', 2); talk(SEE[k] || '이것도 맛있겠다!'); run.wait(2.3, () => see(i + 1)) };
       const yum = () => { talk('잘 먹겠습니다! 냠냠냠!'); boss.pose = 'work'; boss.mood('yum', q.length * .5 + 1); const one = i => { if (i >= q.length) return full(); snd.bite(); const o = q[i], p = o.position.clone(), s = o.scale.x; run.go(.45, k => { o.position.set(lerp(p.x, -2.6, k), p.y + Math.sin(k * 3.14) * 1.2 + k, lerp(p.z, -1.4, k)); o.scale.setScalar(Math.max(.01, s * (1 - k))) }, () => { o.visible = false; one(i + 1) }) }; run.wait(1.2, () => one(0)) };
-      const full = () => { LB.given = 1; boss.pose = boss.id === null ? '' : 'cheer'; boss.mood('joy', 4); kid.pose = 'cheer'; snd.yay(); snParty(m, 4, 5, 5); talk('정말 맛있었어! 힘이 불끈불끈 난다!'); run.wait(3, () => { boss.pose = ''; kid.pose = 'stand'; run.go(.6, k => { big.scale.setScalar(Math.max(.01, 1.25 * (1 - k))); boss.g.position.lerpVectors(new T.Vector3(-3.6, 0, -.9), at, k) }, () => { sc.remove(big); boss.g.rotation.y = rot; hold(0); begin() }) }) };
+      const full = () => { LB.given = 1; boss.pose = 'cheer'; boss.mood('joy', 4); kid.pose = 'cheer'; snd.yay(); snParty(m, 4, 5, 5); talk('정말 맛있었어! 힘이 불끈불끈 난다!'); run.wait(3, () => { boss.pose = ''; kid.pose = 'stand'; run.go(.6, k => { big.scale.setScalar(Math.max(.01, 1.25 * (1 - k))); boss.g.position.lerpVectors(new T.Vector3(-3.6, 0, -.9), at, k) }, () => { sc.remove(big); boss.g.rotation.y = rot; hold(0); begin() }) }) };
     };
   } });
 }

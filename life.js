@@ -57,6 +57,8 @@ function lfEnd(A, w) {
 }
 function lfUse(A, dt) {
   const q = A.u, u = LFU[q.o.t], f = A.f; let sp = 0; q.t += dt;
+  // 가구 사이에 갇혀 4초 동안 제자리면 폴짝 뛰어넘어 밥하러 간다
+  if (!q.st && LF.ck?.A === A) { if (!q.at || Math.hypot(A.x - q.at[0], A.z - q.at[1]) > .6) q.at = [A.x, A.z, q.t]; else if (q.t - q.at[2] > 4) { burst(H.sc, A.x, 1, A.z, ['#fff'], 8, 3); [A.x, A.z] = q.to } }
   if (!q.st) { sp = lfWalk(A, ...q.to, dt); if (!sp) lfStart(A); else if (q.t > (LF.ck?.A === A ? 20 : 12)) return lfEnd(A, 1) }
   if (q.st) {
     if (u.beat && (q.b += dt) > u.beat[0]) { q.b = 0; u.beat[1](A, q.o, ++q.n) } if (q.t > q.d) return lfEnd(A);

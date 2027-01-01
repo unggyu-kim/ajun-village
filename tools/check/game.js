@@ -29,11 +29,11 @@ async function open(browser, url, { save = {}, draw = false, route, guest = true
   if (draw === 'count') await page.addInitScript(() => { for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) WebGL2RenderingContext.prototype[k] = () => { } });
   else if (draw !== true) await page.route('**/three.min.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'three.min.js'), 'utf8') + `;{ const W = THREE.WebGLRenderer; THREE.WebGLRenderer = function (o) { const r = new W(o); const f = r.render.bind(r); if (o.canvas || ${!draw}) r.render = (...a) => { if (window.SHOT) f(...a) }; return r } }` }));
   if (!real) await page.clock.install({ time: new Date(at) });
-  await page.addInitScript(({ save, guest, fresh, real }) => {
+  await page.addInitScript(({ save, guest, fresh, real, seed }) => {
     if (fresh && !sessionStorage.getItem('chk')) { sessionStorage.setItem('chk', '1'); for (const k in save) localStorage.setItem(k, save[k]); if (guest) sessionStorage.setItem('guest', '1') }
     if (!real) window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 48); // 한 장면에 0.048초씩(게임이 받아들이는 가장 큰 걸음은 0.05초)
-    let s = 7; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; // 늘 같은 순서로 놀아서, 한 번 난 고장은 다시 나게 한다
-  }, { save, guest, fresh, real });
+    let s = seed; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; // 늘 같은 순서로 놀아서, 한 번 난 고장은 다시 나게 한다
+  }, { save, guest, fresh, real, seed: +process.env.SEED || 7 });
   const run = ms => real ? page.waitForTimeout(ms) : page.clock.runFor(ms);
   const g = { page, ctx, bad, run, close: () => ctx.close(), boot: async () => {
     for (let i = 0; i < 200; i++) { if (await page.evaluate(() => { try { return document.getElementById('start').hidden && !!V } catch { return false } })) break; await run(200); if (i > 198) throw Error('게임이 열리지 않음: ' + bad.join(' | ')) }
