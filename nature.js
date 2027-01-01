@@ -1,7 +1,7 @@
 // 자연 놀이: 나무 흔들기, 곤충 잡기, 화석 캐기, 모은 것을 직접 전시하는 박물관, 밤에 별똥별 소원 빌기
 let openMuseum; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ ntHang, ntShake, makeMuseum, natureInit, ntLead, ntStop, ntGuide });
+share({ ntCard, ntHang, ntShake, makeMuseum, natureInit, ntLead, ntStop, ntGuide });
 Object.assign(IC, {
   wish: '<path d="M4 40L24 22" stroke="#ffe27a" stroke-width="6"/><path d="M10 26l10-8M20 42l10-10" stroke="#fff0b8" stroke-width="3.500"/><path d="M31 5l3.500 8 8.500 1-6.500 6 2 8.500-7.500-4.500-7.500 4.500 2-8.500-6.500-6 8.500-1z" fill="#ffc52e"/>'
 });
@@ -149,14 +149,14 @@ function makeMuseum() {
   for (const s of [-1, 1]) { add(g, rbox(.95, 2.9, .16, .08), r, s * .5, 1.9, 2.62); add(g, ball(.1, 10), '#ffd93b', s * .14, 1.8, 2.76); windowAt(g, s * 3.45, 2.6, 2.6, 1.1) } add(g, rbox(3.4, .28, 1.5, .1), '#cfc4ae', 0, .5, 3.6); add(g, rbox(4.2, .24, 2.2, .1), '#e0d5be', 0, .24, 3.9);
   const h = mk(RBONE.skull); h.scale.setScalar(.62); h.position.set(-2.2, 4, 3.6); g.add(h); sign(g, '박물관', '#e8705a', 3.6, 0, 4.35, 3.1); return g;
 }
-const MHALL = [['곤충', -14, '#d6f3cf', () => ntPic(0)], ['공룡', 0, '#ffe9c7', () => ntFosPic(0)], ['바다', 14, '#cdeeff', () => thumb('fish1', FISH[1][2])]];
+const MHALL = [['곤충', -14, '#d6f3cf', () => ntPic(0)], ['공룡', 0, '#ffe9c7', () => ntFosPic(0)], ['바다', 14, '#cdeeff', () => thumb('fish1', FISH[1][2])], ['보물', 28, '#e6d8fb', () => trePic(0)]];
 const ntShade = (g, m = mat('#59627f', { roughness: 1, transparent: true, opacity: .55 })) => { g.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false } }); return g };
 let musM = null;
 openMuseum = function () {
   const m = { sc: new T.Scene(), lum: [2.3, 1.5, [6, 14, 13], 13], home: [MUS.x, MUS.z + 6.6, '박물관에 또 오자!'] }, sc = m.sc, L = [], TR = /^f[0-4]$/; let at = 1, cx = 0, idle = 0, sel = null, fly = null; sc.background = new T.Color('#f3e2c4');
   m.cam = a => { const w = a > 1, d = clamp((w ? 16.6 : 12.6) / 2 / Math.tan(.314) / a, 15.5, 46); return [cx, w ? 5.2 : 6, d, cx, w ? 2.35 : 2.6, 0] };
-  const fl = texMat((() => { const t = floorTex(['#f0dcb8', 'tile']); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 8); return t })()); add(sc, new T.PlaneGeometry(70, 60), fl, 0, 0, 22, { r: [-1.57, 0, 0], flat: 1 });
-  MHALL.forEach(([n, x], i) => { const c = ['#cfeecb', '#ffe3b8', '#bfe6fb'][i]; add(sc, new T.PlaneGeometry(13.6, 22), c, x, 11, -4.2, { flat: 1 }); add(sc, rbox(13.7, .5, .24, .08), W, x, .25, -4.1); add(sc, rbox(13.7, .4, .3, .1), W, x, 9, -4.1); sign(sc, ['곤충', '공룡', '바다'][i], ['#3fae67', '#ff8a3d', '#3f7df0'][i], 3, x, 8, -3.95); for (const s of [-1, 1]) { add(sc, cyl(.36, .42, 22, 20), W, x + s * 7, 11, -3.4) } });
+  const fl = texMat((() => { const t = floorTex(['#f0dcb8', 'tile']); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 8); return t })()); add(sc, new T.PlaneGeometry(112, 60), fl, 7, 0, 22, { r: [-1.57, 0, 0], flat: 1 });
+  MHALL.forEach(([n, x], i) => { const c = ['#cfeecb', '#ffe3b8', '#bfe6fb', '#dccdf7'][i]; add(sc, new T.PlaneGeometry(13.6, 22), c, x, 11, -4.2, { flat: 1 }); add(sc, rbox(13.7, .5, .24, .08), W, x, .25, -4.1); add(sc, rbox(13.7, .4, .3, .1), W, x, 9, -4.1); sign(sc, n, ['#3fae67', '#ff8a3d', '#3f7df0', '#8b5cf0'][i], 3, x, 8, -3.95); for (const s of [-1, 1]) { add(sc, cyl(.36, .42, 22, 20), W, x + s * 7, 11, -3.4) } });
   // 모은 것 가운데 S.nt.nw에 있는 것은 아직 전시하지 않은 것(held)이라 그림자로 두고, 가방에서 골라 직접 놓으면 전시된다
   const show = (f, k, name, hint, got, x, y, z, big = 1) => { const p = grp(sc, x, y, z), held = !!got && S.nt.nw.includes(k), on = !!got && !held, g = f(); p.add(on ? g : held ? ntShade(g, p.sh = mat('#59627f', { roughness: 1, transparent: true, opacity: .55 }).clone()) : ntShade(g)); p.userData.mu = p; Object.assign(p, { k, name, hint, on, held, mk: f, y0: y, s: big, pop: 0, m: g }); p.scale.setScalar(big); const b = new T.Box3().setFromObject(p); p.c = b.getCenter(new T.Vector3()); p.top = b.max.y; L.push(p); return p };
   BUGS.forEach((b, i) => { const f = i % 6, r = i < 6 ? 0 : 1, x = -14 + (f - 2.5) * 2, h = r ? .9 : 2.5, z = r ? 1.1 : -1.7, f2 = () => { const g = b[3](); g.rotation.set(b[1] === 'air' ? .5 : .15, .35, 0); return g }; add(sc, cyl(.72, .8, h, 26), r ? '#ffffff' : '#f7f2e6', x, h / 2, z); add(sc, cyl(.8, .8, .14, 26), '#5ccf76', x, h, z); show(f2, 'b' + i, b[0], b[4], !!S.nt.bug[i], x, h + .4, z, .92) });
@@ -164,7 +164,9 @@ openMuseum = function () {
   { const x = 14; add(sc, rbox(12.4, 7, .3, .1), '#2b86c4', x, 3.9, -3.4); add(sc, rbox(12.8, .8, 2.6, .15), W, x, .4, -2.2); add(sc, rbox(12.4, .3, 2, .1), '#ffe2a3', x, .92, -2.3); add(sc, rbox(12.8, .4, .5, .12), W, x, 7.3, -3); for (const [a, h, c] of [[-5.4, 1.6, '#3fae67'], [-4.9, 1.1, '#5ccf76'], [5.2, 1.8, '#3fae67'], [4.7, 1.1, '#ff86b5'], [.8, .8, '#ff9a3d']]) add(sc, tube([[x + a, 1, -2.7], [x + a + .2, 1 + h * .5, -2.7], [x + a - .1, 1 + h, -2.7]], [.16, .13, .04], 10, 8), c); m.bub = Array.from({ length: 12 }, (_, i) => { const b = add(sc, ball(.09, 10), mat('#e6f8ff', { transparent: true, opacity: .7 }), x + (i * 3.7 % 11) - 5.5, 1, -2.4, { flat: 1 }); b.p = i / 12; return b });
     const n = FISH.length, nc = n <= 12 ? 4 : Math.ceil(Math.sqrt(n * 1.65)), cw = 11.4 / nc, ch = 5.55 / Math.max(3, Math.ceil(n / nc)); // 물고기가 늘면 칸을 더 촘촘히 나눈다
     FISH.forEach((f, i) => { const b = new T.Box3().setFromObject(f[2]()).getSize(v3), k = Math.min(Math.min(1.45, cw * .78) / b.x, Math.min(1.45, ch * .784) / b.y); const p = show(f[2], 's' + i, f[0], '배를 타고 낚시해 보자!', !!S.sea.fish[i], x + (i % nc - (nc - 1) / 2) * cw, 6.825 - ((i / nc | 0) + .5) * ch, -2.2, k); p.fish = 1 }) }
-  const hallOf = p => 'bfs'.indexOf(p.k[0]), pic = p => { const i = +p.k.slice(1); return p.k[0] === 'b' ? ntPic(i) : p.k[0] === 'f' ? ntFosPic(i) : thumb('fish' + i, FISH[i][2]) }, bag = () => L.filter(p => p.held);
+  // 바닷속에서 캔 옛 보물(dive.js)
+  TRE.forEach((t, i) => { const r = i < 5 ? 0 : 1, x = 28 + (i % 5 - 2) * 2.4, h = r ? .9 : 2.7, z = r ? 1.1 : -1.7; add(sc, rbox(1.7, h, 1.5, .1), r ? '#ffffff' : '#f7f2e6', x, h / 2, z); add(sc, rbox(1.8, .16, 1.6, .06), '#8b5cf0', x, h, z); show(() => mk(t[1]), 't' + i, t[0], '바다에 잠수해서 보물 상자를 찾아보자!', !!S.sea.tre?.[i], x, h + .1, z, .72) });
+  const hallOf = p => 'bfst'.indexOf(p.k[0]), pic = p => { const i = +p.k.slice(1); return p.k[0] === 'b' ? ntPic(i) : p.k[0] === 'f' ? ntFosPic(i) : p.k[0] === 't' ? trePic(i) : thumb('fish' + i, FISH[i][2]) }, bag = () => L.filter(p => p.held);
   const inf = () => { const l = L.filter(p => hallOf(p) === at); $('mini-info').textContent = `${MHALL[at][0]} ${l.filter(p => p.on).length} / ${l.length}` };
   const bar = () => { const l = bag(), x = $('mubag')?.scrollLeft || 0; $('minibar').innerHTML = MHALL.map(([n, , c, p], i) => `<button data-mu="${i}" class="${i === at ? 'hint2' : ''}" style="background:${c}"><img alt="" src="${p()}"><span>${n}</span></button>`).join('') + (l.length ? `<div id="mubag" aria-label="가방">${l.map(p => `<button data-mub="${p.k}" aria-label="${p.name}" class="${p === sel ? 'hint2' : ''}"><img alt="" src="${pic(p)}"></button>`).join('')}</div>` : ''); if (l.length) $('mubag').scrollLeft = x; inf() };
   // 고른 것은 아이 머리 위에 들고, 놓을 자리는 노랗게 반짝이고 화살표가 콩콩 뛴다
@@ -178,7 +180,7 @@ openMuseum = function () {
   };
   const near = p => { v3.copy(p.c).project(cam); return Math.hypot((v3.x - v2.x) * cam.aspect, v3.y - v2.y) < .36 };
   m.pick = k => { const p = L.find(q => q.k === k); idle = 0; if (!p?.held || fly) return; if (p === sel) return put(p); at = hallOf(p); choose(p); bar(); snd.star(); talk(p.name + '! ' + '반짝이는 자리에 놓아 보자!') };
-  m.hall = i => { at = i; idle = 0; if (!fly && sel && hallOf(sel) !== i) choose(null); bar(); snd.tap(); talk(['곤충 전시관이야!', '공룡 전시관이야!', '바다 전시관이야!'][i]) };
+  m.hall = i => { at = i; idle = 0; if (!fly && sel && hallOf(sel) !== i) choose(null); bar(); snd.tap(); talk(['곤충 전시관이야!', '공룡 전시관이야!', '바다 전시관이야!', '보물 전시관이야!'][i]) };
   m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.pose = 'wave'; const l = bag(); if (l.length) { at = hallOf(l[0]); talk('직접 전시해 보자! 아래 그림을 하나 골라 봐!') } else talk('박물관에 왔다! 전시품을 콕콕 눌러 봐!'); cx = MHALL[at][1]; bar() };
   m.stop = () => { $('minibar').innerHTML = '' };
   m.down = () => { idle = 0; if (fly) return; const p = find(L, 'mu'); if (sel && (p === sel || near(sel))) return put(sel); if (!p) return; if (p.held) return put(p); p.pop = 1; if (p.on) { snd.star(); burst(sc, p.c.x, p.c.y, p.c.z + 1, ['#ffd93b', '#fff'], 9, 3); talk(p.name + '!'); if (TR.test(p.k) && L.every(q => q.on || !TR.test(q.k))) snd.roar() } else { snd.tap(); talk(p.hint) } };
