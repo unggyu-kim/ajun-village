@@ -93,7 +93,7 @@ function boatHit() {
   const push = (x, z, q) => { const dx = P.x - x, dz = P.z - z, d = Math.hypot(dx, dz) || .01; if (d >= q) return false; P.x = x + dx / d * q; P.z = z + dz / d * q; return true }; let hit = null;
   if (push(N2.x, N2.z, N2.r + 5)) hit = 'pier'; if (push(0, 0, 76.5)) hit = 'pier'; { const dx = P.x - PIER.x; if (Math.abs(dx) < 3.4 && P.z > 60 && P.z < PIER.z1 + 1.6) { if (P.z > PIER.z1 && Math.abs(dx) < 2) P.z = PIER.z1 + 1.6; else P.x = PIER.x + (Math.sign(dx) || 1) * 3.4; hit = 'pier' } }
   for (const i of SEA.isles) if (push(i.x, i.z, isOpen(i) ? i.r + 4 : i.r + 9)) { hit = i; if (!isOpen(i)) { SEA.goal = null; if (now - SEA.warn > 6) { SEA.warn = now; snd.no(); talk(`안개가 가득해! ${ISLES[S.sea.open - 1][0]}에서 지도 조각을 먼저 찾자!`) } } }
-  const d = Math.hypot(P.x, P.z); if (d > 212) { P.x *= 212 / d; P.z *= 212 / d; if (now - SEA.warn > 6) { SEA.warn = now; talk('여기부터는 너무 먼 바다야! 돌아가자!') } } return hit;
+  const d = Math.hypot(P.x, P.z); if (d > 240) { P.x *= 240 / d; P.z *= 240 / d; if (now - SEA.warn > 6) { SEA.warn = now; talk('여기부터는 너무 먼 바다야! 돌아가자!') } } return hit;
 }
 function boatMove(dt) {
   const o = P.ride; SEA.boost = Math.max(0, SEA.boost - dt); let w = null; const push = SEA.boost > 0, G0 = SEA.goal;
