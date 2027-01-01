@@ -1,11 +1,11 @@
-// 용사 놀이: 별을 모으면 받는 장비, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
+// 용사 놀이: 편지로 받는 장비, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
 Object.assign(IC, {
   sword: '<path d="M40 5l-3 11-18 18-6-6L31 10z" fill="#dfe6f7" stroke="#8b93b8" stroke-width="2"/><path d="M10 25l13 13" stroke="#ffb01f" stroke-width="5"/><path d="M14 34l-7 7" stroke="#a5673f" stroke-width="6"/>',
   shield: '<path d="M24 4l17 6q1 24-17 34Q6 34 7 10z" fill="#3f9df5" stroke="#fff" stroke-width="2.500"/><path d="M24 11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd93b"/>',
   spin: '<path d="M39 24a15 15 0 1 1-7-12.700" fill="none" stroke="#7a4fe0" stroke-width="6"/><path d="M29 3l13 7-11 9z" fill="#7a4fe0"/><path d="M24 15l3 6 6 .800-4.500 4.200 1.200 6.200-5.700-3-5.700 3 1.200-6.200-4.500-4.200 6-.800z" fill="#ffc52e"/>'
 });
 // 장비: [이름, 받는 레벨, 힘]. 칼의 힘은 때리는 세기, 방패는 막는 시간, 갑옷은 하트 수
-// 레벨은 속으로만 센다. 화면에는 숫자 대신 선물 상자와 새로 받은 장비, 점점 커지는 칼로 보여 준다
+// 레벨은 속으로만 센다. 화면에는 숫자 대신 점점 커지는 칼로 보여 준다. 장비는 편지로 받으므로 받는 레벨은 예전 기록을 옮길 때만 쓴다
 const HGEAR = {
   sword: [['나무 칼', 1, 1], ['은빛 칼', 3, 2], ['불꽃 칼', 6, 3], ['무지개 칼', 10, 4]],
   shield: [['나무 방패', 1, 1], ['은빛 방패', 2, 2], ['사자 방패', 5, 3], ['별빛 방패', 9, 4]],
@@ -15,28 +15,19 @@ S.hero = Object.assign({ lv: 1, xp: 0, own: [], on: {}, stage: 0 }, load('hero',
 const heroSave = () => save('hero', S.hero), lvNeed = l => 10 + (l - 1) * 5;
 const heroPow = (l = S.hero.lv) => (HGEAR.sword[S.hero.on.sword]?.[2] || 0) + Math.floor(l / 5), heroHp = (l = S.hero.lv) => 3 + (HGEAR.armor[S.hero.on.armor]?.[2] || 0) + Math.min(4, Math.floor((l + 2) / 5));
 const swordBig = (l = S.hero.lv) => 1 + Math.min(.6, (l - 1) * .025);
-// 레벨에 맞는 선물을 모두 준다. 이미 가진 것은 그대로 두고, 빈손이면 가장 좋은 것을 든다. 새로 받은 것을 돌려준다
-function heroGive() {
-  const h = S.hero, got = []; for (const k in HGEAR) { HGEAR[k].forEach((g, i) => { if (h.lv >= g[1] && !h.own.includes(k + i)) { h.own.push(k + i); got.push(k + i) } }); if (!(h.on[k] >= 0)) HGEAR[k].forEach((g, i) => { if (h.own.includes(k + i)) h.on[k] = i }) }
-  for (const k in HCLOTH) if (h.lv >= HCLOTH[k] && !S.own.includes(k)) { S.own.push(k); got.push(k) } return got;
+// 나무 칼과 나무 방패는 처음부터 준다. 나머지 장비와 옷은 편지로 온다(mail.js). old: 편지가 생기기 전 방식대로 레벨에 맞는 것을 모두 챙겨 준다
+function heroGive(old) {
+  const h = S.hero; for (const k in HGEAR) { HGEAR[k].forEach((g, i) => { if (g[1] <= (old ? h.lv : 1) && !h.own.includes(k + i)) h.own.push(k + i) }); if (!(h.on[k] >= 0)) HGEAR[k].forEach((g, i) => { if (h.own.includes(k + i)) h.on[k] = i }) }
+  if (old) for (const k in HCLOTH) if (h.lv >= HCLOTH[k] && !S.own.includes(k)) S.own.push(k);
 }
 
 /* ---------- 레벨: 별을 받을 때마다, 몬스터를 이길 때마다 오른다 ---------- */
 function gainXp(n) {
-  const h = S.hero, was = h.lv; if (h.lv < LVMAX) { h.xp += n; while (h.lv < LVMAX && h.xp >= lvNeed(h.lv)) { h.xp -= lvNeed(h.lv); h.lv++ } if (h.lv >= LVMAX) h.xp = 0 }
-  if (h.lv > was) { const got = heroGive(); for (const id of got) { const [, k, i] = id.match(/^(sword|shield|armor)(\d)$/) || []; if (k) h.on[k] = Math.max(h.on[k], +i) } if (got.some(id => HCLOTH[id])) save('own', S.own); (gainXp.got ??= []).push(...got); gainXp.from ??= was; clearTimeout(gainXp.t); gainXp.t = setTimeout(lvParty, 2600) } heroSave(); lvShow();
+  mailOnce(); const h = S.hero, was = h.lv; if (h.lv < LVMAX) { h.xp += n; while (h.lv < LVMAX && h.xp >= lvNeed(h.lv)) { h.xp -= lvNeed(h.lv); h.lv++ } if (h.lv >= LVMAX) h.xp = 0 }
+  if (h.lv > was) { heroBack(1); BT?.leveled() } heroSave(); // 조용히 조금 세진다. 갑자기 화면을 덮지 않는다
 }
-const lvBar = () => S.hero.lv >= LVMAX ? 100 : Math.round(S.hero.xp / lvNeed(S.hero.lv) * 100);
-// 다음 선물이 있으면 선물 상자, 다 받았으면 칼. 막대가 차면 선물이 나온다
-const giftLv = () => Math.min(...[...Object.values(HGEAR).flat().map(g => g[1]), ...Object.values(HCLOTH)].filter(l => l > S.hero.lv)), giftBar = () => { const l = giftLv(), h = S.hero; if (l === Infinity) return lvBar(); let from = 1; for (const q of [...Object.values(HGEAR).flat().map(g => g[1]), ...Object.values(HCLOTH)]) if (q <= h.lv) from = Math.max(from, q); let a = h.xp, b = 0; for (let i = from; i < l; i++) { b += lvNeed(i); if (i < h.lv) a += lvNeed(i) } return Math.round(a / b * 100) };
-function lvShow() { heroGive(); $('b-lv').innerHTML = `${ico(giftLv() === Infinity ? 'sword' : 'gift')}<i><u style="width:${giftBar()}%"></u></i>` }
+function lvShow() { heroGive() }
 const giftPic = id => { const [, k, i] = id.match(/^(sword|shield|armor)(\d)$/) || []; return k ? thumb('g' + id, gearM(k, +i)) : clothPic(...id.split(':')) };
-function lvParty() {
-  if (saying.length || !$('catch').hidden) return void (gainXp.t = setTimeout(lvParty, 400)); // 하던 말이 끝나면 축하한다
-  const got = (gainXp.got || []).slice(-3), e = $('lvup'); gainXp.from = gainXp.got = null; heroBack(1);
-  e.innerHTML = `<div class="gotp">${got.length ? got.map(id => `<img alt="" src="${giftPic(id)}">`).join('') : `<img alt="" src="${heroPic()}">`}</div>`; e.hidden = false; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, i * .11, .3, 'triangle', .17)); say(!got.length ? '우와, 더 강해졌어!' : got.every(id => HCLOTH[id]) ? '선물이야! 옷장에 있어!' : '선물이야! 우와, 더 강해졌어!');
-  if (mode === 'town' || mode === 'mini') { const c = kid.g.getWorldPosition(new T.Vector3()); burst(scene(), c.x, c.y + 3, c.z, undefined, 44, 8, 6) } if (mode === 'town' && !P.ride && !busy) cheer(2.4); clearTimeout(lvParty.t); lvParty.t = setTimeout(() => e.hidden = true, 2800); BT?.leveled();
-}
 
 /* ---------- 장비 모양 ---------- */
 const HC = [['#d99a5b', '#a5673f', '#8a5a35'], ['#e3e9f8', '#8b93b8', '#3f7df0'], ['#ff8a2e', '#d9402f', '#ffd93b'], ['#fff3c4', '#ffc52e', '#9a63e0']];
@@ -62,11 +53,11 @@ const heroPic = () => thumb('hero' + swordBig() + N.me + wearCode(S.wear) + Obje
 /* ---------- 장비 화면 ---------- */
 function openGear() {
   const h = S.hero, own = Object.keys(HGEAR).map(k => `<div class="gr">${HGEAR[k].map((g, i) => h.own.includes(k + i) ? `<button data-gear="${k}${i}" aria-label="${g[0]}" aria-pressed="${h.on[k] === i}" class="${h.on[k] === i ? 'on' : ''}"><img alt="" src="${thumb('g' + k + i, gearM(k, i))}"></button>` : '').join('')}</div>`).join('');
-  panel('내 장비', `<div class="hero"><div class="me"><img alt="" src="${heroPic()}">${giftLv() === Infinity ? '' : `<button data-lvgift="1" class="giftc" aria-label="다음 선물">${ico('gift')}<i><u style="width:${Math.max(5, giftBar())}%"></u></i></button>`}${isleAt(P.x, P.z)?.mon && mode === 'town' ? `<button class="ok" data-fight="1">${ico('sword')}전투 시작!</button>` : ''}</div><div class="gears">${own}</div></div>`, 'gear');
+  panel('내 장비', `<div class="hero"><div class="me"><img alt="" src="${heroPic()}"><button data-lvgift="1" class="giftc" aria-label="편지 모음">${ico('mail')}<b>편지</b></button>${isleAt(P.x, P.z)?.mon && mode === 'town' ? `<button class="ok" data-fight="1">${ico('sword')}전투 시작!</button>` : ''}</div><div class="gears">${own}</div></div>`, 'gear');
 }
 $('pbody').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d) return; if (d.fight) { snd.tap(); closePanel(true); return enterMon() }
-  if (d.hisle) { snd.tap(); closePanel(true); return goMon() } if (d.lvgift) { snd.star(); return say('별을 모으면 선물이 열려!') }
+  if (d.hisle) { snd.tap(); closePanel(true); return goMon() } if (d.lvgift) { snd.tap(); return mailBook() }
   if (!d.gear) return; const k = d.gear.slice(0, -1), i = +d.gear.slice(-1), y = $('pbody').scrollTop; S.hero.on[k] = i; heroSave(); heroBack(1); snd.star(); openGear(); $('pbody').scrollTop = y; say(HGEAR[k][i][0] + '!');
 });
 $('b-lv').onclick = () => { snd.tap(); openGear(); say('내 장비를 골라 봐!') };
@@ -147,7 +138,7 @@ function enterMon() {
   const strike = (o, n) => { if (o.s === 'out') return; o.hp -= n; o.sq = 1; const d = dist(o) || 1, q = o.boss ? 1.5 : 6; o.kx = (o.x - X) / d * q; o.kz = (o.z - Z) / d * q; tone(260, 120, 0, .12, 'square', .1); noise(0, .1, 1800, .25); burst(sc, o.x, o.fly + o.r, o.z, ['#fff', '#ffd93b'], 9, 4); o.life.scale.x = Math.max(.001, o.hp / o.max); o.life.position.x = -(1 - o.life.scale.x) * o.w / 2; if (o.hp <= 0) return beat(o); if (!o.boss && o.s === 'wind') { rest(o); cool = Math.max(cool, 1) } };
   const rest = o => { o.s = 'idle'; o.t = 0; o.mark.visible = false; if (o.ring) { sc.remove(o.ring); o.ring = null } };
   const beat = o => { rest(o); o.s = 'out'; o.bar.visible = false; snd.star(); gainXp(o.boss ? 6 + st * 2 : 1 + Math.ceil(st / 2)); burst(sc, o.x, 1.4, o.z, ['#ffd93b', '#fff3b8', '#ff9cc6'], o.boss ? 50 : 20, o.boss ? 9 : 6); if (tgt === o) tgt = null; if (hp < full && (hp === 1 || Math.random() < .4)) { const g = grp(sc, o.x, .6, o.z); add(g, ball(.24, 14), glow('#ff5a80', .5), -.14, .1); add(g, ball(.24, 14), glow('#ff5a80', .5), .14, .1); add(g, cyl(.36, .01, .48, 16), glow('#ff5a80', .5), 0, -.22, 0, { s: [1, 1, .6] }); drops.push({ g, x: o.x, z: o.z, t: 0 }) } if (!alive().length) won() };
-  const won = () => { for (const q of shots) sc.remove(q.g); shots = []; tgt = null; if (wave < 2) { wave++; if (hp < full) { hp++; info() } return later(1.7, spawn) } phase = 'won'; $('fight').hidden = true; kid.pose = 'cheer'; H0 = 0; snd.yay(); const first = st === h.stage, last = st === HSTAGE.length - 1, n = first ? last ? 20 : 5 : 3; if (first) { h.stage++; heroSave() } later(.9, () => { stars(n); for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-5, 5), rnd(3, 6), rnd(-3, 3), undefined, 30, 7, 6), i * 300); talk(first ? last ? '용을 이겼다! 최고의 용사야! 별 스무 개!' : '대장을 이겼다! 새로운 곳이 열렸어! 별 다섯 개!' : '대장을 이겼다! 별 세 개!'); later(gainXp.from != null ? 8.5 : 5.4, menu) }) };
+  const won = () => { for (const q of shots) sc.remove(q.g); shots = []; tgt = null; if (wave < 2) { wave++; if (hp < full) { hp++; info() } return later(1.7, spawn) } phase = 'won'; $('fight').hidden = true; kid.pose = 'cheer'; H0 = 0; snd.yay(); const first = st === h.stage, last = st === HSTAGE.length - 1, n = first ? last ? 20 : 5 : 3; did('mon'); if (first) { h.stage++; heroSave() } later(.9, () => { stars(n); for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-5, 5), rnd(3, 6), rnd(-3, 3), undefined, 30, 7, 6), i * 300); talk(first ? last ? '용을 이겼다! 최고의 용사야! 별 스무 개!' : '대장을 이겼다! 새로운 곳이 열렸어! 별 다섯 개!' : '대장을 이겼다! 별 세 개!'); later(gainXp.from != null ? 8.5 : 5.4, menu) }) };
   const hurt = () => { if (inv > 0 || phase !== 'fight') return; hp--; inv = 1.7; info(); tone(330, 150, 0, .3, 'triangle', .2); burst(sc, X, 1.6, Z, ['#ff5a80', '#fff'], 10, 4); walk = null; tgt = null; if (hp > 0) { if (hp === 1) talk('조심해! 하트가 하나 남았어!'); return } phase = 'down'; kid.pose = 'sit'; for (const o of alive()) rest(o); for (const q of shots) sc.remove(q.g); shots = []; snd.no(); talk('괜찮아! 조금 쉬고 다시 힘내자!'); later(3, () => { phase = 'fight'; hp = full; inv = 2.5; cool = 2.5; info(); kid.pose = 'stand'; snd.yay(); burst(sc, X, 2, Z, ['#ff5a80', '#ff9cc6'], 24, 5); talk('하트가 가득 찼어! 다시 가자!') }) };
   const blocked = o => { gauge = Math.min(6, gauge + 2); knobs(); tone(1300, 900, 0, .14, 'square', .1); tone(1900, 1500, .04, .22, 'triangle', .14); burst(sc, X + Math.sin(H0), 1.3, Z + Math.cos(H0), ['#58a6ff', '#fff', '#ffd93b'], 14, 5); if (o && o.s !== 'out') { rest(o); o.s = 'dizzy'; o.t = o.boss ? 2 : 2.4 } say('막았다!') };
   const knobs = () => { const b = $('f-spin'); b.style.setProperty('--g', gauge / 6 * 100 + '%'); b.classList.toggle('full', gauge >= 6) };

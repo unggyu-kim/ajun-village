@@ -78,7 +78,7 @@ function dig(is, a) {
   chain([1.3, q => { o.position.y = -q * .55; if (Math.random() < .25) burst(V.sc, is.x + x, .4, is.z + z, ['#e9b96a', '#ffe2a3'], 3, 3.5) }], [.01, () => {
     showAct(a, false); o.position.y = 0; kid.pose = 'stand'; if (k !== is.key) { snd.no(); return talk(pick(JUNK)) }
     is.found = 1; const c = is.chest; c.visible = true; c.position.set(x, 0, z); c.t = 0; c.lid.rotation.x = 0; for (const m of is.marks) showAct(m, false); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => burst(V.sc, is.x + x, 1.8, is.z + z, ['#ffd93b', '#fff3b8', '#ffb01f'], 26, 8), i * 280);
-    const fresh = is.i + 1 === S.sea.open, last = is.i === ISLES.length - 1, first = fresh && !(last && S.sea.done); if (first) { stars(5); if (last) { S.sea.done = 1; seaSave(); talk('해적의 보물이다! 바다 탐험 대성공! 별 다섯 개!') } else { openIsle(is.i + 2); talk(`보물이다! 지도 조각을 찾았어! ${ISLES[is.i + 1][0]}이 열렸어!`) } } else { stars(2); talk('보물이다! 별 두 개!') }
+    const fresh = is.i + 1 === S.sea.open, last = is.i === ISLES.length - 1, first = fresh && !(last && S.sea.done); did('isle'); if (first) { stars(5); if (last) { S.sea.done = 1; seaSave(); talk('해적의 보물이다! 바다 탐험 대성공! 별 다섯 개!') } else { openIsle(is.i + 2); talk(`보물이다! 지도 조각을 찾았어! ${ISLES[is.i + 1][0]}이 열렸어!`) } } else { stars(2); talk('보물이다! 별 두 개!') }
   }]);
 }
 
@@ -150,7 +150,7 @@ function stopFish(q) { if (!SEA.f) return; SEA.f = null; SEA.near.position.y = -
 function fishTap() { const f = SEA.f; if (!f) return; if (f.ph !== 'bite') { if (f.t > 1) { snd.tap(); talk('쉿! 물고기가 올 때까지 기다리자!') } return } gotFish() }
 function gotFish(k) {
   const isle = SEA.isles.filter(i => Math.hypot(P.x - i.x, P.z - i.z) < i.r + 34).map(i => i.i), l = []; FISH.forEach((f, i) => { if (f[1] === null || isle.includes(f[1])) for (let n = (S.sea.fish[i] ? 1 : 4) * (f[1] === null ? 1 : 2); n--;) l.push(i) }); k ??= pick(l); const n = S.sea.fish[k] || 0, f = FISH[k];
-  S.sea.fish[k] = n + 1; seaSave(); $('now').hidden = true; const b = SEA.near.position; burst(V.sc, b.x, .2, b.z, ['#bfeeff', '#fff'], 26, 7); snd.water(); snd.yay(); stars(n ? 1 : 3);
+  S.sea.fish[k] = n + 1; seaSave(); did('fish'); $('now').hidden = true; const b = SEA.near.position; burst(V.sc, b.x, .2, b.z, ['#bfeeff', '#fff'], 26, 7); snd.water(); snd.yay(); stars(n ? 1 : 3);
   const c = $('catch'); c.innerHTML = `<img alt="" src="${thumb('fish' + k, f[2])}"><b>${f[0]}</b><span>${n ? `${n + 1}마리째!` : '새 물고기!'} ${ico('star')}${n ? 1 : 3}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2600); say(n ? `${f[0]}, 또 만났네!` : `${f[0]}! 새 물고기를 잡았다!`);
   if (!S.sea.all && FISH.every((_, i) => S.sea.fish[i])) { S.sea.all = 1; seaSave(); setTimeout(() => { stars(20); snd.yay(); talk('물고기 도감을 다 채웠어! 별 스무 개!') }, 2800) } SEA.f = { ph: 'rest', t: 0, bite: 0 };
 }
