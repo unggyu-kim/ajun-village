@@ -16,7 +16,7 @@ function busStops(V, sc, l = [[-3.4, -19.2], [6.5, 23.6], [-33.2, 9], [31.6, 26]
 // 내릴 때 정류장이나 기다리는 자리에 걸쳐 있으면 가장 가까운 빈자리로 비켜 세운다
 function rideAway(o) {
   if (o.kind === 'plane' || o.kind === 'boat' || o.kind === 'guest') return;
-  const L = ['truck', 'amb', 'dino'].includes(o.kind) ? 3.3 : 2.5, s = Math.abs(Math.sin(P.h)), c = Math.abs(Math.cos(P.h)), ex = s * L + c * 1.6, ez = c * L + s * 1.6;
+  const L = ['truck', 'amb', 'dino', 'rex'].includes(o.kind) ? 3.3 : 2.5, s = Math.abs(Math.sin(P.h)), c = Math.abs(Math.cos(P.h)), ex = s * L + c * 1.6, ez = c * L + s * 1.6;
   const q = (V.stops || []).find(q => Math.abs(P.x - q.x) < 2.2 + ex && P.z > q.z - 1 - ez && P.z < q.z + 3.2 + ez); if (!q) return;
   const free = ([x, z]) => V.obs.every(b => b.r && b.r <= .5 || Math.abs(x - b.x) > (b.r || b.w) + ex || Math.abs(z - b.z) > (b.r || b.d) + ez), far = ([x, z]) => Math.hypot(x - P.x, z - P.z);
   const l = [[q.x - 2.3 - ex, P.z], [q.x + 2.3 + ex, P.z], [P.x, q.z - 1.1 - ez], [P.x, q.z + 3.3 + ez]].sort((a, b) => far(a) - far(b)), [x, z] = l.find(free) || l[0], x0 = P.x, z0 = P.z; P.x = x; P.z = z;
