@@ -10,7 +10,7 @@ const floorTex0 = ([bg, k]) => canvasTex(512, 512, (c, w, h) => { c.fillStyle = 
 
 /* ---------- 집 모양 ----------
    집은 두 층이고, 한 층은 가로 네 칸(c), 앞으로 세 칸(r)까지다. 한 칸은 가로 9, 깊이 8.4. 모든 칸은 뒷벽에서부터 앞으로 이어진다.
-   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), items: [가구, x, z, 돌린 각, 색, 크기, 층], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
+   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), items: [가구, x, z, 돌린 각, 색, 크기, 층, 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
    예전에 저장한 집(v 없음)은 네 칸이 옆으로 늘어선 1층짜리로 읽고, 늘 있던 창문 셋과 액자를 벽걸이로 넣는다 */
 const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, STMAX2 = 60, SIZE = [.75, 1, 1.35];
 const WINS0 = [['window', -12.3, 4.4, 0, 1], ['window', -4.5, 4.4, 0, 5], ['window', 16.5, 4.3, 0, 2], ['frame', 6.2, 4.25, 0, 7]];
@@ -29,7 +29,7 @@ function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 �
   const g = [0, 1].map(k => Array.from({ length: 9 }, (_, i) => n(L.g?.[k]?.[i], i < 3 ? 4 : 3, i < 3 ? 1 : 0))), cnt = [0, 0], items = [];
   for (const i of [...(Array.isArray(L.items) ? L.items : []), ...(old ? WINS0 : [])]) {
     if (!Array.isArray(i) || !Object.hasOwn(FURN, i[0]) || !i.slice(1, 4).every(Number.isFinite)) continue; const fl = i[6] === 1 && p[1].some(Boolean) ? 1 : 0, hang = HANG.has(i[0]); if (cnt[fl]++ >= ITEMMAX + 3) continue;
-    let [, x, z] = i; if (hang) { x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl]);
+    let [, x, z] = i; if (hang) { x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl, ...(typeof i[7] === 'string' && /^[a-z0-9.]{1,60}$/.test(i[7]) ? [i[7]] : [])]);
   }
   if (p[1].some(Boolean)) for (const [t, fl] of [['stairs', 0], ['stairdn', 1]]) if (!items.some(i => i[0] === t && i[6] === fl)) { const c = p[fl].findIndex(Boolean); items.push([t, colX(c), 1, 0, 2, 1, fl]) }
   const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, STMAX2).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99)]), ht = n(L.ht, 1e5);
@@ -82,11 +82,11 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
     }
     H.p = H.L.p; H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
   };
-  H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.filter(o => !o.auto).map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl) l.push(o.s); if (o.fl) l.push(1); return l }) } };
+  H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.filter(o => !o.auto).map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl || o.d) l.push(o.s); if (o.fl || o.d) l.push(o.fl ? 1 : 0); if (o.d) l.push(o.d); return l }) } };
   H.save = () => { if (guest && !keep) return; if (edit && HIST.length) for (const o of H.all) o.auto = 0; H.L = H.data(); keep ? keep(H.L) : homeSave(H.L) };
   const sift = () => { H.items = H.all.filter(o => o.fl === H.fl); H.picks = H.items.map(o => o.g); for (const o of H.all) o.g.visible = o.fl === H.fl };
-  H.add = ([t, x, z, r = 0, c = 0, s = 1, fl = 0]) => { const hang = HANG.has(t), o = { t, x, z: hang ? WALLZ : z, y: hang ? z : 0, r: hang ? 0 : r, c, s, fl, hang }; o.g = grp(sc); H.all.push(o); H.make(o); sift(); return o };
-  H.make = o => { if (o.m) o.g.remove(o.m); o.m = makeFurn(o.t, FCOL[o.c]); o.rad = FURN[o.t][1] * SIZE[o.s]; o.g.add(o.m); o.g.scale.setScalar(SIZE[o.s]); o.g.userData.item = o; if (o.m.userData.pic && H.art) o.m.userData.pic.material = H.art; H.put(o) };
+  H.add = ([t, x, z, r = 0, c = 0, s = 1, fl = 0, d = '']) => { const hang = HANG.has(t), o = { t, x, z: hang ? WALLZ : z, y: hang ? z : 0, r: hang ? 0 : r, c, s, fl, hang, d }; o.g = grp(sc); H.all.push(o); H.make(o); sift(); return o };
+  H.make = o => { if (o.m) o.g.remove(o.m); o.m = makeFurn(o.t, FCOL[o.c]); o.m.userData.fill?.(o.d); o.rad = FURN[o.t][1] * SIZE[o.s]; o.g.add(o.m); o.g.scale.setScalar(SIZE[o.s]); o.g.userData.item = o; if (o.m.userData.pic && H.art) o.m.userData.pic.material = H.art; H.put(o) };
   // 자리에 놓기: 작은 것은 아래에 탁자가 있으면 그 위로 올라간다
   H.put = o => {
     if (!o.hang) { o.on = null; o.y = 0; if (isSmall(o.t)) for (const q of H.all) { const t = q.fl === o.fl && q !== o && TOPH[q.t]; if (!t) continue; const k = SIZE[q.s], dx = o.x - q.x, dz = o.z - q.z, a = dx * Math.cos(q.r) - dz * Math.sin(q.r), b = dx * Math.sin(q.r) + dz * Math.cos(q.r); if (Math.abs(a) < t[1] * k && Math.abs(b) < t[2] * k && t[0] * k > o.y) { o.y = t[0] * k; o.on = q } } }
@@ -105,7 +105,7 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
   H.hang = u => { if (!u) return; new T.TextureLoader().load(u, t => { t.colorSpace = T.SRGBColorSpace; H.art = new T.MeshBasicMaterial({ map: t }); for (const o of H.all) if (o.m.userData.pic) o.m.userData.pic.material = H.art }) };
   sc.background = new T.Color('#f7d9b0'); H.open(guest || homeLoad()); if (!guest) H.hang(load('art', null));
   H.sel = add(sc, torus(1, .07), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .5 }), 0, .15, 0, { r: [Math.PI / 2, 0, 0], flat: 1 }); H.sel.visible = false;
-  let tick = 0; H.steps.push(dt => { wallStep(H, dt); if (H.own && started) gWatch(); const min = (tick += dt) > 15; if (min) tick = 0; for (const o of H.items) { if (o.sing > 0) { o.sing -= dt; o.m.rotation.z = o.sing > 0 ? Math.sin(tick * 12) * .09 : 0 } o.m.userData.robot?.step(dt); if (min) o.m.userData.clock?.() } });
+  let tick = 0; H.steps.push(dt => { wallStep(H, dt); if (H.own && started) gWatch(); const min = (tick += dt) > 15; if (min) tick = 0; for (const o of H.items) { if (o.sing > 0) { o.sing -= dt; o.m.rotation.z = o.sing > 0 ? Math.sin(tick * 12) * .09 : 0 } o.m.userData.robot?.step(dt); o.m.userData.tick?.(dt); if (min) o.m.userData.clock?.() } });
   return H;
 }
 

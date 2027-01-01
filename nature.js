@@ -252,5 +252,5 @@ function ntGuide(dt) { // playStep 끝에서 불린다
   const far = q => Math.hypot(q.x - P.x, q.z - P.z), b = NT.bugs.reduce((a, q) => !a || far(q) < far(a) ? q : a, null); if (!NT.bugs.includes(NT.aim) || (b !== NT.aim && far(b) < far(NT.aim) * .5 - 1)) NT.aim = b;
   if (NT.aim) target({ x: NT.aim.x, z: NT.aim.z }); else NT.t = Math.min(NT.t, .2)
 }
-share({ ntSave, HANGAT, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
+share({ ntSave, ntRoad, bugIn, HANGAT, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
 })();

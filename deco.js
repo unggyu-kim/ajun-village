@@ -22,7 +22,7 @@ const lazyPic = k => `<img alt="" data-lz="${k}"${thumbs['f' + k] ? ` src="${thu
 setInterval(() => { for (let i = 0; i < 4 && PQ.length; i++) { const q = PQ.shift(); if (q.isConnected) q.src = furnPic(q.dataset.lz) } }, 40);
 // 가구 칸: 모아 보는 단추 { 이름, 대표 그림 }
 const SHELF = { mine: ['내 가구', 'toybox'], seat: ['의자', 'chair'], table: ['식탁', 'table'], bed: ['침대', 'bed'], light: ['불', 'lamp'], rug: ['깔개', 'rug'], plant: ['화분', 'plant'], etc: ['살림', 'cubeshelf'], out: ['바깥', 'swing'] };
-const shelfOf = k => { const p = prop(k); return HANG.has(k) ? 'hang' : TOYF(k) ? 'toy' : p.out ? 'out' : p.k in SHELF ? p.k : 'etc' }, SHK = Object.keys(SHELF); let shelf = 'mine';
+const shelfOf = k => { const p = prop(k); return HANG.has(k) ? 'hang' : TOYF(k) ? 'toy' : p.out ? 'out' : p.k in SHELF ? p.k : p.k === 'vase' ? 'plant' : 'etc' }, SHK = Object.keys(SHELF); let shelf = 'mine';
 // 아직 없는 가구를 얻는 법: 뚝딱 만들기, 별가게, 편지, 동물 이웃
 const howGet = k => GCRAFT.some(c => c[0] === 'f:' + k) ? 'craft' : SHOP.some(s => s[0] === 'f:' + k) ? 'shop' : /^nb/.test(k) ? 'folk' : 'mail', howPic = k => { const h = howGet(k); return h === 'shop' ? starTag(SHOP.find(s => s[0] === 'f:' + k)[4]) : ico(h === 'craft' ? 'hammer' : h === 'folk' ? 'gift' : 'mail') };
 function furnList(t) {
@@ -55,7 +55,7 @@ function ecFit() { const b = H.box[H.fl]; EC.x = clamp(EC.x, b.x0 + 1, b.x1 - 1)
 function selRing() { if (!sel) return; H.sel.scale.setScalar(Math.max(.9, sel.rad)); sel.hang ? (H.sel.position.set(sel.x, sel.y, WALLZ + .3), H.sel.rotation.x = 0) : (H.sel.position.set(sel.x, .15 + sel.y, sel.z), H.sel.rotation.x = Math.PI / 2) }
 function pickItem(o) { sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = STAY(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = st; $('i-size').hidden = st && o.t !== GFRAME }
 // 치운 가구는 색과 크기 그대로 창고에 들어간다. 예순 가지가 넘으면 가장 오래된 것부터 비운다
-function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); H.del(o) }
+function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); vaseBack(o); if (o.t === 'trainset') railTidy(o); H.del(o) }
 const carry = o => H.all.filter(q => q.on === o); // 위에 올려 둔 것은 함께 움직인다
 const act0 = f => () => { if (!sel) return; mark0(); f(sel); H.settle(); selRing(); H.save() };
 $('i-turn').onclick = act0(o => { const l = carry(o).map(q => [q, q.x - o.x, q.z - o.z]), a = Math.PI / 4; o.r = (o.r + a) % (Math.PI * 2); for (const [q, x, z] of l) { q.x = o.x + x * Math.cos(a) + z * Math.sin(a); q.z = o.z - x * Math.sin(a) + z * Math.cos(a); q.r = (q.r + a) % (Math.PI * 2) } snd.tap() });
