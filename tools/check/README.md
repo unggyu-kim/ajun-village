@@ -42,7 +42,7 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 3. 나가는 단추의 id는 `-x`로 끝낸다. 검사 도구가 그 단추로 놀이에서 나온다.
 4. 새로 저장할 것은 `lib.js`의 `PERCH`(캐릭터마다, 계정에도)나 `PICS`(캐릭터마다, 기기에만)에 넣는다. 그래야 캐릭터끼리 섞이지 않고 백업에도 들어간다. 지금 있는 저장 자리의 이름이나 모양은 바꾸지 않는다.
 5. 화면에 3D가 많은 새 마을이나 놀이는 `speed.js`의 `AT`에 더하고 `node speed.js --save`.
-6. 새 대사는 `tools/voice/README.md`대로 목소리를 만든다.
+6. 새 대사와 새 글씨는 `tools/voice/README.md`대로 목소리를 만든다. 화면 글씨는 `read.js`가 저절로 읽어 준다. `plays.js`가 목소리 파일이 없는 글을 끝에 알려 준다(고장으로 치지는 않는다).
 7. `index.html`의 버전(`VER`, `?v=`, `#ver`), `version.json`을 함께 올리고 `CHANGELOG.md` 맨 위에 적는다. 여러 작업이 함께 진행될 때는 합치기 직전에 번호를 정한다.
 
 ## 손맛과 표정 (feel.js, models.js의 makeKid)
