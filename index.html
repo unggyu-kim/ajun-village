@@ -18,8 +18,8 @@ var TURN = null; try { if (self !== top) { TURN = parent.TURN || null; if (TURN 
 // 새 버전이 올라오면 스스로 새로 연다. 노는 중에는 끊지 않고, 첫 화면이거나 1분 넘게 나갔다 돌아왔을 때만
 const VER = '1.80.0'; let leftAt = 0;
 async function checkVer(back) { if (TURN === 'go') return; try { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (v === VER || sessionStorage.getItem('upd') === v || (!back && typeof started !== 'undefined' && started)) return; sessionStorage.setItem('upd', v); location.replace(location.pathname + '?v=' + v) } catch { } }
-// 아이폰 홈 화면 앱은 화면 높이를 카메라 부분만큼 짧게 알려줄 때가 있어, 실제 화면 높이로 맞춘다
-function fit() { const P = Math.max(screen.width, screen.height), Q = Math.min(screen.width, screen.height), [w, h] = innerWidth > innerHeight ? [P, Q] : [Q, P], gap = h - innerHeight, r = document.documentElement; if (navigator.standalone && innerWidth === w && gap > 0 && gap <= 100) r.style.setProperty('--full', h + 'px'); else r.style.removeProperty('--full'); if (typeof size === 'function') try { size() } catch { } }
+// 아이폰 홈 화면 앱은 화면 높이를 카메라 부분만큼 짧게 알려줄 때가 있어, 실제 화면 높이로 맞춘다. 틀(app.html) 안에서는 틀이 맞춰 준다
+function fit() { const P = Math.max(screen.width, screen.height), Q = Math.min(screen.width, screen.height), [w, h] = innerWidth > innerHeight ? [P, Q] : [Q, P], gap = h - innerHeight, r = document.documentElement; if (!TURN && navigator.standalone && innerWidth === w && gap > 0 && gap <= 100) r.style.setProperty('--full', h + 'px'); else r.style.removeProperty('--full'); if (typeof size === 'function') try { size() } catch { } }
 fit(); for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => { fit(); setTimeout(fit, 350); setTimeout(fit, 1200) });
 checkVer(); document.addEventListener('visibilitychange', () => { if (document.hidden) leftAt = Date.now(); else checkVer(Date.now() - leftAt > 60000) });
 </script>
