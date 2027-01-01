@@ -10,6 +10,7 @@ Object.assign(IC, {
    새 버전을 올릴 때마다 맨 위에 [버전, 날짜, [[그림, 글], ...]]를 더한다. 지난 소식은 지우지 않고 쌓아 둔다.
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
+  ['1.84.0', '2027-01-01', [['house', '이모네 집이 햇살마을로 이사했어! 은우랑 놀자!']]],
   ['1.79.1', '2027-01-01', [[() => TOWNS.park.pic(), '범퍼카에서 친구 차랑도 콩콩 부딪칠 수 있어!'], ['town', '롤러코스터가 한 바퀴 돌 때 진짜 탄 것처럼 보여!'], ['news', '놀이공원이랑 모래성, 바닷속 마을은 어떻게 노는지 게시판이 알려 줘!']]],
   ['1.79.0', '2027-01-01', [['clock', '우리 집 앞에 큰 놀이 시계가 생겼어! 몇 분 놀지 정하고 시작을 눌러 봐!'], ['run', '자동차랑 버스 정류장이 이제 안 부딪혀!'], ['album', '내가 그린 탈것을 치울 수 있어! 그림은 사진첩에 들어가!'], ['house', '아준이네 집 벽에 액자가 생겼어! 꾸미기에서 옮길 수 있어!']]],
   ['1.78.0', '2027-01-01', [[() => TOWNS.candy.pic(), '과자 도시를 짓고 있어! 재료를 모아서 갖다줘!'], ['gift', '건물이 다 지어지면 바로 놀 수 있어! 초콜릿에 과일을 퐁당!'], ['star', '도시가 완성되면 불꽃놀이 축제를 열자!'], ['putdown', '이제 물건을 마을에도 놓을 수 있어! 그네랑 의자를 놓아 봐!'], ['push', '마을에 놓은 그네를 타고 힘껏 밀어 봐! 슝! 높이 올라가!'], ['net', '내가 놓은 것은 친구들한테도 보여! 모두 함께 놀자!']]],
@@ -61,6 +62,7 @@ const NEWS = [
    그림과 가는 곳은 같은 말로 적는다: 'play:dive'(BIG), 'miss:errand'(MISS), 'place:옷가게'(map.js의 MPL), 'town:rain'(TOWNS). 그림은 IC 이름, 'furn:rocketbed'(FURN), 함수도 된다. 가는 곳은 'home', 'map', 'bag', 'mail', 'at:x,z'(마을의 아무 자리)도 된다
    손짓은 'tap'(콕 누르기), 'push'(누르고 밀기). 적지 않아도 된다 */
 const HOW = {
+  '이모네 집이 햇살마을로 이사했어! 은우랑 놀자!': ['이모네 집 이사', [['place:aunt', '이모네 집 앞으로 가서 문으로 들어가!'], ['hand', '은우를 토닥토닥 해 줘!', 'tap']], 'place:aunt'],
   '범퍼카에서 친구 차랑도 콩콩 부딪칠 수 있어!': ['친구랑 범퍼카', [['place:범퍼카', '친구랑 같이 범퍼카를 타!', 'tap'], ['hand', '화면을 밀어서 친구 차에 콩! 부딪혀 봐!', 'push']], 'place:범퍼카'],
   '롤러코스터가 한 바퀴 돌 때 진짜 탄 것처럼 보여!': ['진짜 같은 롤러코스터', [], 'place:롤러코스터'],
   '모래성 놀이가 진짜 모래가 됐어! 삽으로 퍼서 높이 쌓아 봐!': ['진짜 모래성', [['spade', '삽으로 모래를 퍼서 옮겨 봐!', 'push'], ['play:sand', '모양 틀을 꾹 누르면 멋진 탑이 쏙 나와!', 'tap'], ['flag', '깃발이랑 조개를 붙이면 내 모래성 완성!', 'tap']], 'play:sand'],
@@ -104,7 +106,7 @@ const HOW = {
   '가족 심부름을 할 수 있어!': ['가족 심부름', [['miss:errand', '가족이 무엇을 사 올지 그림으로 말해 줘!'], ['basket', '가게에서 바구니에 담아서 가져다주자!', 'tap']], 'miss:errand'],
   '내가 키운 공룡이 공룡 마을에 살아!': ['내 공룡 돌보기', [['place:공룡 마을', '공룡 마을에서 내 공룡 옆으로 가!'], ['feed', '돌보기를 누르고 밥도 주고 목욕도 시켜!', 'tap']], 'place:공룡 마을']
 };
-const nwSpot = n => { for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
+const nwSpot = n => { if (n === 'aunt') n = Object.keys(HOUSES).find(babyIn) || n; /* 이모네가 지금 사는 집 */ for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
 const nwSrc = p => { if (typeof p === 'function') return p(); const [k, v] = p.split(':'); return !v ? '' : k === 'play' ? thumb('B' + v, BIG[v][2]) : k === 'miss' ? thumb('m' + v, MISS[v].make) : k === 'furn' ? thumb('f' + v, () => makeFurn(v, FCOL[firstCol(v)])) : k === 'town' ? TOWNS[v].pic() : nwSpotPic(nwSpot(v)) };
 const nwPic = p => { const s = nwSrc(p); return s ? `<img alt="" src="${s}">` : ico(IC[p] ? p : 'star') }, nwDay = d => { const [, m, q] = d.split('-'); return `${+m}월 ${+q}일` }, unread = () => raw('newsv') !== NEWS[0][0];
 const nwTitle = t => HOW[t]?.[0] || t;
@@ -132,7 +134,7 @@ function newsGo(s) {
   const [k, v] = s.split(':'), wait = f => { closePanel(true); f() }; if (k !== 'map' && k !== 'bag' && noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!');
   if (k === 'miss') return startMission(v); if (k === 'map') return wait(openMap); if (k === 'bag' || k === 'mail') return wait(() => $('b-' + k).click()); if (k === 'town') return wait(() => goTown(v));
   if (k === 'home') return wait(() => { if (mode === 'town') { ashore(); enterHouse(myHouse()) } }); if (k === 'at') { const [x, z] = v.split(',').map(Number); return wait(() => autoGo({ x, z })) }
-  if (k === 'place') { const l = nwSpot(v); return wait(() => autoGo({ x: l[1], z: l[2], face: l[3], pic: nwSpotPic(l), name: HOUSES[v] ? houseName(v) : v })) }
+  if (k === 'place') { const l = nwSpot(v); return wait(() => autoGo({ x: l[1], z: l[2], face: l[3], pic: nwSpotPic(l), name: HOUSES[l[0]] ? houseName(l[0]) : v })) }
   wait(() => { ashore(); if (mode === 'home') { exitHouse(); setTimeout(BIG[v][3], 1100) } else BIG[v][3]() });
 }
 $('pbody').addEventListener('click', e => {
