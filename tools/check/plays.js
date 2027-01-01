@@ -26,7 +26,8 @@ const HELP = () => {
     },
     // 미션 한 걸음: 가리키는 곳으로 가서 해야 할 일을 한다
     step() {
-      if (!M.cur || busy) return !!M.cur; if (!$('panel').hidden && $('panel').classList.contains('lunch')) { const o = document.querySelector('[data-lbok]'), l = document.querySelectorAll('[data-lb]:not(.took)'); (o.disabled ? l[Math.random() * l.length | 0] : o).click(); return true } if (MINI) { if (M.cur === 'lunch' && LB.given) $('mini-x').click(); return true } const s = step(); if (!s) return true; const t = s.at?.(), car = t && V.rides.includes(t) && t; if (car) { if (P.ride !== car) { if (P.ride) dismount(); else mount(car) } return true }
+      if (!M.cur || busy) return !!M.cur; if (!$('panel').hidden && $('panel').classList.contains('lunch')) { const o = document.querySelector('[data-lbok]'), l = document.querySelectorAll('[data-lb]:not(.took)'); (o.disabled ? l[Math.random() * l.length | 0] : o).click(); return true } if (MINI) { if (M.cur === 'lunch' && LB.given) $('mini-x').click(); return true } const s = step(); if (!s) return true; const t = s.at?.(); if (M.cur === 'sign') { if (!CHK.sg) { CHK.sg = 1; place(t.x, t.z + 4, 3.14); return true } CHK.sg = 0; v2.copy(new THREE.Vector3(t.x, 3.4, t.z - 2).project(cam)); hgTap(); return true } // 간판을 누른다
+      const car = t && V.rides.includes(t) && t; if (car) { if (P.ride !== car) { if (P.ride) dismount(); else mount(car) } return true }
       if (M.cur === 'fire' && M.i === 2) { special(); return true } if (M.cur === 'raid' && M.i > 0) { if (t && !RAID.on) place(0, 9); for (const k of ['spin', 'sword']) $('f-' + k).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return true } if (!t) return true; if (P.ride) { P.ride.x = P.x = t.x; P.ride.z = P.z = t.z } else place(t.x, t.z); if (M.cur === 'amb' && M.i === 3) { M.n++; return true }
       const a = V.acts.find(a => Math.hypot(a.x - t.x, a.z - t.z) < 1.5 && !a.still); if (a && !P.ride && M.cur === 'errand') a.run(); return true;
     }
@@ -50,6 +51,9 @@ async function main() {
   for (const k of L.miss.filter(k => k !== 'coop')) jobs.push(['miss:' + k, async g => { // 끝까지 해 본다
     const was = await g.page.evaluate(k => { if (k === 'errand') { ER.q = { k: 'apple', n: 2, who: 3 }; MISS.errand.set = 1 } const s = S.stars; startMission(k); return s }, k); await g.run(1200); if (!await g.page.evaluate(() => M.cur)) throw Error('미션이 시작되지 않음'); if (k === 'errand') return poke(g, 20);
     for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
+  }]);
+  jobs.push(['lunch:dad', async g => { // 아빠가 접속해 있어도 도시락은 아빠가 받고, 내가 아빠면 다른 사람이 받는다
+    const l = await g.page.evaluate(() => { const was = N.R, me = N.me, o = []; N.R = { q: { id: 'q', d: { n: 4, w: wearCode(S.wear) } } }; MISS.lunch.begin(); o.push(LB.who); N.R = {}; N.me = 4; MISS.lunch.begin(); o.push(LB.who); N.me = me; N.R = was; return o }); if (l[0] !== 4 || l[1] === 4 || l[1] == null) throw Error('도시락 받을 사람이 다름: ' + l);
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
   for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (TOWNS_FAR.includes(k)) await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
@@ -144,14 +148,14 @@ async function main() {
     const n = await g.page.evaluate(() => { const a = V.acts.find(a => a.v === '꽃 따기'); if (!a) return 0; place(a.x, a.z); a.run(); return 1 }); if (!n) throw Error('마을에 꽃이 피지 않음'); await g.run(3000);
     const k = await g.page.evaluate(() => Object.keys(S.nt.fl).find(k => S.nt.fl[k] > 0)); if (!k) throw Error('딴 꽃이 가방에 없음');
     await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(k => { const L = H.data(); L.items = [['vase', 2, 0, 0, 1, 1, 0, k + 't']]; H.open(L) }, k);
-    const r = await g.page.evaluate(() => H.data().items[0][7]); if (r !== k + 't') throw Error('꽂은 꽃이 기록에 남지 않음 ' + r);
+    const r = await g.page.evaluate(() => H.data().items.find(i => i[0] === 'vase')?.[7]); if (r !== k + 't') throw Error('꽂은 꽃이 기록에 남지 않음 ' + r);
   }], ['make:rail', async g => {
-    await g.page.evaluate(() => { S.own.push('f:trainset'); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { const L = H.data(); L.items = [['trainset', 2, 1, 0, 8]]; H.open(L); HOMEACT.trainset(H.items[0]) }); await g.run(6000);
+    await g.page.evaluate(() => { S.own.push('f:trainset'); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { const L = H.data(); L.items = [['trainset', 2, 1, 0, 8]]; H.open(L); HOMEACT.trainset(H.items.find(o => o.t === 'trainset')) }); await g.run(6000);
     const at = i => g.page.evaluate(i => { const v = new THREE.Vector3((i % 6 - 2.5) * 1.62, .2, ((i / 6 | 0) - 1.5) * 1.62).project(cam), r = gl.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] }, i), m = g.page.mouse;
     await m.move(...await at(1)); await m.down(); for (const i of [2, 3, 4, 10, 16, 15, 14, 13, 7, 1]) await m.move(...await at(i), { steps: 4 }); await m.up(); await g.run(4500); const s0 = await g.page.evaluate(() => S.stars);
     let c = 0; for (let i = 0; i < 500 && !c; i++) { await g.run(150); c = await g.page.evaluate(s0 => { const q = MINI.peek(); if (q.goal && q.gap === 0 && q.v > 0) MINI.lev(0); else if (q.goal && q.gap > 0 && q.v === 0) MINI.lev(.5); return +(S.stars > s0) }, s0) }
     await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 5) throw Error(`기차 손님 셋을 태우고 별 다섯 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
-    if (!await g.page.evaluate(() => H.data().items[0][7])) throw Error('기찻길이 집 기록에 남지 않음');
+    if (!await g.page.evaluate(() => H.data().items.find(i => i[0] === 'trainset')?.[7])) throw Error('기찻길이 집 기록에 남지 않음');
   }]);
 
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
