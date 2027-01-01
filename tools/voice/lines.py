@@ -1,5 +1,5 @@
 # 말하는 대사 전체 목록. 숫자와 이름이 바뀌는 대사는 가능한 값을 모두 넣는다.
-import re,json,sys
+import re,json,sys,os
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
@@ -14,7 +14,30 @@ for f in "models models2 village house bath walls baby main deco draw play frien
 # 이름표처럼 짧게 읽는 말
 add(*D['FURN'],*D['TPL'],*D['CN'],*D['TOOLS'],*D['LABN'],*D['P2'],*D['SLOTS'],*D['NUM'],'물고기 도감','시작!')
 add(*[x+'!' for x in D['NK'][1:13]],*D['NK'][1:11],'일','이','삼','사','오',*[f'하나{x}' for x in ()])
-json.dump(L,open('static.json','w'),ensure_ascii=False)
+# 화면에 나오는 글씨(read.js가 읽는다): 이름표, 단추 글, 제목, aria-label. 따옴표 안의 글과 HTML 조각에서 저절로 모은다
+W=[]; GARAM=re.compile(r'^(는|은|이|가|을|를|에|에도|네|이네|야|이야|랑|이랑|과|와|입니다|한테|으로|으로 .*|개|대|아|배달하자!)$')
+def word(s):
+    s=re.sub(r'\s+',' ',re.sub(r'[\u2b50+\u2212·×]',' ',s.replace('\u2060','').replace('\\u2060',''))).strip()
+    if re.search('[가-힣]',s) and not GARAM.match(s) and not re.match(r'^(에 |입니다|한테 |로$|버전|누르고 밀면|아준이네 마을\.)',s) and not re.match(r'^[,:!?.)]',s) and not re.search(r'[\\{}<>=;$|_]',s) and len(s)<50 and not (len(s)>14 and ' ' not in s): W.append(s)
+for s in [*skipped,*UI]:
+    if not s.startswith((' ',',','!')) and not s.endswith(' '): word(s)
+html=re.sub(r'<script[\s\S]*?</script>','',open(G+'/index.html').read()); srcs=[html]
+for f in sorted(os.listdir(G)):
+    if f.endswith('.js') and not re.match(r'firebase|three|say|sw\.|acct|backup|parent|garden|speed',f): srcs.append(open(f'{G}/{f}').read())
+for i,s in enumerate(srcs):
+    s=re.sub(r'\$\{ico\([^}]*\)\}','',s)
+    for m in re.findall(r'aria-label="([^"$<]*)"',s): word(m)
+    for q in ([s] if i==0 else re.findall(r'`(?:[^`\\]|\\.)*`|\'(?:[^\'\\\n]|\\.)*\'',s)):
+        for m in re.findall(r'>([^<>`$]*[가-힣][^<>`$]*)(?=<)',q): word(m)
+    if i: # 새 파일에 든 한글 이름표도 함께(위의 파일 이름 목록에 없어도 된다)
+        for m in re.findall(r"'((?:[^'\\\n])*[가-힣](?:[^'\\\n])*)'",s):
+            if '<' not in m and not m.startswith((' ',',','!')) and not m.endswith(' '): word(m)
+iyo=lambda w:w+('이에요' if (ord(w[-1])-44032)%28 else '예요')
+# 글자 사이에 이름이나 숫자가 끼는 이름표
+W+=D['WORDS']+[f'{n} 환자' for n in ('곰돌이','로봇','티라노','고래','공룡','아기 공룡')]+[f'{n}쌓기' for n in ('동전','공룡','블럭')]+[f'{s} 근처' for s in D['ISLES']]+[iyo(r) for r in D['RELS']]+[f'{f} 자르기' for f in D['FOOD']]+[f'{i}등' for i in range(1,12)]+['흙 싣기','바퀴','푸의 꽃동산 가기','더 필요해요','꽃을 한 송이 심었어요','마리째','1층 가기','2층 가기']; add(*W)
+# 숫자: 0~100, 몇백, 그리고 세는 말. 241개는 "200" + "41개"로 이어 읽는다(say.js의 numPlan)
+add('중에서','별','개',*map(str,range(0,101)),*map(str,range(200,1000,100)),*map(str,range(1000,10000,1000)),*[f'{n}개' for n in range(0,101)],*[f'별 {n}개' for n in range(1,101)],*[f'{n}마리' for n in range(1,31)],*[f'{n}층' for n in range(1,10)],*[f'{n}마리째' for n in range(1,51)])
+json.dump([*L],open('static.json','w'),ensure_ascii=False)
 N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
 for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
 OWNH=['해찬이네 집','주우네 집','엄마네 집','아빠네 집','이모네 집','미미네 집','아준이네 새집'] # 처음부터 있던 캐릭터가 이사 간 집

@@ -1,17 +1,24 @@
 // 말하기: 미리 만들어 둔 AI 목소리(say/*.mp3)를 틀어 준다. 대사 목록은 say-list.js, 만드는 방법은 tools/voice/README.md
 let saying = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ sayPlan, sayFile, hush, say, sayWarm });
+share({ sayPlan, sayCan, sayFile, sayReady, hush, sayYield, say, sayWarm, sayNo, sayAt });
 const sayKey = t => { let h = 2166136261; for (const c of new TextEncoder().encode(t)) h = Math.imul(h ^ c, 16777619) >>> 0; return h.toString(36).padStart(7, '0') };
 const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0;
 const topic = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는'); // 받침에 맞춰 은/는
 const clip = t => [t, t + '!', t.replace(/!$/, '')].map(sayKey).find(k => SAYS.has(k));
-// 대사 전체가 없으면 문장마다, 그래도 없으면 쉼표마다 나눠서 이어 읽는다. 하나라도 없으면 null
+// 대사 전체가 없으면 문장마다, 그래도 없으면 쉼표마다 나눠서 이어 읽는다. 숫자가 든 글은 낱말마다 나눠 본다. 하나라도 없으면 null
 function sayPlan(t) {
   t = t.replace(/\u2060/g, '').replace(/별을 (\d+)개 모았어/, (a, n) => n > 500 ? '별을 아주 많이 모았어' : a).trim(); const one = clip(t); if (one) return [one]; const l = [];
-  for (const s of t.match(/[^!?.]+[!?.]*/g) || []) { const q = clip(s.trim()); if (q) { l.push(q); continue } for (const c of s.split(',')) { const k = clip(c.trim()); if (!k) return null; l.push(k) } }
+  for (const s of t.match(/[^!?.]+[!?.]*/g) || []) { const q = clip(s.trim()); if (q) { l.push(q); continue } for (const c of s.split(',')) { if (!c.trim()) continue; const k = clip(c.trim()), w = k ? [k] : numPlan(c.trim()); if (!w) return null; l.push(...w) } }
   return l.length ? l : null;
 }
+// "별 241개", "공룡 3마리": 숫자는 백, 나머지로 나누고 이어진 낱말은 되도록 길게 찾는다
+function numPlan(t) {
+  if (!/\d/.test(t)) return null; const w = t.split(/\s+/).flatMap(x => { const m = x.match(/^(\d+)(개?)(\D*)$/); if (!m || +m[1] > 9999) return [x]; let n = +m[1]; const r = []; for (const u of [1000, 100]) if (n > u) { r.push(String(Math.floor(n / u) * u)); n %= u; if (!n) return [...r, ...(m[2] ? ['개'] : []), ...(m[3] ? [m[3]] : [])] } if (clip(n + m[2] + m[3])) return [...r, n + m[2] + m[3]]; return [...r, n + m[2], ...(m[3] ? [m[3]] : [])] }), l = [];
+  for (let i = 0; i < w.length;) { let j = w.length, k; while (j > i && !(k = clip(w.slice(i, j).join(' ')))) j--; if (j === i) return null; l.push(k); i = j } return l;
+}
+const planOf = t => sayPlan(t) || sayPlan(noName(t));
+function sayCan(t) { return !!planOf(mine(t)) } // 목소리 파일로 읽을 수 있는 글인지(tools/check/plays.js)
 // 직접 지은 이름은 목소리 파일이 없다. 부르는 말과 내 이름은 빼고, 다른 사람 이름은 '친구'로 바꿔 읽는다(글자에는 이름이 그대로 나온다)
 function noName(t) {
   const me = typeof N.me === 'string' ? [ME().name, ME().call] : [], ks = Object.keys(TOWN), nm = [...new Set(ks.map(k => TOWN[k].nm))].sort((a, b) => b.length - a.length), call = new Set([...me, ...nm, ...ks.map(callOf)]);
@@ -25,17 +32,43 @@ function sayLoad(k) {
   let p = sayBuf.get(k); if (p) sayBuf.delete(k); else { p = sayFile(k).then(b => new Promise((ok, no) => ac().decodeAudioData(b, ok, no))); p.catch(() => sayBuf.delete(k)) }
   sayBuf.set(k, p); if (sayBuf.size > 60) sayBuf.delete(sayBuf.keys().next().value); return p;
 }
-function hush() { sayId++; for (const s of saying) try { s.stop() } catch { } saying = []; try { speechSynthesis.cancel() } catch { } }
-function robotSay(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall() && !mustHear()) u.volume = .5; speechSynthesis.speak(u) } catch { } }
-function say(t) {
-  const wait = () => !mustHear() && voiceBusy(3000); if (!soundOn || wait()) return; // 마을에서 누가 말하는 중이면 글자로만 보여 준다
-  hush(); t = mine(t); const id = sayId, t0 = Date.now(), l = sayPlan(t) || sayPlan(noName(t)); if (!l) { console.warn('목소리 없음:', t); return robotSay(t) }
-  Promise.all(l.map(sayLoad)).then(bs => {
-    if (id !== sayId || !soundOn || wait() || Date.now() - t0 > 3000) return; // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
-    const c = ac(), g = c.createGain(); g.gain.value = inCall() && !mustHear() ? .5 : 1; g.connect(c.destination); let at = c.currentTime + .02;
-    saying = bs.map(b => { const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(at); at += b.duration + .06; return s }); saying.at(-1).onended = () => { if (id === sayId) saying = [] };
-  }).catch(() => { if (id === sayId && Date.now() - t0 < 3000) robotSay(t) });
+/* 읽는 순서. 새로 나온 말이 하던 말을 끊는 것이 보통이고, o로 바꾼다
+   must: 친구가 말하고 있어도 읽는다(눌러서 듣는 글, 미션). keep: 하던 말이 끝나면 읽고, 다 읽을 때까지 다른 말이 끊지 못한다(미션)
+   soft: 다른 말이 있으면 읽지 않는다. done(ok): 다 읽었으면 1, 끊겼거나 읽지 못했으면 0
+   친구가 말하는 중이면 버리지 않고 기다렸다가, 4초가 지나도 조용해지지 않으면 읽는다 */
+let cur = null, line = [], tickT = 0, sayCnt = 0, sayT = -1e9, pressT = -1e9;
+addEventListener('click', e => { if (e.target.closest?.('button')) pressT = performance.now() }, true); // 단추를 누르면 하던 말을 바로 끊어도 된다
+function sayNo() { return sayCnt } function sayAt() { return sayT }
+function end(ok) { const c = cur; cur = null; if (!c) return; clearTimeout(c.t1); c.o.done?.(ok) }
+function stop() { sayId++; for (const s of saying) try { s.stop() } catch { } saying = []; try { speechSynthesis.cancel() } catch { } end(0) }
+function hush() { const l = line; line = []; stop(); for (const q of l) q.o.done?.(0) }
+// 친구가 말하기 시작하면 자리를 비켜 주고, 조용해지면 처음부터 다시 읽는다. 두 번은 비키지 않는다
+function sayYield() { if (!cur || cur.o.must) return; const { t, o } = cur; cur.o = {}; stop(); if (o.soft) return o.done?.(0); line.unshift({ t, o: { ...o, must: 1 }, at: performance.now(), yield: 1 }); tick() }
+const friendOn = o => !o.must && !mustHear() && voiceBusy(1500);
+function tick() {
+  clearTimeout(tickT); const n = performance.now(); if (!soundOn) return hush(); line = line.filter(q => q.o.keep || n - q.at < 9000 || void q.o.done?.(0)); const q = line[0]; if (!q) return;
+  if (!cur && (n - q.at > 4000 || !(q.yield ? voiceBusy(1500) && !mustHear() : friendOn(q.o)))) { line.shift(); start(q.t, q.o) } if (line.length) tickT = setTimeout(tick, 150);
 }
+function robotSay(t, id) {
+  const fin = () => { if (id === sayId) end(1) }; try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall() && !mustHear()) u.volume = .5; u.onend = u.onerror = fin; speechSynthesis.speak(u) } catch { }
+  if (cur) cur.t1 = setTimeout(fin, t.length * 260 + 2500);
+}
+function say(t, o = {}) {
+  sayCnt++; sayT = performance.now(); if (!soundOn) return void o.done?.(0); if (o.soft && (cur || line.length || friendOn(o))) return void o.done?.(0);
+  const press = sayT - pressT < 400; if (press) { const l = line; line = []; for (const q of l) q.o.done?.(0) }
+  if ((cur && !press && (cur.o.keep || o.keep)) || (line.some(q => q.o.keep) && !press) || friendOn(o)) { const off = line.filter(q => o.keep || !q.o.keep); line = line.filter(q => !off.includes(q)); for (const q of off) q.o.done?.(0); line.push({ t, o, at: sayT }); return tick() }
+  start(t, o);
+}
+function start(t, o) {
+  stop(); t = mine(t); cur = { t, o }; const id = sayId, t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = planOf(t); if (!l) { console.warn('목소리 없음:', t); return robotSay(t, id) }
+  cur.t1 = setTimeout(() => { if (id === sayId) { sayId++; end(0) } }, max + 500);
+  Promise.all(l.map(sayLoad)).then(bs => {
+    if (id !== sayId) return; if (!soundOn || Date.now() - t0 > max) return end(0); // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
+    const c = ac(), g = c.createGain(); g.gain.value = inCall() && !mustHear() ? o.must ? .85 : .5 : 1; g.connect(c.destination); let at = c.currentTime + .02; const a0 = at;
+    saying = bs.map(b => { const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(at); at += b.duration + .06; return s }); const fin = () => { if (id === sayId) { saying = []; end(1) } }; saying.at(-1).onended = fin; clearTimeout(cur.t1); cur.t1 = setTimeout(fin, (at - a0) * 1000 + 1500);
+  }).catch(() => { if (id !== sayId) return; if (Date.now() - t0 < max) robotSay(t, id); else end(0) });
+}
+function sayReady(t) { for (const k of planOf(mine(t)) || []) sayLoad(k).catch(() => { }) } // 곧 읽을 글을 미리 받아 둔다
 // 숫자처럼 바로 나와야 하는 말은 놀기 시작한 뒤에 조금씩 미리 받아 둔다
 async function sayWarm() { for (const t of ['하나!', '둘!', '셋!', '넷!', '다섯!', '여섯!', '일곱!', '여덟!', '아홉!', '열!', '하나', '둘', '셋', '일', '이', '삼', '사', '오', '출발!', '발사!', '지금이야!', '영차!', '슝!', '썩둑!', '찰칵!', '잡았다!']) { const k = clip(t); if (k) try { await sayFile(k) } catch { return } } }
 share({ topic });

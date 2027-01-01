@@ -99,10 +99,11 @@ function add(par, geo, c, x = 0, y = 0, z = 0, o = {}) {
 const grp = (par, x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); par?.add(g); return g };
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t }
 const texMat = t => new T.MeshStandardMaterial({ map: t, roughness: .8 });
+const SIGNS = [];
 function sign(par, text, bg, w, x, y, z, fg = '#fff') {
   const h = w * .26; add(par, rbox(w + .3, h + .3, .22, .1), '#fff8e6', x, y, z);
   const t = canvasTex(512, 133, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.font = '88px Jua,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2 + 6, W - 24) });
-  const m = new T.Mesh(new T.PlaneGeometry(w, h), texMat(t)); m.position.set(x, y, z + .12); par.add(m);
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), texMat(t)); m.position.set(x, y, z + .12); par.add(m); m.userData.says = text; SIGNS.push(m); // 누르면 읽어 준다(read.js)
 }
 
 /* ---------- 반짝이 ---------- */
@@ -136,5 +137,5 @@ const IC = {
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 share({ T, $, rnd, pick, clamp, lerp, raw, rawSave, PERCH, PICS, slotOf, keyOf, load, save, ac, out, pianoNote, snd, glass, G, rbox, ball, dome, cyl, capsule,
-  torus, grp, texMat, bits, IC, ico });
+  torus, grp, texMat, bits, SIGNS, IC, ico });
 })();
