@@ -32,13 +32,13 @@ const DEED = {
   swim: { t: [1, 4, 10], s: n => `물놀이를 ${n} 번 했구나!`, m: '물놀이를 또 많이 했구나!', h: '물놀이를 하면 편지가 와!', p: mBig('swim'), c: '#cdeeff', o: 'swim' }
 };
 // 선물이 나오는 차례. 이미 가진 것은 건너뛰고, 다 받았으면 별 다섯 개
-const MGIFT = ['shield1', 'armor0', 'sword1', 'armor1', 'shield2', 'sword2', 'armor2', 'hat:pirate', 'shield3', 'sword3', 'top:tiger', 'armor3', 'acc:wings', 'hat:wizard', 'top:police', 'hat:police'], MSTAR = 5;
+const MGIFT = ['shield1', 'armor0', 'f:giftbox', 'sword1', 'armor1', 'f:rainlamp', 'shield2', 'sword2', 'f:trophy', 'armor2', 'hat:pirate', 'f:heartsofa', 'shield3', 'sword3', 'top:tiger', 'f:bigbear', 'armor3', 'acc:wings', 'hat:wizard', 'top:police', 'hat:police'], MSTAR = 5;
 // mail = { n: 잘한 일마다 센 수, got: 열어 본 편지와 받은 선물 }. 안 열어 본 편지는 적어 두지 않고 n과 got에서 셈한다(두 기기의 기록을 합쳐도 어긋나지 않는다)
 // 이 기능이 생기기 전부터 놀던 캐릭터: 별로 이미 받은 선물은 그대로 갖고, 편지는 지금부터 한 일로 온다
 if (!load('mail', null) && load('hero', null)) { heroGive(1); heroSave(); save('own', S.own); save('mail', { n: {}, got: {} }) }
 S.mail = { n: {}, got: {}, ...load('mail', {}) }; S.opn.s ??= S.opn.n;
 const mailSave = () => { mailSave.on = 1; save('mail', S.mail) }, mailOnce = () => mailSave.on || (load('mail', null) ? mailSave.on = 1 : mailSave()), mailNeed = (k, i) => { const t = DEED[k].t, l = t.length; return i < l ? t[i] : t[l - 1] * (i - l + 2) };
-const mailHas = g => /^(sword|shield|armor)\d$/.test(g) ? S.hero.own.includes(g) : S.own.includes(g), mailGift = () => MGIFT.find(g => !mailHas(g)) || 'star', mailGiftName = g => { const [, k, i] = g.match(/^(sword|shield|armor)(\d)$/) || []; return k ? HGEAR[k][i][0] : SHOP.find(s => s[0] === g)?.[3] || SLOTS[g.split(':')[0]][1][g.split(':')[1]][0] };
+const mailHas = g => /^(sword|shield|armor)\d$/.test(g) ? S.hero.own.includes(g) : S.own.includes(g), mailGift = () => MGIFT.find(g => !mailHas(g)) || 'star', mailGiftName = g => { const [, k, i] = g.match(/^(sword|shield|armor)(\d)$/) || []; return k ? HGEAR[k][i][0] : g[1] === ':' ? FURN[g.slice(2)][0] : SLOTS[g.split(':')[0]][1][g.split(':')[1]][0] };
 function did(k, n = 1) { if (!DEED[k]) return; S.mail.n[k] = (S.mail.n[k] || 0) + n; mailSave() }
 // 아직 안 열어 본 편지: 새 놀이 소식은 여러 개라도 한 통으로 모은다
 const mailPlays = () => opAll() ? [] : OPENS.filter(([k, n]) => n > (S.opn.s || 0) && n <= S.opn.n && !S.opn.l.includes(k)).map(q => q[0]);
@@ -81,7 +81,7 @@ function mailTake() { // 여기서 선물을 받는다. 상자를 누르기 전�
   else {
     const g = mailGift(), [, k, i] = g.match(/^(sword|shield|armor)(\d)$/) || []; S.mail.got[m.k + m.i] = g; mailSave();
     if (g === 'star') { stars(MSTAR); pics = `<figure>${ico('star')}<figcaption>${MSTAR}</figcaption></figure>`; s = '선물이야! 별 다섯 개!' }
-    else { if (k) { S.hero.own.push(g); S.hero.on[k] = Math.max(S.hero.on[k] ?? -1, +i); heroSave(); heroBack(1) } else { S.own.push(g); save('own', S.own) } name = mailGiftName(g); pics = `<figure><img alt="" src="${giftPic(g)}"><figcaption>${name}</figcaption></figure>`; s = `선물이야! ${name}!${k ? '' : ' 옷장에 있어!'}` }
+    else { if (k) { S.hero.own.push(g); S.hero.on[k] = Math.max(S.hero.on[k] ?? -1, +i); heroSave(); heroBack(1) } else { S.own.push(g); save('own', S.own) } name = mailGiftName(g); pics = `<figure><img alt="" src="${giftPic(g)}"><figcaption>${name}</figcaption></figure>`; s = `선물이야! ${name}!${k ? '' : g[1] === ':' ? ' 집에 놓아 보자!' : ' 옷장에 있어!'}` }
   }
   const n = mailList().length; mailShow(n); $('pbody').innerHTML = `<div class="letter got"><div class="conf" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${['#ff5a48', '#ffd93b', '#58a6ff', '#5ccf76', '#ff9cc6'][i % 5]};animation-delay:${(i * 7) % 11 * .09}s"></i>`).join('')}</div><div class="gifts">${pics}</div><button class="ok" data-mail="${n ? 'next' : 'end'}" aria-label="${n ? '다음 편지' : '다 봤어요'}">${ico(n ? 'mail' : 'check')}</button></div>`;
   [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, i * .11, .3, 'triangle', .17)); say(s);

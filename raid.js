@@ -153,7 +153,7 @@ MISS.raid = {
 const LEFT = []; // 집에서 뛰어나왔던 사람은 만세를 하고 나서 들어간다
 function sorry(dt) {
   const R = RAID, o = R.mons.find(o => o.s === 'sorry'), a = R.sor, b = R.sor += dt, at = t => a <= t && b > t; if (!o) { R.bye = 1; return } const who = { n: o.boss[3], c: '#8a55cf', pic: pic2, at: () => [o.x, o.z] };
-  if (at(.9)) chat(who, '미안해! 나도 같이 놀고 싶었어!'); if (at(5)) chat(byMe(), '괜찮아! 다음에는 같이 놀자!'); if (at(8.4)) { chatOff(); o.up = .01; const c = grp(o.b, 0, 1.5, 0); c.scale.setScalar(.75); ['#ff5a48', '#ffd93b', '#58a6ff'].forEach((q, i) => { add(c, ball(.5, 16), q, (i - 1) * .7, 2 + (i % 2) * .5, 0, { s: [1, 1.2, 1] }); add(c, cyl(.02, .02, 1.9, 5), W, (i - 1) * .35, .9, 0, { r: [0, 0, -(i - 1) * .35], flat: 1 }) }); snd.pop(); tone(400, 1100, 0, .7); talk('안녕! 잘 가!') } if (at(12.4)) R.bye = 1;
+  if (at(.9)) chat(who, '미안해! 나도 같이 놀고 싶었어!'); if (at(5)) chat(byMe(), '괜찮아! 다음에는 같이 놀자!'); if (at(8.4)) { chatOff(); o.up = .01; const c = grp(o.b, 0, 1.5, 0); c.scale.setScalar(.75); ['#ff5a48', '#ffd93b', '#58a6ff'].forEach((q, i) => { add(c, ball(.5, 16), q, (i - 1) * .7, 2 + (i % 2) * .5, 0, { s: [1, 1.2, 1] }); add(c, cyl(.02, .02, 1.9, 5), W, (i - 1) * .35, .9, 0, { r: [0, 0, -(i - 1) * .35], flat: 1 }) }); snd.pop(); tone(400, 1100, 0, .7); talk('안녕! 잘 가!') } if (at(10.2)) { gGet('gem', 1); talk('반짝이는 보석도 얻었다!') } if (at(12.4)) R.bye = 1;
 }
 function raidStep(dt) {
   if (started && mode === 'town' && !document.hidden) play += dt; for (const q of [...LEFT]) { q.t -= dt; q.h.k.step(dt, 0); if (q.t < 0 || mode !== 'town') { q.end(); LEFT.splice(LEFT.indexOf(q), 1) } }
