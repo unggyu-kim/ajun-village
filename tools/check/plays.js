@@ -86,6 +86,17 @@ async function main() {
   }], ['make:shop', async g => { const r = await g.page.evaluate(() => { S.stars = 95; openShop(); const i = SHOP.findIndex(s => s[0] === 'f:moonseat'); askBuy(i); $('pbody').querySelector('[data-yes]').click(); const a = [S.stars, has('f:moonseat'), locked('f:moonseat')]; askBuy(SHOP.findIndex(s => s[0] === 'f:throne')); a.push(!!$('pbody').querySelector('[data-yes]')); closePanel(true); return a }); if (r.join() !== '5,true,false,false') throw Error('별가게 결과가 다름 ' + r) }]);
 
   // 잡은 물고기로 요리해도 도감의 수는 그대로이고, 간식을 먹으면 가족이 식탁에 모여 앉았다가 의자와 자리가 제대로 돌아온다
+  // 만든 것을 마을에 놓고, 종류마다 하나씩 써 보고, 옮기고 치운다. 길과 문 앞에는 놓이지 않는다
+  for (const t of ['main', 'rain', 'sun']) jobs.push(['put:' + t, async g => {
+    if (t !== 'main') { await g.page.evaluate(k => goTown(k), t); await g.run(4000) }
+    const l = ['swing', 'parkbench', 'lamppost', 'flowerbox', 'picnic', 'windmill'].slice(...{ main: [0, 2], rain: [2, 4], sun: [4, 6] }[t]), put = k => g.page.evaluate(k => { closePanel(true); if (P.ride) dismount(); putStart(k); const h = PUT.hold; if (!h) return '들지 못함'; const d = Math.max(.6, FURN[k][1]) + 1.35, X = P.x, Z = P.z; for (let r = 3; r < 46; r += 1.5) for (let i = 0; i < 20; i++) { const x = X + r * Math.cos(i * .314), z = Z + r * Math.sin(i * .314); if (!PUT.why(k, 1, x, z, 0)) { P.x = x; P.z = z - d; P.h = h.d = 0; kid.g.position.set(P.x, 0, P.z); return '' } } return '놓을 자리가 없음' }, k);
+    if (t === 'main') { const r = await g.page.evaluate(() => [[-14, -18.5], [0, 12]].map(([x, z]) => PUT.why('swing', 1, x, z, 0))); if (r.some(q => !q)) throw Error('문 앞이나 광장에 놓임: ' + r) }
+    for (const k of l) {
+      const w = await put(k); if (w) throw Error(k + ': ' + w); await g.run(700); await g.page.evaluate(() => $('putbar').querySelector('[data-pu=ok]').click()); await g.run(1500); const id = await g.page.evaluate(k => Object.keys(PUT.all()).find(i => PUT.all()[i].p === k && PUT.live[i]), k); if (!id) throw Error(k + ': 놓이지 않음');
+      await g.page.evaluate(i => { const o = PUT.live[i]; P.x = o.a.x; P.z = o.a.z; P.tx = null; kid.g.position.set(P.x, 0, P.z); o.a.run() }, id); await g.run(900); const sat = await g.page.evaluate(() => !!PUT.sit); if (sat !== ['swing', 'parkbench'].includes(k)) throw Error(k + ': 쓰는 모습이 다름'); await poke(g, 6); await g.page.evaluate(() => { closePanel(true); P.tx = P.x + 3; P.tz = P.z + 3 }); await g.run(3500); if (await g.page.evaluate(() => !!PUT.sit || kid.g.parent !== V.sc || kid.pose === 'sit')) throw Error(k + ': 일어나지 못함');
+      await g.page.evaluate(([k, i]) => { closePanel(true); if (P.ride) dismount(); putStart(k, i); $('putbar').querySelector('[data-pu=box]').click() }, [k, id]); await g.run(600); if (await g.page.evaluate(i => PUT.all()[i] || PUT.live[i], id)) throw Error(k + ': 치워지지 않음');
+    }
+  }]);
   jobs.push(['make:meal', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
     const r = await g.page.evaluate(() => {
