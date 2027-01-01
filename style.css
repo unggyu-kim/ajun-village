@@ -454,8 +454,10 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 @media(max-height:500px) and (orientation:landscape){#numq .bsl{width:44px;border-radius:13px}#minibar .bar1{width:62px}}
 #numq:has(.bsl){left:auto;right:calc(14px + var(--sr,0px));translate:none}
 #numq .hgs{font-size:.62em;line-height:1.5}
-#minibar.sider{left:auto;right:calc(14px + var(--sr,env(safe-area-inset-right)));translate:none;transform:none}
-#minibar.side{left:calc(12px + env(safe-area-inset-left));translate:none;transform:none}
-@media(max-height:500px) and (orientation:landscape){#minibar.side{bottom:6px;left:calc(6px + env(safe-area-inset-left));padding:5px;border-radius:20px}#minibar.side button,#minibar.side button.ok{width:54px;font-size:12px;padding:4px 2px}#minibar.side button svg{height:30px}}
+#minibar.sider{left:auto;right:calc(14px + var(--sr));translate:none;transform:none}
+#minibar.side{left:calc(12px + var(--sl));translate:none;transform:none}
+/* 휴대폰: 아래 단추가 둘까지면 만질 것을 가리지 않게 오른쪽 구석에 세로로. 셋부터는 가운데 아래(가리는지는 tools/check의 cover 검사가 본다) */
+@media(max-height:500px) and (orientation:landscape){#minibar:not(.side):not(:has(button~button~button)){left:auto;right:calc(10px + var(--sr));bottom:calc(8px + var(--sb));translate:none;transform:none;flex-direction:column;align-items:center}}
+@media(max-height:500px) and (orientation:landscape){#minibar.side{bottom:6px;left:calc(6px + var(--sl));padding:5px;border-radius:20px}#minibar.side button,#minibar.side button.ok{width:54px;font-size:12px;padding:4px 2px}#minibar.side button svg{height:30px}}
 #numq .kpi{height:1.05em;width:1.05em;object-fit:contain;margin:.05em 0}
 @media(min-height:501px){#minibar.rows{display:grid;grid-template-columns:repeat(5,auto)}}
