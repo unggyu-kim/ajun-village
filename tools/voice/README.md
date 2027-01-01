@@ -6,6 +6,7 @@
 
 ```
 pip install supertonic soundfile numpy     # 모델은 처음 한 번 huggingface.co에서 받음(약 400MB)
+# 받기가 멈추면 HF_HUB_DISABLE_XET=1을 앞에 붙인다
 python3 -m http.server 8123                # 저장소 폴더에서. enum.js가 게임을 열어 이름표와 숫자를 읽음
 mkdir work && cd work                      # 아래는 작업 폴더에서
 node ../tools/voice/enum.js                # data.json

@@ -1,7 +1,7 @@
 // 말하기: 미리 만들어 둔 AI 목소리(say/*.mp3)를 틀어 준다. 대사 목록은 say-list.js, 만드는 방법은 tools/voice/README.md
 let saying = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ sayPlan, sayFile, hush, say, sayWarm });
+share({ sayLv, sayPlan, sayFile, hush, say, sayWarm });
 const sayKey = t => { let h = 2166136261; for (const c of new TextEncoder().encode(t)) h = Math.imul(h ^ c, 16777619) >>> 0; return h.toString(36).padStart(7, '0') };
 const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0;
 const topic = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는'); // 받침에 맞춰 은/는
@@ -25,6 +25,12 @@ function sayLoad(k) {
   let p = sayBuf.get(k); if (p) sayBuf.delete(k); else { p = sayFile(k).then(b => new Promise((ok, no) => ac().decodeAudioData(b, ok, no))); p.catch(() => sayBuf.delete(k)) }
   sayBuf.set(k, p); if (sayBuf.size > 60) sayBuf.delete(sayBuf.keys().next().value); return p;
 }
+// 지금 나오는 목소리의 크기(0~1). 말하는 얼굴의 입이 이 크기만큼 벌어진다. 기계 음성은 크기를 알 수 없어서 일정하게 움직인다
+const earBuf = new Float32Array(512);
+function sayLv() {
+  if (saying.length && AC?.ear) { try { AC.ear.getFloatTimeDomainData(earBuf); let s = 0; for (const v of earBuf) s += v * v; return Math.min(1, Math.sqrt(s / 512) * 6) } catch { } }
+  return soundOn && window.speechSynthesis?.speaking ? .5 + Math.sin(performance.now() * .018) * .45 : 0;
+}
 function hush() { sayId++; for (const s of saying) try { s.stop() } catch { } saying = []; try { speechSynthesis.cancel() } catch { } }
 function robotSay(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall() && !mustHear()) u.volume = .5; speechSynthesis.speak(u) } catch { } }
 function say(t) {
@@ -32,7 +38,7 @@ function say(t) {
   hush(); t = mine(t); const id = sayId, t0 = Date.now(), l = sayPlan(t) || sayPlan(noName(t)); if (!l) { console.warn('목소리 없음:', t); return robotSay(t) }
   Promise.all(l.map(sayLoad)).then(bs => {
     if (id !== sayId || !soundOn || wait() || Date.now() - t0 > 3000) return; // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
-    const c = ac(), g = c.createGain(); g.gain.value = inCall() && !mustHear() ? .5 : 1; g.connect(c.destination); let at = c.currentTime + .02;
+    const c = ac(), g = c.createGain(); g.gain.value = inCall() && !mustHear() ? .5 : 1; g.connect(c.destination); if (!c.ear) { c.ear = c.createAnalyser(); c.ear.fftSize = 512 } g.connect(c.ear); let at = c.currentTime + .02;
     saying = bs.map(b => { const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(at); at += b.duration + .06; return s }); saying.at(-1).onended = () => { if (id === sayId) saying = [] };
   }).catch(() => { if (id === sayId && Date.now() - t0 < 3000) robotSay(t) });
 }

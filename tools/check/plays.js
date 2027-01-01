@@ -64,6 +64,13 @@ async function main() {
   }]);
   jobs.push(['shapes', async g => { const e = await g.page.evaluate(() => { const bad = []; for (const k in FURN) try { makeFurn(k, FCOL[0]) } catch (e) { bad.push('가구 ' + k + ': ' + e.message) } for (const s in SLOTS) for (const k in SLOTS[s][1]) try { makeKid({ ...WEAR0, [s]: k }, 0) } catch (e) { bad.push('옷 ' + s + ':' + k + ': ' + e.message) } return bad }); if (e.length) throw Error(e.join(' | ')) }]);
 
+  // 종류마다 정말 되는지: 모든 가구에 종류가 있고, 침대에는 눕고 의자와 깔개에는 앉고, 가족도 쓴다
+  const K = await g0.page.evaluate(() => { const ks = Object.keys(FURN).filter(k => !FURN[k][3]), no = ks.filter(k => !prop(k).k || !HOMEACT[k]), use = k => ks.filter(t => prop(t).k === k); return { no, lazy: [...use('bed'), ...use('seat'), ...use('rug')].filter(t => !LFU[t] && !prop(t).own), all: [...use('bed').map(t => [t, 'sleep']), ...[...use('seat'), ...use('rug')].map(t => [t, 'sit'])], table: use('table') } });
+  for (const l of chunk(K.all, 9)) jobs.push(['kinds:' + l.map(q => q[0]).join('·'), async g => {
+    if (K.no.length) throw Error('종류나 하는 일이 없는 가구(props.js): ' + K.no); if (K.lazy.length) throw Error('가족이 쓰지 못하는 가구: ' + K.lazy); await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    for (const [t, pose] of l) { const r = await g.page.evaluate(t => { const L = H.data(); L.items = [[t, 2, 0, 0, 0]]; H.open(L); const o = H.items.find(o => o.t === t); HOMEACT[t](o); if (!$('panel').hidden) document.querySelectorAll('#pbody [data-fp]')[1]?.click(); return [kid.pose, kid.g.parent === o.m] }, t); if (r[0] !== pose || !r[1]) throw Error(`${t}: 자세가 ${pose}가 아님 (${r})`); await g.run(7000); if (await g.page.evaluate(() => kid.g.parent !== H.sc || !!busy)) throw Error(t + '에서 일어나지 못함') }
+  }]);
+
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {
