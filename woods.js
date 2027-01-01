@@ -19,11 +19,11 @@ KIND.palm = { f: 'coco', n: '야자나무', at: [] };
 // 그 마을의 나무: 세 그루 가운데 두 그루는 그 마을에만 있는 나무, 한 그루는 과일나무
 const TPOOL = { rain: ['rbow', 'rbow', 'pear'], sun: ['lemon', 'lemon', 'orange'], park: ['popcorn', 'popcorn', 'peach'], candy: ['gum', 'gum', 'apple'], dino: ['amber'] };
 function woodGeo(k) { return G('wd' + k, () => weld(KIND[k].geo())) }
-const swell = (g, c, r, y = 0, o = {}) => add(g, ball(r, 18), c, 0, y, 0, o);
+const swell = (g, c, r, y = 0, o = {}) => add(g, ball(r, 14), c, 0, y, 0, o);
 /* ---------- 마을마다 나는 재료 ---------- */
 // [이름, 모양, 어디서 얻는지, 마을]
 const WMAT = {
-  rbow: ['무지개 열매', g => { ['#ff5f78', '#ffb13d', '#ffe052', '#5fd07a', '#56a8ff', '#a77bf3'].forEach((c, i) => { const y = .25 - i * .1, r = Math.sqrt(Math.max(.02, .1 - y * y)) * 1.05; add(g, cyl(Math.max(.1, r - .02), r, .11, 18), c, 0, y) }); swell(g, '#ff5f78', .17, .27, { s: [1, .5, 1] }); add(g, cyl(.02, .025, .22, 6), wood2, 0, .42); add(g, ball(.12, 8), '#3fae67', .12, .44, 0, { s: [1.4, .3, .7], r: [0, 0, .4] }) }, '무지개마을 나무를 흔들어 보자!', 'rain'],
+  rbow: ['무지개 열매', g => { ['#ff5f78', '#ffb13d', '#ffe052', '#5fd07a', '#56a8ff', '#a77bf3'].forEach((c, i) => { const y = .25 - i * .1, r = Math.sqrt(Math.max(.02, .1 - y * y)) * 1.05; add(g, cyl(Math.max(.1, r - .02), r, .11, 12), c, 0, y) }); swell(g, '#ff5f78', .17, .27, { s: [1, .5, 1] }); add(g, cyl(.02, .025, .22, 6), wood2, 0, .42); add(g, ball(.12, 8), '#3fae67', .12, .44, 0, { s: [1.4, .3, .7], r: [0, 0, .4] }) }, '무지개마을 나무를 흔들어 보자!', 'rain'],
   lemon: ['레몬', g => { swell(g, '#ffe13d', .29, 0, { s: [.92, 1.08, .92] }); add(g, ball(.1, 10), '#ffe13d', 0, -.31); add(g, ball(.09, 10), '#ffe13d', 0, .3); add(g, ball(.12, 8), '#4cbb5f', .1, .38, 0, { s: [1.5, .3, .7], r: [0, 0, .4] }) }, '햇살마을 나무를 흔들어 보자!', 'sun'],
   coco: ['코코넛', g => { swell(g, '#8a5a3a', .32); for (const [x, y] of [[-.09, .1], [.09, .1], [0, -.05]]) add(g, ball(.045, 8), '#4a2e1e', x, y, .3, { flat: 1 }); for (let i = 0; i < 5; i++) add(g, capsule(.015, .12), '#b98a5e', Math.cos(i * 1.26) * .08, .34, Math.sin(i * 1.26) * .08, { r: [Math.sin(i) * .6, 0, Math.cos(i) * .6], flat: 1 }) }, '바닷가 야자나무를 흔들어 보자!', 'sun'],
   amber: ['꿀보석', g => { const m = mat('#ffae2b', { roughness: .15, emissive: '#ff9500', emissiveIntensity: .35 }); add(g, ball(.3, 9), m, 0, 0, 0, { s: [.95, 1.15, .8] }); add(g, ball(.12, 10), mat('#ffe9a8', { emissive: '#ffd76a', emissiveIntensity: .5 }), -.1, .14, .2, { s: [1, 1.3, .4], flat: 1 }); add(g, capsule(.03, .12), '#7a4a1c', .08, -.06, .23, { r: [0, 0, .7], flat: 1 }) }, '공룡 마을 나무를 흔들어 보자!', 'dino'],
