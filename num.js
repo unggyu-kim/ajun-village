@@ -17,7 +17,7 @@ function openNum() {
   m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.position.set(-6.5, 0, .6); kid.g.rotation.set(0, .45, 0); menu() }; m.stop = () => { qbox.hidden = true };
   m.pick = k => { if (busy || kind) return; snd.tap(); kind = k; q = good = 0; kid.pose = 'stand'; next() };
   const next = () => { clear(); if (q >= 5) return finish(); q++; miss = 0; idle = 0; info(`${NUMG[kind][0]} ${q} / 5`); ({ count: qCount, add: qAdd, sub: qSub })[kind]() };
-  const finish = () => { const up = kind !== 'count' && good >= 4 && S.num[kind] < 10; if (up) { S.num[kind]++; save('num', S.num) } stars(5); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6), i * 300); talk(up ? `다 맞혔어! 이제 ${S.num[kind]}까지 해 보자! 별 다섯 개!` : '다섯 문제를 다 풀었어! 별 다섯 개!'); later(3.6, menu) };
+  const finish = () => { const up = kind !== 'count' && good >= 4 && S.num[kind] < 10; if (up) { S.num[kind]++; save('num', S.num) } stars(5); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6), i * 300); talk(up ? `다 맞혔어! 이제 ${S.num[kind]}까지 해 보자! 별 다섯 개!` : '다섯 문제를 다 풀었어! 별 다섯 개!'); later(3.6, menu) };
   const right = t => { on = 0; if (!miss) good++; stars(1); snd.star(); kid.pose = 'cheer'; burst(sc, 0, 4, 1, undefined, 34, 7, 6); talk(t); later(2.6, () => { kid.pose = 'stand'; next() }) };
   const pickNum = (lo, hi) => { let n, i = 0; do n = lo + Math.floor(Math.random() * (hi - lo + 1)); while (kind + n === last && ++i < 9 && hi > lo); last = kind + n; return n };
 

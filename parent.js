@@ -11,7 +11,7 @@ function ptTick() {
   if (left > 60) { if (ptSaid > 3 && !saying.length) { ptSaid = 3; talk('조금 있으면 해가 져! 하던 놀이를 마저 하자!') } return }
   if (mode === 'town' && !busy && !RC && !$('wipe').classList.contains('on')) { WX.hold = nowS() + 60000; if (weather !== 'night') wxFade('night') } if (left > 0) { if (ptSaid > 1 && !saying.length) { ptSaid = 1; talk('해가 지고 있어! 이제 곧 잘 시간이야!') } return }
   // 하던 놀이는 2분까지 마저 하게 두고, 그다음에는 끝낸다
-  if (left > -120 && (busy || $('wipe').classList.contains('on') || edit || M.cur || RC || CALL || !['town', 'home'].includes(mode) || !['panel', 'draw', 'piano', 'phone'].every(i => $(i).hidden) || !$('lvup').hidden)) return; ptFinish();
+  if (left > -120 && (busy || $('wipe').classList.contains('on') || edit || M.cur || RC || CALL || !['town', 'home'].includes(mode) || !['panel', 'draw', 'piano', 'phone'].every(i => $(i).hidden))) return; ptFinish();
 }
 function ptFinish() { // 해가 지고 인사한 다음 첫 화면으로 돌아간다. 새로 열면서 친구 접속과 목소리도 함께 끊긴다
   ptEnd = 1; ptSave(); stopSong(); hush(); ptBye(1); talk('오늘은 여기까지! 내일 또 만나!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, 3 + i * .5, .7, 'sine', .1)); try { if (Object.values(SY).some(s => s.d)) syncUp() } catch { }

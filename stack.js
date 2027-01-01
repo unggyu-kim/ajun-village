@@ -39,7 +39,7 @@ function openStack() {
   const land = () => {
     const d = cur.x - tx(), n = L.length + 1, o = cur; cur = null; hook.visible = false; o.y = top();
     if (Math.abs(d) > w() / 2) { slips++; toss(o, Math.sign(d), Math.abs(d) > w() ? 0 : 2.6); if (!o.vx) o.vy = -9; snd.no(); talk(slips > 1 ? '괜찮아! 천천히 다시 해 보자!' : '아이쿠! 미끄러졌다!'); return fresh(.9) }
-    slips = 0; // 자리는 고쳐 주지 않는다. 떨어진 그대로(o.x) 쌓인다
+    slips = 0; did('stack'); // 자리는 고쳐 주지 않는다. 떨어진 그대로(o.x) 쌓인다
     const hit = n > 1 && Math.abs(d) < near(); o.sq = 1; L.push(o); count(n); tone(150, 70, 0, .18, 'square', .12); noise(0, .12, 600, .22); tone(380 + n * 18, 420 + n * 22, .04, .16, 'triangle', .12); const [r, s] = lean(); tilt = r; shake = Math.max(.25, r);
     if (r > 1) return fall(s); if (hit) { stars(1); snd.star(); cheer(1); burst(sc, o.x, o.y + .3, 1.4, ['#ffd93b', '#fff', '#5ccf76'], 16, 4) }
     if (n === STMAX) return win(); if (n % 10 === 0) { snd.yay(); stars(5); cheer(2); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(sc, rnd(-4, 4), top() + rnd(0, 3), 0, undefined, 26, 6, 6), i * 250); talk(`${STN(n)}! 우와, 정말 높다! 별 다섯 개!`); return fresh(2.6) }
