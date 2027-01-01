@@ -92,7 +92,7 @@ function ntSwing(b) {
     b.held = 0; b.w = 0; NT.net.visible = false; kid.pose = 'stand'; if (slip) { b.slip = 1; b.dash = 1; const a = P.h + rnd(-.8, .8); b.hx = clamp(b.x + Math.sin(a) * 6, -54, 54); b.hz = clamp(b.z + Math.cos(a) * 6, -54, 54); snd.no(); return talk('앗, 날아갔다! 살금살금 다시 가 보자!') } ntGot(b)
   }]);
 }
-function ntCard(pic, name, sub, n) { const c = $('catch'); c.innerHTML = `<img alt="" src="${pic}"><b>${name}</b><span>${sub} ${ico('star')}${n}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2800) }
+function ntCard(pic, name, sub, n) { chatOff(); const c = $('catch'); c.innerHTML = `<img alt="" src="${pic}"><b>${name}</b><span>${sub} ${ico('star')}${n}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2800) }
 function ntGot(b) {
   const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); ntGone(b); if (NT.find) ntStop(); snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); stars(n ? 1 : 3); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 1 : 3); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 20, '곤충을 모두 모았어! 별 스무 개!') || ntTell()
 }
@@ -133,7 +133,7 @@ function ntWish() {
 { const b = document.createElement('button'); b.id = 'b-wish'; b.hidden = true; b.innerHTML = ico('wish') + '<b>소원 빌기</b>'; b.onclick = () => { snd.tap(); ntWish() }; document.body.append(b) }
 function ntNight(dt) {
   const b = $('b-wish'), ok = started && weather === 'night' && !farOff() && !onPu() && !P.ride && !busy && !M.cur && !RC && !tag && !N.tag && !CALL && !edit && !GD.sit; if (!ok) { b.hidden = true; if (weather !== 'night') NT.wishT = Math.min(NT.wishT, 14); return }
-  if ((NT.wishT -= dt) < 0) { NT.wishT = rnd(45, 80); NT.wishOn = 12; b.hidden = false; tone(1500, 2400, 0, .4, 'sine', .08); ntMeteor(V.sc, P.x - 12, 8, P.z - 13, 13, -2.4); if (!$('toast').classList.contains('on')) talk('별똥별이다! 소원 빌기를 눌러 봐!') } if (!b.hidden && (NT.wishOn -= dt) < 0) b.hidden = true;
+  if ((NT.wishT -= dt) < 0) { NT.wishT = rnd(45, 80); NT.wishOn = 12; b.hidden = false; tone(1500, 2400, 0, .4, 'sine', .08); ntMeteor(V.sc, P.x - 12, 8, P.z - 13, 13, -2.4); if (!CHAT.on && !$('toast').classList.contains('on')) talk('별똥별이다! 소원 빌기를 눌러 봐!') } if (!b.hidden && (NT.wishOn -= dt) < 0) b.hidden = true;
 }
 
 /* ---------- 박물관 ---------- */
