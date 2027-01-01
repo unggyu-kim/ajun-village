@@ -22,8 +22,8 @@ function rideAway(o) {
   const l = [[q.x - 2.3 - ex, P.z], [q.x + 2.3 + ex, P.z], [P.x, q.z - 1.1 - ez], [P.x, q.z + 3.3 + ez]].sort((a, b) => far(a) - far(b)), [x, z] = l.find(free) || l[0], x0 = P.x, z0 = P.z; P.x = x; P.z = z;
   let t = 0; const f = dt => { t = Math.min(1, t + dt * 2.2); if (P.ride === o) t = 1; else { const k = t * t * (3 - 2 * t); o.g.position.x = lerp(x0, x, k); o.g.position.z = lerp(z0, z, k) } if (t === 1) setTimeout(() => V.steps.splice(V.steps.indexOf(f), 1)) }; V.steps.push(f);
 }
-function openBus() { if (P.ride?.kind === 'guest' || RC) return; if (M.cur) return talk('지금은 할 일을 하는 중이야!'); if (P.ride) { if (P.y > .3) return; dismount() } snd.horn(); panel('버스 타고 어디 갈까?', `<div class="cards stops">${Object.entries(STOPS).map(([k, s]) => `<button data-stop="${k}" style="background:${s[1]}"><img alt="" src="${s[4]()}"><b>${s[0]}</b></button>`).join('')}</div>`, 'bus'); say('버스를 타고 어디로 갈까?') }
-$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-stop]')?.dataset.stop; if (k) { snd.tap(); closePanel(true); rideBus(k) } });
+function openBus() { if (P.ride?.kind === 'guest' || RC) return; if (M.cur) return talk('지금은 할 일을 하는 중이야!'); if (P.ride) { if (P.y > .3) return; dismount() } snd.horn(); panel('버스 타고 어디 갈까?', `<div class="cards stops">${Object.entries(STOPS).map(([k, s]) => `<button data-stop="${k}" style="background:${s[1]}"><img alt="" src="${s[4]()}"><b>${s[0]}</b><span class="far1">${starTag(BUSFARE)}</span></button>`).join('')}</div>`, 'bus', true); say('버스를 타고 어디로 갈까?') }
+$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-stop]')?.dataset.stop; if (!k) return; snd.tap(); closePanel(true); if (S.stars >= BUSFARE) return rideBus(k); askPay({ name: '버스', pic: STOPS[k][4](), n: BUSFARE, q: '탈까?', then: () => rideBus(k) }) });
 
 function makeBusIn() {
   const sc = new T.Scene(), B = { sc, far: [], seats: [], handles: [], who: [] }; sc.background = V.sky.sun; const b = B.b = grp(sc);
@@ -55,12 +55,14 @@ function rideBus(k) {
   })
 }
 function busTap() { if (!trip || trip.out) return; const k = find([BUS.card, ...BUS.bells, ...BUS.who.map(w => w.g), BUS.driver.g], 'bus') || (find([BUS.driver.g], 'x'), null); const hit = k || (() => { ray.setFromCamera(v2, cam); return ray.intersectObject(BUS.driver.g, true)[0] ? 'driver' : ray.intersectObject(kid.g, true)[0] ? 'kid' : null })();
-  if (hit === 'card') { tone(1320, 1320, 0, .13, 'square', .08); trip.card = 1; burst(BUS.b, 6.6, 2.6, 1.2, ['#8ff5a8', '#fff'], 12, 3); say('어린이입니다!'); $('toast').textContent = '삑! 어린이입니다!'; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1800) }
+  if (hit === 'card') payCard();
   if (hit === 'bell') { [880, 698].forEach((f, i) => tone(f, f, i * .22, .4, 'triangle', .2)); for (const b of BUS.bells) b.lamp.material.emissiveIntensity = 1.3; if (!trip.bell) { trip.bell = 1; trip.t = Math.max(trip.t, 13); talk('딩동! 다음에 내려요!') } }
   if (hit === 'rex') { BUS.who[0].roar = 1; snd.roar(); chat(byKey('rexkid'), pick(['크앙! 나도 버스 탔어!', '안녕! 어디 가니?'])) } if (hit === 'baby') { snd.star(); chat(byKey('dinokid'), pick(['버스가 부릉부릉! 재밌다!', '창밖에 나무가 지나가!'])) } if (hit === 'driver') { snd.horn(); BUS.driver.dance = 1.4; chat(byKey('driver'), '안녕하세요! 안전하게 모시겠습니다!') } if (hit === 'kid') { kid.pose = 'wave'; setTimeout(() => mode === 'bus' && (kid.pose = 'sit'), 1500); snd.star() }
 }
+// 카드를 찍으면 처음 한 번만 버스값을 낸다
+function payCard() { if (!trip.card) { pay(BUSFARE, [6.6, 2.1, 1]); talk('출발합니다!', 1) } tone(1320, 1320, 0, .13, 'square', .08); trip.card = 1; burst(BUS.b, 6.6, 2.6, 1.2, ['#8ff5a8', '#fff'], 12, 3); say('어린이입니다!'); $('toast').textContent = '삑! 어린이입니다!'; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1800) }
 function busStep(dt) {
-  if (mode !== 'bus' || !trip) return; const B = BUS, t = trip; t.t += dt; const go = t.t > 1.5 && t.t < 18; t.v = lerp(t.v, go ? 9 : 0, dt * 1.6);
+  if (mode !== 'bus' || !trip) return; const B = BUS, t = trip; t.t += dt; if (!t.card && t.t > 1.4) { t.t = 1.4; if ((t.w = (t.w || 0) + dt) > 5 && !t.say) { t.say = 1; talk('카드를 찍어야 버스가 출발해! 삑!') } if (t.w > 10) payCard() } /* 카드를 찍어 별을 내야 출발한다. 오래 가만히 있으면 저절로 찍힌다 */ const go = t.t > 1.5 && t.t < 18; t.v = lerp(t.v, go ? 9 : 0, dt * 1.6);
   for (const [g, k] of B.far) { g.position.x -= t.v * dt * k; if (g.position.x < -50) g.position.x += k < 1 ? 108 : 96 } for (const d of B.dash) { d.position.x -= t.v * dt; if (d.position.x < -35) d.position.x += 70 }
   B.b.position.y = Math.sin(now * 13) * .018 * t.v / 9 + Math.sin(now * 2.3) * .03; B.b.rotation.z = Math.sin(now * 1.4) * .006; B.handles.forEach((h, i) => { h.rotation.z = Math.sin(now * 3 + i * .4) * .1 * (t.v / 9) + (go && t.v < 7 ? -.2 : 0) }); B.wheel.rotation.z = Math.sin(now * .9) * .5; B.driver.step(dt); for (const w of B.who) w.step(dt, 0); for (const f in FR) if (FR[f].join) FR[f].k.step(dt, 0); B.card.scale.setScalar(t.card ? 1 : 1 + Math.sin(now * 6) * .07); for (const b of B.bells) b.scale.setScalar(t.t > 7 && !t.bell ? 1 + Math.sin(now * 7) * .09 : 1);
   if (t.t > 7 && !t.a) { t.a = 1; if (!t.bell) talk('이번 정류장은 ' + STOPS[t.k][0] + '입니다. 빨간 벨을 눌러 봐!') } if ((t.eng = (t.eng || 0) - dt) < 0 && go) { t.eng = .55; tone(62, 74, 0, .55, 'sawtooth', .025) } if (t.t > 18 && !t.b) { t.b = 1; noise(0, .7, 2400, .08, 600) } if (t.t > 19.6 && !t.out) { t.out = 1; getOff() }

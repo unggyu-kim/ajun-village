@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [names, plays, saves, speed, server, together]
+        what: [names, plays, cover, saves, speed, server, together]
     defaults:
       run:
         working-directory: tools/check

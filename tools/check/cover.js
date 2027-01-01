@@ -1,5 +1,7 @@
 // 단추가 만질 것을 가리는지 본다. 휴대폰을 눕힌 크기(아이폰, 노치 자리와 마이크 단추까지)로 놀이를 열고, 화면의 손가락 도움말(m.how)대로 끌고 누르며 끝까지 따라가 본다.
 // 만질 것은 따로 적지 않아도 안다: 화면을 누르는 순간 놀이가 손가락과 견주는 자리(project)와 맞혀 보는 물건(intersectObjects)을 적어 둔다. 놀이가 m.hits = () => [[x, y, z], ...]를 두면 그것도 본다
+// 쓰는 법: node tools/check/cover.js [놀이 이름 일부...]   예) node cover.js big:pal act:   가려진 화면 사진은 PIC=/tmp/cov node cover.js big:pal
+const { serve, launch, open } = require('./game.js'), only = process.argv.slice(2), WORK = Math.max(1, Math.min(+process.env.WORKERS || require('os').cpus().length, 6));
 const VIEW = { width: 874, height: 402 }, INSET = { sl: 62, sr: 62, st: 0, sb: 21 }; // 아이폰 16 프로를 눕힌 크기와 노치, 아래 막대 자리
 const COVER = () => {
   const seen = [], P0 = THREE.Vector3.prototype.project, R = THREE.Raycaster.prototype, I1 = R.intersectObject, I2 = R.intersectObjects; let on = 0;
@@ -37,11 +39,39 @@ const COVER = () => {
     clear() { tgt = []; held = null }, it: null, step() { if (!this.it || this.it.next().done) this.it = this.go() }, lv(n) { for (const k in STUDY) S.study[k] = { v: Math.min(n, STUDY[k].l.length), s: 0, h: [], d: '', p: 1, x: {}, n: 0, c: 0, t: 1 } }
   };
 };
-const phone = async g => { await g.page.setViewportSize(VIEW); await g.page.evaluate(i => { for (const k in i) document.documentElement.style.setProperty('--' + k, i[k] + 'px'); $('b-mic').style.setProperty('display', 'block', 'important') }, INSET); if (!await g.page.evaluate(() => !!window.COV)) await g.page.evaluate(COVER); await g.run(300) };
+const phone = async g => { await g.page.setViewportSize(VIEW); await g.page.evaluate(i => { for (const k in i) document.documentElement.style.setProperty('--' + k, i[k] + 'px'); const b = $('b-mic'); b.hidden = false; Object.defineProperty(b, 'hidden', { get: () => false, set() { } }) }, INSET); if (!await g.page.evaluate(() => !!window.COV)) await g.page.evaluate(COVER); await g.run(300) };
 /* 열린 놀이를 n걸음 따라가며 본다. pic이 있으면 가려진 화면을 찍어 둔다 */
 const watch = async (g, n, pic) => {
   const bad = new Map(); await g.page.evaluate(() => COV.clear()); for (let i = 0; i < n; i++) {
     const l = await g.page.evaluate(() => { const l = COV.look(); if (MINI) COV.step(); return MINI ? l : null }); if (!l) break; for (const t of l) { const c = (bad.get(t.split(' (')[0]) || [0, t]); c[0]++; bad.set(t.split(' (')[0], c); if (pic && c[0] === 3) { await g.page.evaluate(() => window.SHOT = 1); await g.run(100); await g.page.screenshot({ path: `${pic}-${bad.size}.png` }); await g.page.evaluate(() => window.SHOT = 0) } } await g.run(260);
   } return [...bad.values()].filter(c => c[0] > 2).map(c => c[1]); // 스쳐 지나가는 것은 빼고 머물러 있는 것만
 };
+
+async function main() {
+  const t0 = Date.now(), srv = await serve(), br = await launch(), save = { 'tt-stars': '900' }, g0 = await open(br, srv.url, { save });
+  // 공부 놀이는 단계마다 놓이는 것이 달라서 단계마다 본다. 어느 놀이가 공부 놀이인지는 1단계를 열어 보면 안다(stQ를 부르는지)
+  const L = await g0.page.evaluate(() => ({ big: Object.keys(BIG), acts: [...new Set(V.acts.map(a => a.name))] })); await g0.close();
+  const q = [...L.big.map(k => ['big', k, 1]), ...['river', 'cookie', 'cotton', 'jelly', 'train', 'castle', 'fest'].map(k => ['candy', k, 1]), ...['rail', 'vase'].map(k => ['home', k, 1]), ...L.acts.map(k => ['act', k, 1])].filter(j => !only.length || only.some(o => j.slice(0, 2).join(':').includes(o)));
+  const fail = []; let n = 0; if (!q.length) throw Error('그런 놀이가 없음: ' + only);
+  const start = ([t, k, lv]) => {
+    COV.lv(lv); window.USED = 0; const g = S.study; S.study = new Proxy(g, { get(o, k) { if (k in STUDY) USED = Math.max(USED, STUDY[k].l.length); return o[k] } });
+    if (t === 'big') BIG[k][3](); if (t === 'act') { const a = V.acts.find(a => a.name === k); place(a.x, a.z); a.run() }
+    if (t === 'candy') { const c = {}; PH.slice(0, 25).forEach(p => { for (const k in p.need) c[k] = (c[k] || 0) + p.need[k] }); Object.assign(S.candy, { c, seen: 25, gift: 1 }); cdIn({}); goTown('candy') }
+    if (t === 'home') { S.nt.fl = { rose: 3 }; for (const f in S.nt.fl) if (!S.nt.fl[f]) delete S.nt.fl[f]; enterHouse() }
+  };
+  await Promise.all(Array.from({ length: WORK }, async () => {
+    let j; while (j = q.shift()) {
+      const [t, k, lv] = j, name = `${t}:${k}${lv > 1 ? ' ' + lv + '단계' : ''}`; let g, bad = [], note = '';
+      try {
+        g = await open(br, srv.url, { save, draw: 'pic' }); await phone(g); await g.page.evaluate(start, j); await g.run(2600);
+        if (t === 'candy') { await g.page.evaluate(k => cdPlay[k](), k); await g.run(2600) }
+        if (t === 'home') { await g.page.evaluate(k => { const f = { rail: 'trainset', vase: 'vase' }[k], L = H.data(); L.items = [[f, 2, 1, 0, 8]]; H.open(L); HOMEACT[f](H.items.find(o => o.t === f)) }, k); await g.run(2600) }
+        bad = await g.page.evaluate(() => COV.dom()); if (await g.page.evaluate(() => !!MINI)) { bad.push(...await watch(g, lv > 1 ? 30 : 45, process.env.PIC && `${process.env.PIC}/${name.replace(/[: ]/g, '-')}`)); if (lv === 1) { const m = await g.page.evaluate(() => USED); for (let i = 2; i <= m; i++) q.push([t, k, i]) } } else note = ' (화면 놀이가 아니라 단추끼리 겹치는지만 봄)';
+      } catch (e) { bad = ['검사를 끝내지 못함: ' + e.message.split('\n')[0]] } finally { await g?.close().catch(() => { }) }
+      bad = [...new Set(bad)]; n++; console.log(`${bad.length ? '✗' : '✓'} ${name}${note}`); for (const b of bad) console.log('    ' + b); if (bad.length) fail.push(name);
+    }
+  }));
+  await br.close(); srv.close(); console.log(`\n${n}번 열어서 ${fail.length}번 가려짐. ${((Date.now() - t0) / 1000).toFixed(0)}초`); if (fail.length) process.exit(1);
+}
 module.exports = { phone, watch, VIEW };
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1) });
