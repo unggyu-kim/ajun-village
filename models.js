@@ -50,7 +50,7 @@ const LOOKS = {
   6: (g, h) => { for (const [n, r, y] of [[9, .52, .3], [8, .4, .5], [5, .2, .64]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283 + y; h(ball(.21, 16), Math.sin(a) * r, y, Math.cos(a) * r - .06) } for (let i = 0; i < 7; i++) { const a = 1.75 + i * .465; h(ball(.21, 16), Math.sin(a) * .56, -.02, Math.cos(a) * .56 - .02); if (i > 0 && i < 6) h(ball(.19, 16), Math.sin(a) * .5, -.3, Math.cos(a) * .5 - .02) } }
 };
 // 표정: m 입의 너비와 벌린 정도(음수면 아래로 처진 입), arc 웃는 눈(음수면 감은 눈), e 눈 크기, b 눈썹 높이
-const FACES = { '': { m: [1, 1] }, joy: { m: [1.25, 1.2], arc: 1 }, wow: { m: [.7, 1.3], e: 1.22, b: .3 }, hmm: { m: [.55, .3], b: .24 }, sad: { m: [.7, -.45], b: .22 }, sleep: { m: [.5, .3], arc: -1 }, yum: { m: [.85, .6], arc: 1 } };
+const FACES = { '': { m: [1, 1] }, joy: { m: [1.25, 1.2], arc: 1 }, wow: { m: [.7, 1.3], e: 1.22, b: .3 }, hmm: { m: [.55, .3], b: .24 }, sad: { m: [.7, -.45], b: .22 }, sleep: { m: [.5, .3], arc: -1 }, yum: { m: [.85, .6], arc: 1 }, mad: { m: [.7, -.5], b: .19, bf: 1, e: .92 }, scare: { m: [.9, -.7], e: 1.25, b: .32 } };
 const ACTS = { hop: .62, wow: .7, clap: 1.5, nod: .9, tilt: 1.1, laugh: 1.3 }; // 몸짓 한 번에 걸리는 시간
 // 말할 때 벌어지는 입. 사람, 동물, 강아지가 같이 쓴다
 function mouthM(p, x, y, z, s = 1) { const m = grp(p, x, y, z), q = grp(m); q.scale.setScalar(s); add(q, G('mouth', () => new T.SphereGeometry(.105, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2)), '#b3323a', 0, 0, 0, { s: [1, .85, .35], flat: 1 }); add(q, ball(.05, 12), '#ff8a8a', 0, -.055, .02, { s: [1, .5, .4], flat: 1 }); return m }
@@ -81,7 +81,7 @@ function makeKid(wear, who = 0) {
     hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat) || HATS[o.hat][2] === 'open'; dressHair(); acc.clear(); ACCS[o.acc][1]?.(acc);
   };
   /* 표정과 몸짓. 다른 놀이에서도 쓴다
-     k.feel('joy', 초): 표정. joy 활짝, wow 깜짝, hmm 갸우뚱, sad 시무룩, sleep 졸림, yum 냠냠
+     k.feel('joy', 초): 표정. joy 활짝, wow 깜짝, hmm 갸우뚱, sad 시무룩, sleep 졸림, yum 냠냠, mad 화남, scare 무서움
      k.act('hop'): 몸짓 한 번. hop 깡충, wow 깜짝 놀라기, clap 손뼉, nod 끄덕끄덕, tilt 갸우뚱, laugh 까르르
      k.lip(0~1): 입 벌리기. 말소리에 맞춰 feel.js의 speakStep이 부른다, k.look([x, z]): 그쪽으로 고개 돌리기 */
   k.parts = () => [b, head, ...k.legs, ...k.arms, ...k.eyes, k.mouth, oh, arc, brow]; // 따로 움직여야 해서 bake로 합치면 안 되는 것
@@ -99,7 +99,7 @@ function makeKid(wear, who = 0) {
     tk0 += (Math.max(0, tk) - tk0) * Math.min(1, dt * 22); tk = Math.max(0, tk - dt * 6); const say = tk0 > .04 && still && !act && k.rod == null; if (say) { hx += Math.sin(k.t * 3.1) * .05; const w = k.t * 1.7; aup = a => a.s === (Math.sin(k.t * .45) > 0 ? 1 : -1) ? [-1.05 + Math.sin(w) * .22, a.s * (.35 + Math.sin(w * 1.3) * .15)] : [-.25, a.s * .3] } // 말할 때 손짓
     const kw = k.sw = (k.sw || 0) + dt * ((k.kick || .3) > .5 ? 10 : 3.4), kk = k.kick || .3; // 헤엄: 발을 차고 팔을 젓는다. 몸을 숙이는 정도는 k.lean, 고개를 드는 정도는 k.up
     k.legs.forEach((l, i) => l.rotation.x = lerp(l.rotation.x, swim ? .15 + Math.sin(kw + i * 3.14) * (.25 + kk * .4) : P === 'sit' ? -1.45 : s * .85 * (i ? 1 : -1), q));
-    k.arms.forEach((a, i) => { const u = aup && k.rod == null && !(P === 'wave' && i) ? aup(a) : null; a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, u ? u[0] : swim ? -1.5 + Math.sin(kw * .45 + i * 3.14) * (.2 + kk * .75) : P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, u ? u[1] : a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : swim ? .5 + Math.cos(kw * .45 + i * 3.14) * .25 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
+    k.arms.forEach((a, i) => { const u = aup && k.rod == null && !(P === 'wave' && i) ? aup(a) : null; a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, u ? u[0] : swim ? -1.5 + Math.sin(kw * .45 + i * 3.14) * (.2 + kk * .75) : P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : (P === 'wave' || P === 'cross') && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, u ? u[1] : a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : swim ? .5 + Math.cos(kw * .45 + i * 3.14) * .25 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : P === 'cross' && i ? .8 : .3), q) });
     const c = Math.abs(Math.sin(k.t * 3)); if (P === 'cheer') v += (1 - c) ** 3 * .1 - c * .03; b.position.y = (P === 'cheer' ? c * .4 : sp && !swim ? Math.abs(s) * .08 : 0) + y; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)) * (1 - v); b.scale.x = b.scale.z = size * (1 + v * .55); b.rotation.x = lerp(b.rotation.x, swim ? k.lean || 0 : sp ? Math.min(.11, sp * .014) : 0, q);
     // 고개: 말하는 사람을 보거나, 가만히 있을 때 두리번거린다
     let wy = 0; if (see && (seeT -= dt) > 0) wy = clamp(Math.atan2(Math.sin(Math.atan2(see[0] - g.position.x, see[1] - g.position.z) - g.rotation.y), Math.cos(Math.atan2(see[0] - g.position.x, see[1] - g.position.z) - g.rotation.y)), -.8, .8);
@@ -107,7 +107,7 @@ function makeKid(wear, who = 0) {
     yaw = lerp(yaw, wy, Math.min(1, dt * 7)); pit = lerp(pit, hx, Math.min(1, dt * 14)); til = lerp(til, hz, Math.min(1, dt * 14)); head.rotation.set(pit - b.rotation.x * .7 - (swim ? k.up || 0 : 0), yaw, (sp ? s * .05 : Math.sin(k.t * .5) * .03) + til);
     // 얼굴
     moodT = Math.max(0, moodT - dt); const M = P === 'sleep' ? 'sleep' : moodT ? mood : P === 'cheer' ? 'joy' : '', F = FACES[M] || FACES[''], bl = (k.t % 7) < .25 ? .12 : 1, tx = F.m[0] * (1 - tk0 * .18), ty = M === 'yum' ? .55 + Math.sin(k.t * 7) * .45 : tk0 > .04 ? .3 + tk0 * 1.35 : F.m[1];
-    const fq = Math.min(1, dt * 20); mx = lerp(mx, tx, fq); my = lerp(my, ty, fq); k.mouth.scale.set(mx, Math.abs(my) < .08 ? .08 : my, 1); oh.visible = M === 'wow' && tk0 < .04; k.mouth.visible = !oh.visible; arc.visible = !!F.arc; if (F.arc) { arc.scale.y = F.arc; arc.position.y = F.arc < 0 ? -.01 : .02 } brow.visible = !!F.b; if (F.b) brow.position.y = F.b;
+    const fq = Math.min(1, dt * 20); mx = lerp(mx, tx, fq); my = lerp(my, ty, fq); k.mouth.scale.set(mx, Math.abs(my) < .08 ? .08 : my, 1); oh.visible = M === 'wow' && tk0 < .04; k.mouth.visible = !oh.visible; arc.visible = !!F.arc; if (F.arc) { arc.scale.y = F.arc; arc.position.y = F.arc < 0 ? -.01 : .02 } brow.visible = !!F.b; if (F.b) { brow.position.y = F.b; brow.scale.y = F.bf ? -1.5 : 1 }
     k.eyes.forEach(e => { e.visible = !F.arc; e.scale.set(F.e || 1, (F.e || 1) * bl, 1) });
   };
   k.who(who); k.wear(wear); return k;
@@ -210,12 +210,31 @@ const FURN = {
 };
 // 색을 쓰지 않고 그린 가구(사과 의자, 반짝이 트리...)인지. 이런 가구는 제 색이 기본이고, FCOL의 여덟째부터 뒤의 색을 고르면 가장 큰 색만 물들인다
 const OWNC = {}, ownCol = t => OWNC[t] ??= !FURN[t][4] && !/\bc\b/.test(FURN[t][2].toString().replace(/^[^>]*>/, '')), TINT = new Map();
-function makeFurn(t, c) { const g = grp(); FURN[t][2](g, c); if (ownCol(t) && FCOL.indexOf(c) > 7) dye(g, c); return g }
-function dye(g, c) {
-  const v = new T.Vector3(), A = {}, a = {}, b = {}, H = new T.Color(c).getHSL({}); g.updateMatrixWorld(true);
+function makeFurn(t, c, c2) { if (c2 && part2(t)) return paint(t, c, c2); const g = grp(); FURN[t][2](g, c); if (ownCol(t) && FCOL.indexOf(c) > 7) dye(g, c); return g }
+/* 둘째 색: 가구마다 색을 고를 수 있는 곳이 둘이다. 첫째는 가구를 만들 때 받는 색 c(침대의 이불, 소파의 몸통), 둘째는 나머지 가운데 가장 넓은 색(침대 틀, 소파 방석)과 그 비슷한 색.
+   둘째는 저절로 찾으므로 새 가구에 따로 적을 것이 없다. 잘못 찾으면 props.js의 종류 정보에 바꿀 곳의 처음 색을 c2로 적는다(둘째가 없어야 하면 c2: 0) */
+const MARK = '#0b1a2c', MARK2 = '#1c2b0d', PART2 = {}, WHITE = /c === W \? '(#\w{6})' : c/, hx = m => m.material.color.getHexString(), plainM = m => m.isMesh && !m.material.map; // MARK: 첫째 색 자리를 알아보려고 잠깐 칠하는 색. MARK2: 처음에는 첫째와 같은 색이지만 따로 칠할 수 있는 곳(딸기 침대의 이불)
+function part2(t) { // 둘째 색을 칠할 곳의 처음 색. 없으면 ''
+  if (t in PART2) return PART2[t]; const own = prop(t).c2; if (own != null) return PART2[t] = own ? own.slice(1) : ''; const g = grp(), A = {}, mk = MARK.slice(1), p = new T.Vector3(), q = new T.Vector3(), r = new T.Vector3(), h = {}; let all = 0; FURN[t][2](g, MARK); g.updateMatrixWorld(true); let two = 0; g.traverse(m => { if (plainM(m) && hx(m) === MARK2.slice(1)) two = 1 }); if (two) return PART2[t] = MARK2.slice(1); const first = ownCol(t) ? sameAs(topOf(g), .07) : m => hx(m) === mk;
+  g.traverse(m => { if (!plainM(m)) return; const P = m.geometry.attributes.position, I = m.geometry.index, at = (v, i) => v.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(m.matrixWorld); let s = 0; for (let i = 0, n = I ? I.count : P.count; i < n; i += 3) { at(p, i); at(q, i + 1).sub(p); at(r, i + 2).sub(p); s += q.cross(r).length() / 2 } all += s; if (first(m) || m.material.transparent) return; m.material.color.getHSL(h); if (h.l > .08) A[hx(m)] = (A[hx(m)] || 0) + s });
+  const k = Object.keys(A).sort((a, b) => A[b] - A[a])[0]; return PART2[t] = k && A[k] > all * .04 ? k : '';
+}
+function sameAs(hex, d) { const a = new T.Color('#' + hex).getHSL({}), b = {}; return m => { if (hx(m) === hex) return true; m.material.color.getHSL(b); const e = Math.abs(b.h - a.h); return b.l < .93 && a.s > .15 && b.s > .15 && Math.min(e, 1 - e) < d } }
+function tint(m, hex, c) { const k = m.material.uuid + hex + c; let q = TINT.get(k); if (!q) { const a = new T.Color('#' + hex).getHSL({}), b = m.material.color.getHSL({}), H = new T.Color(c).getHSL({}); q = m.material.clone(); hx(m) === hex ? q.color.set(c) : q.color.setHSL(H.h, H.s, clamp(H.l + (b.l - a.l) * .8, .05, .97)); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color); TINT.set(k, q) } m.material = q }
+// 두 곳을 따로 칠한다. only가 1이나 2면 그곳만 남기고 나머지는 흐리게(어디를 칠하는지 보여 주는 단추 그림)
+function paint(t, c, c2, only) {
+  const g = grp(), own = ownCol(t), p2 = part2(t), mk = MARK.slice(1), A = [], B = []; FURN[t][2](g, own ? c : MARK); g.updateMatrixWorld(true); const top = own ? topOf(g) : mk, first = own ? sameAs(top, .07) : m => hx(m) === mk, near = p2 && sameAs(p2, .03), next = m => near && near(m) && (hx(m) === p2 || !m.material.emissive.getHex());
+  g.traverse(m => { if (plainM(m)) first(m) ? A.push(m) : next(m) && B.push(m) }); if (!own) { if (c === W) c = (FURN[t][2].src || FURN[t][2]).toString().match(WHITE)?.[1] || c; for (const m of A) tint(m, mk, c) } else if (FCOL.indexOf(c) > 7) for (const m of A) tint(m, top, c); if (c2 || p2 === MARK2.slice(1)) for (const m of B) tint(m, p2, c2 || c);
+  if (only) { const s = new Set(only === 1 ? A : B), f = mat('#aab4c8', { transparent: true, opacity: .22, depthWrite: false }); g.traverse(m => { if (m.isMesh && !s.has(m)) m.material = f }) } return g;
+}
+function topOf(g) { // 가장 넓게 보이는 색
+  const v = new T.Vector3(), A = {}, a = {}; g.updateMatrixWorld(true);
   g.traverse(m => { if (!m.isMesh || m.material.map) return; m.geometry.computeBoundingBox(); m.geometry.boundingBox.getSize(v).applyMatrix3(new T.Matrix3().setFromMatrix4(m.matrixWorld)); const k = m.material.color.getHexString(); m.material.color.getHSL(a); if (a.l < .93 && a.l > .06) A[k] = (A[k] || 0) + (Math.abs(v.x * v.y) + Math.abs(v.y * v.z) + Math.abs(v.x * v.z)) * (a.s < .15 ? .3 : 1) });
-  const top = Object.keys(A).sort((p, q) => A[q] - A[p])[0]; if (!top) return; new T.Color('#' + top).getHSL(a);
+  return Object.keys(A).sort((p, q) => A[q] - A[p])[0];
+}
+function dye(g, c) {
+  const a = {}, b = {}, H = new T.Color(c).getHSL({}), top = topOf(g); if (!top) return; new T.Color('#' + top).getHSL(a);
   g.traverse(m => { if (!m.isMesh || m.material.map) return; const k = m.material.uuid + c; let q = TINT.get(k); if (!q) { m.material.color.getHSL(b); const d = Math.abs(b.h - a.h), same = m.material.color.getHexString() === top || (b.l < .93 && a.s > .15 && b.s > .15 && Math.min(d, 1 - d) < .07); if (!same) q = m.material; else { q = m.material.clone(); q.color.setHSL(H.h, H.s, Math.min(.97, Math.max(.05, H.l + (b.l - a.l) * .8))); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color) } TINT.set(k, q) } m.material = q });
 }
-share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN, ownCol });
+share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN, ownCol, part2, paint, MARK, MARK2 });
 })();

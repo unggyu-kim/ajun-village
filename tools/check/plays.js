@@ -98,7 +98,13 @@ async function main() {
   }], ['make:color', async g => {
     await g.page.evaluate(() => enterHouse()); await g.run(2000); const r = await g.page.evaluate(() => { startEdit(); const out = []; for (const t of Object.keys(FURN).filter(k => !FURN[k][3] && !['eunwoo'].includes(k))) { const hex = c => { const a = new Set(); makeFurn(t, FCOL[c]).traverse(m => m.isMesh && a.add(m.material.uuid)); return [...a].sort().join() }; if (hex(firstCol(t)) === hex(firstCol(t) === 15 ? 12 : 15)) out.push(t) } putNew('appleseat', 2); document.querySelector('#swatch [data-sw="14"]').click(); const c = H.data().items.find(i => i[0] === 'appleseat')[4]; document.querySelector('#swatch .own').click(); const d = H.data().items.find(i => i[0] === 'appleseat')[4]; endEdit(); return [out, c, d] });
     if (r[0].length) throw Error('색이 안 바뀌는 가구: ' + r[0]); if (r[1] !== 14 || r[2] > 7) throw Error('고른 색이 저장되지 않음 ' + r);
-  }], ['make:shop', async g => { const r = await g.page.evaluate(() => { S.stars = 95; openShop(); const i = SHOP.findIndex(s => s[0] === 'f:moonseat'); askBuy(i); $('pbody').querySelector('[data-yes]').click(); const a = [S.stars, has('f:moonseat'), locked('f:moonseat')]; askBuy(SHOP.findIndex(s => s[0] === 'f:throne')); a.push(!!$('pbody').querySelector('[data-yes]')); closePanel(true); return a }); if (r.join() !== '5,true,false,false') throw Error('별가게 결과가 다름 ' + r) }]);
+  }], ['make:parts', async g => { // 두 곳의 색을 따로: 둘째를 바꿔도 첫째는 그대로, 처음 색이면 전과 똑같은 모양. 바닥과 문 색도 저장하고 다시 읽는다
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); const r = await g.page.evaluate(() => {
+      const bad = [], cols = (t, c, c2) => { const a = new Set(); furnOf(t, c, c2).traverse(m => m.isMesh && !m.material.map && a.add(m.material.color.getHexString())); return a }; for (const t of Object.keys(FURN).filter(k => !FURN[k][3] && canColor(k))) { if (!part2(t)) { if (prop(t).k === 'bed') bad.push('이불과 틀을 따로 칠하지 못하는 침대 ' + t); continue } const a = cols(t, 12, 16), b = cols(t, 12, 0), c = FCOL[15].slice(1); if (!a.has(c)) bad.push('둘째 색이 안 바뀜 ' + t); if (b.has('0b1a2c') || b.has('1c2b0d') || a.has('0b1a2c') || a.has('1c2b0d')) bad.push('임시 색이 남음 ' + t); if (!ownCol(t) && b.has(FCOL[12].slice(1)) && !a.has(FCOL[12].slice(1))) bad.push('첫째 색이 사라짐 ' + t) }
+      if (FINFO.length !== FLOORS.length || FINFO.some(f => !FSHELF[f[1]])) bad.push('바닥 이름(floors.js의 FINFO)이 모자람'); const ft = FLOORS.map((_, i) => i), L0 = H.data(); startEdit(); putNew('bed', 1); document.querySelector('#swatch [data-sp="1"]').click(); document.querySelector('#swatch [data-sw="5"]').click(); $('i-copy').click(); $('i-del').click(); const s = H.data().st[0]; if (s[0] !== 'bed' || s[1] !== 1 || s[4] !== 6) bad.push('창고에 둘째 색이 안 남음 ' + s);
+      const w = wallArr(''); w[18] = w[19] = 2; w[20] = 1; const q = normL({ ...H.data(), wl: [wallStr(w), ''], dc: ['0i60j00k5zzz', ''], ft: [[...'Z라.힣'].join(''), ''] }), again = normL(JSON.parse(JSON.stringify(q))); if (q.dc[0] !== '0i6') bad.push('문 색 ' + q.dc[0]); if (q.ft[0] !== (FLOORS.length > 65 ? 'Z라' : 'Z')) bad.push('바닥 칸 ' + q.ft[0]); if (JSON.stringify(q) !== JSON.stringify(again)) bad.push('다시 읽으면 달라짐'); if (!q.items.some(i => i[0] === 'bed' && i[7] === 6)) bad.push('침대 색이 저장되지 않음'); for (const i of ft) floorTex(FLOORS[i]); H.open(L0); endEdit(); return bad });
+    if (r.length) throw Error(r.join(' | '));
+  }], ['make:shop', async g => { const r = await g.page.evaluate(() => { S.own = S.own.filter(k => k !== 'f:moonseat' && k !== 'f:throne'); S.stars = 95; openShop(); const i = SHOP.findIndex(s => s[0] === 'f:moonseat'); askBuy(i); $('pbody').querySelector('[data-yes]').click(); const a = [S.stars, has('f:moonseat'), locked('f:moonseat')]; askBuy(SHOP.findIndex(s => s[0] === 'f:throne')); a.push(!!$('pbody').querySelector('[data-yes]')); closePanel(true); return a }); if (r.join() !== '5,true,false,false') throw Error('별가게 결과가 다름 ' + r) }]);
 
   // 꽃동산 액자: 아준이네 집에만 하나 있고, 꾸미기 전에는 기록에 적지 않고, 방을 치우거나 되돌려도 없어지지 않고, 문제를 풀어야 꽃동산에 간다
   jobs.push(['make:frame', async g => {
@@ -171,6 +177,22 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
       } if (!ok) throw Error(`${r}: ${last}에서 끝나지 않음`); await g.run(800);
     }
     await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, l[0]); await g.run(5000); await g.page.evaluate(() => $('mini-x').click()); await g.run(1500); if (await g.page.evaluate(() => !!MINI || window.DONE || !kid.g.visible || kid.g.parent !== H.sc)) throw Error('중간에 나오면 이상함');
+  }]);
+
+  // 꽃을 따서 꽃병에 꽂으면 집 기록에 남고, 치우면 가방으로 돌아온다. 기찻길을 손으로 그리고 손님 셋을 태우면 별을 받고 길이 남는다
+  jobs.push(['make:vase', async g => {
+    await g.page.evaluate(() => { S.nt.fl = {}; place(-14, -8, 0) }); await g.run(12000);
+    const n = await g.page.evaluate(() => { const a = V.acts.find(a => a.v === '꽃 따기'); if (!a) return 0; place(a.x, a.z); a.run(); return 1 }); if (!n) throw Error('마을에 꽃이 피지 않음'); await g.run(3000);
+    const k = await g.page.evaluate(() => Object.keys(S.nt.fl).find(k => S.nt.fl[k] > 0)); if (!k) throw Error('딴 꽃이 가방에 없음');
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(k => { const L = H.data(); L.items = [['vase', 2, 0, 0, 1, 1, 0, 0, k + 't']]; H.open(L) }, k);
+    const r = await g.page.evaluate(() => H.data().items.find(i => i[0] === 'vase')?.[8]); if (r !== k + 't') throw Error('꽂은 꽃이 기록에 남지 않음 ' + r);
+  }], ['make:rail', async g => {
+    await g.page.evaluate(() => { S.own.push('f:trainset'); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { const L = H.data(); L.items = [['trainset', 2, 1, 0, 8]]; H.open(L); HOMEACT.trainset(H.items.find(o => o.t === 'trainset')) }); await g.run(6000);
+    const at = i => g.page.evaluate(i => { const v = new THREE.Vector3((i % 6 - 2.5) * 1.62, .2, ((i / 6 | 0) - 1.5) * 1.62).project(cam), r = gl.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] }, i), m = g.page.mouse;
+    await m.move(...await at(1)); await m.down(); for (const i of [2, 3, 4, 10, 16, 15, 14, 13, 7, 1]) await m.move(...await at(i), { steps: 4 }); await m.up(); await g.run(4500); const s0 = await g.page.evaluate(() => S.stars);
+    let c = 0; for (let i = 0; i < 500 && !c; i++) { await g.run(150); c = await g.page.evaluate(s0 => { const q = MINI.peek(); if (q.goal && q.gap === 0 && q.v > 0) MINI.lev(0); else if (q.goal && q.gap > 0 && q.v === 0) MINI.lev(.5); return +(S.stars > s0) }, s0) }
+    await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 5) throw Error(`기차 손님 셋을 태우고 별 다섯 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
+    if (!await g.page.evaluate(() => H.data().items.find(i => i[0] === 'trainset')?.[8])) throw Error('기찻길이 집 기록에 남지 않음');
   }]);
 
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다

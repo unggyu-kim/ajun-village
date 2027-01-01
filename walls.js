@@ -3,7 +3,7 @@
    앞의 99개는 앞뒤로 뻗은 금((c-1)*9+r), 뒤의 96개는 옆으로 뻗은 금(99+(r-1)*12+c). 끝의 0은 줄여서 적는다 */
 let FBR = 1, FM = 0, FS = null, WT = 1, WS = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ wallDoors, gapStop, gapWay, floorPlain, buildFloor, floorPick, floorDown, floorMove, floorUp, buildWalls, wallStep, wallPick, wallDown, wallMove, wallUp,
+share({ doorArr, doorStr, doorPick, wallDoors, gapStop, gapWay, floorPlain, buildFloor, floorPick, floorDown, floorMove, floorUp, buildWalls, wallStep, wallPick, wallDown, wallMove, wallUp,
   wallGrid });
 const WNX = 12, WZ = 9, WV = (WNX - 1) * WZ, WNUM = WV + WNX * (WZ - 1), TW = 3, TD = 2.8, DOORW = 1.1, WALLH = 5.9, WLOW = .15;
 const edgeOf = k => k < WV ? { v: 1, c: (k / WZ | 0) + 1, r: k % WZ } : { v: 0, c: (k - WV) % WNX, r: ((k - WV) / WNX | 0) + 1 };
@@ -42,12 +42,13 @@ function gapWay(x, z, tx, tz) {
 }
 
 /* ---------- 바닥 ----------
-   방마다 바닥재 f가 있고, 다르게 칠한 칸만 ft에 적는다. 층마다 글자 하나가 칸 하나(r*12+c): 점은 방과 같음, 나머지는 36진수 번호 */
-const floorRead = s => typeof s === 'string' && s.length <= WNX * WZ && /^[.0-9a-z]*$/.test(s) ? [...s].map(q => q !== '.' && parseInt(q, 36) < FLOORS.length ? q : '.').join('').replace(/[.]+$/, '') : '';
-const floorTile = (L, fl, c, r) => { const q = L.ft?.[fl]?.[r * WNX + c]; return q && q !== '.' ? parseInt(q, 36) : L.f[fl * 12 + (r / 3 | 0) * 4 + (c / 3 | 0)] };
+   방마다 바닥재 f가 있고, 다르게 칠한 칸만 ft에 적는다. 층마다 글자 하나가 칸 하나(r*12+c): 점은 방과 같음, 나머지는 DIG에서의 차례가 번호 */
+const DIG = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호'; // 바닥재가 더 많아지면 뒤에 글자를 더한다. 차례는 바꾸지 않는다
+const floorRead = s => typeof s === 'string' && s.length <= WNX * WZ ? [...s].map(q => { const i = DIG.indexOf(q); return i >= 0 && i < FLOORS.length ? q : '.' }).join('').replace(/[.]+$/, '') : '';
+const floorTile = (L, fl, c, r) => { const q = L.ft?.[fl]?.[r * WNX + c]; return q && q !== '.' ? DIG.indexOf(q) : L.f[fl * 12 + (r / 3 | 0) * 4 + (c / 3 | 0)] };
 const floorArr = (L, fl) => Array.from({ length: WNX * WZ }, (_, i) => floorTile(L, fl, i % WNX, i / WNX | 0));
 // 칸마다의 바닥재를 적는다. 방에서 가장 많은 것이 그 방의 f가 된다
-function floorPut(L, fl, a) { const s = Array(WNX * WZ).fill('.'); for (let R = 0; R < RMAX; R++) for (let C = 0; C < 4; C++) { const n = {}, at = []; for (let i = 0; i < 9; i++) at.push((R * 3 + (i / 3 | 0)) * WNX + C * 3 + i % 3); for (const i of at) n[a[i]] = (n[a[i]] || 0) + 1; const k = fl * 12 + R * 4 + C, old = L.f[k]; let f = old; for (const q in n) if (n[q] > (n[f] || 0)) f = +q; L.f[k] = f; for (const i of at) if (a[i] !== f) s[i] = a[i].toString(36) } (L.ft ??= ['', ''])[fl] = s.join('').replace(/[.]+$/, '') }
+function floorPut(L, fl, a) { const s = Array(WNX * WZ).fill('.'); for (let R = 0; R < RMAX; R++) for (let C = 0; C < 4; C++) { const n = {}, at = []; for (let i = 0; i < 9; i++) at.push((R * 3 + (i / 3 | 0)) * WNX + C * 3 + i % 3); for (const i of at) n[a[i]] = (n[a[i]] || 0) + 1; const k = fl * 12 + R * 4 + C, old = L.f[k]; let f = old; for (const q in n) if (n[q] > (n[f] || 0)) f = +q; L.f[k] = f; for (const i of at) if (a[i] !== f) s[i] = DIG[a[i]] } (L.ft ??= ['', ''])[fl] = s.join('').replace(/[.]+$/, '') }
 function floorPlain(L, fl, C, R) { const a = [...(L.ft?.[fl] || '').padEnd(WNX * WZ, '.')]; for (let i = 0; i < 9; i++) a[(R * 3 + (i / 3 | 0)) * WNX + C * 3 + i % 3] = '.'; (L.ft ??= ['', ''])[fl] = a.join('').replace(/[.]+$/, '') } // 새로 만든 방은 한 가지 바닥으로 시작한다
 const tileGeo = (i, j) => G('ft' + i + j, () => { const g = new T.PlaneGeometry(TW, TD), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, (i + u.getX(k)) / 3, (2 - j + u.getY(k)) / 3); return g });
 function buildFloor(h, fl) {
@@ -55,9 +56,11 @@ function buildFloor(h, fl) {
   for (let c = 0; c < 4; c++) for (let r = 0; r < p[c]; r++) { const l = []; for (let i = 0; i < 9; i++) l.push(floorTile(h.L, fl, c * 3 + i % 3, r * 3 + (i / 3 | 0))); if (l.every(q => q === l[0])) add(R, G('flp', () => new T.PlaneGeometry(RW, RD)), floorMat(l[0]), colX(c), .05, rowZ(r), o); else l.forEach((q, i) => add(R, tileGeo(i % 3, i / 3 | 0), floorMat(q), RX0 + RW * c + TW * (i % 3 + .5), .05, RZ0 + RD * r + TD * ((i / 3 | 0) + .5), o)) }
 }
  // 고른 바닥재, 0 한 칸씩 1 이어진 곳 모두, 칠하는 중
-const floorList = () => [['tile1', '한 칸씩'], ['tileall', '한꺼번에']].map(([i, n], k) => `<button data-fm="${k}" aria-pressed="${FM === k}">${ico(i)}<span>${n}</span></button>`).join('');
+let FSH = ''; const fPic = i => thumbs['floor' + i] ??= floorTex(FLOORS[i]).image.toDataURL('image/jpeg', .7);
+const floorList = () => { FSH ||= FINFO[FBR][1]; const l = FLOORS.map((_, i) => i).filter(i => FINFO[i][1] === FSH); return floorTool() + `<div class="fsh">${Object.entries(FSHELF).map(([k, [n, i]]) => `<button data-fs="${k}" aria-label="${n}" aria-pressed="${k === FSH}"><i style="background-image:url(${fPic(i)})"></i></button>`).join('')}</div>` + l.map(i => `<button data-i="${i}" class="flo" aria-pressed="${FBR === i}" aria-label="${FINFO[i][0]}"><i style="background-image:url(${fPic(i)})"></i></button>`).join('') };
+const floorTool = () => [['tile1', '한 칸씩'], ['tileall', '한꺼번에']].map(([i, n], k) => `<button data-fm="${k}" aria-pressed="${FM === k}">${ico(i)}<span>${n}</span></button>`).join('');
 const FHINT = ['바닥을 손가락으로 칠해 봐!', '바닥을 누르면 한꺼번에 바뀌어!'];
-function floorPick(d) { if (d.fm != null) FM = +d.fm; else FBR = +d.i; snd.tap(); for (const b of $('decolist').children) b.setAttribute('aria-pressed', b.dataset.fm != null ? +b.dataset.fm === FM : +b.dataset.i === FBR); if (d.fm != null) talk(FHINT[FM]) }
+function floorPick(d) { if (d.fs) { FSH = d.fs; snd.tap(); deco('floor'); return say(FSHELF[FSH][0] + '!') } if (d.fm != null) FM = +d.fm; else FBR = +d.i; snd.tap(); for (const b of $('decolist').children) b.setAttribute('aria-pressed', b.dataset.fm != null ? +b.dataset.fm === FM : +b.dataset.i === FBR); if (d.fm != null) talk(FHINT[FM]) }
 const tileAt = (x, z) => { const c = Math.floor((x - RX0) / TW), r = Math.floor((z - RZ0) / TD); return tileOn(H.p[H.fl], c, r) ? r * WNX + c : -1 };
 function floorDown() { const g = floorAt(); FS = { was: JSON.stringify(H.data()), a: floorArr(H.L, H.fl), at: g, n: 0 }; if (g) floorDab(tileAt(...g)) }
 function floorDab(i) {
@@ -70,16 +73,16 @@ function floorUp(ok) { const s = FS; FS = null; if (!s?.n) return; if (!ok) retu
 
 /* ---------- 그리기 ---------- */
 const wbox = (w, h, d) => G('wb' + [w, h, d], () => new T.BoxGeometry(w, h, d)), WC = '#fff4dd';
-function makeWall(k, len) { // 금을 따라 누운 벽 하나. 바닥이 0이라 세로로만 눌러서 낮춘다
+function makeWall(k, len, c = 0) { // 금을 따라 누운 벽 하나. 바닥이 0이라 세로로만 눌러서 낮춘다
   const g = new T.Group(), L = len + .3, side = (L - DOORW * 2) / 2, post = (a, b) => { for (const s of [-1, 1]) add(g, wbox(side, b - a, .3), WC, s * (DOORW + side / 2), (a + b) / 2, 0) }, F = '#c98a4b';
   if (k === 1) add(g, wbox(L, WALLH, .3), WC, 0, WALLH / 2, 0);
-  if (k === 2) { post(0, WALLH); add(g, wbox(DOORW * 2, WALLH - 4.3, .3), WC, 0, (WALLH + 4.3) / 2, 0); for (const s of [-1, 1]) add(g, rbox(.24, 4.5, .56, .07), F, s * DOORW, 2.25, 0); add(g, rbox(DOORW * 2 + .5, .3, .56, .07), F, 0, 4.4, 0); const d = grp(g, -DOORW + .1, 0, .2); d.rotation.y = -1.9; add(d, rbox(1.9, 4.05, .14, .05), '#58a6ff', .98, 2.08, 0); add(d, rbox(1.1, 1.2, .18, .05), '#bfe3ff', .98, 3, 0); for (const s of [-1, 1]) add(d, ball(.13, 12), '#ffc52e', 1.7, 1.9, s * .13) }
+  if (k === 2) { post(0, WALLH); add(g, wbox(DOORW * 2, WALLH - 4.3, .3), WC, 0, (WALLH + 4.3) / 2, 0); for (const s of [-1, 1]) add(g, rbox(.24, 4.5, .56, .07), F, s * DOORW, 2.25, 0); add(g, rbox(DOORW * 2 + .5, .3, .56, .07), F, 0, 4.4, 0); const d = grp(g, -DOORW + .1, 0, .2); d.rotation.y = -1.9; const [q, e] = doorCol(c); add(d, rbox(1.9, 4.05, .14, .05), q, .98, 2.08, 0); add(d, rbox(1.1, 1.2, .18, .05), e, .98, 3, 0); for (const s of [-1, 1]) add(d, ball(.13, 12), '#ffc52e', 1.7, 1.9, s * .13) }
   if (k === 3) { post(0, WALLH); add(g, wbox(DOORW * 2, 1.7, .3), WC, 0, .85, 0); add(g, wbox(DOORW * 2, WALLH - 4.5, .3), WC, 0, (WALLH + 4.5) / 2, 0); add(g, wbox(DOORW * 2, 2.8, .08), glass(), 0, 3.1, 0, { flat: 1 }); for (const s of [-1, 1]) add(g, rbox(.2, 3, .46, .06), W, s * DOORW, 3.1, 0); for (const y of [1.7, 4.5]) add(g, rbox(DOORW * 2 + .4, .2, y < 2 ? .7 : .46, .06), W, 0, y, 0); add(g, wbox(.12, 2.8, .16), W, 0, 3.1, 0); add(g, wbox(DOORW * 2, .12, .16), W, 0, 3.1, 0) }
   return g;
 }
 function buildWalls(h, fl) { // h는 집(H). 다시 그려도 낮춰 둔 벽은 낮춘 그대로 둔다
-  const p = h.L.p[fl], a = h.wl[fl] = wallArr(h.L.wl[fl]), R = h.wallG[fl], was = new Map(R.children.map(g => [g.userData.edge + ':' + g.userData.kind, g.scale.y])); R.clear(); h.segs[fl] = wallSegs(p, a); h.wide[fl] = a.some((v, k) => v && k >= WV && edgeOn(p, k));
-  const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
+  const p = h.L.p[fl], a = h.wl[fl] = wallArr(h.L.wl[fl]), R = h.wallG[fl], was = new Map(R.children.map(g => [g.userData.edge + ':' + g.userData.kind, g.scale.y])); R.clear(); h.segs[fl] = wallSegs(p, a); const dc = doorArr(h.L.dc?.[fl]); h.wide[fl] = a.some((v, k) => v && k >= WV && edgeOn(p, k));
+  const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW, dc[k]); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
   a.forEach((v, k) => v && edgeOn(p, k) && put(k, v, ...edgeXZ(k), k < WV));
   // 바깥벽: b번 줄(x = 9b)의 한쪽에만 방이 있는 칸. 이어진 벽은 한 장으로, 창문이 있는 칸은 따로. 옆방보다 튀어나온 곳은 가리면 낮아져야 해서 칸마다 나눈다
   const o = h.ow[fl] = outArr(h.L.ow[fl]); for (let b = 0; b < 5; b++) {
@@ -108,9 +111,15 @@ Object.assign(IC, {
   wrub: '<path d="M17 41L5 29 27 7l15 15-19 19z" fill="#ff86b5"/><path d="M17 41L5 29l9-9 15 15-6 6z" fill="#fff3f7"/><path d="M12 43h31" stroke="#b9bfd6" stroke-width="4"/>'
 });
 const WTOOLS = [['wdraw', '벽', 1], ['wdoor', '문', 2], ['wwin', '창문', 3], ['wrub', '지우개', 0]]; 
-const wallList = () => WTOOLS.map(([i, n, k]) => `<button data-wt="${k}" aria-pressed="${WT === k}">${ico(i)}<span>${n}</span></button>`).join('');
-const WHINT = ['지울 벽을 문질러 봐!', '손가락으로 죽 그으면 벽이 생겨!', '문을 달 벽을 눌러 봐!', '창문을 달 벽을 눌러 봐!'];
-function wallPick(k) { WT = k; snd.tap(); for (const b of $('decolist').children) b.setAttribute('aria-pressed', +b.dataset.wt === k); talk(WHINT[k]) }
+/* 문 색: 처음 색이 아닌 문만 [금의 번호 36진수 두 글자, FCOL 번호 + 1 한 글자]로 이어 적는다 */
+let DCOL = 0; const doorCol = c => { if (!c) return ['#58a6ff', '#bfe3ff']; const q = new T.Color(FCOL[c - 1]), l = q.getHSL({}).l; return [FCOL[c - 1], l > .85 ? '#bfe3ff' : '#' + q.lerp(new T.Color('#fff'), .62).getHexString()] };
+function doorArr(s) { const a = Array(WNUM).fill(0); if (typeof s === 'string' && s.length <= WNUM * 3 && /^([0-9a-z]{3})*$/.test(s)) for (let i = 0; i < s.length; i += 3) { const k = parseInt(s.slice(i, i + 2), 36), c = parseInt(s[i + 2], 36); if (k < WNUM && c <= FCOL.length) a[k] = c } return a }
+function doorStr(d, a) { return d.map((c, k) => c && a[k] === 2 ? k.toString(36).padStart(2, '0') + c.toString(36) : '').join('') }
+const doorSet = (k, c) => { const d = doorArr(H.L.dc?.[H.fl]); d[k] = c; (H.L.dc ??= ['', ''])[H.fl] = doorStr(d, H.wl[H.fl].map((v, i) => i === k ? 2 : v)) };
+const wallList = () => WTOOLS.map(([i, n, k]) => `<button data-wt="${k}" aria-pressed="${WT === k}">${ico(i)}<span>${n}</span></button>`).join('') + (WT === 2 ? `<div class="dcs">${[0, ...SWORD.filter(i => i !== 1).map(i => i + 1)].map(c => `<button data-dc="${c}" aria-label="문 색" aria-pressed="${DCOL === c}" style="--c:${doorCol(c)[0]}"></button>`).join('')}</div>` : '');
+function doorPick(c) { DCOL = c; snd.tap(); for (const b of $('decolist').querySelectorAll('[data-dc]')) b.setAttribute('aria-pressed', +b.dataset.dc === c); talk('색을 바꿀 문을 눌러 봐!') }
+const WHINT = ['지울 벽을 문질러 봐!', '손가락으로 죽 그으면 벽이 생겨!', '색을 고르고 벽을 눌러 봐! 문이 생겨!', '창문을 달 벽을 눌러 봐!'];
+function wallPick(k) { WT = k; snd.tap(); $('decolist').innerHTML = wallList(); talk(WHINT[k]) }
 const floorAt = () => { ray.setFromCamera(ptr, cam); upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); return g ? [g.x, g.z] : null };
 const wallSet = a => { H.L.wl[H.fl] = wallStr(a); buildWalls(H, H.fl) };
 function edgeNear(x, z, max, ok) { let b = -1, bd = max; for (let k = 0; k < WNUM; k++) { if (!edgeOn(H.p[H.fl], k) || !ok(k)) continue; const [X, Z] = edgeXZ(k), v = k < WV, d = Math.hypot(Math.max(0, Math.abs(x - X) - (v ? 0 : TW / 2 - .3)), Math.max(0, Math.abs(z - Z) - (v ? TD / 2 - .3 : 0))); if (d < bd) { bd = d; b = k } } return b }
@@ -131,7 +140,7 @@ function winPut(h) { // 바깥벽과 뒷벽의 창문: 누르면 달리고, 달�
 function wallDown() {
   const g = floorAt(); if (!g) return; WS = { was: JSON.stringify(H.data()), base: [...H.wl[H.fl]], at: g, path: [], n: 0 }; const a = WS.base;
   if (WT === 1) { WS.c = clamp(Math.round((g[0] - RX0) / TW), 0, WNX); WS.r = clamp(Math.round((g[1] - RZ0) / TD), 0, WZ) }
-  else { const h = wallHit(WT ? 1.8 : 1.2), k = h.k ?? -1; if (h.item || h.back || h.o != null) { WS.done = !!WT || !!h.item; if (WT === 2) { snd.no(); return talk('문은 안쪽 벽에 달 수 있어!') } return winPut(h) } if (WT === 0) return rub(k); WS.done = 1; if (k < 0) { snd.no(); return talk('벽을 먼저 그어 볼까?') } const b = [...a]; b[k] = b[k] === WT ? 1 : WT; WS.n = 1; wallSet(b); snd.star(); const [x, z] = edgeXZ(k); burst(H.sc, x, 2, z, undefined, 14, 4); say(b[k] === 2 ? '문!' : b[k] === 3 ? '창문!' : '벽!') }
+  else { const h = wallHit(WT ? 1.8 : 1.2), k = h.k ?? -1; if (h.item || h.back || h.o != null) { WS.done = !!WT || !!h.item; if (WT === 2) { snd.no(); return talk('문은 안쪽 벽에 달 수 있어!') } return winPut(h) } if (WT === 0) return rub(k); WS.done = 1; if (k < 0) { snd.no(); return talk('벽을 먼저 그어 볼까?') } const b = [...a], dye = WT === 2 && a[k] === 2 && doorArr(H.L.dc?.[H.fl])[k] !== DCOL; b[k] = b[k] === WT && !dye ? 1 : WT; if (WT === 2) doorSet(k, b[k] === 2 ? DCOL : 0); WS.n = 1; wallSet(b); snd.star(); const [x, z] = edgeXZ(k); burst(H.sc, x, 2, z, undefined, 14, 4); say(b[k] === 2 ? '문!' : b[k] === 3 ? '창문!' : '벽!') }
 }
 function rub(k) { if (k < 0 || !H.wl[H.fl][k]) return; const a = [...H.wl[H.fl]], [x, z] = edgeXZ(k); a[k] = 0; WS.n++; wallSet(a); snd.tap(); burst(H.sc, x, 1, z, ['#fff4dd', '#e8d3a8'], 8, 3) }
 function wallMove() {
