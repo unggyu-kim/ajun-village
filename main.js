@@ -123,7 +123,7 @@ function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
-  if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } [P.x, P.z] = inHome(P.x, P.z); return }
+  if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } gapStop(P, .45); [P.x, P.z] = inHome(P.x, P.z); return }
   for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { const d = Math.hypot(dx, dz) || .01, q = o.r + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
   if (seaWalk()) return; if (P.z < -48) return nextClamp(); const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
 }

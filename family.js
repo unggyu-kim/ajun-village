@@ -113,7 +113,7 @@ const busy2 = n => { const q = V.bus.position, w = WALK[n]; return !!RC || (V.bu
 function strollHome(f, dt) { // 집 안에서는 방 사이를 왔다 갔다
   if ((f.rest -= dt) > 0) return 0; if (f.hx == null) { [f.hx, f.hz] = inHome(f.x + rnd(-7, 7), rnd(.2, (H.box?.[0].z1 || 4.4) - 1.3), 2, 4.2, 1.3); f.ht = 0 } const sp = stepTo(f, f.hx, f.hz, f.v, dt); f.ht += dt; if (sp < .6 || f.ht > 6) { f.hx = null; f.rest = rnd(2, 6) } return sp;
 }
-function inRoom(f, r) { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + r) { f.x = o.x + dx / d * (q + r); f.z = o.z + dz / d * (q + r) } } [f.x, f.z] = inHome(f.x, f.z, 1, 2.4, 1) }
+function inRoom(f, r) { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + r) { f.x = o.x + dx / d * (q + r); f.z = o.z + dz / d * (q + r) } } gapStop(f, r); [f.x, f.z] = inHome(f.x, f.z, 1, 2.4, 1) }
 const seat0 = (f, i) => { f.x = [6.6, 2.4, 8, 1, 7.4, 3.2][i % 6]; f.z = [1.4, 2.4, 2.8, .8, .4, 3.2][i % 6]; f.h = 0; f.hx = null; f.rest = rnd(1, 4) };
 let inside = null;
 // 강아지가 따라갈 사람: 아준이네 집에 사는 사람. 나, 마을을 돌아다니는 사람, 친구 순서로 찾는다
