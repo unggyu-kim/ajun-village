@@ -8,7 +8,7 @@ Object.assign(IC, {
 });
 const PMIN = .09, PMAX = 1.33, HV = { d: 1, p: 0, base: .5, lo: .35, hi: 2, k: 1 }; // d: 카메라 거리 배수, p: 더 기울인 각, base: 원래 각, lo~hi: 거리의 끝
 const HF = new Map(); let hvT = 0; // HF: 화면에 닿은 손가락, hvG: 두 손가락 조작 중
-const hvOn = () => mode === 'home' && started && !edit && !selfie, hvMoved = () => Math.abs(HV.d - 1) > .04 || Math.abs(HV.p) > .03;
+const hvOn = () => started && (mode === 'mini' ? !!MINI?.zoom : mode === 'home' && !edit && !selfie), /* 놀이는 m.zoom = 1이면 된다(museum.js) */ hvMoved = () => Math.abs(HV.d - 1) > .04 || Math.abs(HV.p) > .03;
 function hvSet(d, p) { HV.d = clamp(d, HV.lo, HV.hi); HV.p = clamp(p, PMIN - HV.base, PMAX - HV.base); hvShow() }
 function hvShow() { const v = $('b-view'), h = !(mode === 'home' && hvMoved()); if (v.hidden !== h) v.hidden = h }
 function hvReset() { HV.d = 1; HV.p = 0; hvG = null; hvShow() }
@@ -47,5 +47,5 @@ setMode = (f => m => { f(m); hvReset(); if (m === 'home' && navigator.maxTouchPo
 const ETILT = [0, 1.25, .3];  // 0은 원래 각
 $('e-tilt').onclick = () => { snd.tap(); if (decoTab === 'hang') return wallTurn(); eTilt = (eTilt + 1) % 3; say(['원래대로!', '위에서 보기!', '옆에서 보기!'][eTilt]) };
 const ePitch = () => decoTab === 'hang' || decoTab === 'out' ? 0 : ETILT[eTilt];
-share({ HV, ePitch });
+share({ HV, hvSet, hvMoved, ePitch });
 })();

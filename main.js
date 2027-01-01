@@ -166,7 +166,7 @@ function move(dt) {
 let fov0 = 36; const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
 function camera(k) {
   const tall = cam.aspect < 1 ? 1.7 : 1, eye = mode === 'mini' && MINI.eye?.w ? MINI.eye : null; cam.fov = eye ? lerp(36, 70, eye.w) : 36;
-  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]); if (c[6]) cam.fov = c[6]; if (MINI.cut) { MINI.cut = 0; k = 1 } }
+  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]); if (c[6]) cam.fov = c[6]; if (MINI.cut) { MINI.cut = 0; k = 1 } if (hvG) k *= 2.5 }
   else if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
   else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25; if (w && CS.on) want.x = look.x = 1.75 }
