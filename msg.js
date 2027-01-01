@@ -70,7 +70,7 @@ function got(k, m) {
   const b = bodyOf(m.u), act = PICS1[m.p]; if (act && b) { try { b.k.act(act[2]); if (act[1][0] === ':') b.k.feel(act[1].slice(1), 3) } catch { } } if (b && onView(b)) bubble(m); else if (!me) peek(m); if (!me && (MG.set.rd === 1 || (!MG.set.rd && !adult()))) readMsg(m, { keep: 1 });
 }
 // 그림 대답은 미리 만든 목소리로, 쓴 글은 무슨 말이 올지 몰라서 기기의 목소리로 읽는다
-function readMsg(m, o) { if (m.p !== undefined) return say(wordOf(m), o); const t = m.m.replace(/https?:\/\/\S+/g, ' 링크 ').replace(/ㅋ+/g, ' 크크 ').replace(/ㅎ+/g, ' 흐흐 ').replace(/[ㅠㅜ]+/g, ' 흑흑 ').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').trim(); if (/[가-힣\w]/.test(t)) say(`${nameOf(m)}. ${t}`, { ...o, raw: 1 }) }
+function readMsg(m, o) { if (m.p !== undefined) return say(wordOf(m), { ...o, see: '' }); const t = m.m.replace(/https?:\/\/\S+/g, ' 링크 ').replace(/ㅋ+/g, ' 크크 ').replace(/ㅎ+/g, ' 흐흐 ').replace(/[ㅠㅜ]+/g, ' 흑흑 ').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').trim(); if (/[가-힣\w]/.test(t)) say(`${nameOf(m)}. ${t}`, { ...o, raw: 1 }) }
 // 아이폰은 손가락으로 누른 순간에 한 번 말해 두어야 나중에 저절로 온 글도 읽을 수 있다
 addEventListener('click', function f() { if (!MG.ok || !window.speechSynthesis) return; removeEventListener('click', f, true); try { if (!speechSynthesis.speaking) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } } catch { } }, true);
 

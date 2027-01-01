@@ -60,7 +60,7 @@ function busTap() { if (!trip || trip.out) return; const k = find([BUS.card, ...
   if (hit === 'rex') { BUS.who[0].roar = 1; snd.roar(); chat(byKey('rexkid'), pick(['크앙! 나도 버스 탔어!', '안녕! 어디 가니?'])) } if (hit === 'baby') { snd.star(); chat(byKey('dinokid'), pick(['버스가 부릉부릉! 재밌다!', '창밖에 나무가 지나가!'])) } if (hit === 'driver') { snd.horn(); BUS.driver.dance = 1.4; chat(byKey('driver'), '안녕하세요! 안전하게 모시겠습니다!') } if (hit === 'kid') { kid.pose = 'wave'; setTimeout(() => mode === 'bus' && (kid.pose = 'sit'), 1500); snd.star() }
 }
 // 카드를 찍으면 처음 한 번만 버스값을 낸다
-function payCard() { if (!trip.card) { pay(BUSFARE, [6.6, 2.1, 1]); talk('출발합니다!', 1) } tone(1320, 1320, 0, .13, 'square', .08); trip.card = 1; burst(BUS.b, 6.6, 2.6, 1.2, ['#8ff5a8', '#fff'], 12, 3); say('어린이입니다!'); $('toast').textContent = '삑! 어린이입니다!'; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1800) }
+function payCard() { if (!trip.card) { pay(BUSFARE, [6.6, 2.1, 1]) } tone(1320, 1320, 0, .13, 'square', .08); trip.card = 1; burst(BUS.b, 6.6, 2.6, 1.2, ['#8ff5a8', '#fff'], 12, 3); talk('삑! 어린이입니다!', true); say('어린이입니다!') }
 function busStep(dt) {
   if (mode !== 'bus' || !trip) return; const B = BUS, t = trip; t.t += dt; if (!t.card && t.t > 1.4) { t.t = 1.4; if ((t.w = (t.w || 0) + dt) > 5 && !t.say) { t.say = 1; talk('카드를 찍어야 버스가 출발해! 삑!') } if (t.w > 10) payCard() } /* 카드를 찍어 별을 내야 출발한다. 오래 가만히 있으면 저절로 찍힌다 */ const go = t.t > 1.5 && t.t < 18; t.v = lerp(t.v, go ? 9 : 0, dt * 1.6);
   for (const [g, k] of B.far) { g.position.x -= t.v * dt * k; if (g.position.x < -50) g.position.x += k < 1 ? 108 : 96 } for (const d of B.dash) { d.position.x -= t.v * dt; if (d.position.x < -35) d.position.x += 70 }

@@ -66,7 +66,7 @@ openHangul = function () {
     layTray(shuf([...cells.flatMap(c => c.s).filter(s => !s.t).map(s => mkTile(s.ch, s.r, s.w, s.h)), ...ex.map(e => mkTile(...e))])); setGhost(lv === 2 ? 1 : 0); on = 1; ask();
   };
   const setGhost = v => { ghost = v; for (const c of cells) for (const s of c.s) s.f.visible = !!v && !s.t }, sound = t => t.r === 's' ? t.ch : CONS[t.ch] || VOWS[t.ch] || t.ch;
-  const ask = () => { if (kind === 'free') return talk('자음과 모음을 붙여서 글자를 만들어 봐!'); if (stage.length) return miss ? talk(stage.find(s => s.ok).t) : talk('문장을 읽고 맞는 그림을 찾아봐!'); talk(lv === 1 ? `${word}! 첫 글자를 찾아서 끼워 봐!` : `${word}! 블록을 붙여서 만들어 보자!`) };
+  const ask = () => { if (kind === 'free') return talk('자음과 모음을 붙여서 글자를 만들어 봐!'); if (stage.length) return miss ? talk(stage.find(s => s.ok).t) : talk('문장을 읽고 맞는 그림을 찾아봐!'); const o = miss ? word : lv === 1 ? '○' + word.slice(1) : '○'.repeat(word.length), t = lv === 1 ? '! 첫 글자를 찾아서 끼워 봐!' : '! 블록을 붙여서 만들어 보자!'; talk(word + t, false, o + t) };
   const planeAt = z => { ray.setFromCamera(ptr, cam); return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -z), new T.Vector3()) };
   const grab = l => { ray.setFromCamera(ptr, cam); let o = ray.intersectObjects(l, true)[0]?.object; while (o && !o.userData.hg) o = o.parent; if (o) return o.userData.hg; const p = planeAt(1.9), b = p && l.map(t => [Math.hypot(t.position.x - p.x, t.position.y - p.y), t]).sort((a, c) => a[0] - c[0])[0]; return b && b[0] < .9 ? b[1] : null };
   m.down = () => {

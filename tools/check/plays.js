@@ -71,6 +71,14 @@ async function main() {
     let p = await on('cut'); while (p.phase === 'cut' && p.cuts.length) { await drag(...p.cuts[0]); p = await pk() } p = await on('deal');
     for (let i = 0; i < 2; i++) { const a = p.left.at(-1); await drag([a[0] + (i ? 50 : -50), a[1]], p.plates[i][1]); p = await pk() } if (p.plates.some(o => o[0] !== 1)) throw Error('조각이 접시에 가지 않음: ' + p.plates.map(o => o[0])); if (!await g.page.evaluate(() => { const b = document.querySelector('[data-sl=go]'); b?.click(); return b })) throw Error('다 나눴어 단추가 없음'); await g.run(300); if ((await pk()).phase !== 'eat') throw Error('똑같이 나눴는데 끝나지 않음'); await g.page.setViewportSize(size)
   }]);
+  jobs.push(['cap:', async g => { // 가운데 글씨(say.js): 말하는 동안 나오고, 이어지는 말에 깜빡이지 않고, 대화창과 겹치지 않고, 소리를 꺼도 나온다
+    const p = g.page, st = () => p.evaluate(() => { const b = $('toast'), r = b.getBoundingClientRect(); return { on: b.classList.contains('on'), t: b.textContent, pe: getComputedStyle(b).pointerEvents, mid: Math.abs(r.left + r.width / 2 - innerWidth / 2) } }), must = (ok, m) => { if (!ok) throw Error('가운데 글씨: ' + m) };
+    for (const on of [true, false]) { const w = on ? '' : '(소리 끔) ';
+      await p.evaluate(on => { hush(); soundOn = on; say('나비가 훨훨 날아간다!') }, on); await g.run(300); let q = await st(); must(q.on && q.t === '나비가 훨훨 날아간다!' && q.pe === 'none' && q.mid < 2, w + JSON.stringify(q)); await g.run(9000); q = await st(); must(!q.on || q.t !== '나비가 훨훨 날아간다!', w + '말이 끝났는데 남아 있음');
+      await p.evaluate(() => { CHK.off = 0; CHK.mo = new MutationObserver(() => { if (!$('toast').classList.contains('on')) CHK.off++ }); say('하나!'); CHK.mo.observe($('toast'), { attributes: true }) }); for (const n of ['둘!', '셋!', '넷!']) { await g.run(600); await p.evaluate(n => say(n), n) } await g.run(100); q = await st(); must(await p.evaluate(() => { CHK.mo.disconnect(); return CHK.off }) === 0 && q.t === '넷!', w + '세는 동안 깜빡임');
+      await p.evaluate(() => { hush(); say('불이 났어! 소방차에 타자!', { keep: 1, must: 1 }); say('우와!') }); await g.run(300); must((await st()).t === '불이 났어! 소방차에 타자!', w + '미션 글이 다른 말에 지워짐'); await p.evaluate(() => { hush(); $('toast').classList.remove('on') }); }
+    await p.evaluate(() => { soundOn = true; chat(byMe(), '같이 놀자!') }); await g.run(400); must(await p.evaluate(() => CHAT.on) && !(await st()).on, '대화창과 같은 글이 또 나옴'); await p.evaluate(() => { chatOff(); hush() });
+  }]);
   jobs.push(['lunch:dad', async g => { // 아빠가 접속해 있어도 도시락은 아빠가 받고, 내가 아빠면 다른 사람이 받는다
     const l = await g.page.evaluate(() => { const was = N.R, me = N.me, o = []; N.R = { q: { id: 'q', d: { n: 4, w: wearCode(S.wear) } } }; MISS.lunch.begin(); o.push(LB.who); N.R = {}; N.me = 4; MISS.lunch.begin(); o.push(LB.who); N.me = me; N.R = was; return o }); if (l[0] !== 4 || l[1] === 4 || l[1] == null) throw Error('도시락 받을 사람이 다름: ' + l);
   }]);

@@ -1663,6 +1663,7 @@ const SAY_LIST = `
 0evmz3o
 0evo62q
 0evsjzf
+0evtdf1
 0ewrsmv
 0ewu7kh
 0ex6bjn
