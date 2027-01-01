@@ -304,7 +304,7 @@
       "$other": {
         ".validate": false
       },
-      ".write": "auth != null && newData.child('g').exists() && newData.child('m').exists() && (!data.exists() || data.child('m/t').val() < now - 5000) && ((data.exists() && data.child('m/d').val() > now - 86400000 && newData.child('m/d').val() === data.child('m/d').val() && newData.child('m/n').val() === data.child('m/n').val() + 1 && newData.child('m/n').val() <= 20) || ((!data.exists() || data.child('m/d').val() <= now - 86400000) && newData.child('m/d').val() === now && newData.child('m/n').val() === 1))"
+      ".write": "auth != null && newData.child('g').exists() && newData.child('m').exists() && (!data.exists() || data.child('m/t').val() < now - 5000) && ((data.exists() && data.child('m/d').val() > now - 86400000 && newData.child('m/d').val() === data.child('m/d').val() && newData.child('m/n').val() === data.child('m/n').val() + 1 && newData.child('m/n').val() <= 20) || ((!data.exists() || data.child('m/d').val() <= now - 86400000) && newData.child('m/d').val() === now && newData.child('m/n').val() === 1)) || (auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && data.exists() && newData.child('g').val() === data.child('g').val() && newData.child('m/d').val() === data.child('m/d').val() && (newData.child('m/n').val() === 0 || (data.child('m/u').val() === auth.uid && data.child('m/n').val() > 0 && newData.child('m/n').val() === data.child('m/n').val() - 1)))"
     },
     "pass": {
       "$uid": {
