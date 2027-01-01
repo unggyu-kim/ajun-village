@@ -1,6 +1,6 @@
 // 바다: 선착장과 배, 하나씩 열리는 섬, 보물찾기, 같이 노 젓기, 돌고래와 고래
 (() => {
-share({ makeBoat, seaInit, boatMove, seaOff, sailTo, softOff, seaTap, seaWalk, seaCam, ashore, rowed, makeDolphin, makeWhale, seaStep });
+share({ makeBoat, makeChest, seaInit, boatMove, seaOff, sailTo, softOff, seaTap, seaWalk, seaCam, ashore, rowed, makeDolphin, makeWhale, seaStep });
 Object.assign(IC, {
   boat: '<path d="M5 29h38l-7 13H12z" fill="#ff5a48"/><path d="M23 5v22" stroke="#a06a43" stroke-width="3.500"/><path d="M26 6q14 8 12 19H26z" fill="#fff" stroke="#c9d3ea" stroke-width="1.500"/>',
   rod: '<path d="M7 42L31 7" stroke="#a06a43" stroke-width="4.500"/><path d="M31 7q8 6 7 20" fill="none" stroke="#6b6f86" stroke-width="2"/><circle cx="38" cy="31" r="5.500" fill="#ff5a48"/><path d="M32.500 31a5.500 5.500 0 0 0 11 0z" fill="#fff"/>',
@@ -25,7 +25,7 @@ function makeBoat() {
 
 /* ---------- 섬 ---------- */
 const candy = (g, x, z, c, h = 3.4) => { add(g, cyl(.13, .13, h, 12), W, x, h / 2, z); add(g, cyl(1.15, 1.15, .4, 28), c, x, h + .9, z, { r: [Math.PI / 2, 0, 0] }); add(g, torus(.72, .13), W, x, h + .9, z + .2); add(g, ball(.27, 12), W, x, h + .9, z + .16) };
-const bush = (g, x, z, c = '#5cc979', s = 1) => { for (const [a, b, r] of [[0, 0, .8], [.75, .1, .58], [-.7, .15, .6]]) add(g, ball(r * s, 14), c, x + a * s, r * .6 * s, z + b * s) };
+const bush = (g, x, z, c = '#5cc979', s = 1) => { shrub(g, x, 0, z, s * 1.35, c) };
 // 섬마다 [이름, 크기, 모래색, 풀색, 꾸미기(g) -> 누르면 노는 물건들, 카드색]
 const ISLES = [
   ['거북이 섬', 50, 125, 12, '#ffe2a3', '#86d66a', '#d6f3cf', g => {
@@ -162,6 +162,7 @@ function callWhale(s) { const f = Math.sin(P.h), c = Math.cos(P.h), x = P.x + f 
 
 let wakeT = 0;
 function seaStep(dt) {
+  swimStep(dt);
   if (mode !== 'town') { if (SEA.f) stopFish(); return } const o = boatRide();
   for (const i of SEA.isles) { i.g.visible = Math.hypot(i.x - P.x, i.z - P.z) < 175; if (i.mist) { i.mist.rotation.y += dt * .05; if (i.mist.fade) { i.mist.fade -= dt * .45; i.mist.scale.setScalar(Math.max(.01, i.mist.fade)); if (i.mist.fade <= 0) { V.sc.remove(i.mist); i.mist = null } } } const c = i.chest; if (c.visible) { c.t += dt; c.scale.setScalar(Math.min(1, c.t * 3)); c.lid.rotation.x = -Math.min(1, Math.max(0, c.t - .4) * 2) * 1.8 } }
   if (o) {
@@ -169,7 +170,7 @@ function seaStep(dt) {
     const v = o.kind === 'boat' ? o.v : Math.hypot(P.x - (SEA.px ?? P.x), P.z - (SEA.pz ?? P.z)) / Math.max(dt, .001); SEA.px = P.x; SEA.pz = P.z; if (v > 4 && (wakeT -= dt) < 0) { wakeT = .09; for (const s of [-1, 1]) { const m = add(V.sc, ball(.3, 8), mat('#ffffff', { transparent: true, opacity: .7 }), P.x - Math.sin(P.h) * 3 + Math.cos(P.h) * s, -.95, P.z - Math.cos(P.h) * 3 - Math.sin(P.h) * s, { flat: 1 }); m.v = new T.Vector3(Math.cos(P.h) * s * 1.6, .25, -Math.sin(P.h) * s * 1.6); m.g = 0; m.life = 1.3; bits.push(m) } }
     const n = SEA.isles[S.sea.open - 1]; if (o.kind === 'boat' && !SEA.f && !SEA.goal && !S.sea.done && !n.found && Math.hypot(P.x - n.x, P.z - n.z) > n.r + 9) { target({ x: n.x, z: n.z, kind: 1 }); V.arrow.position.y += 9 }
   } else {
-    const s = isleAt(P.x, P.z, 1), w = s && !s.calm ? s : 'pier'; if (V.boat.at !== w && !busy) park(w); if (atSea() || onSun()) for (const q of [...Object.values(FR).filter(f => f.join && !f.on).map(f => [f, 'px', 'pz'])]) { const [f, a, b] = q; if (s) { const dx = f[a] - s.x, dz = f[b] - s.z, d = Math.hypot(dx, dz) || .01; if (d > s.r - 1) { f[a] = s.x + dx / d * (s.r - 1); f[b] = s.z + dz / d * (s.r - 1) } } else if (f[b] > 66) { f[a] = clamp(f[a], PIER.x - 1, PIER.x + 1); f[b] = Math.min(f[b], PIER.z1 - 1) } }
+    const s = isleAt(P.x, P.z, 1), w = s && !s.calm ? s : 'pier'; if (V.boat.at !== w && !busy) park(w); if ((atSea() && !swimming()) || onSun()) for (const q of [...Object.values(FR).filter(f => f.join && !f.on).map(f => [f, 'px', 'pz'])]) { const [f, a, b] = q; if (s) { const dx = f[a] - s.x, dz = f[b] - s.z, d = Math.hypot(dx, dz) || .01; if (d > s.r - 1) { f[a] = s.x + dx / d * (s.r - 1); f[b] = s.z + dz / d * (s.r - 1) } } else if (f[b] > 66) { f[a] = clamp(f[a], PIER.x - 1, PIER.x + 1); f[b] = Math.min(f[b], PIER.z1 - 1) } }
   }
   fishStep(dt); guests(dt);
 }

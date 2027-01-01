@@ -11,7 +11,7 @@ BIG.num = ['숫자 공부', '#fff0b3', () => blocks3(['1', '2', '3']), () => ope
 
 openNum = function () {
   const m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 12.6) / 2 / Math.tan(.314) / a, 12, 46); return [0, 3.4 + d * (a > 1 ? .24 : .3), d, 0, a > 1 ? .75 : .2, -.8] }, home: [7, -120.4, '숫자 놀이 또 하자!'], lum: [2.4, 2, [5, 15, 11], 13] }, sc = m.sc; sc.background = V.sky.sun;
-  add(sc, new T.PlaneGeometry(160, 160), '#8fd977', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); for (const [x, z, s] of [[-13, -11, 1.4], [-7, -13, 1.2], [8, -13, 1.3], [14, -10, 1.5], [0, -15, 1.4]]) tree(sc, x, z, s); for (let i = 0; i < 12; i++) add(sc, rbox(2, 1.1, .16, .06), ['#ff9a8f', '#ffe08a', '#a9dcf7', '#c9f0b8'][i % 4], -13 + i * 2.4, .55, -8);
+  add(sc, new T.PlaneGeometry(160, 160), '#93d279', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); for (const [x, z, s] of [[-13, -11, 1.4], [-7, -13, 1.2], [8, -13, 1.3], [14, -10, 1.5], [0, -15, 1.4]]) tree(sc, x, z, s); for (let i = 0; i < 12; i++) add(sc, rbox(2, 1.1, .16, .06), ['#ff9a8f', '#ffe08a', '#a9dcf7', '#c9f0b8'][i % 4], -13 + i * 2.4, .55, -8);
   let set = grp(sc), kind = null, q = 0, good = 0, items = [], ans = 0, on = 0, asked = 0, miss = 0, idle = 0, bus = null, last = ''; const qbox = $('numq'), later = (s, f) => chain([s], [.01, () => MINI === m && f()]);
   const clear = () => { sc.remove(set); set = grp(sc); items = []; bus = null; qbox.hidden = true; $('minibar').innerHTML = '' }, info = t => $('mini-info').textContent = t;
   const cell = i => [(i % 5 - 2) * 2.25, i < 5 ? .9 : -1.5], hop1 = o => { o.j = 1 }, bar = h => { $('minibar').innerHTML = h; $('minibar').hidden = !h };

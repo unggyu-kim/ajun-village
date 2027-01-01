@@ -8,6 +8,7 @@ node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버�
 node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node speed.js      # 1분. 곳마다 얼마나 무거운지
+node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
 ```
 
@@ -53,6 +54,14 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 길, 가로등, 나무, 긴 의자, 꽃은 `makePaths`, `makeLamps`, `makeTrees`, `makeBenches`, `makeFlowers`에 자리만 적으면 한 덩어리로 그린다.
 - 건물을 더하거나 옮기면 `map.js`의 `MPL`(문 앞 자리)과 `MPD`(그림 자리), 사람들이 걷는 `family.js`의 `WALK`, 버스가 서는 `bus.js`의 `STOPS`도 함께 고친다.
 - 비워 둔 빈터 [x, z]: 무지개마을 (23, -93), (8, -168), (-24, -98), (34, -95). 햇살마을 (189, -24), (124, 46), (156, 52). 집 하나(약 9×7)가 들어간다.
+
+## 그림 분위기와 속도 (look.js)
+
+- 빛, 그늘, 가장자리 하늘빛은 `mat()`, `texMat()`으로 만든 것에 저절로 들어간다. 새 놀이에서 따로 할 일은 없다.
+- 움직이지 않는 것은 다 만든 뒤 `bake([묶음], stillMat)`으로 합친다. 그리는 묶음이 하나로 줄고, 눈 오는 날 위에 눈이 쌓인다. 움직이는 부분은 `bake([묶음, 움직이는 묶음...])`처럼 목록에 넣는다. 탈것은 `bakeRide(o)`.
+- 나무 `tree`, `pine`, `palm`, 덤불 `shrub(묶음, x, y, z, 크기, 색)`, 기와지붕 `roofTiles`, 벽돌 길 색 `pave('#f3e3bd')`, 풀밭 `V.ground[0].material`. 나무를 여러 그루 심을 때는 `makeTrees`.
+- `mat(색).color`를 바꿔 색을 바꾸는 방법은 합친 물건에는 듣지 않는다.
+- three.js를 새 판으로 바꾸면 고칠 자리를 못 찾을 때 look.js가 바로 오류를 낸다.
 
 ## 손맛과 표정 (feel.js, models.js의 makeKid)
 

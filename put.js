@@ -68,7 +68,7 @@ const RC2 = new T.Raycaster(), DOWN = new T.Vector3(0, -1, 0), FROM = new T.Vect
 // 땅에 깔린 것(잔디, 길, 광장, 모래, 꽃밭)만 미리 골라 둔다. 들 때마다 새로 고르고(putStart), 사람 발이나 작은 꽃은 넣지 않는다
 function flats() {
   const skip = new Set([kid.g, V.white, V.mark, V.arrow, V.bus, PUT.hold?.g, PUT.hold?.ring, ...V.rides.map(r => r.g), ...Object.values(LIVE).map(o => o.g), ...Object.values(FR).map(f => f.k?.g), ...Object.values(N.R).flatMap(r => [r.g, r.ro?.g])]), l = [], bx = new T.Box3(); V.sc.updateMatrixWorld();
-  const walk = o => { if (!o || skip.has(o)) return; if (o.isMesh && !o.isInstancedMesh) { const g = o.geometry; g.boundingBox || g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.min.y < .13 && bx.max.y > -.6 && Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) > 1.2) l.push([o, bx.min.x, bx.max.x, bx.min.z, bx.max.z]) } for (const c of o.children) walk(c) }; walk(V.sc); return l;
+  const walk = o => { if (!o || skip.has(o)) return; if (o.isMesh && !o.isInstancedMesh) { const g = o.geometry; g.boundingBox || g.computeBoundingBox(); bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.max.y < 1 && bx.min.y < .13 && bx.max.y > -.6 && Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) > 1.2) l.push([o, bx.min.x, bx.max.x, bx.min.z, bx.max.z]) } for (const c of o.children) walk(c) }; walk(V.sc); return l;
 }
 function grass(x, z) { // 그 자리의 맨 위가 잔디인지: 길, 광장, 모래, 꽃밭이면 아니다
   const t = Object.values(TWN).map(q => +!q.todo.length).join(); if (FKEY !== t) { FKEY = t; FLAT = null; CELLS.clear() } // 새 마을이 다 지어지면 다시 고른다
@@ -95,7 +95,7 @@ const COLW = [8, 0, 9, 2, 10, 3, 11, 12, 13, 1, 14, 4, 15, 16, 5, 17, 6, 18, 7, 
 const bar = document.createElement('div'); bar.id = 'putbar'; bar.className = 'bar'; bar.hidden = true; $('petbar').before(bar); const pick2 = document.createElement('button'); pick2.id = 'b-pick'; pick2.hidden = true; pick2.setAttribute('aria-label', '옮기기'); $('b-go').after(pick2); 
 function look2() { const h = PUT.hold; h.m?.parent?.remove(h.m); h.m = makeFurn(h.p, FCOL[h.c]); h.m.scale.setScalar(SIZE[h.s]); h.g.add(h.m) }
 function putStart(k, id) {
-  if (!putCan(k)) return; if (busy || RC || TGO || N.tag || M.cur || SEA.f) return talk(M.cur ? '하던 일을 먼저 끝내자!' : '조금 이따 다시 해 보자!'); if (P.ride && (P.y > .3 || boatRide())) return talk('먼저 땅에 내려 보자!');
+  if (!putCan(k)) return; if (busy || RC || TGO || N.tag || M.cur || SEA.f || swimming()) return talk(M.cur ? '하던 일을 먼저 끝내자!' : '조금 이따 다시 해 보자!'); if (P.ride && (P.y > .3 || boatRide())) return talk('먼저 땅에 내려 보자!');
   if (mode === 'home') { exitHouse(); return void setTimeout(() => mode === 'town' && putStart(k, id), 900) } if (mode !== 'town') return; if (P.ride) dismount(); stand(); cancel(); if (!id && mineN() >= MINE) return talk('마을에 많이 놓았어! 하나를 치우고 놓아 보자!');
   FLAT = null; CELLS.clear(); closePanel(true); closePal(5); closePet(); const c = id && ALL[id], g = grp(V.sc), ring = add(V.sc, torus(1, .09), mat('#39d86a', { emissive: '#39d86a', emissiveIntensity: .5 }), 0, .14, 0, { r: [Math.PI / 2, 0, 0], flat: 1 });
   PUT.hold = { p: k, c: c ? c.c : firstCol(k), s: c ? c.s : 1, r: c ? c.r : 0, id, g, ring, why: 'near', t: 9, qx: 0, qz: 0, x: P.x, z: P.z, d: P.h }; look2(); if (id) { LIVE[id] && (LIVE[id].g.visible = false) } grabFx(g); document.body.classList.add('putting');
@@ -150,7 +150,7 @@ function putStep(dt) {
     if (kid.g.parent !== q.par) { PUT.sit = null; if (mode === 'town') P.y = 0 } else if (mode !== 'town' || JOY.on || P.tx !== null || P.ride || Math.hypot(P.x - q.x, P.z - q.z) > .5) stand(); else if (q.o.sway) { q.w += dt * 2.5; q.a = Math.max(.12, q.a - dt * .035); q.o.sway.rotation.x = Math.sin(q.w) * q.a; kid.g.rotation.x = Math.sin(q.w + .5) * q.a * .25 }
   }
   if (h) {
-    if (mode !== 'town' || P.ride || RC || M.cur || atSea()) cancel(); else {
+    if (mode !== 'town' || P.ride || RC || M.cur || atSea() || swimming()) cancel(); else {
       const R0 = radOf(h.p, h.s), d = R0 + 1.35; h.d += angle(P.h - h.d) * Math.min(1, dt * 7); const x = P.x + Math.sin(h.d) * d, z = P.z + Math.cos(h.d) * d; h.t += dt; if (h.t > .22 && (h.t > 2 || Math.hypot(x - h.qx, z - h.qz) > .1)) { h.t = 0; h.qx = x; h.qz = z; h.why = putWhy(h.p, h.s, x, z, h.r, h.id) } h.x = x; h.z = z;
       h.g.position.set(x, .3 + Math.sin(now * 4) * .1, z); h.g.rotation.y += angle(h.r * Math.PI / 4 - h.g.rotation.y) * Math.min(1, dt * 12); h.ring.position.set(x, .14, z); h.ring.scale.setScalar(R0 + .25 + Math.sin(now * 5) * .05); h.ring.material = h.why ? mat('#ff4b3e', { emissive: '#ff4b3e', emissiveIntensity: .5 }) : mat('#39d86a', { emissive: '#39d86a', emissiveIntensity: .5 }); const ok = bar.lastElementChild; if (ok.classList.contains('wait') !== !!h.why) ok.classList.toggle('wait', !!h.why)
     }
