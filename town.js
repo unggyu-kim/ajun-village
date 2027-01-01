@@ -85,7 +85,7 @@ function resSync() {
   for (const id of l) {
     const w = npcWear(id), sig = lookSig(id) + whoIs(id) + wearCode(w), old = FR[id], house = homeOf(id); if (old && old.sig === sig) { old.house = house; old.old = oldOf(id); continue }
     const f = { id, sig, name: nmOf({ n: id }), call: callOf(id).replace('아준', '아\u2060준'), wear: w, house, old: oldOf(id), t: 0, quiet: 0, h: 0, say: [] }; if (old) { for (const p of ['px', 'pz', 'wx', 'wz', 'h', 'join', 'met', 'quiet']) f[p] = old[p]; resDrop(id) }
-    else { const p = lastAt[id] || WALK[house && started ? house : pick(['ps', 'pw', 'pe', 'pn', 'c1', 'c2', 'd1', 'm0', 'kg'])]; [f.px, f.pz] = p; delete lastAt[id] } resBody(f); FR[id] = f; f.say = resSay(f);
+    else { const p = lastAt[id] || WALK[house && (started || (!isB(id) && Math.random() < .6)) ? house : pick(['ps', 'pw', 'pe', 'pn', 'c1', 'c2', ...(isB(id) ? [] : ['d1', 'm0', 'kg'])])]; [f.px, f.pz] = p; delete lastAt[id] } resBody(f); FR[id] = f; f.say = resSay(f);
   }
 }
 // 나와의 관계에 맞춰 인사한다
