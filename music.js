@@ -97,19 +97,19 @@ function around(dt, s, n) {
 /* ---------- 발소리: 밟은 곳마다 다르다 ---------- */
 // 길은 땅에 깔린 납작한 판이라, 마을이 지어진 다음 한 번 훑어서 자리를 적어 둔다
 let pads = [], padKey = '';
-const inPoly = (l, x, y) => { let r = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i].y > y !== l[j].y > y && x < (l[j].x - l[i].x) * (y - l[i].y) / (l[j].y - l[i].y) + l[i].x) r = !r; return r };
+const DOWN = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 4);
 const padsNow = () => {
   const l = Object.values(TWN), key = l.map(t => +t.on + ':' + t.todo.length).join(); if (key === padKey || l.some(t => t.on && t.todo.length)) return pads; padKey = key; pads = []; const b = new T.Box3();
   V.sc.updateMatrixWorld(); V.sc.traverseVisible(o => {
     if (!o.isMesh || o.isInstancedMesh || o.castShadow || o.material.transparent || !o.material.color) return; const g = o.geometry, t = g.type; if (t === 'RingGeometry' || t === 'CircleGeometry' || g.attributes.position.count > 3000) return;
     g.boundingBox || g.computeBoundingBox(); b.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (b.max.y > .25 || b.max.y < .01 || b.max.y - b.min.y > .14 || (b.max.x - b.min.x) * (b.max.z - b.min.z) < 4) return;
-    const h = o.material.color.getHSL({}), s = t === 'ShapeGeometry' && [g.parameters.shapes].flat()[0].extractPoints(16), q = g.boundingBox, d = ['x', 'y', 'z'].sort((i, j) => (q.max[j] - q.min[j]) - (q.max[i] - q.min[i]));
-    pads.push({ b: b.clone(), m: o.matrixWorld.clone().invert(), y: b.max.y, k: h.s < .2 || h.l < .5 ? 'stone' : 'path', has: v => s ? inPoly(s.shape, v.x, v.y) && !s.holes.some(h => inPoly(h, v.x, v.y)) : t === 'CylinderGeometry' ? Math.hypot(v.x, v.z) < q.max.x : [d[0], d[1]].every(i => v[i] >= q.min[i] && v[i] <= q.max[i]) });
+    const h = o.material.color.getHSL({}), q = g.boundingBox, box = t === 'BoxGeometry' && q; // 네모난 판은 크기로, 나머지(고리 모양 찻길, 여럿을 합친 길)는 위에서 내려다보고 안다
+    pads.push({ b: b.clone(), m: box && o.matrixWorld.clone().invert(), y: b.max.y, k: h.s < .2 || h.l < .5 ? 'stone' : 'path', has: () => box ? pv.x >= q.min.x && pv.x <= q.max.x && pv.z >= q.min.z && pv.z <= q.max.z : (DOWN.ray.origin.set(P.x, 3, P.z), DOWN.intersectObject(o, false).length > 0) });
   }); pads.sort((a, b) => b.y - a.y); return pads;
 }, pv = new T.Vector3();
 function stepKind() {
   if (mode === 'home') return 'wood'; if (mode !== 'town') return 'path'; if (onPier() || (Math.abs(P.x - N2.x) < 4 && P.z < -60 && P.z > -82)) return 'wood'; if (weather === 'snow') return 'snow'; if (weather === 'rain' && Math.random() < .35) return 'wet';
-  for (const p of padsNow()) { if (P.x < p.b.min.x || P.x > p.b.max.x || P.z < p.b.min.z || P.z > p.b.max.z) continue; pv.set(P.x, p.y, P.z).applyMatrix4(p.m); if (p.has(pv)) return p.k }
+  for (const p of padsNow()) { if (P.x < p.b.min.x || P.x > p.b.max.x || P.z < p.b.min.z || P.z > p.b.max.z) continue; if (p.m) pv.set(P.x, p.y, P.z).applyMatrix4(p.m); if (p.has()) return p.k }
   return shoreD() < 5.5 ? 'sand' : 'grass';
 }
 const STEPS = {
