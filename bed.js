@@ -79,6 +79,7 @@ function openNight(from) {
     if (ph === 'read') { pg.t += dt; pg.scale.y = Math.min(1, pg.t * 2.6) + (pg.t < .7 ? Math.sin(clamp(pg.t * 2.6 - .6, 0, 1) * Math.PI) * .08 : 0); pg.s?.(dt, pg.t); pg.q = saying.length ? 0 : pg.q + dt; if (pg.t > 2.2 + BEDBOOK[book][2][at][0].length * .15 && pg.q > 1.8) turn() }
     if (['pj', 'book', 'lamp'].includes(ph) && (idle += dt) > 10) ask(say9)
   };
+  m.how = () => ph === 'pj' || ph === 'book' ? [barBtn()] : ph === 'read' && pg?.t > 3 ? [[2.6, 2.2, 1]] : ph === 'lamp' ? [[3.7, 3, -1.2]] : null;
   m.peek = () => ({ ph, at, book }); m.bar = 1; m.tune = 'none'; bedM = m; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const k = e.target.closest('[data-bd]')?.dataset.bd; if (k && MINI === bedM) bedM.pick(k) });
