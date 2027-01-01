@@ -7,16 +7,19 @@ t=TTS(auto_download=False,intra_op_num_threads=1);v=t.get_voice_style(voice_name
 S='영 일 이 삼 사 오 육 칠 팔 구'.split();T=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'];O=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉']
 def sino(n):
     r=''
-    for u,w in((100,'백'),(10,'십')):
+    for u,w in((1000,'천'),(100,'백'),(10,'십')):
         q=n//u;n%=u
         if q:r+=('' if q==1 else S[q])+w
     return r+(S[n] if n or not r else '')
 def nat(n):
+    if n==0:return '영'
+    if n==100:return '백'
     if n==20:return '스무'
     return T[n//10]+O[n%10]
 def norm(x):
     x=re.sub(r'^(\S) (더하기|빼기) (\S+) (\S!)$',r'\1, \2 \3, \4',x) # 식은 또박또박 끊어 읽는다
-    x=re.sub(r'(\d+)개',lambda m:(nat(int(m[1])) if int(m[1])<100 else sino(int(m[1])))+' 개',x)
+    x=re.sub(r'(\d+)개',lambda m:(nat(int(m[1])) if int(m[1])<=100 else sino(int(m[1])))+' 개',x)
+    x=re.sub(r'(\d+)마리',lambda m:(nat(int(m[1])) if int(m[1])<=100 else sino(int(m[1])))+' 마리',x)
     x=re.sub(r'(\d+)도',lambda m:sino(int(m[1]))+' 도',x)
     return re.sub(r'\d+',lambda m:sino(int(m[0])),x)
 if __name__=='__main__':

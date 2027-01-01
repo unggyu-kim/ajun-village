@@ -29,9 +29,9 @@ const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), 
 const erShow = q => `<span class="ern${q.n < 4 ? " big" : ""}">${Array.from({ length: q.n || 1 }, () => `<img alt="" src="${erPic(q.k)}">`).join('')}</span>`;
 let erT = 0;
 function erRing(q = erNew()) {
-  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q)), 900);
+  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q), { keep: 1, must: 1 }), 900);
   const end = () => { clearInterval(erT); erT = 0; $('invite').hidden = true }; erT = setInterval(() => { if (--left < 0) end() }, 1000);
-  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q)); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
+  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q), { must: 1 }); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
 }
 
 /* ---------- 심부름 한 번 ---------- */
