@@ -454,7 +454,9 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 @media(max-height:500px) and (orientation:landscape){#numq .bsl{width:44px;border-radius:13px}#minibar .bar1{width:62px}}
 #numq:has(.bsl){left:auto;right:calc(14px + var(--sr,0px));translate:none}
 #numq .hgs{font-size:.62em;line-height:1.5}
+#minibar.sider{left:auto;right:calc(14px + var(--sr,env(safe-area-inset-right)));translate:none;transform:none}
 #minibar.side{left:calc(12px + env(safe-area-inset-left));translate:none;transform:none}
+@media(max-height:500px) and (orientation:landscape){#minibar.side{bottom:6px;left:calc(6px + env(safe-area-inset-left));padding:5px;border-radius:20px}#minibar.side button,#minibar.side button.ok{width:54px;font-size:12px;padding:4px 2px}#minibar.side button svg{height:30px}}
 #numq .kpi{height:1.05em;width:1.05em;object-fit:contain;margin:.05em 0}
 @media(min-height:501px){#minibar.rows{display:grid;grid-template-columns:repeat(5,auto)}}
 #paybox{position:fixed;right:calc(14px + var(--sr));top:calc(12px + var(--st));z-index:6;display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:99px;padding:6px 22px 6px 12px;font-size:clamp(24px,4.4vh,36px);box-shadow:0 5px 0 #0002;pointer-events:none}#paybox svg{width:1.35em}#paybox b{font-weight:400;min-width:1.2em;text-align:center}.cover #paybox{display:none}.payst{position:fixed;z-index:60;pointer-events:none;line-height:0}.payst svg{width:100%}
