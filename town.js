@@ -29,7 +29,7 @@ function readCh(v) {
   } catch { return null }
 }
 const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) => CID.test(k)).map(([k, v]) => [k, readCh(v)]).filter(q => q[1]));
-function readRoom(L) { try { if (typeof L === 'string') L = JSON.parse(L); const n = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0; return { w: [0, 1, 2, 3].map(i => n(L.w[i], WALLS.length)), f: [0, 1, 2, 3].map(i => n(L.f[i], FLOORS.length)), items: (L.items || []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0]) && i.slice(1, 4).every(Number.isFinite)).slice(0, 47).map(i => [i[0], clamp(i[1], -17.4, 17.4), clamp(i[2], -3.5, 3.4), i[3], n(i[4], FCOL.length)]) } } catch { return null } }
+function readRoom(L) { try { return normL(typeof L === 'string' ? JSON.parse(L) : L) } catch { return null } } // 방 모양과 가구 확인은 house.js
 let TOWN = readTown(raw('town')), MY = raw('mych', []).filter(k => TOWN[k]), PEND = raw('chp', {}), HL = raw('hl', {}), HPEND = raw('hlp', {}), HIDE = raw('hide', []), ED = null, TUP = 0;
 { const m = raw('me'); if (typeof m === 'string' && (!TOWN[m] || !MY.includes(m))) rawSave('me', null) }
 // 전에 캐릭터끼리 같이 쓰던 그림과 사진은 한 캐릭터에게 옮긴다(별을 옮겨 받은 캐릭터, 없으면 아준이, 아준이도 없으면 지금 노는 캐릭터). 이미 제 것이 있으면 사진첩만 합친다
@@ -55,7 +55,12 @@ function townHouses(V, build, strip) {
   V.hs = {}; for (const k in HOUSES) { const h = HOUSES[k]; const g = V.hs[k] = build({ wall: h.wall, roof: h.roof, name: '빈집', door: h.door, w: 8.6 }, h.x, h.z, h.name, () => enterHouse(k)), a = g.userData.act; if (h.z > 0) a.via = 32; else if (h.z > -60) a.back = true }
   strip(29, 38.8, 34, 3, '#f3e3bd', .025); for (const x of [-7, 7]) strip(x, -27.3, 2.4, 17, '#f3e3bd'); strip(0, -34.4, 44, 2.4, "#f3e3bd", .025);
 }
-function signs() { if (!V?.hs) return; for (const k in HOUSES) { const g = V.hs[k], t = liveIn(k).length ? houseName(k) : '빈집'; if (g.userData.t !== t) { g.userData.t = t; g.userData.resign(t); g.userData.act.name = t === '빈집' ? '빈집' : t } if (STOPS[k]) STOPS[k][0] = houseName(k) } STOPS.home[0] = myHouse() ? '아준이네 집' : '우리 집' }
+function signs() { if (!V?.hs) return; for (const k in HOUSES) { const g = V.hs[k], t = liveIn(k).length ? houseName(k) : '빈집'; if (g.userData.t !== t) { g.userData.t = t; g.userData.resign(t); g.userData.act.name = t === '빈집' ? '빈집' : t } if (STOPS[k]) STOPS[k][0] = houseName(k) } STOPS.home[0] = myHouse() ? '아준이네 집' : '우리 집'; storeys() }
+// 2층을 만든 집은 마을에서도 2층집으로 보인다
+function storeys() {
+  const up = L => !!L?.p?.[1]?.some(Boolean), set = (g, o, u) => { if (!g || !!g.userData.up === u) return; const n = makeHouse({ ...o, up: u }); g.clear(); g.add(...n.children); Object.assign(g.userData, { up: u, sg: n.userData.sg, resign: n.userData.resign }); if (g.userData.t) g.userData.resign(g.userData.t) };
+  if (mine0) set(V.home, V.home.userData.o, up(mine0.L)); for (const k in HOUSES) { const h = HOUSES[k]; set(V.hs[k], { wall: h.wall, roof: h.roof, name: '빈집', door: h.door, w: 8.6 }, liveIn(k).length > 0 && up(HL[k]?.L)) }
+}
 const canJoin = k => { const l = liveIn(k), me = N.me; return !l.length || l.some(c => isMine(c) || kinCh(c) || TOWN[me]?.to === c || TOWN[c].to === me || (TOWN[c].to !== null && TOWN[c].to === TOWN[me]?.to)) }; // 빈집이거나 가족이 사는 집
 function houseHome(k) { const L = liveIn(k).length ? readRoom(HL[k]?.L) || HOUSES[k].home : EMPTY; return makeHome(L, L => { if (homeOf(N.me) !== k) return; HL[k] = { by: headOf(k), L: JSON.parse(JSON.stringify(L)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND); townLater() }) }
 const atMine = () => mode === 'home' && (H.who || 'home') === (myHouse() || 'home'), claimable = () => mode === 'home' && HOUSES[H.who] && !atMine() && (typeof N.me !== 'string' ? !liveIn(H.who).length : canJoin(H.who));
