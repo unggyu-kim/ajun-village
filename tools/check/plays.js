@@ -74,6 +74,10 @@ async function main() {
   jobs.push(['lunch:dad', async g => { // 아빠가 접속해 있어도 도시락은 아빠가 받고, 내가 아빠면 다른 사람이 받는다
     const l = await g.page.evaluate(() => { const was = N.R, me = N.me, o = []; N.R = { q: { id: 'q', d: { n: 4, w: wearCode(S.wear) } } }; MISS.lunch.begin(); o.push(LB.who); N.R = {}; N.me = 4; MISS.lunch.begin(); o.push(LB.who); N.me = me; N.R = was; return o }); if (l[0] !== 4 || l[1] === 4 || l[1] == null) throw Error('도시락 받을 사람이 다름: ' + l);
   }]);
+  jobs.push(['work:staff', async g => { // 밤이든 주말이든 사무실에 가면 아빠가 있고, 그동안 마을이나 집에는 없다. 내가 아빠면 다른 사람이 있다
+    await g.page.evaluate(() => { metB({ n: 4 }); resSync(); place(WK.office.door[0], WK.office.door[1]); openWork('office') }); await g.run(2500); const a = await g.page.evaluate(() => [MINI?.men?.join(), FR[4]?.work, FR[4]?.away > 0]); if (a.join() !== '4,office,true') throw Error('사무실에 아빠가 없음: ' + a);
+    await g.page.evaluate(() => $('mini-x').click()); await g.run(1500); const b = await g.page.evaluate(() => { const me = N.me; N.me = 4; openWork('office'); N.me = me; return 1 }); await g.run(2500); const c = await g.page.evaluate(() => MINI?.men?.join()); if (!b || !c || c.split(',').includes('4')) throw Error('내가 아빠인데 사무실에 아빠가 또 있음: ' + c);
+  }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
   for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (TOWNS_FAR.includes(k)) await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
   const back = async g => { if (!await home(g)) throw Error('마을로 돌아오지 못함'); await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }; // 다음 검사가 본 마을에서 시작하게

@@ -57,7 +57,7 @@ function picsTo(c) {
   for (const k of PICS) { const v = localStorage.getItem('tt-' + k), q = `@${c}:${k}`; if (v == null) continue; const old = raw(q); if (old != null && k !== 'album') continue; localStorage.removeItem('tt-' + k); if (!rawSave(q, old ? [...old, ...JSON.parse(v)].slice(0, 14) : JSON.parse(v))) try { localStorage.setItem('tt-' + k, v) } catch { } }
 }
 if (ACCT) { const c = PERCH.some(k => raw('@0:' + k) != null) ? 0 : raw('me'); if (c != null) picsTo(c) }
-const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : TOWN[n], keepTown = () => { rawSave('town', rawH(TOWN)); rawSave('mych', MY); rawSave('chp', PEND) };
+const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : n[0] === '~' ? wkLook(n) : TOWN[n], keepTown = () => { rawSave('town', rawH(TOWN)); rawSave('mych', MY); rawSave('chp', PEND) };
 const isMine = k => MY.includes(k) || (!!ACCT && BH[k]?.o === ACCT.g), whoIs = n => typeof n === 'string' ? TOWN[n]?.nm || NAMES[BH[n]?.b]?.[0] || '친구' : NAMES[n]?.[0] || '친구';
 const callOf = n => { if (typeof n !== 'string') return NAMES[n]?.[1] || '친구야'; const c = TOWN[n], w = c?.nm || '친구'; if (c && SIZES[c.z][1] > 1.1) return w; return w.length > 2 && w.endsWith('이') && hasB(w.slice(0, -1)) ? w.slice(0, -1) + '아' : w + (hasB(w) ? '아' : '야') };
 // 처음부터 있던 캐릭터는 이 계정이 고른 집이 먼저다. 돌아다니는 사람이면 가족 계정이나 다른 계정의 같은 캐릭터가 고른 집을 따른다
