@@ -16,7 +16,7 @@ const two = () => H.p[1].some(Boolean), wide = p => p.every(d => !d || d === RMA
 
 /* ---------- 열고 닫기, 되돌리기 ---------- */
 function startEdit() {
-  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1 }; kid.g.visible = false; marks = grp(H.sc);
+  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1 }; eTilt = 0; hvReset(); kid.g.visible = false; marks = grp(H.sc);
   const m = mat('#ffc52e', { emissive: '#ffc52e', emissiveIntensity: .6 }); cellBox = grp(H.sc); for (const s of [-1, 1]) { add(cellBox, rbox(RW - .1, .12, .16, .05), m, 0, .12, s * (RD / 2 - .12), { flat: 1 }); add(cellBox, rbox(.16, .12, RD - .1, .05), m, s * (RW / 2 - .12), .12, 0, { flat: 1 }) }
   ecFit(); deco('item'); undoShow(); talk(load('roomhint', 0) ? '가구를 끌어서 옮겨 봐!' : '가구를 끌어서 옮겨 봐! 방 단추를 누르면 집이 넓어져!'); save('roomhint', 1)
 }
@@ -94,7 +94,7 @@ const wallPlane = new T.Plane(new T.Vector3(0, 0, 1), -WALLZ), upPlane = new T.P
 const spotAt = o => { ray.setFromCamera(ptr, cam); upPlane.constant = -(o.hang ? 0 : drag?.y ?? o.y); const g = ray.ray.intersectPlane(o.hang ? wallPlane : upPlane, v3); return g ? [g.x, o.hang ? g.y : g.z] : null };
 function decoDown(e) {
   if (busy) return; FPT.set(e.pointerId, [e.clientX, e.clientY]); try { gl.setPointerCapture(e.pointerId) } catch { }
-  if (FPT.size === 2) { dropItem(); wallUp(); floorUp(); drag = null; const [a, b] = [...FPT.values()]; pinch = { s: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, d: EC.d, x: EC.x, z: EC.z, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return } if (FPT.size > 2) return; pid = e.pointerId; moved = 0; ptr.copy(xy(e));
+  if (FPT.size === 2) { dropItem(); wallUp(); floorUp(); drag = null; pid = null; const [a, b] = [...FPT.values()]; pinch = { s: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, d: EC.d, x: EC.x, z: EC.z, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return } if (FPT.size > 2) return; pid = e.pointerId; moved = 0; ptr.copy(xy(e));
   if (decoTab === 'build') { drag = { wall: 1 }; return wallDown() } if (decoTab === 'floor') { drag = { floor: 1 }; return floorDown() }
   if (decoTab === 'out') { drag = { rot: e.clientX, r: oRot }; return } if (!['wall', 'floor', 'room'].includes(decoTab)) { const o = find(H.items.map(i => i.g), 'item'); if (o) { pickItem(o); const g = spotAt(o), v = o.hang ? o.y : o.z; drag = { o, y: o.y, dx: g ? o.x - g[0] : 0, dz: g ? v - g[1] : 0, was: JSON.stringify(H.data()), kids: carry(o).map(q => [q, q.x - o.x, q.z - o.z]) }; snd.tap(); return } }
   const m = decoTab === 'room' ? find(marks.children, 'mark') : null; drag = { pan: [e.clientX, e.clientY], c: [EC.x, EC.z], m };
@@ -104,23 +104,23 @@ function slide() {
   H.settle(); selRing();
 }
 function decoMove(e) {
-  if (!FPT.has(e.pointerId)) return; FPT.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (FPT.size > 1) { const [a, b] = [...FPT.values()]; EC.d = clamp(pinch.d * pinch.s / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), .6, 5); const k = 11.5 * EC.d / gl.clientHeight; EC.x = pinch.x - ((a[0] + b[0]) / 2 - pinch.m[0]) * k; EC.z = pinch.z - ((a[1] + b[1]) / 2 - pinch.m[1]) * k * 1.3; ecFit() } return } if (e.pointerId !== pid || !drag) return; ptr.copy(xy(e)); if (drag.wall) return wallMove(); if (drag.floor) return floorMove();
+  if (!FPT.has(e.pointerId)) return; FPT.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (FPT.size > 1) { const [a, b] = [...FPT.values()]; EC.d = clamp(pinch.d * pinch.s / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), .4, 5); const k = 11.5 * EC.d / gl.clientHeight; EC.x = pinch.x - ((a[0] + b[0]) / 2 - pinch.m[0]) * k; EC.z = pinch.z - ((a[1] + b[1]) / 2 - pinch.m[1]) * k * ePan(); ecFit() } return } if (e.pointerId !== pid || !drag) return; ptr.copy(xy(e)); if (drag.wall) return wallMove(); if (drag.floor) return floorMove();
   if (drag.rot != null) { oRot = drag.r + (e.clientX - drag.rot) * .01; return } if (drag.o) { if (!moved) { if (Math.hypot(e.movementX || 0, e.movementY || 0) < .5) return; moved = 1; document.body.classList.add('dragging') } return slide() }
-  const dx = e.clientX - drag.pan[0], dy = e.clientY - drag.pan[1]; if (!moved && Math.hypot(dx, dy) < 9) return; moved = 1; const k = 11.5 * EC.d * (cam.aspect < 1 ? 1.7 : 1) / gl.clientHeight; EC.x = drag.c[0] - dx * k; EC.z = drag.c[1] - dy * k * 1.3; ecFit();
+  const dx = e.clientX - drag.pan[0], dy = e.clientY - drag.pan[1]; if (!moved && Math.hypot(dx, dy) < 9) return; moved = 1; const k = 11.5 * EC.d * (cam.aspect < 1 ? 1.7 : 1) / gl.clientHeight; EC.x = drag.c[0] - dx * k; EC.z = drag.c[1] - dy * k * ePan(); ecFit();
 }
 function dropItem() { if (drag?.o && moved) { HIST.push(drag.was); undoShow(); H.save(); snd.tap() } document.body.classList.remove('dragging') }
 function decoUp(e) {
   if (!FPT.delete(e.pointerId)) return; if (pinch) { if (!FPT.size) pinch = null; return } if (e.pointerId !== pid) return; pid = null; const d = drag; dropItem(); drag = null; if (d?.wall) return wallUp(e.type === 'pointerup'); if (d?.floor) return floorUp(e.type === 'pointerup'); if (!d || d.o || d.rot != null || moved || e.type !== 'pointerup') return;
   if (d.m) return useMark(d.m); if (decoTab === 'wall') { ray.setFromCamera(ptr, cam); upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); if (!g) return; const z = Math.max(g.z, RZ0 + .1); CELL = cellAt(g.z < RZ0 ? lerp(cam.position.x, g.x, (cam.position.z - RZ0) / (cam.position.z - g.z)) : g.x, z); EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); ecFit(); snd.tap(); showMarks() } else pickItem(null);
 }
-gl.addEventListener('wheel', e => { if (edit) { e.preventDefault(); EC.d = clamp(EC.d * (1 + e.deltaY * .001), .6, 5) } }, { passive: false });
+gl.addEventListener('wheel', e => { if (edit) { e.preventDefault(); EC.d = clamp(EC.d * (1 + e.deltaY * .001), .4, 5) } }, { passive: false });
 function decoStep(dt) {
   if (drag?.o && moved) { const a = Math.abs(ptr.x) > .84 ? Math.sign(ptr.x) : 0, b = drag.o.hang ? 0 : ptr.y > .8 ? -1 : ptr.y < -.82 ? 1 : 0; if (a || b) { EC.x += a * dt * 8 * EC.d; EC.z += b * dt * 7 * EC.d; ecFit() } slide() }
   for (const g of marks.children) if (g.userData.q) g.userData.q.position.y = .35 + Math.sin(now * 4 + g.position.x) * .12;
 }
 // 아래 판에 가리지 않는 곳의 한가운데에 방이 오게 한다
 let lift = 0;
-function decoCam(tall) { const h = gl.clientHeight, f = Math.min(.5, $('deco').offsetHeight / h), low = decoTab === 'hang', k = EC.d * tall * (.62 + f * .9); if (decoTab === 'out') outCam(tall * (.62 + f * .9), tall); else want.set(EC.x, (low ? 7 : 13) * k, (low ? RZ0 + 2 : EC.z) + (low ? 17 : 14.5) * k); decoTab === 'out' || look.set(EC.x, low ? 2.4 : .4, low ? RZ0 : EC.z); lift = lerp(lift, document.body.classList.contains('dragging') ? 0 : f * h / 2, .2); cam.setViewOffset(gl.clientWidth, h, 0, lift, gl.clientWidth, h) }
+function decoCam(tall) { const h = gl.clientHeight, f = Math.min(.5, $('deco').offsetHeight / h), low = decoTab === 'hang', k = EC.d * tall * (.62 + f * .9); if (decoTab === 'out') outCam(tall * (.62 + f * .9), tall); else want.set(EC.x, (low ? 7 : 13) * k, (low ? RZ0 + 2 : EC.z) + (low ? 17 : 14.5) * k); decoTab === 'out' || look.set(EC.x, low ? 2.4 : .4, low ? RZ0 : EC.z); editView(); lift = lerp(lift, document.body.classList.contains('dragging') ? 0 : f * h / 2, .2); cam.setViewOffset(gl.clientWidth, h, 0, lift, gl.clientWidth, h) }
 
 /* ---------- 내 그림 걸기, 층 오르내리기 ---------- */
 function hangArt(u) { const k = myHouse(), h = k ? homes[k] : mine0; if (!h) return; h.hang(u); if (!h.all.some(o => o.t === 'frame')) { const [x, y] = h.free('frame', 6.2, 4.2, 0); h.add(['frame', x, y, 0, 7, 1, 0]); h.save() } }
