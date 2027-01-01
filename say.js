@@ -34,6 +34,7 @@ function sayLoad(k) {
 }
 /* 읽는 순서. 새로 나온 말이 하던 말을 끊는 것이 보통이고, o로 바꾼다
    must: 친구가 말하고 있어도 읽는다(눌러서 듣는 글, 미션). keep: 하던 말이 끝나면 읽고, 다 읽을 때까지 다른 말이 끊지 못한다(미션)
+   raw: 사람이 쓴 글이라 기기 목소리로 그대로 읽는다
    soft: 다른 말이 있으면 읽지 않는다. done(ok): 다 읽었으면 1, 끊겼거나 읽지 못했으면 0
    친구가 말하는 중이면 버리지 않고 기다렸다가, 4초가 지나도 조용해지지 않으면 읽는다 */
 let cur = null, line = [], tickT = 0, sayCnt = 0, sayT = -1e9, pressT = -1e9;
@@ -66,7 +67,7 @@ function say(t, o = {}) {
   start(t, o);
 }
 function start(t, o) {
-  stop(); t = mine(t); cur = { t, o }; const id = sayId, t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = planOf(t); if (!l) { console.warn('목소리 없음:', t); return robotSay(t, id) }
+  stop(); if (!o.raw) t = mine(t); cur = { t, o }; const id = sayId, t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = o.raw ? null : planOf(t); if (!l) { if (!o.raw) console.warn('목소리 없음:', t); return robotSay(t, id) } // raw: 사람이 쓴 글(msg.js). 바꾸지 않고 기기 목소리로 읽는다
   cur.t1 = setTimeout(() => { if (id === sayId) { sayId++; end(0) } }, max + 500);
   Promise.all(l.map(sayLoad)).then(bs => {
     if (id !== sayId) return; if (!soundOn || Date.now() - t0 > max) return end(0); // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
