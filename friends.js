@@ -55,7 +55,7 @@ function lineSpot(i, n) { // 밖에서는 지그재그로, 카메라가 낮은 �
 }
 // 장소를 옮긴 다음: 벽이나 건물에 걸리지 않는 쪽을 골라 모두 내 곁에 세운다
 function gather() {
-  TR.sc = scene(); const l = partyOf(), ok = s => { if (mode === 'town') { const i = (atSea() || onSun()) && isleAt(P.x, P.z, 1); return openAt(s.x, s.z) && (i ? Math.hypot(s.x - i.x, s.z - i.z) < i.r - 1 : !atSea() || (Math.abs(s.x - PIER.x) < 1.8 && s.z < PIER.z1 - 1)) } const q = inHome(s.x, s.z, 1, 1.2, 1); return Math.hypot(q[0] - s.x, q[1] - s.z) < .3 }; let best = -1, to = 0;
+  TR.sc = scene(); const l = partyOf(), ok = s => { if (mode === 'town') { const i = (atSea() || onSun()) && isleAt(P.x, P.z, 1); return openAt(s.x, s.z) && (i ? Math.hypot(s.x - i.x, s.z - i.z) < i.r - 1 : !atSea() || swimming() || (Math.abs(s.x - PIER.x) < 1.8 && s.z < PIER.z1 - 1)) } const q = inHome(s.x, s.z, 1, 1.2, 1); return Math.hypot(q[0] - s.x, q[1] - s.z) < .3 }; let best = -1, to = 0;
   for (const a of [0, .8, -.8, 1.57, -1.57, 2.4, -2.4, 3.14]) { lineUp(-Math.sin(P.h + a), -Math.cos(P.h + a)); const c = l.filter((f, i) => ok(lineSpot(i, l.length))).length; if (c > best) { best = c; to = a } if (c === l.length) break }
   lineUp(-Math.sin(P.h + to), -Math.cos(P.h + to)); l.forEach((f, i) => { const s = lineSpot(i, l.length); if (mode === 'home') [s.x, s.z] = inHome(s.x, s.z, 1, 1.2, 1); f.px = s.x; f.pz = s.z; f.still = 0; f.jam = 0 });
 }
@@ -102,7 +102,7 @@ function friendStep(dt) {
     if (f.join && !run) { const p = apart({ x: f.px, z: f.pz }, girth(f.id), bodies(f, 1), dt * 9); f.px = p.x; f.pz = p.z }
     if (mode === 'town') for (const o of V.obs) { const ox = f.px - o.x, oz = f.pz - o.z; if (o.r) { const e = Math.hypot(ox, oz) || .01, r = o.r + .5; if (e < r) { f.px = o.x + ox / e * r; f.pz = o.z + oz / e * r } } else { const a = o.w + .5 - Math.abs(ox), b = o.d + .5 - Math.abs(oz); if (a > 0 && b > 0) a < b ? f.px += Math.sign(ox) * a : f.pz += Math.sign(oz) * b } } else { const q = { x: f.px, z: f.pz }; gapStop(q, .4); [f.px, f.pz] = inHome(q.x, q.z, 1, 1.2, 1) }
     if (f.join && !run) { const w = Math.hypot(f.px - bx, f.pz - bz) / Math.max(dt, .001); if (tx !== null && w < sp * .35) { if ((f.jam = (f.jam || 0) + dt) > .5) { f.jam = 0; f.wait = 1.5; f.still = 1 } } else f.jam = 0; sp = Math.min(9, w) } // 길이 막히면 제자리걸음을 하지 않고 선다
-    if (mode === 'town') { f.wx = f.px; f.wz = f.pz } g.visible = mode !== 'town' || d < 60; if (!g.visible) continue; g.position.set(f.px, 0, f.pz); g.rotation.y = f.h; f.k.step(dt, sp > .4 ? sp : 0); f.tag.visible = started && !edit && !selfie && d < 8 && !P.ride; f.bub.visible = !pal && !run && !f.join && d < 9; f.bub.position.y = f.tag.position.y + 1 + Math.sin(now * 4) * .1;
+    if (mode === 'town') { f.wx = f.px; f.wz = f.pz } g.visible = mode !== 'town' || d < 60; if (!g.visible) continue; g.position.set(f.px, mode === 'town' ? swimAs(f.k, f.px, f.pz, sp) : 0, f.pz); g.rotation.y = f.h; f.k.step(dt, sp > .4 ? sp : 0); f.tag.visible = started && !edit && !selfie && d < 8 && !P.ride; f.bub.visible = !pal && !run && !f.join && d < 9; f.bub.position.y = f.tag.position.y + 1 + Math.sin(now * 4) * .1;
   }
   if (tag && mode !== 'town') tag = null; if (tag && !P.ride) target({ x: tag.f.px, z: tag.f.pz, kind: 1 });
   if (pal && !busy) { const d = Math.hypot(P.x - pal.px, P.z - pal.pz); if (P.ride || !ok || d > 5.4 || !pal.k.g.visible) closePal(1) }
