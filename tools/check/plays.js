@@ -45,14 +45,18 @@ async function main() {
 
   let g0 = await fresh();
   const L = await g0.page.evaluate(() => ({ big: Object.keys(BIG), miss: Object.keys(MISS), towns: Object.keys(TOWNS), homes: [undefined, ...Object.keys(HOUSES)], acts: [...new Set(V.acts.map(a => a.name))], furn: Object.keys(HOMEACT), anim: Object.keys(ANIM), menu: ['phone', 'wear', 'draw', 'lv', 'visit', 'sky'] }));
-  const jobs = [];
+  const jobs = [], TOWNS_FAR = ['sun', 'park', 'candy'], fill = (g, n) => g.page.evaluate(n => { const c = {}; PH.slice(0, n).forEach(p => { for (const k in p.need) c[k] = (c[k] || 0) + p.need[k] }); Object.assign(S.candy, { c, seen: n, gift: 1 }); cdIn({}) }, n); // fill: 과자 도시를 n단계까지 지은 것으로
   for (const k of L.big) jobs.push(['big:' + k, async g => { await began(g, k => BIG[k][3](), k); await poke(g, 26) }]);
   for (const k of L.miss.filter(k => k !== 'coop')) jobs.push(['miss:' + k, async g => { // 끝까지 해 본다
     const was = await g.page.evaluate(k => { if (k === 'errand') { ER.q = { k: 'apple', n: 2, who: 3 }; MISS.errand.set = 1 } const s = S.stars; startMission(k); return s }, k); await g.run(1200); if (!await g.page.evaluate(() => M.cur)) throw Error('미션이 시작되지 않음'); if (k === 'errand') return poke(g, 20);
     for (let i = 0; i < (k === 'raid' ? 260 : 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
-  for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (k === 'sun' || k === 'park') await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
+  for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (TOWNS_FAR.includes(k)) await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
+  const back = async g => { if (!await home(g)) throw Error('마을로 돌아오지 못함'); await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }; // 다음 검사가 본 마을에서 시작하게
+  // 과자 도시: 건물 놀이를 모두 열어 보고, 공사 한 단계에 재료를 갖다준다
+  for (const k of ['river', 'cookie', 'cotton', 'jelly', 'train', 'castle', 'fest']) jobs.push(['candy:' + k, async g => { await fill(g, 25); await g.page.evaluate(() => goTown('candy')); await g.run(2500); await began(g, k => cdPlay[k](), k); await poke(g, 26); await back(g) }]);
+  jobs.push(['candy:build', async g => { await fill(g, 0); const was = await g.page.evaluate(() => { S.nt.it = { wood: 9, leaf: 9 }; goTown('candy'); return cdAt().n }); await g.run(2500); await began(g, () => openBuild()); await poke(g, 30); const r = await g.page.evaluate(() => [S.nt.it.wood || 0, S.nt.it.leaf || 0, cdAt().n]); if (r.some(x => typeof x !== 'number') || typeof was !== 'number') throw Error('공사 기록이 이상함: ' + r); await back(g) }]);
   for (const k of L.homes) jobs.push(['house:' + (k || 'home'), async g => { await g.page.evaluate(k => enterHouse(k || undefined), k); await g.run(2000); if (await g.page.evaluate(() => mode) !== 'home') throw Error('집에 들어가지 못함'); await poke(g, 14) }]);
   for (const k of L.anim) jobs.push(['anim:' + k, async g => { await g.page.evaluate(k => { if (!makeAnim(k).g) throw Error('모양이 없음') }, k) }]);
   for (const k of L.menu) jobs.push(['menu:' + k, async g => { await began(g, k => { openMenu(); document.querySelector(`[data-menu="${k}"]`).click() }, k); await poke(g, 16) }]);
@@ -107,6 +111,21 @@ async function main() {
   }]);
 
   // 잡은 물고기로 요리해도 도감의 수는 그대로이고, 간식을 먹으면 가족이 식탁에 모여 앉았다가 의자와 자리가 제대로 돌아온다
+  // 만든 것을 마을에 놓고, 종류마다 하나씩 써 보고, 옮기고 치운다. 길과 문 앞에는 놓이지 않는다
+  for (const t of ['main', 'rain', 'sun']) jobs.push(['put:' + t, async g => {
+    if (t !== 'main') { await g.page.evaluate(k => goTown(k), t); await g.run(4000) }
+    const l = ['swing', 'parkbench', 'lamppost', 'flowerbox', 'picnic', 'windmill'].slice(...{ main: [0, 2], rain: [2, 4], sun: [4, 6] }[t]), put = k => g.page.evaluate(k => { closePanel(true); if (P.ride) dismount(); putStart(k); const h = PUT.hold; if (!h) return '들지 못함'; const d = Math.max(.6, FURN[k][1]) + 1.35, X = P.x, Z = P.z; for (let r = 3; r < 46; r += 1.5) for (let i = 0; i < 20; i++) { const x = X + r * Math.cos(i * .314), z = Z + r * Math.sin(i * .314); if (!PUT.why(k, 1, x, z, 0)) { P.x = x; P.z = z - d; P.h = h.d = 0; kid.g.position.set(P.x, 0, P.z); return '' } } return '놓을 자리가 없음' }, k);
+    if (t === 'main') { const r = await g.page.evaluate(() => [[-14, -18.5], [0, 12]].map(([x, z]) => PUT.why('swing', 1, x, z, 0))); if (r.some(q => !q)) throw Error('문 앞이나 광장에 놓임: ' + r) }
+    for (const k of l) {
+      const w = await put(k); if (w) throw Error(k + ': ' + w); await g.run(700); await g.page.evaluate(() => $('putbar').querySelector('[data-pu=ok]').click()); await g.run(1500); const id = await g.page.evaluate(k => Object.keys(PUT.all()).find(i => PUT.all()[i].p === k && PUT.live[i]), k); if (!id) throw Error(k + ': 놓이지 않음');
+      await g.page.evaluate(i => { const o = PUT.live[i]; P.x = o.a.x; P.z = o.a.z; P.tx = null; kid.g.position.set(P.x, 0, P.z); o.a.run() }, id); await g.run(900); const sat = await g.page.evaluate(() => !!PUT.sit); if (sat !== ['swing', 'parkbench'].includes(k)) throw Error(k + ': 쓰는 모습이 다름'); for (let i = 0; i < 6; i++) { await g.page.evaluate(() => { if (PUT.sit?.o.sway) $('b-go').click() }); await g.run(350) } if (k === 'swing' && await g.page.evaluate(() => PUT.sit.a < .8)) throw Error('밀어도 그네가 높이 오르지 않음'); await g.page.evaluate(() => { closePanel(true); P.tx = P.x + 3; P.tz = P.z + 3 }); await g.run(3500); if (await g.page.evaluate(() => !!PUT.sit || kid.g.parent !== V.sc || kid.pose === 'sit')) throw Error(k + ': 일어나지 못함');
+      await g.page.evaluate(([k, i]) => { closePanel(true); if (P.ride) dismount(); putStart(k, i); $('putbar').querySelector('[data-pu=box]').click() }, [k, id]); await g.run(600); if (await g.page.evaluate(i => PUT.all()[i] || PUT.live[i], id)) throw Error(k + ': 치워지지 않음');
+    }
+  }]);
+  jobs.push(['put:park', async g => { // 매표소와 한 덩어리로 묶인 놀이공원 길에도 놓이지 않는다
+    await g.page.evaluate(() => place(-178, 40, 0)); await g.run(300); await g.page.evaluate(() => place(8, 46, 0)); await g.run(300); // 갔다가 멀어져서 꺼진 다음 다시 간다
+    const r = await g.page.evaluate(() => { PUT.why('lamppost', 1, 8, 43, 0); place(-178, 40, 0); return [[-178, 0], [-178, -12], [-190, -3.4], [-178, 5]].map(([x, z]) => PUT.why('lamppost', 1, x, z, 0)) }); if (r.some(q => q !== 'road')) throw Error('놀이공원 길에 놓임: ' + r);
+  }]);
   jobs.push(['make:meal', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
     const r = await g.page.evaluate(() => {

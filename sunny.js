@@ -74,6 +74,7 @@ openPizza = function () {
   m.step = dt => {
     run.step(dt); const w = cam.aspect > 1; kid.g.position.set(w ? 4.4 : 3.2, 0, w ? -.9 : -1.2); guest?.step(dt); if (guest) guest.g.position.y = guest.y; bub.k = w ? .8 : .7; bub.position.set(w ? [-4.3, -4.3, -3.9, -3.3][want.length] : -2.2, 4.25 + Math.sin(now * 2) * .05, -.3); for (const q of pz.children) if (q.pop) { q.pop = Math.max(0, q.pop - dt * 4); q.scale.setScalar(1 + Math.sin(q.pop * 6.28) * .4 * q.pop) } if (ph === 'sauce' || ph === 'top') { if ((idle += dt) > 9) ask(say9) } if (bub.visible) want.forEach((k, i) => bub[i].scale.setScalar(1.45 * (k === sel && (cnt[k] || 0) < 3 ? 1 + Math.sin(now * 6) * .09 : 1)));
   };
+  m.how = () => ph === 'sauce' ? [[-1, 2.9, 1.8], [1, 2.9, 1.8], [-.8, 2.1, 2.3], [.9, 2.1, 2.3]] : ph === 'top' ? need().length ? [[.4, 2.8, 1.9]] : [barBtn('.ok')] : ph === 'end' ? [barBtn()] : null;
   m.peek = () => ({ ph, want, sel, cnt, n, left: sauce.filter(s => !s.visible).length }); snOpen(m);
 };
 
@@ -111,6 +112,7 @@ openIce = function () {
     ph = 'x'; run.go(.35, q => ic.children[0]?.scale.setScalar(Math.max(.01, 1 - q)), () => { ic.clear(); made++; stars(3); did('ice'); snd.yay(); kid.pose = 'cheer'; pal.joy = 4; snParty(m, 4, 4.5); talk('다 먹었다! 정말 맛있었어! 별 세 개!'); run.wait(3.6, () => { ph = 'end'; snBar(snOk); ask('또 만들어 볼까?') }) })
   };
   m.step = dt => { run.step(dt); pal?.step(dt); if (pal) pal.g.position.y = pal.y; const w = cam.aspect > 1; kid.g.position.set(w ? -3.4 : -2.5, 0, 1); view = lerp(view, top() + 3.2, Math.min(1, dt * 3)); sw = Math.max(0, sw - dt); ic.children.forEach((g, i) => { if (g.pop) { g.pop = Math.max(0, g.pop - dt * 3); const k = Math.sin(g.pop * 9) * g.pop * .16; g.scale.set(1 + k, 1 - k, 1 + k) } }); ic.rotation.z = Math.sin(now * 9) * sw * .035; if (['base', 'scoop', 'top', 'eat'].includes(ph) && (idle += dt) > 10) ask(say9) };
+  m.how = () => ph === 'base' || ph === 'end' ? [barBtn()] : ph === 'scoop' ? [L.length > 3 && barBtn('.ok') || barBtn()] : ph === 'top' ? [tops.length > 2 && barBtn('.ok') || barBtn()] : ph === 'eat' ? [[0, top(), 1]] : null;
   m.peek = () => ({ ph, n: L.length, tops: tops.length, made, busy: run.n }); snOpen(m);
 };
 
@@ -148,6 +150,7 @@ openHide = function () {
     run.step(dt); const w = cam.aspect > 1; kid.g.position.set(w ? -4.5 : -2.6, 0, 4.5); if (ph === 'seek') { idle += dt; if ((tipT -= dt) < 0) { tipT = idle > 7 ? 1 : 2.3; const p = pick(hid); if (p) { p.f.sh = .8; p.pk = 1; p.side = pick([-1, 1]); noise(0, .16, 2400, .05) } } if (idle > 12) { idle = 7.5; talk('흔들리는 꽃을 눌러 봐!') } }
     for (const f of F) { f.sh = Math.max(0, f.sh - dt * .9); f.g.rotation.z = Math.sin(now * 1.3 + f.x) * .03 + Math.sin(now * 20) * f.sh * .11 } for (const p of got) { p.step(dt); if (p.joy > 0 && !run.n) p.g.position.y = p.y } for (const p of hid) { p.step(dt); if (ph === 'seek') { p.pk = Math.max(0, (p.pk || 0) - dt * .7); const k = Math.sin(Math.min(1, p.pk * 1.2) * 3.14); p.g.position.x = p.f.x + (p.side || 1) * k * .95; p.g.position.y = 0 } }
   };
+  m.how = () => ph === 'end' ? [barBtn()] : null; // 숨은 자리는 알려 주지 않는다
   m.peek = () => ({ ph, left: hid.length, round, at: hid.map(p => { v3.set(p.f.x, p.f.h, p.f.z).project(cam); return [v3.x, v3.y] }), no: F.filter(f => !f.pal).map(f => { v3.set(f.x, f.h, f.z).project(cam); return [v3.x, v3.y] }) }); snOpen(m);
 };
 
@@ -182,6 +185,7 @@ openSwim = function () {
       else { const f = F[to].g.position, s = m.sx; ring.visible = false; ball1.position.set(lerp(s.x, f.x, k), lerp(s.y, 2.6, k) + Math.sin(k * 3.14) * 2.8, lerp(s.z, f.z, k)); if (k >= 1) { F[to].p.joy = .9; tone(300, 180, 0, .12, 'sine', .2); from = to; if (n >= 10) end(); else toss(1) } }
     }
   };
+  m.how = () => { if (ph === 'end') return [barBtn()]; if (ph === 'ball') return m.to ? [[ring.position.x, .8, ring.position.z]] : null; const f = ph === 'gun' && F.find(f => f.w < 1); return f && [[f.g.position.x, 1.3, f.g.position.z]] };
   m.peek = () => ({ ph, n, done, w: F.map(f => f.w), hit: !!m.to && bt > bd * .5, at: F.map(f => { v3.set(f.g.position.x, 1.3, f.g.position.z).project(cam); return [v3.x, v3.y] }) }); snOpen(m);
 };
 
@@ -207,4 +211,5 @@ function sunInit() {
   });
 }
 share({ snBusy, SNPAL, PZT, ICF, ICT });
+share({ snPal, snRun, snCard, snOk, snBar, snParty, snKid, snOpen });
 })();

@@ -4,7 +4,7 @@ G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (or
 UI=set("하루에 많아야 한 번 와서 장난을 치고, 가족과 함께 막아요. 다치거나 잃는 것은 없어요.|마을에서 놀고 있으면 1분 안에 와요. 밤이거나 다른 놀이를 하는 중이면 끝난 다음에 와요.|가끔 오기|오지 않기|지금 불러 보기|아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
 kid=lambda s:s.split('/* ---------- 부모님 설정')[0] # 그 아래는 부모님만 보는 화면이라 읽지 않는다
-for f in "dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag furn2 roads news park hop".split()+["timer"]:
+for f in "real sand jet ride sights seatown dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag put furn2 roads news park hop candy candy2".split()+["timer"]:
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",kid(open(f"{G}/{f}.js").read())):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -35,11 +35,15 @@ for i,s in enumerate(srcs):
             if '<' not in m and not m.startswith((' ',',','!')) and not m.endswith(' '): word(m)
 iyo=lambda w:w+('이에요' if (ord(w[-1])-44032)%28 else '예요')
 # 글자 사이에 이름이나 숫자가 끼는 이름표
-W+=D['WORDS']+[f'{n} 환자' for n in ('곰돌이','로봇','티라노','고래','공룡','아기 공룡')]+[f'{n}쌓기' for n in ('동전','공룡','블럭','자동차')]+[f'{s} 근처' for s in D['ISLES']]+[iyo(r) for r in D['RELS']]+[f'{f} 자르기' for f in D['FOOD']]+[f'{i}등' for i in range(1,12)]+['흙 싣기','바퀴','액자','꽃동산 가기','더 필요해요','꽃을 한 송이 심었어요','마리째','방 만들기 방 치우기','1층 가기','2층 가기']
+W+=D['WORDS']+[f'{n} 환자' for n in ('곰돌이','로봇','티라노','고래','공룡','아기 공룡')]+[f'{n}쌓기' for n in ('동전','공룡','블럭','자동차')]+[f'{s} 근처' for s in D['ISLES']]+[iyo(r) for r in D['RELS']]+[f'{f} 자르기' for f in D['FOOD']]+[f'{i}등' for i in range(1,12)]+['흙 싣기','바퀴','푸의 꽃동산 가기','더 필요해요','꽃을 한 송이 심었어요','마리째','방 만들기 방 치우기','1층 가기','2층 가기']
 # 숫자: 0~100, 몇백, 그리고 세는 말. 241개는 "200" + "41개"로 이어 읽는다(say.js의 numPlan)
 W+=['중에서','별','개',*map(str,range(0,101)),*map(str,range(200,1000,100)),*map(str,range(1000,10000,1000)),*[f'{n}개' for n in range(0,101)],*[f'별 {n}개' for n in range(1,101)],*[f'{n}마리' for n in range(1,31)],*[f'{n}층' for n in range(1,10)],*[f'{n}마리째' for n in range(1,51)]]
 json.dump(list(dict.fromkeys(W)),open('ui.json','w'),ensure_ascii=False)
 json.dump([*L],open('static.json','w'),ensure_ascii=False)
+# 시계탑(sights.js)과 로봇 춤(ride.js)
+HN='한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split()
+for h in HN: add(f'빨간 바늘을 {h} 시로 돌려 봐!',f'{h} 시가 됐다!')
+add('댕댕댕!',*[f'{x}!' for x in '하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 열하나 열둘 만세 빙글빙글 폴짝 갸우뚱'.split()],'별 세 개!','별 다섯 개!')
 N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
 for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
 OWNH=['해찬이네 집','주우네 집','엄마네 집','아빠네 집','이모네 집','미미네 집'] # 처음부터 있던 캐릭터가 이사 간 집
@@ -131,6 +135,10 @@ add(*[f'{n} 가자!' for n in D['MAPN']],'친구 집으로 가자!','친구한�
 add('올려 주세요!','하나, 둘, 셋!','아이스크림 트럭이 왔어!','딸랑딸랑!','아이스크림 트럭아, 이리 와!','피자를 콕콕 눌러 봐!','찾았다!')
 for x in D['PZTN']: add(f'{x}!',f'{x}도 올려 보자!')
 add(*[f'{x}!' for x in D['ICFN']+D['ICTN']+D['SNPN']])
+# 과자 도시(candy.js, candy2.js)
+for x in D['CDS']: add(f'{x}!',f'지금은 {x}!',f'여기에는 {x}!')
+add(*[f'{x}!' for x in D['CDW']],'완성!','어서 타!','반짝이는 곳에 끼우자!','재료를 모아서 갖다주자!','앞에 있는 것부터 짓자!','이런 재료가 필요해!','모아서 가져다줘!','별 다섯 개!','별 열다섯 개!')
+for x in D['SNPN']+['푸','치즈','크림']: add(f'{x}!',f'{x} 입에 쏙 넣어 주자!')
 # 편지(mail.js)
 add(*D['MAIL'],'선물을 열어 봐!','선물이야!','옷장에 있어!')
 # 가방(bag.js)
