@@ -33,7 +33,7 @@ function visitStep(dt) {
     const o = GST.o; o.g.visible = !edit && !H.fl; if (edit) return; GST.t += dt; if (GST.t > 32) { chat(byAnim(o.k, undefined, () => o), '안녕! 또 놀러 올게!'); return gstOut() } const q = GST.at; let sp = 0; if (q && !GST.say) { const [x, z] = back(q); if (Math.hypot(x - o.x, z - o.z) > .5 && GST.t < 9) sp = stepTo(o, ...gapWay(o.x, o.z, x, z), 2.6, dt); else if (!busy) { GST.say = 1; o.joy = 4; H.L.ht = (H.L.ht || 0) + 1; H.save(); stars(1); snd.star(); burst(H.sc, o.x, 2.8, o.z, ['#ff5a80', '#ff9cc6'], 22, 5); chat(byAnim(o.k, undefined, () => o), `${FURN[q.t][0]}! 정말 예쁘다!`); hop(q); setTimeout(() => mode === 'home' && atMine() && !edit && talk('하트를 받았다!'), 3000); hud(); storeys() } } else faceMe(o, dt);
     o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.h; o.step(dt, sp > .3 ? sp : 0); return;
   }
-  if (!atMine() || H.fl || edit || busy || !started || now < GST.next || M.cur || (GST.t += dt) < 7) return; const l = H.items.filter(i => !['stairs', 'window', 'toilet'].includes(i.t)); GST.next = now + 240; if (!l.length) return; GST.at = pick(l); GST.say = 0; GST.t = 0; const k = pick(NBK), o = GST.o = makeAnim(k); o.k = k; [o.x, o.z] = inHome(P.x + 4, P.z + 2); o.h = 0; o.wave = 3; H.sc.add(o.g); snd.door(); talk('이웃이 놀러 왔어!');
+  if (!atMine() || H.fl || edit || busy || !started || now < GST.next || M.cur || (GST.t += dt) < 7) return; const l = H.items.filter(i => !['stairs', 'window', 'toilet', 'gframe'].includes(i.t)); GST.next = now + 240; if (!l.length) return; GST.at = pick(l); GST.say = 0; GST.t = 0; const k = pick(NBK), o = GST.o = makeAnim(k); o.k = k; [o.x, o.z] = inHome(P.x + 4, P.z + 2); o.h = 0; o.wave = 3; H.sc.add(o.g); snd.door(); talk('이웃이 놀러 왔어!');
 }
 function visitInit() {
   likePut(); storeys();

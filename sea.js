@@ -69,7 +69,7 @@ function seaInit() {
   });
   monInit(); fishInit();
 }
-const isOpen = is => !!is.mon || !!is.calm || is.i < S.sea.open; // 몬스터 섬(hero.js)은 처음부터 열려 있다. calm 섬(garden.js)은 부모님 메뉴로만 가고, 배로는 내릴 수 없고 지도에도 없다
+const isOpen = is => !!is.mon || !!is.calm || is.i < S.sea.open; // 몬스터 섬(hero.js)은 처음부터 열려 있다. calm 섬(garden.js)은 아준이네 집의 액자로만 가고, 배로는 내릴 수 없고 지도에도 없다
 function openIsle(n) { if (n <= S.sea.open) return; for (let i = S.sea.open; i < n; i++) { const m = SEA.isles[i].mist; if (m) m.fade = 1 } S.sea.open = n; seaSave() }
 
 /* ---------- 보물찾기 ---------- */
