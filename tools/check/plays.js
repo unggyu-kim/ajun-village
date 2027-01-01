@@ -145,6 +145,8 @@ async function main() {
   // 주방: 세 모양을 놓아도 가구가 없어지지 않고, 끌어다 가까이 대면 착 붙고, 되돌리기가 된다
   jobs.push(['kitchen:set', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { startEdit(); document.querySelector('[data-sh=cook]').click() }); await g.run(800);
+    const k0 = await g.page.evaluate(() => { const r = [!!document.querySelector('[data-ks=i]'), !!document.querySelector('[data-ks=u]')]; document.querySelector('[data-ks=i]').click(); r.push(H.items.filter(o => prop(o.t).fit).map(o => o.t).sort().join()); document.querySelector('.kset[data-lk=kcorner]').click(); r.push(!!document.querySelector('#pbody .need')); closePanel(true); $('e-undo').click(); return r }); if (k0.join('/') !== 'true/false/kcount,kcount,ksink,kstove/true') throw Error('처음 주방이 다름 ' + k0);
+    await g.page.evaluate(() => { for (const t of ['kcorner', 'kdraw', 'koven', 'kcup', 'khood', 'ktools']) if (locked('f:' + t)) S.own.push('f:' + t); document.querySelector('[data-sh=cook]').click() }); await g.run(500);
     const has0 = await g.page.evaluate(() => { const n = {}; for (const o of H.all) if (!prop(o.t).fit) n[o.t] = (n[o.t] || 0) + 1; return n });
     for (const [k, n, c] of [['u', 8, 2], ['l', 6, 1], ['i', 4, 0]]) {
       await g.page.evaluate(k => document.querySelector(`[data-ks=${k}]`).click(), k); await g.run(1200);
@@ -159,7 +161,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
   // 요리: 손가락 안내(m.how)를 그대로 따라 하면 모든 요리가 끝까지 되고, 중간에 나가도 괜찮다
   const C9 = await g0.page.evaluate(() => Object.keys(COOK));
   for (const [n, l] of chunk(C9, 3).entries()) jobs.push(['cook:' + l.join('·'), async g => {
-    await g.page.evaluate(() => enterHouse()); await g.run(2000); const shape = ['u', 'l', 'i', ''][n % 4]; if (shape) { await g.page.evaluate(k => { startEdit(); kitSet(k); endEdit() }, shape); await g.run(1500) }
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); const shape = ['u', 'l', 'i', ''][n % 4]; if (shape) { await g.page.evaluate(k => { for (const t of ['kcorner', 'kdraw', 'koven']) if (locked('f:' + t)) S.own.push('f:' + t); startEdit(); kitSet(k); endEdit() }, shape); await g.run(1500) }
     const pt = (t, p) => g.page.evaluate(([t, p]) => gl.dispatchEvent(new PointerEvent(t, { clientX: p[0], clientY: p[1], pointerId: 5, isPrimary: true, buttons: t === 'pointerup' ? 0 : 1 })), [t, p]);
     for (const r of l) {
       await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, r); await g.run(1500); const sh = await g.page.evaluate(() => MINI.peek().shape); if (shape && sh !== shape) throw Error('집과 주방 모양이 다름 ' + sh); let ok = 0, last = '';

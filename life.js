@@ -16,7 +16,7 @@ const lfWho = A => A.f ? byPal(A.f) : byAnim(A.an, () => [A.x, A.z], () => A.o);
 const lfTurn = (A, h, dt) => { A.h += angle(h - A.h) * Math.min(1, dt * 8) };
 function lfPut(A, y = 0, rx = 0) { A.g.position.set(A.x, y, A.z); A.g.rotation.order = 'YXZ'; A.g.rotation.set(rx, A.h, 0) }
 // 한 걸음 걷는다. 가구에 부딪치면 비켜 가고, 거의 다 왔으면 그대로 다가간다
-function lfWalk(A, x, z, dt, v = A.v) { const d = Math.hypot(x - A.x, z - A.z); if (d < .22) return 0; const q = { x: A.x, z: A.z, h: A.h }, sp = stepTo(q, ...gapWay(A.x, A.z, x, z), v, dt); if (d > 1.5) inRoom(q, .35); A.x = q.x; A.z = q.z; A.h = q.h; return Math.max(sp, .5) }
+function lfWalk(A, x, z, dt, v = A.v) { const d = Math.hypot(x - A.x, z - A.z); if (d < .22) return 0; const q = { x: A.x, z: A.z, h: A.h }, sp = stepTo(q, ...kitWay(A.x, A.z, ...gapWay(A.x, A.z, x, z)), v, dt); if (d > 1.5) inRoom(q, .35); A.x = q.x; A.z = q.z; A.h = q.h; return Math.max(sp, .5) }
 function lfFood(A, make, s = 1) { lfFood0(A); const g = A.food = grp(A.b, 0, A.an ? 1.1 : 1.35, A.an ? .75 : .85); make(g); g.scale.setScalar(s); g.s = s; return g }
 function lfFood0(A) { if (A.food) { A.food.parent?.remove(A.food); A.food = null } }
 
@@ -57,7 +57,7 @@ function lfEnd(A, w) {
 }
 function lfUse(A, dt) {
   const q = A.u, u = LFU[q.o.t], f = A.f; let sp = 0; q.t += dt;
-  if (!q.st) { sp = lfWalk(A, ...q.to, dt); if (!sp) lfStart(A); else if (q.t > 12) return lfEnd(A, 1) }
+  if (!q.st) { sp = lfWalk(A, ...q.to, dt); if (!sp) lfStart(A); else if (q.t > (LF.ck?.A === A ? 20 : 12)) return lfEnd(A, 1) }
   if (q.st) {
     if (u.beat && (q.b += dt) > u.beat[0]) { q.b = 0; u.beat[1](A, q.o, ++q.n) } if (q.t > q.d) return lfEnd(A);
     if (u.s) { const k = Math.min(1, q.t / .45), [x, y, z] = lfSeat(q.o, u.s[q.i]), lie = u.p === 'sleep'; A.x = lerp(q.from[0], x, k); A.z = lerp(q.from[1], z, k); lfTurn(A, q.o.r, k < 1 ? dt * 2 : 9); lfPut(A, lerp(0, y, k) + Math.sin(k * 3.14) * .5, lie ? -k * Math.PI / 2 : 0) }
@@ -147,7 +147,7 @@ const lfGo = (ev, st) => { ev.st = st; ev.t = 0; ev.n = 0 };
 // 나는 저절로 내 자리로 걸어간다. 그동안은 다른 것을 누를 수 없다
 function lfLead(ev) {
   P.tx = null; P.act = null; P.ev = 0; kid.pose = 'stand'; const b = anim(200, () => {
-    if (LF.ev !== ev) return; const s = ev.me; if (!P.ev) { const q = { x: P.x, z: P.z, h: P.h }, d = Math.hypot(s.x - P.x, s.z - P.z); if (d > .2 && ev.lt < 6) { ev.lt += lastDt; stepTo(q, ...gapWay(P.x, P.z, s.x, s.z), 4.6, lastDt); P.x = q.x; P.z = q.z; P.h = q.h } else { P.x = s.x; P.z = s.z; P.ev = 1; P.y = s.sit ? s.y : 0; kid.pose = s.sit ? 'sit' : 'wave' } } else { P.h += angle(s.h - P.h) * Math.min(1, lastDt * 8); kid.pose = s.sit && ev.st !== 'yum' ? 'sit' : { blown: ev.t < .7 ? 'work' : 'cheer', eat: 'work', yum: 'cheer' }[ev.st] || 'wave' } kid.g.rotation.y = P.h
+    if (LF.ev !== ev) return; const s = ev.me; if (!P.ev) { const q = { x: P.x, z: P.z, h: P.h }, d = Math.hypot(s.x - P.x, s.z - P.z); if (d > .2 && ev.lt < 6) { ev.lt += lastDt; stepTo(q, ...kitWay(P.x, P.z, ...gapWay(P.x, P.z, s.x, s.z)), 4.6, lastDt); P.x = q.x; P.z = q.z; P.h = q.h } else { P.x = s.x; P.z = s.z; P.ev = 1; P.y = s.sit ? s.y : 0; kid.pose = s.sit ? 'sit' : 'wave' } } else { P.h += angle(s.h - P.h) * Math.min(1, lastDt * 8); kid.pose = s.sit && ev.st !== 'yum' ? 'sit' : { blown: ev.t < .7 ? 'work' : 'cheer', eat: 'work', yum: 'cheer' }[ev.st] || 'wave' } kid.g.rotation.y = P.h
   }); ev.lt = 0; ev.busy = busy; return b;
 }
 function lfFreeMe(ev) { if (!ev.me) return; if (ev.busy && busy === ev.busy) busy = null; ev.busy = null; if (kid.pose !== 'stand') kid.pose = 'stand'; if (ev.me?.sit && P.ev) { P.y = 0; if (mode === 'home' && H === ev.H) { [P.x, P.z] = inHome(ev.me.x + (ev.me.x < ev.c.x ? -.9 : .9), ev.me.z + .9, .8, 1, 1); P.h = 0 } } }
