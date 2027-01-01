@@ -45,7 +45,7 @@ const mailPlays = () => opAll() ? [] : OPENS.filter(([k, n]) => n > (S.opn.s || 
 function mailList() { const l = [], p = mailPlays(); if (p.length) l.push({ play: p }); for (const k in DEED) for (let i = 0; mailNeed(k, i) <= (S.mail.n[k] || 0); i++) if (!S.mail.got[k + i]) l.push({ k, i }); return l }
 
 /* ---------- 우체통: 내가 사는 집 앞. 집 꾸미기에서 우체통을 골랐으면 그 우체통이 그대로 내 우체통이다 ---------- */
-const MB = { g: null, n: 0, told: 0, wait: 0, sig: '' }, mailHome = () => { const k = myHouse(), h = k ? HOUSES[k] : { x: -14, z: -24 }, o = (k ? HL[k] : mine0)?.L?.o?.[3]; return [h.x + 2.15, h.z + (o ? 4.3 : 4.95), +!o] };
+const MB = { g: null, n: -1, told: 0, wait: 0, sig: '' }, mailHome = () => { const k = myHouse(), h = k ? HOUSES[k] : { x: -14, z: -24 }, o = (k ? HL[k] : mine0)?.L?.o?.[3]; return [h.x + 2.15, h.z + (o ? 4.3 : 4.95), +!o] };
 const envM = () => { const g = grp(); add(g, rbox(1.1, .76, .12, .06), '#fff8ea', 0, 0); for (const s of [-1, 1]) add(g, rbox(.66, .06, .05, .02), '#e2b988', s * .26, .12, .06, { r: [0, 0, s * .6], flat: 1 }); add(g, ball(.13, 14), '#ff5a80', 0, -.06, .07, { s: [1, 1, .5], flat: 1 }); return g };
 function mailInit() {
   const g = MB.g = grp(V.sc), box = MB.box = grp(g); OMAIL[1](box); const top = MB.top = grp(g, 0, 3, 0); top.add(envM()); top.visible = false; MB.ob = { x: 0, z: 0, r: .25 }; V.obs.push(MB.ob);

@@ -42,7 +42,7 @@ mount = function (o) {
 };
 function dismount(cb) {
   const o = P.ride; if (!o || busy) return; if (boatRide()) return seaOff(o, cb); if (o.kind === 'guest' && P.y > .5) return talk('친구가 땅에 내리면 내리자!');
-  const off = () => { P.ride = null; P.y = 0; o.x = P.x; o.z = P.z; o.h = P.h; o.v = 0; const s = o.kind === 'plane' ? 5.4 : 2.6; const c = [[Math.cos(P.h) * s, -Math.sin(P.h) * s], [-Math.cos(P.h) * s, Math.sin(P.h) * s]].map(d => [P.x + d[0], P.z + d[1]]).sort((a, b) => o.kind === 'plane' || Math.abs(a[1] - b[1]) < 1 ? Math.hypot(...a) - Math.hypot(...b) : b[1] - a[1])[0]; detach(...c, 0); o.act.x = o.x; o.act.z = o.z; collide(.6); kid.bounce(.16); hud(); cb?.() };
+  const off = () => { P.ride = null; P.y = 0; rideAway(o); o.x = P.x; o.z = P.z; o.h = P.h; o.v = 0; const s = o.kind === 'plane' ? 5.4 : 2.6; const c = [[Math.cos(P.h) * s, -Math.sin(P.h) * s], [-Math.cos(P.h) * s, Math.sin(P.h) * s]].map(d => [P.x + d[0], P.z + d[1]]).sort((a, b) => o.kind === 'plane' || Math.abs(a[1] - b[1]) < 1 ? Math.hypot(...a) - Math.hypot(...b) : b[1] - a[1])[0]; detach(...c, 0); o.act.x = o.x; o.act.z = o.z; collide(.6); kid.bounce(.16); hud(); cb?.() };
   if (o.kind !== 'plane' || P.y < .3) return off();
   talk('착륙합니다!'); snd.plane(); const x = P.x, y = P.y, z = P.z, far = clamp(Math.hypot(x - 44, z - 30) / 16, 1.6, 6); let px = x, pz = z;
   if (o.ufo) { const cx = o.x0, cz = o.z0; return anim(far + 1.5, k => { const a = Math.min(1, k / .65), e = a * a * (3 - 2 * a), q = Math.max(0, (k - .65) / .35); P.x = lerp(x, cx, e); P.z = lerp(z, cz, e); P.y = lerp(y, 0, q * q * (3 - 2 * q)); o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h += .03; o.b.rotation.set(0, 0, 0) }, () => { busy = null; P.h = Math.PI; o.g.rotation.y = P.h; off() }) }
@@ -134,7 +134,7 @@ function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY
 function collide(r) {
   if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } gapStop(P, .45); [P.x, P.z] = inHome(P.x, P.z); return }
   // 걸을 때는 기둥, 가로등, 팻말처럼 가는 것에 걸리지 않고, 나무는 줄기만큼만 막는다
-  const foot = r < 1; if (foot) r = .4; for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { if (foot && o.r <= .5) continue; const d = Math.hypot(dx, dz) || .01, q = (foot && o.r === .8 ? .4 : o.r) + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
+  const foot = r < 1; if (foot) r = .4; for (const o of P.ride && P.y < 1 && V.stops ? V.obs.concat(V.stops) : V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { if (foot && o.r <= .5) continue; const d = Math.hypot(dx, dz) || .01, q = (foot && o.r === .8 ? .4 : o.r) + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
   if (seaWalk() || swimPush()) return; if (P.z < -48) return nextClamp(); const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
 }
 // 조이스틱으로 걷다가 무엇에 부딪히면 멈추지 않고 가까운 쪽으로 돌아간다. 집 문 앞에서는 멈춰야 들어갈 수 있다
