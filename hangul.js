@@ -145,7 +145,7 @@ openHangul = function () {
 $('minibar').addEventListener('click', e => { const k = e.target.closest('[data-hg]')?.dataset.hg; if (k && MINI === hgM) hgM.pick(k) }); $('numq').addEventListener('click', () => { if (hgM && MINI === hgM) hgM.again() });
 
 /* ---------- 마을 간판에서 글자 찾기 ---------- */
-const HS = { 옷가게: 0, 그림방: 0, 소방서: 0, 별가게: 0, 병원: 0, 마트: 0, 공작소: 0, 유치원: 0, 세차장: 0, 박물관: 0, 공사장: 0, 놀이터: '놀이터 알림판' }, hsAct = w => V.acts.find(a => a.name === (HS[w] || w)), HG = { l: [], at: 0, miss: 0 };
+const HS = { 소방서: 0, 별가게: 0, 병원: 0, 마트: 0, 공작소: 0, 유치원: 0, 박물관: 0, 놀이터: '놀이터 알림판' }, hsAct = w => V.acts.find(a => a.name === (HS[w] || w)), HG = { l: [], at: 0, miss: 0 };
 const hgCh = () => HG.l[HG.i], hgFly = [], letPic = c => thumb('hgl' + c, () => tileM(c, 2, 2, SC));
 MISS.sign = { name: '간판 글자 찾기', c: '#e6dcff', make: HGM.hunt[2],
   begin() { const lv = stLv('han'), l = Object.keys(HS).filter(hsAct).sort((a, b) => { const d = w => { const q = hsAct(w); return Math.hypot(q.x - P.x, q.z - P.z) }; return d(a) - d(b) }).slice(0, 8); HG.l = shuf(l).slice(0, 3).map(w => ({ w, c: lv < 3 ? w[0] : pick([...w]) })); HG.i = 0; HG.got = 0; HG.miss = 0; HG.t = now },
