@@ -15,11 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-<<<<<<< HEAD
-        what: [names, plays, cover 1/3, cover 2/3, cover 3/3, saves, speed, server, together]
-=======
-        what: [names, plays, saves, speed, server, together, turn]
->>>>>>> 9c464c1
+        what: [names, plays, cover 1/3, cover 2/3, cover 3/3, saves, speed, server, together, turn]
     defaults:
       run:
         working-directory: tools/check
