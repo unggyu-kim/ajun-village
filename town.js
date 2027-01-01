@@ -97,35 +97,35 @@ const chData = c => JSON.stringify({ nm: c.nm, s: c.s, z: c.z, k: c.k, w: c.w, t
 async function townPush() {
   if (!TUP || townPush.on) return; townPush.on = 1; const TS = firebase.database.ServerValue.TIMESTAMP, T0 = N.db.ref('town');
   for (const id of Object.keys(PEND)) { const c = TOWN[id], sent = c && chData(c) + c.h; try { await slow(c ? T0.child('c/' + id).set({ o: ACCT?.g || N.uid, h: c.h, d: chData(c), t: TS }) : T0.child('c/' + id).remove()); if (!TOWN[id] || chData(TOWN[id]) + TOWN[id].h === sent) delete PEND[id] } catch (e) { console.warn('town', e?.code || e?.message); if (!c) delete PEND[id] } }
-  if (CPEND && myCard() && CARDS[myCard()]) { const c = CARDS[myCard()], d = JSON.stringify({ fam: 1, b: c.b, i: c.i, l: c.l }); try { await slow(T0.child('c/' + myCard()).set({ o: ACCT.g, h: '', d, t: TS })); const q = CARDS[myCard()]; if (JSON.stringify({ fam: 1, b: q.b, i: q.i, l: q.l }) === d) CPEND = 0 } catch (e) { console.warn('card', e?.code || e?.message) } }
+  if (CPEND && myCard() && CARDS[myCard()]) { const c = CARDS[myCard()], d = JSON.stringify({ fam: 1, b: c.b, i: c.i, l: c.l }); try { await slow(T0.child('c/' + myCard()).set({ o: ACCT.g, h: fhKey(), d, t: TS })); const q = CARDS[myCard()]; if (JSON.stringify({ fam: 1, b: q.b, i: q.i, l: q.l }) === d) CPEND = 0 } catch (e) { console.warn('card', e?.code || e?.message) } }
   for (const k of Object.keys(HPEND)) { const by = HPEND[k], L = HL[k]; if (homeOf(by) !== k || !L) { delete HPEND[k]; continue } if (PEND[by]) continue; const s = JSON.stringify(L.L); try { await slow(T0.child('h/' + k).set({ by, d: s })); if (JSON.stringify(HL[k].L) === s) delete HPEND[k] } catch (e) { console.warn('house', e?.code || e?.message) } }
-  keepTown(); rawSave('hlp', HPEND); townPush.on = 0; if (Object.keys(PEND).length || Object.keys(HPEND).length || CPEND) townLater(20000);
+  if (FHP && ACCT) await fhPush(); keepTown(); rawSave('hlp', HPEND); townPush.on = 0; if (Object.keys(PEND).length || Object.keys(HPEND).length || CPEND || (FHP && ACCT)) townLater(20000);
 }
 function townUp() { // 비밀번호를 넣은 기기만 볼 수 있다. 새 규칙이 아직 없으면 이 기기에서만 보인다
   if (TUP || !N.db) return; TUP = 1; const R0 = N.db.ref('town'), no = e => { console.warn('town', e?.code || e?.message); TUP = N.ext = 0 };
   R0.child('c').on('value', s => {
     const l = readTown(s.val()), ids = [N.uid, ACCT?.g]; for (const k in PEND) TOWN[k] ? l[k] = TOWN[k] : delete l[k]; for (const k of MY) if (l[k] && ids.includes(l[k].o) === false && !PEND[k]) l[k].o = ''; TOWN = l; MY = Object.keys(l).filter(k => PEND[k] || ids.includes(l[k].o)).sort((a, b) => MY.includes(b) - MY.includes(a) || MY.indexOf(a) - MY.indexOf(b)); N.ext = 1; keepTown(); cardsIn(s.val()); townSeen(); townLater(300)
   }, no);
-  R0.child('h').on('value', s => { const v = s.val() || {}; for (const k in HOUSES) if (!HPEND[k]) { const L = v[k] && readRoom(v[k].d), was = JSON.stringify(HL[k]?.L); if (L) HL[k] = { by: String(v[k].by), L }; else delete HL[k]; if (JSON.stringify(HL[k]?.L) !== was && homes[k] && H !== homes[k]) delete homes[k] } rawSave('hl', HL); signs() }, () => { });
+  R0.child('h').on('value', s => { const v = s.val() || {}; for (const k in HOUSES) if (!HPEND[k]) { const L = v[k] && readRoom(v[k].d), was = JSON.stringify(HL[k]?.L); if (L) HL[k] = { by: String(v[k].by), L }; else delete HL[k]; if (JSON.stringify(HL[k]?.L) !== was && homes[k] && H !== homes[k]) delete homes[k] } rawSave('hl', HL); signs(); fhIn(v) }, () => { });
 }
 
 /* ---------- 가족 초대: 계정이 달라도 한 가족으로 묶기 ----------
    계정마다 카드 한 장을 town에 올린다. b: 그 계정의 원래 캐릭터 번호, i: 내가 가족으로 고른 계정의 카드. 서로 고르면 가족이다(남의 카드는 못 고치므로 수락 없이는 묶이지 않는다) */
 const cardId = g => { const h = s => { let x = s; for (const c of String(g)) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0; return x.toString(36) }; return 'kf' + (h(2166136261) + h(33554467)).slice(0, 10) };
-function readCards(l) { const o = {}; for (const k in l || {}) try { if (!CID.test(k) || !k.startsWith('kf')) continue; const v = l[k], d = typeof v.d === 'string' ? JSON.parse(v.d) : v; if ((d.fam !== 1) || cardId(v.o) !== k) continue; o[k] = { fam: 1, o: String(v.o), b: [...new Set(d.b)].filter(i => Number.isInteger(i) && i >= 0 && i < 7), i: [...new Set(d.i)].filter(i => CID.test(i) && i !== k).slice(0, 20), l: okLk(d.l) } } catch { } return o }
+function readCards(l) { const o = {}; for (const k in l || {}) try { if (!CID.test(k) || !k.startsWith('kf')) continue; const v = l[k], d = typeof v.d === 'string' ? JSON.parse(v.d) : v; if ((d.fam !== 1) || cardId(v.o) !== k) continue; o[k] = { fam: 1, h: String(v.h || ''), o: String(v.o), b: [...new Set(d.b)].filter(i => Number.isInteger(i) && i >= 0 && i < 7), i: [...new Set(d.i)].filter(i => CID.test(i) && i !== k).slice(0, 20), l: okLk(d.l) } } catch { } return o }
 let CARDS = readCards(raw('cards')), CPEND = 0, FNO = raw('fno', []); const SEEN = new Set();
 const myCard = () => ACCT ? cardId(ACCT.g) : '', cardOf = k => CARDS[k] || { b: [], i: [] }, both = (a, b) => cardOf(a).i.includes(b) && cardOf(b).i.includes(a);
 function kin() { const m = myCard(), l = m ? [m] : []; for (let i = 0; i < l.length; i++) for (const k of cardOf(l[i]).i) if (!l.includes(k) && both(l[i], k)) l.push(k); return l } // 나와 이어진 모든 계정
 const kinCh = k => typeof k === 'string' && !!TOWN[k] && kin().some(c => cardOf(c).o === TOWN[k].o), kinB = () => [...new Set(kin().flatMap(c => c === myCard() ? [] : cardOf(c).b))];
 const cardCh = k => [...cardOf(k).b, ...Object.keys(TOWN).filter(c => TOWN[c].o === cardOf(k).o)], cardName = k => { const l = cardCh(k).map(whoIs); return l.slice(0, 3).join(', ') + (l.length > 3 ? ` 외 ${l.length - 3}명` : '') || '새 가족' };
 const famAsk = () => { const m = myCard(); return m ? Object.keys(CARDS).filter(k => cardOf(k).i.includes(m) && !cardOf(m).i.includes(k) && !FNO.includes(k)) : [] };
-function cardPut(i) { const m = myCard(); if (!m) return; CARDS[m] = { fam: 1, o: ACCT.g, b: [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)), i, l: cardOf(m).l || [] }; CPEND = 1; rawSave('cards', CARDS); townLater(200) }
-function cardSync() { const m = myCard(); if (!m || !N.ext || !acctPull.ok || ACCT.stale) return; const b = [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)); if (!CARDS[m] || CARDS[m].b.join() !== b.join()) cardPut(cardOf(m).i) }
+function cardPut(i) { const m = myCard(); if (!m) return; CARDS[m] = { fam: 1, h: fhKey(), o: ACCT.g, b: [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)), i, l: cardOf(m).l || [] }; CPEND = 1; rawSave('cards', CARDS); townLater(200) }
+function cardSync() { const m = myCard(); if (!m || !N.ext || !acctPull.ok || ACCT.stale) return; const b = [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)); if (!CARDS[m] || CARDS[m].h !== fhKey() || CARDS[m].b.join() !== b.join()) cardPut(cardOf(m).i) }
 function cardsIn(l) {
   const m = myCard(), mine = CARDS[m], was = m ? kin().length : 0, first = !cardsIn.on; cardsIn.on = 1; CARDS = readCards(l); if (CPEND && mine) CARDS[m] = mine; rawSave('cards', CARDS); if (!m) return;
   const no = FNO.filter(k => cardOf(k).i.includes(m)); if (no.length !== FNO.length) save('fno', FNO = no);
   const fresh = famAsk().filter(k => !SEEN.has(k)); fresh.forEach(k => SEEN.add(k)); if (started && mode === 'town') { if (fresh.length) { snd.star(); talk('가족 초대가 왔어!') } else if (!first && kin().length > was) { snd.yay(); talk('우리는 가족이야!') } }
-  cardSync(); invDot();
+  cardSync(); invDot(); fhIn();
 }
 function invDot() { const on = famAsk().length > 0; for (const k of ['b-fam', 'b-net']) $(k).classList.toggle('inv', on) }
 const invRow = (k, btn) => `<div class="invr"><span class="fs">${cardCh(k).slice(0, 3).map(n => `<img alt="" src="${faceFor(n, wearFor(n))}">`).join('')}</span><b>${cardName(k)}</b>${btn}</div>`, invBtn = (a, k, t, ok) => `<button data-fam="${a}" data-n="${k}"${ok ? ' class="ok"' : ''}>${t}</button>`;
