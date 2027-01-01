@@ -3,7 +3,7 @@ import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
-for f in "models models2 village house main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit map".split():
+for f in "models models2 village house main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -27,7 +27,9 @@ add('별을 아주 많이 모았어!')
 for f in D['foods']: add(f'{f}! 냠냠냠!')
 MX=max(s[2] for s in D['SHOP'])
 for i in range(1,MX+1): add(f'별이 {i}개 더 있어야 해! 미션을 해 보자!')
-for k,n,_ in D['SHOP']: add(f'{tp(n)} 벌써 샀어!',f'{n}! 살까?',f'{n}! 샀다! '+('옷장에 있어!' if k=='옷' else '집 꾸미기에서 놓아 보자!' if k=='가구' else '마을에 나가 보자!'))
+for k,n,_ in D['SHOP']: add(f'{tp(n)} 벌써 샀어!',f'{n}! 살까?',f'{n}! 샀다! '+('집 꾸미기에서 놓아 보자!' if k=='가구' else '마을에 나가 보자!'))
+# 옷가게(clothshop.js): 옷 이름은 SLOTS에서 온다
+add('살까?','샀다!','옷장에 있어!','벌써 샀어!')
 for f in D['FOOD']: add(f'{f}! 오늘은 다른 걸 찾아보자!',f'{tp(f)} 다 담았어!')
 import itertools
 for r,ks in D['RECIPE']:
