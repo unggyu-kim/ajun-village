@@ -25,10 +25,10 @@ function makeRoads(k, zebra) {
 function makePaths(l, c = pave('#f3e3bd')) { const g = grp(V.sc); l.forEach(([x, z, w, d], i) => add(g, new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), c, x, .018 + i % 5 * .0015, z, { flat: 1 })); bake([g], stillMat) }
 // 가로등: 불빛은 밤에도 밝다
 function makeLamps(l, c = '#5b6180') { const g = grp(V.sc), m = mat('#fff3c4', { emissive: '#ffe28a', emissiveIntensity: .6 }); for (const [x, z] of l) { add(g, cyl(.11, .18, 3.9, 8), c, x, 1.95, z); add(g, ball(.42, 10), m, x, 4.15, z, { flat: 1 }); add(g, cyl(.1, .52, .3, 10), c, x, 4.55, z); V.obs.push({ x, z, r: .5 }) } bake([g], stillMat) }
-// 나무 여러 그루를 한 덩어리로. [x, z, 크기, 1이면 뾰족한 나무, 2면 꽃나무]
+// 나무 여러 그루를 한 덩어리로. [x, z, 크기, 1이면 뾰족한 나무, 2면 꽃나무]. 마을마다 다른 나무가 서고, 모두 흔들 수 있다(woods.js)
 function makeTrees(l) {
   const g = grp(V.sc), co = ['#62cf7d', '#4dbb6c', '#7bd37f'], pk = ['#ffb3d1', '#ff9cc6', '#ffd0e2'];
-  l.forEach(([x, z, s = 1, t = 0], i) => { const q = grp(g, x, 0, z); q.scale.setScalar(s); q.rotation.y = i * 1.3; V.obs.push({ x, z, r: .8 }); add(q, t === 1 ? pineGeo('') : treeGeo((t === 2 ? pk : co)[i % 3], ''), leafMat) }); bake([g], leafMat);
+  l.forEach(([x, z, s = 1, t = 0], i) => { const q = grp(g, x, 0, z); q.scale.setScalar(s); q.rotation.y = i * 1.3; V.obs.push({ x, z, r: .8 }); const w = woodAdd(x, z, s, t, i); add(q, w ? woodGeo(w) : t === 1 ? pineGeo('') : treeGeo((t === 2 ? pk : co)[i % 3], ''), leafMat) }); bake([g], leafMat);
 }
 function makeBenches(l) { const g = grp(V.sc); for (const [x, z, h] of l) { const k = grp(g, x, 0, z); k.rotation.y = h; add(k, rbox(2.6, .18, .9, .07), '#d99a5b', 0, .75); add(k, rbox(2.6, .7, .16, .07), '#d99a5b', 0, 1.3, -.42); for (const s of [-1, 1]) add(k, rbox(.16, .75, .7, .05), '#5b6180', s, .38); V.obs.push({ x, z, r: 1.1 }) } bake([g], stillMat) }
 // 꽃 뿌리기: no(x, z)가 참인 자리에는 심지 않는다

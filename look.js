@@ -5,7 +5,7 @@
    움직이지 않는 것은 bake(묶음, stillMat)으로 합치면 눈 오는 날 위쪽에 눈이 쌓인다 */
 (() => {
 share({ tree, pine, palm, shrub, tuft, bloom, roofTiles, bakeRide, lightSnap });
-const LOOK = { snow: { value: 0 }, t: { value: 0 }, isles: { value: [new THREE.Vector3(0, 0, 70), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -1)] } };
+const LOOK = { snow: { value: 0 }, t: { value: 0 }, shk: { value: new THREE.Vector3() }, /* 흔드는 나무: x, z, 세기(woods.js) */ isles: { value: [new THREE.Vector3(0, 0, 70), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -1)] } };
 const C = THREE.ShaderChunk, swap = (o, k, a, b) => { if (!o[k].includes(a)) throw Error('look.js: three.js chunk changed: ' + a.slice(0, 40)); o[k] = o[k].replace(a, () => b) };
 // 반사: 주변 그림(envMap)을 쓰지 않으므로 결과가 늘 0인 계산을 빼고, 반짝임은 간단한 식으로
 swap(C, 'lights_physical_pars_fragment', '#define RE_IndirectSpecular\t\tRE_IndirectSpecular_Physical', '');
@@ -53,11 +53,11 @@ swap(PH, 'fragmentShader', 'vec3 outgoingLight = totalDiffuse + totalSpecular + 
 // 무늬나 흔들림이 있는 재질
 function special(o, def, vert) {
   const m = new THREE.MeshStandardMaterial(o); m.defines = { ...m.defines, ...def };
-  m.onBeforeCompile = s => { s.uniforms.lkSnow = LOOK.snow; s.uniforms.lkT = LOOK.t; s.uniforms.lkIsle = LOOK.isles; s.fragmentShader = 'uniform float lkSnow;\nuniform float lkT;\nuniform vec3 lkIsle[ 3 ];\n' + s.fragmentShader; if (vert) s.vertexShader = 'uniform float lkT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vert) }; m.customProgramCacheKey = () => 'lk' + Object.keys(def) + !!vert; return m;
+  m.onBeforeCompile = s => { s.uniforms.lkSnow = LOOK.snow; s.uniforms.lkT = LOOK.t; s.uniforms.lkShk = LOOK.shk; s.uniforms.lkIsle = LOOK.isles; s.fragmentShader = 'uniform float lkSnow;\nuniform float lkT;\nuniform vec3 lkIsle[ 3 ];\n' + s.fragmentShader; if (vert) s.vertexShader = 'uniform float lkT;\nuniform vec3 lkShk;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vert) }; m.customProgramCacheKey = () => 'lk' + Object.keys(def) + !!vert; return m;
 }
 const stillMat = special({ vertexColors: true, roughness: .72 }, { LK_SNOW: '' });
 // 잎: 바람에 살랑살랑 흔들린다
-const leafMat = special({ vertexColors: true, roughness: .85 }, { LK_SNOW: '' }, '{ vec4 q = modelMatrix * vec4( transformed, 1.0 ); float k = clamp( q.y - 1.1, 0.0, 4.0 ); transformed.x += sin( lkT * 1.5 + q.x * 0.35 + q.z * 0.2 ) * k * 0.022; transformed.z += sin( lkT * 1.9 + q.z * 0.4 + q.y ) * k * 0.014; }');
+const leafMat = special({ vertexColors: true, roughness: .85 }, { LK_SNOW: '' }, '{ vec4 q = modelMatrix * vec4( transformed, 1.0 ); float k = clamp( q.y - 1.1, 0.0, 4.0 ); transformed.x += sin( lkT * 1.5 + q.x * 0.35 + q.z * 0.2 ) * k * 0.022; transformed.z += sin( lkT * 1.9 + q.z * 0.4 + q.y ) * k * 0.014; if ( lkShk.z != 0.0 ) transformed.x += lkShk.z * q.y * ( 1.0 - smoothstep( 2.0, 3.2, distance( q.xz, lkShk.xy ) ) ); }');
 const paves = {}, pave = c => paves[c] ??= special({ color: c, roughness: .9 }, { LK_PAVE: '' });
 const grassMat = t => special({ map: t, roughness: .95 }, { LK_GRASS: '' }), seaMat = special({ color: '#2fa9dc', roughness: .3 }, { LK_SEA: '' });
 
@@ -115,5 +115,5 @@ function bakeRide(o) { const l = [o.g, o.b || o.g.children[0], ...(o.wheels || [
 // 해를 그림자 한 칸씩만 옮겨서, 걸을 때 그림자 가장자리가 자글거리지 않게 한다
 const lz = V3(), lx = V3(), ly = V3(), UP = V3(0, 1, 0);
 function lightSnap(L) { const c = L.shadow.camera, u = (c.right - c.left) / L.shadow.mapSize.x; lz.copy(L.position).sub(L.target.position).normalize(); lx.crossVectors(UP, lz).normalize(); ly.crossVectors(lz, lx); for (const a of [lx, ly]) { const d = L.target.position.dot(a), e = Math.round(d / u) * u - d; L.position.addScaledVector(a, e); L.target.position.addScaledVector(a, e) } }
-share({ LOOK, stillMat, leafMat, pave, grassMat, seaMat, weld, treeGeo, pineGeo, shrubGeo });
+share({ LOOK, stillMat, leafMat, pave, grassMat, seaMat, weld, treeGeo, pineGeo, shrubGeo, fluff, trunkG: trunk, atM: at });
 })();
