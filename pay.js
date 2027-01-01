@@ -206,7 +206,7 @@ function payInit() {
   TR.at = grp(V.sc, TX, 0, TZ); treeShow(); V.obs.push({ x: TX, z: TZ, r: 2 }); const a = V.act(TR.at, '별나무', TX, TZ + 3.7, 1.4, openTree, 7); a.v = '별 주기';
   V.steps.push((dt, t) => { TR.g.top.rotation.y += dt * 1.3; TR.g.top.position.y += Math.sin(t * 2.4) * dt * .25; if (P.ride?.paid) P.ride.paid = now; trailStep(dt) });
 }
-MPL.main.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], ['뽑기 기계', GACHA.m[0], GACHA.m[1] + 2.4, GACHA.m[1], () => thumb('mpgac', () => gachaM(GACHA.m[2]).g)], ['간식 수레', CARTS.m[0], CARTS.m[1] + 2.5, CARTS.m[1], () => snackPic('heart')], ['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))]);
+MPL.main.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], ['뽑기 기계', GACHA.m[0], GACHA.m[1] + 2.4, GACHA.m[1], () => thumb('mpgac', () => gachaM(GACHA.m[2]).g)], ['흔들흔들 자동차', ROCK.m[0], ROCK.m[1] + 2.5, ROCK.m[1], () => thumb('mprock', () => makeCar('#ffb01f').g)], ['간식 수레', CARTS.m[0], CARTS.m[1] + 2.5, CARTS.m[1], () => snackPic('heart')], ['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))]);
 MPL.rain.push(['뽑기 기계', GACHA.r[0], GACHA.r[1] + 2.4, GACHA.r[1], () => thumb('mpgacr', () => gachaM(GACHA.r[2]).g)]); MPL.sun.push(['뽑기 기계', GACHA.s[0], GACHA.s[1] + 2.4, GACHA.s[1], () => thumb('mpgacs', () => gachaM(GACHA.s[2]).g)]);
 share({ FIG, openGacha, rideRock, openFire, openTree, SNACK, payLines: () => [...Object.values(FIG).flat().flatMap(([n]) => [n + '!', `반짝반짝 황금 ${n}!`]), ...Object.values(ROCK).map(r => r[5] + '!'), ...Object.values(SNACK).flatMap(s => [s[0] + '!', s[4]]), ...GSAY.flatMap(s => s.match(/[^!]+!/g).map(q => q.trim()))] });
 })();

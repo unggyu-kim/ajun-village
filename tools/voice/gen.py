@@ -3,7 +3,7 @@ import json,re,sys,os,numpy as np,soundfile as sf
 os.environ['OMP_NUM_THREADS']='1'
 from supertonic import TTS
 i,n,seed=map(int,sys.argv[1:4]);C=json.load(open(sys.argv[4] if len(sys.argv)>4 else 'clips.json'))
-t=TTS(auto_download=False,intra_op_num_threads=1);v=t.get_voice_style(voice_name='F1')
+t=TTS(auto_download=False,intra_op_num_threads=1);v=t.get_voice_style(voice_name='F1');v2=t.get_voice_style(voice_name='F3') # 영어 친구 코코(eng.js)
 S='영 일 이 삼 사 오 육 칠 팔 구'.split();T=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'];O=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉']
 def sino(n):
     r=''
@@ -30,7 +30,7 @@ if __name__=='__main__':
         if os.path.exists(f):continue
         np.random.seed(seed*1000+7);x=norm(c);en=not re.search('[가-힣]',x)
         if not re.search(r'[!?.]$',x):x+='.'
-        w,_=t.synthesize(x,voice_style=v,lang='en' if en else 'ko',total_steps=10);w=np.asarray(w).reshape(-1);sr=t.sample_rate
+        w,_=t.synthesize(x,voice_style=v2 if en and re.match('[A-Z][a-z\']',x) else v,lang='en' if en else 'ko',total_steps=10);w=np.asarray(w).reshape(-1);sr=t.sample_rate
         h=sr//100;e=np.sqrt(np.convolve(w**2,np.ones(h)/h,'same'));on=np.where(e>max(e.max()*.02,.002))[0]
         w=w[max(0,on[0]-int(.03*sr)):on[-1]+int(.08*sr)];fade=int(.02*sr);w[-fade:]*=np.linspace(1,0,fade)
         fr=e[e>e.max()*.1];g=.13/np.sqrt((fr**2).mean());w=w*g;p=abs(w).max();w=w*min(1,.95/p)
