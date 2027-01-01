@@ -31,18 +31,19 @@ function openStack() {
   m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .5, 0); kid.pose = 'wave'; phase = 'menu'; $('mini-info').textContent = '블럭쌓기'; cards(1); talk('무엇을 쌓아 볼까?') }; m.stop = () => { qbox.hidden = true; $('minibar').innerHTML = '' };
   m.pick = k => { if (phase !== 'menu' && phase !== 'again') return; snd.tap(); kind = k; wipeAll(); night.position.y = STMAX * hh(); cards(0); kid.pose = 'stand'; slips = warned = tilt = shake = 0; info(); fresh(.9); talk('초록빛이 되면 콕 눌러 봐!') };
   const fresh = s => { phase = 'wait'; t = s }, hang = () => { const g = STK[kind][4](L.length); sc.add(g); cur = { g, x: 0, y: 0, k: 0 }; dir = -dir; x = -dir * A; phase = 'move'; idle = 0 };
-  const near = () => slips > 1 ? .62 : .44; // 이만큼 가까우면 딱 맞은 것으로 친다. 두 번 놓치면 더 쉽게
+  const near = () => slips > 1 ? .62 : .44; // 이만큼 가까우면 초록빛과 별. 두 번 놓치면 더 쉽게
   m.down = () => { if (phase === 'again' && t <= 0) return m.pick(kind); if (phase !== 'move') return; phase = 'drop'; cur.v = 0; beam.visible = false; tone(620, 300, 0, .22, 'sine', .1) };
   // 위에 얹힌 것들의 무게 중심이 받치는 것 밖으로 나가면 무너진다. 돌려주는 값: 가장 위태로운 정도(1이면 무너짐)와 방향
   const lean = () => { let r = 0, s = 0, sum = 0; for (let i = L.length - 1, n = 1; i > 0; i--, n++) { sum += L[i].x; const d = (sum / n - L[i - 1].x) / (w() / 2); if (Math.abs(d) > r) { r = Math.abs(d); s = Math.sign(d) } } return [r, s] };
   const toss = (o, s, k) => { o.vx = s * k; o.vy = rnd(.5, 2); o.vz = rnd(-.6, 1.6); o.w = -s * rnd(1.5, 3.5); o.life = 5; loose.push(o) };
   const land = () => {
     const d = cur.x - tx(), n = L.length + 1, o = cur; cur = null; hook.visible = false; o.y = top();
-    if (n > 1 && Math.abs(d) > w() / 2) { slips++; toss(o, Math.sign(d), Math.abs(d) > w() ? 0 : 2.6); if (!o.vx) o.vy = -9; snd.no(); talk(slips > 1 ? '괜찮아! 천천히 다시 해 보자!' : '아이쿠! 미끄러졌다!'); return fresh(.9) }
-    slips = 0; const hit = n > 1 && Math.abs(d) < near(); o.x = hit ? tx() : n > 1 ? tx() + d * .85 : clamp(d, -1, 1); o.sq = 1; L.push(o); count(n); tone(150, 70, 0, .18, 'square', .12); noise(0, .12, 600, .22); tone(380 + n * 18, 420 + n * 22, .04, .16, 'triangle', .12); const [r, s] = lean(); tilt = r; shake = Math.max(.25, r);
+    if (Math.abs(d) > w() / 2) { slips++; toss(o, Math.sign(d), Math.abs(d) > w() ? 0 : 2.6); if (!o.vx) o.vy = -9; snd.no(); talk(slips > 1 ? '괜찮아! 천천히 다시 해 보자!' : '아이쿠! 미끄러졌다!'); return fresh(.9) }
+    slips = 0; // 자리는 고쳐 주지 않는다. 떨어진 그대로(o.x) 쌓인다
+    const hit = n > 1 && Math.abs(d) < near(); o.sq = 1; L.push(o); count(n); tone(150, 70, 0, .18, 'square', .12); noise(0, .12, 600, .22); tone(380 + n * 18, 420 + n * 22, .04, .16, 'triangle', .12); const [r, s] = lean(); tilt = r; shake = Math.max(.25, r);
     if (r > 1) return fall(s); if (hit) { stars(1); snd.star(); cheer(1); burst(sc, o.x, o.y + .3, 1.4, ['#ffd93b', '#fff', '#5ccf76'], 16, 4) }
     if (n === STMAX) return win(); if (n % 10 === 0) { snd.yay(); stars(5); cheer(2); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(sc, rnd(-4, 4), top() + rnd(0, 3), 0, undefined, 26, 6, 6), i * 250); talk(`${STN(n)}! 우와, 정말 높다! 별 다섯 개!`); return fresh(2.6) }
-    if (r > .7 && warned < n - 3) { warned = n; talk(`${STN(n)}! 흔들흔들! 조심조심!`) } else if (hit) talk(`${STN(n)}! 딱 맞았다!`); else say(STN(n) + '!'); fresh(.55);
+    if (r > .7 && warned < n - 3) { warned = n; talk(`${STN(n)}! 흔들흔들! 조심조심!`) } else if (hit && Math.abs(d) < .15) talk(`${STN(n)}! 딱 맞았다!`); else say(STN(n) + '!'); fresh(.55);
   };
   const best = n => { const up = n > (S.stack[kind] || 0); if (up) { S.stack[kind] = n; save('stack', S.stack) } info(); return up };
   const fall = s => { const n = L.length - 1; count(n); const had = S.stack[kind], up = best(n); L.forEach((o, i) => toss(o, s, .5 + i * .22 + rnd(0, .8))); L = []; phase = 'again'; t = 2.2; m.show = 1; snd.no(); for (let i = 0; i < 6; i++) { noise(i * .13, .16, 500 + i * 60, .28); tone(200 - i * 14, 80, i * .13, .14, 'square', .08) } kid.pose = 'stand'; talk(`와르르! ${STC(n)} 개 쌓았어!` + (up && had ? ' 새 기록이야!' : '')) };
@@ -60,7 +61,7 @@ function openStack() {
     const wide = cam.aspect > 1, ky = Math.max(0, view - (wide ? 3.6 : Math.min(6.4, camP.z * .325 - 2.1))); kid.g.position.set(wide ? -5.6 : -3.4, ky, wide ? .5 : 1.5); seat.visible = ky > .05; seat.position.set(kid.g.position.x, ky - .5, kid.g.position.z);
     high = lerp(high, L.length / STMAX, Math.min(1, dt * 1.5)); const h = clamp(high * 1.25 - .2, 0, 1); night.visible = h > .3; h < .5 ? sc.background.lerpColors(sky[0], sky[1], h * 2) : sc.background.lerpColors(sky[1], sky[2], h * 2 - 1); if (m.light) { const y = view - 3.2; m.light.position.set(5, 14 + y, 12); m.light.target.position.set(0, y, 0) }
   };
-  m.peek = () => ({ phase, n: L.length, x: cur ? cur.x - tx() : null, near: near(), t, r: lean()[0], best: S.stack[kind], loose: loose.length }); m.bar = 1; stackM = m; openMini(m);
+  m.peek = () => ({ phase, n: L.length, x: cur ? cur.x - tx() : null, xs: L.map(o => o.x), near: near(), t, r: lean()[0], best: S.stack[kind], loose: loose.length }); m.bar = 1; stackM = m; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.stk; if (k && stackM && MINI === stackM) stackM.pick(k) });
 // 다른 손가락이 화면에 닿아 있어도 누를 수 있게
