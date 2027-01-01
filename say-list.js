@@ -1726,7 +1726,6 @@ const SAY_LIST = `
 0t2i0oc
 0t2jcho
 0t2sukf
-0t4yn39
 0t61jrf
 0t8fy89
 0t8lvk4
@@ -3970,6 +3969,7 @@ const SAY_LIST = `
 1wag97f
 1wbdhve
 1wbw2yl
+1wc9r6q
 1wco1f6
 1wcv4yw
 1wd6anh

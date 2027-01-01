@@ -1,4 +1,4 @@
-// 놀이 시계: 집 앞의 큰 자명종에서 몇 분 놀지 정하고 시작하면 거꾸로 센다. 10분, 5분, 3분 남았을 때 말해 주고, 다 되면 parent.js가 해를 지우고 끝낸다
+// 놀이 시계: 내 집 앞의 큰 자명종에서 몇 분 놀지 정하고 시작하면 거꾸로 센다. 10분, 5분, 3분 남았을 때 말해 주고, 다 되면 parent.js가 해를 지우고 끝낸다
 /* 시작은 누구나 하고, 끄거나 시간을 더하는 것은 부모님만 한다(부모님 설정). 이 기기에서 노는 모든 캐릭터에 함께 센다. 게임을 하고 있을 때만 줄어든다
    ptimer = { d: 날짜, m: 정한 분, l: 남은 초, s: 어디까지 말했는지 }. 하루가 바뀌면(새벽 4시) 저절로 없어진다
    plog = { 날짜: 그날 논 초 }. 시계를 쓰지 않아도 늘 적는다. 시간을 막지는 않는다. 가장 오래된 것부터 지워 400일을 남긴다 */
@@ -50,18 +50,20 @@ let drag = 0; const turn = (e, first) => { // 시곗바늘을 잡고 돌린다. 
 $('pbody').addEventListener('pointerdown', e => { if (!e.target.closest('#tmd')) return; e.preventDefault(); drag = 1; try { $('pbody').setPointerCapture(e.pointerId) } catch { } turn(e, 1) }); $('pbody').addEventListener('pointermove', e => { if (drag && $('tmd')) turn(e) }); for (const t of ['pointerup', 'pointercancel']) $('pbody').addEventListener(t, () => drag = 0);
 
 /* ---------- 집 앞의 큰 자명종 ---------- */
-const TX = -17.3, TZ = -18.9; let fc = null, ft = null, act = null;
+let TX = -17.3, TZ = -18.9, fc = null, ft = null, act = null, body = null, hit = null;
+// 내가 사는 집 앞에만 선다(우체통처럼). 이사하면 따라가고, 집이 없는 캐릭터는 아준이네 집 앞. 이 기기에만 보여서 다른 사람의 시계는 보이지 않는다. 노란 지붕 집은 문 왼쪽에 가로등이 있어서 오른쪽에 둔다
+function put() { const k = myHouse(), h = HOUSES[k] || { x: -14, z: -24 }, x = h.x + (k === 'north2' ? 3.9 : -3.3), z = h.z + 5.1; if (body.position.x === x && body.position.z === z) return; TX = x; TZ = z; body.position.set(x, 0, z); Object.assign(hit, { x, z }); act.x = x; act.z = z + 1.9 }
 function face() { // 마을에 선 시계의 얼굴. 시작하기 전에는 웃고 있다
   if (!fc) return; act.v = tmLeft() < Infinity ? '남은 시간 보기' : '몇 분 놀지 정하기'; const c = fc.getContext('2d'), m = fresh() ? TM.l / 60 : 0, a = i => i * .10472 - Math.PI / 2; c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 256, 256); if (m > 0) { c.fillStyle = '#ff5a48'; c.beginPath(); c.moveTo(128, 128); c.arc(128, 128, 104, a(0), a(Math.min(m, 59.999))); c.fill() }
   c.strokeStyle = '#2f3550'; c.lineCap = 'round'; for (let i = 0; i < 12; i++) { c.lineWidth = i % 3 ? 6 : 12; c.beginPath(); for (const r of [116, i % 3 ? 106 : 98]) c.lineTo(128 + Math.cos(a(i * 5)) * r, 128 + Math.sin(a(i * 5)) * r); c.stroke() }
   c.fillStyle = '#2f3550'; if (m > 0) { c.beginPath(); c.arc(128, 128, 15, 0, 7); c.fill() } else { for (const s of [-1, 1]) { c.beginPath(); c.ellipse(128 + s * 36, 112, 11, 15, 0, 0, 7); c.fill() } c.lineWidth = 9; c.beginPath(); c.arc(128, 132, 34, .35, 2.79); c.stroke(); c.fillStyle = '#ff9cc6'; for (const s of [-1, 1]) { c.beginPath(); c.arc(128 + s * 66, 146, 13, 0, 7); c.fill() } } ft.needsUpdate = true;
 }
 function tmInit() {
-  const g = grp(V.sc, TX, 0, TZ), q = grp(g), b = grp(q); g.rotation.y = .12; add(b, cyl(.95, 1.02, .16, 30), '#fff3d6', 0, .08);
+  const g = body = grp(V.sc), q = grp(g), b = grp(q); g.rotation.y = .12; add(b, cyl(.95, 1.02, .16, 30), '#fff3d6', 0, .08);
   for (const s of [-1, 1]) { add(b, capsule(.13, .5), '#ffc52e', s * .58, .46, 0, { r: [0, 0, s * .5] }); add(b, dome(.42), '#ffc52e', s * .68, 2.52, 0, { r: [0, 0, -s * .6] }); add(b, ball(.1, 12), '#ff5a48', s * .93, 2.9, 0) }
   add(b, cyl(1.08, 1.08, .62, 40), '#3f9df5', 0, 1.62, 0, { r: [Math.PI / 2, 0, 0] }); add(b, torus(1.03, .12), '#ffc52e', 0, 1.62, .3); add(b, torus(.3, .07, Math.PI), '#ff5a48', 0, 2.76); add(b, cyl(.06, .06, .3, 10), '#ff5a48', 0, 2.72); bake([b]);
   ft = canvasTex(256, 256, () => { }); fc = ft.image; const f = new T.Mesh(new T.CircleGeometry(.97, 40), new T.MeshStandardMaterial({ map: ft, roughness: .8, emissive: '#fff', emissiveMap: ft, emissiveIntensity: .28 })); f.position.set(0, 1.62, .33); q.add(f); // 밤에도 보이게 조금 빛난다
-  V.obs.push({ x: TX, z: TZ, r: .8 }); act = V.act(g, '놀이 시계', TX, TZ + 1.9, 1, openTimer, 3.8); act.v = '몇 분 놀지 정하기'; V.steps.push((dt, t) => { ring = Math.max(0, ring - dt); q.rotation.z = Math.sin(t * 42) * Math.min(1, ring) * .07; q.position.y = Math.abs(Math.sin(t * 21)) * Math.min(1, ring) * .08 }); show(); face();
+  V.obs.push(hit = { x: 0, z: 0, r: .8 }); act = V.act(g, '놀이 시계', 0, 0, 1, openTimer, 3.8); act.v = '몇 분 놀지 정하기'; put(); let w = 0; V.steps.push((dt, t) => { if ((w += dt) > 1) { w = 0; put() } ring = Math.max(0, ring - dt); q.rotation.z = Math.sin(t * 42) * Math.min(1, ring) * .07; q.position.y = Math.abs(Math.sin(t * 21)) * Math.min(1, ring) * .08 }); show(); face();
 }
 
 /* ---------- 부모님 설정: 시계와 하루하루 논 시간 ---------- */
@@ -69,7 +71,7 @@ const hm = s => { const m = s > 0 ? Math.max(1, Math.round(s / 60)) : 0; return 
 function tmPart(b, go = 0) {
   const first = Object.keys(LOG).map(d => new Date(...d.split('-').map((n, i) => n - (i === 1)))).reduce((a, d) => d < a ? d : a, new Date()); if (!go) week = 0; week = Math.max(0, week + go);
   const now = new Date(Date.now() - 144e5), days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - week * 7 - 6 + i)), val = days.map(d => LOG[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || 0), top = Math.max(1800, ...val), sum = val.reduce((a, s) => a + s, 0), n = val.filter(s => s > 0).length, today = LOG[tmDay()] || 0;
-  const t = fresh() ? TM.l > 0 ? [`${TM.m}분 가운데 ${minLeft()}분 남았어요. 게임을 하고 있을 때만 줄어들어요.`, b('ta', 5, 0, '5분 더') + b('ta', 10, 0, '10분 더') + b('t0', 0, 0, '시계 끄기')] : ['정한 시간이 다 됐어요. 그대로 두면 새벽 4시에 다시 열려요.', b('ta', 10, 0, '10분 더') + b('ta', 20, 0, '20분 더') + b('t0', 0, 0, '시계 없이 계속 놀기')] : ['아준이네 집 앞 놀이 시계에서 몇 분 놀지 정하고 시작해요. 10분, 5분, 3분 남았을 때 말해 주고, 시간이 다 되면 해가 지고 끝나요. 시계를 켜지 않으면 시간을 막지 않아요.', ''];
+  const t = fresh() ? TM.l > 0 ? [`${TM.m}분 가운데 ${minLeft()}분 남았어요. 게임을 하고 있을 때만 줄어들어요.`, b('ta', 5, 0, '5분 더') + b('ta', 10, 0, '10분 더') + b('t0', 0, 0, '시계 끄기')] : ['정한 시간이 다 됐어요. 그대로 두면 새벽 4시에 다시 열려요.', b('ta', 10, 0, '10분 더') + b('ta', 20, 0, '20분 더') + b('t0', 0, 0, '시계 없이 계속 놀기')] : ['우리 집 앞 놀이 시계에서 몇 분 놀지 정하고 시작해요. 10분, 5분, 3분 남았을 때 말해 주고, 시간이 다 되면 해가 지고 끝나요. 시계를 켜지 않으면 시간을 막지 않아요.', ''];
   return `<section><h3>놀이 시계</h3><p>${t[0]}</p>${t[1] ? `<div class="ptrow">${t[1]}</div>` : ''}</section><section><h3>하루에 논 시간</h3><p>오늘 ${today ? hm(today) + ' 놀았어요.' : '아직 기록이 없어요.'}${n ? ` ${week ? '이때' : '최근'} 7일은 모두 ${hm(sum)}, 논 날만 세면 하루 평균 ${hm(sum / n)}이에요.` : ''}</p><div class="tmlog">${days.map((d, i) => `<div><b>${val[i] ? hm(val[i]) : '-'}</b><i style="height:calc((100% - 66px) * ${val[i] ? Math.max(.03, val[i] / top).toFixed(3) : 0})"></i><span>${!week && i === 6 ? '오늘' : '일월화수목금토'[d.getDay()]}<small>${d.getMonth() + 1}/${d.getDate()}</small></span></div>`).join('')}</div><div class="ptrow">${days[0] > first ? b('tw', 1, 0, '그 전 7일') : ''}${week ? b('tw', -1, 0, '다음 7일') : ''}</div><p>이 기기에서 게임을 한 시간이에요. 모든 캐릭터를 더하고, 새벽 4시에 새 하루가 시작돼요.</p></section>`;
 }
 })();
