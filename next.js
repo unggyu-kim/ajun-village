@@ -67,7 +67,8 @@ function bakery() { const g = grp(kid.b, 0, 1.45, .85); add(g, ball(.3, 16), '#e
 const KIDSPOT = ['sun', 'sun2', 'yard', 'yard2', 'kg', 'kg2', 'school', 'field', 'pond'];
 const NEARBY = strolls.filter(k => WALK[k][0] > -30 && WALK[k][0] < 30 && WALK[k][1] > -25 && WALK[k][1] < 40); // 처음부터 있는 어른들은 우리 마을 안을 걷는다. 그래야 엄마, 아빠를 금방 찾는다
 const kidPick = f => {
-  if (WALK[f.house] && f.node !== f.house && Math.random() < .3) return f.house; if (typeof f.id === 'number' && f.old) return pick(NEARBY.filter(k => k !== f.node)); // 가끔 자기 집에 들어간다
+  if (WALK[f.house] && f.node !== f.house && Math.random() < .3) return f.house; if (HOUSES[f.house] && isB(f.id) && Math.random() < .6) { const [x, z] = WALK[f.house], q = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - x, WALK[k][1] - z) < 34); if (q.length && Math.hypot(WALK[f.node][0] - x, WALK[f.node][1] - z) < 34) return pick(q) } // 이사 간 사람은 자기 집 둘레에서 더 오래 논다
+  if (typeof f.id === 'number' && f.old) return pick(NEARBY.filter(k => k !== f.node)); // 가끔 자기 집에 들어간다
   const l = strolls.filter(k => k !== f.node && Math.hypot(WALK[k][0] - WALK[f.node][0], WALK[k][1] - WALK[f.node][1]) < 34); return Math.random() < .5 ? pick(KIDSPOT.filter(k => k !== f.node)) : pick(l);
 };
 const goIn = (f, n) => { if (n === f.house && ER.q?.who !== f.id) { f.away = rnd(10, 25); f.rest = 1 } }; // 집에 들어가 있다가 다시 문 앞으로 나온다

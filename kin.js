@@ -87,7 +87,7 @@ function askDel(n) {
   panel('캐릭터 삭제', `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">정말 ${whoIs(n)} 캐릭터를 삭제할까요?</p><p class="note">${own ? `${s ? `모은 별 ${s}개와 선물도 더는 쓸 수 없어요. ` : ''}다른 기기에서도 사라지고, 되돌릴 수 없어요.` : '첫 화면에서 빠져요. 모은 별은 남아 있어서 "첫 화면 고르기"에서 다시 부를 수 있어요.'}</p><div class="netrow"><button data-fam="see" data-n="${n}">그만두기</button><button data-fam="del2" data-n="${n}" class="bad">${ico('trash')} 삭제하기</button></div></div>`, 'fam'); say('정말 지울까?');
 }
 function dropCh(n) {
-  if (!myPick(n)) return openFam(); const now = N.me === n; if (typeof n === 'string') { MY = MY.filter(k => k !== n); delete TOWN[n]; chPush(n) } else setShown([0, 1, 2, 3, 4, 5, 6].filter(i => shown(i) && i !== n));
+  if (!myPick(n)) return openFam(); const now = N.me === n; if (typeof n === 'string') { MY = MY.filter(k => k !== n); delete TOWN[n]; chPush(n) } else { if (ACCT) bhSet(n, ''); setShown([0, 1, 2, 3, 4, 5, 6].filter(i => shown(i) && i !== n)) }
   if (now) return goAs(pickList()[0] ?? 0, 1); townSeen(); if (!started) introWho(); openFam(); talk('캐릭터를 지웠어!');
 }
 $('b-del').onclick = () => { snd.tap(); openDels() };
@@ -108,7 +108,7 @@ function edBody() {
     if (e.to === null) return own.length ? set('누구의 가족이에요? 우리 가족', own) + set('이웃', rest) : `<p class="lead">우리 가족의 첫 번째 캐릭터예요! 가족은 다음 캐릭터를 만들 때 이어 주면 돼요.</p>${set('이웃', rest)}`;
     return `<div class="duo"><span><img alt="" src="${edPic()}"><b>${cleanName(e.nm).trim() || '새 캐릭터'}</b></span><em>${e.as ? `${whoIs(e.to)}의 <b>${e.as}</b>` : `${whoIs(e.to)}의 무엇이에요?`}</em><span>${facePic(e.to)}<b>${whoIs(e.to)}</b></span><button data-ed="to:">다시 고르기</button></div><div class="rgs">${RGRP.map(([t, l]) => `<div><small>${t}</small><div class="opts chips">${l.map(r => opt('as:' + r, r === e.as, 0, r)).join('')}</div></div>`).join('')}</div>`;
   }
-  const ok = k => { const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => isMine(c) || kinCh(c) || c === e.to || TOWN[c].to === e.id || (e.to !== null && TOWN[c].to === e.to)) }; return `<p class="lead">어느 집에서 살까요?</p><div class="opts houses">${opt('h:', !e.h, 0, '나중에 고르기')}${opt('h:home', e.h === 'home', housePic('home'), '아준이네 집')}${Object.keys(HOUSES).filter(ok).map(k => { const l = liveIn(k).filter(c => c !== e.id); return opt('h:' + k, e.h === k, housePic(k), l.length ? ine(whoIs(l[0])) + ' 집' : HOUSES[k].name + ' (빈집)') }).join('')}</div>`;
+  const ok = k => { const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => nearTo(c, e.id || '', e.to)) }; return `<p class="lead">어느 집에서 살까요?</p><div class="opts houses">${opt('h:', !e.h, 0, '나중에 고르기')}${opt('h:home', e.h === 'home', housePic('home'), '아준이네 집')}${Object.keys(HOUSES).filter(ok).map(k => { const l = liveIn(k).filter(c => c !== e.id); return opt('h:' + k, e.h === k, housePic(k), l.length ? ine(whoIs(l[0])) + ' 집' : HOUSES[k].name + ' (빈집)') }).join('')}</div>`;
 }
 function drawEdit() { const top = $('pbody').querySelector('.edr')?.scrollTop || 0; panel(ED.id ? '캐릭터 고치기' : '새 캐릭터 만들기', `<div class="editor"><div class="edl"><img alt="" src="${edPic()}"><input id="ednm" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off" value="${cleanName(ED.nm)}"><p class="rel">${ED.as ? `${whoIs(ED.to)}의 ${ED.as}` : ''}</p><button data-ed="ok" class="ok">다 골랐어요</button></div><div class="edm"><div class="tabs2">${ETABS.map(([k, n]) => `<button data-ed="tab:${k}" aria-pressed="${k === ED.tab}">${n}</button>`).join('')}</div><div class="edr">${edBody()}</div></div></div>`, 'fam'); $('pbody').querySelector('.edr').scrollTop = drawEdit.tab === ED.tab ? top : 0; drawEdit.tab = ED.tab; $('ednm').oninput = e => { ED.nm = e.target.value }; $('ednm').onkeydown = e => { if (e.key === 'Enter') e.target.blur() } }
 function doEdit(a) {
@@ -128,7 +128,7 @@ function finishEdit() {
 }
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; if (b.dataset.ed !== undefined) return doEdit(b.dataset.ed); const a = b.dataset.fam, n = numOr(b.dataset.n); if (!a) return; snd.tap();
-  if (a === 'new') openEdit(null, b.dataset.h); if (a === 'list') openFam(); if (a === 'inv') openInv(); if (['yes', 'nope', 'out', 'call'].includes(a)) invDo(a, n); if (a === 'edit') openEdit(n); if (a === 'hide') hiddenList(); if (a === 'no') closePanel(true); if (a === 'claim') { closePanel(true); claim(b.dataset.h) } if (a === 'play') { closePanel(true); choose(n) }
+  if (a === 'new') openEdit(null, b.dataset.h); if (a === 'list') openFam(); if (a === 'inv') openInv(); if (['yes', 'nope', 'out', 'call'].includes(a)) invDo(a, n); if (a === 'edit') openEdit(n); if (a === 'hide') hiddenList(); if (a === 'no') closePanel(true); if (a === 'login') openAcct(); if (a === 'claim') { closePanel(true); claim(b.dataset.h) } if (a === 'play') { closePanel(true); choose(n) }
   if (a === 'see') isMine(n) && !TOWN[n]?.as && b.closest('.kshelf') ? openEdit(n, '', 'fam') : openSee(n); if (a === 'hid') { HSEL = HSEL.includes(n) ? HSEL.filter(i => i !== n) : [...HSEL, n]; hiddenList(0) } if (a === 'hidok') { setShown(HSEL); snd.star(); if (!started) { introWho(); closePanel(true) } else openFam() }
   if (a === 'dels') openDels(); if (a === 'del') askDel(n); if (a === 'del2') typeof n === 'string' ? ptGate('캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.', () => dropCh(n)) : dropCh(n);
 });
