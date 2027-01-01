@@ -92,8 +92,9 @@ async function main() {
       const L = H.data(); L.items = [['table', 2.5, 1, 0, 1], ['chair', .1, 1, .4, 1], ['chair', 4.9, 1, 0, 2], ['fridge', 5, -2, 0, 0]]; H.open(L); S.sea.fish[6] = 1; S.sea.odd = { 1: 1 }; Object.assign(S.food, { sea6: 0, seaw: 0, rice: 1, carrot: 1 });
       const was = [lfStock('octo'), lfStock('weed')]; lfSpend('octo'); lfSpend('weed'); const a = [...was, lfStock('octo'), lfStock('weed'), S.sea.fish[6], S.sea.odd[1]].join(); openCook('octo'); const b = !!document.querySelector('#pbody [data-fg=octo]') || Object.keys(CATCH).some(k => document.querySelector(`#pbody [data-f=${k}]`)); closePanel(true);
       HOMEACT.table(H.items[0]); document.querySelectorAll('#pbody [data-fp]')[1].click(); return [a, b] });
-    if (r[0] !== '1,1,0,0,1,1' || r[1]) throw Error('물고기 재료 셈이 다름 ' + r); await g.run(7000);
-    const e = await g.page.evaluate(() => [kid.pose, P.y > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit').length]); if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('식탁에 모여 앉지 않음 ' + e); await g.run(9000);
+    if (r[0] !== '1,1,0,0,1,1' || r[1]) throw Error('물고기 재료 셈이 다름 ' + r);
+    let e; for (let i = 0; i < 20; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.y > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit').length]); if (e[0] === 'sit' && e[1] && e[2]) break } // 모여 앉는 데 걸리는 시간은 서 있던 곳에 따라 다르다
+    if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('식탁에 모여 앉지 않음 ' + e); await g.run(14000);
     const z = await g.page.evaluate(() => [P.y, !!busy, H.items.every(o => Math.abs(o.g.rotation.y - o.r) < .01)]); if (z.join() !== '0,false,true') throw Error('먹고 나서 제자리로 돌아오지 않음 ' + z);
   }]);
 
