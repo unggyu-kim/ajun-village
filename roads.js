@@ -31,10 +31,11 @@ function makeTrees(l) {
   l.forEach(([x, z, s = 1, t = 0], i) => { const q = grp(g, x, 0, z); q.scale.setScalar(s); q.rotation.y = i * 1.3; V.obs.push({ x, z, r: .8 }); const w = woodAdd(x, z, s, t, i); add(q, w ? woodGeo(w) : t === 1 ? pineGeo('') : treeGeo((t === 2 ? pk : co)[i % 3], ''), leafMat) }); bake([g], leafMat);
 }
 function makeBenches(l) { const g = grp(V.sc); for (const [x, z, h] of l) { const k = grp(g, x, 0, z); k.rotation.y = h; add(k, rbox(2.6, .18, .9, .07), '#d99a5b', 0, .75); add(k, rbox(2.6, .7, .16, .07), '#d99a5b', 0, 1.3, -.42); for (const s of [-1, 1]) add(k, rbox(.16, .75, .7, .05), '#5b6180', s, .38); V.obs.push({ x, z, r: 1.1 }) } bake([g], stillMat) }
+const KEEP = []; // 꽃이 피지 않게 비워 두는 자리. 새로 놓는 곳에서 더한다(spread.js)
 // 꽃 뿌리기: no(x, z)가 참인 자리에는 심지 않는다
 function makeFlowers(c, n, cols, no) {
   const m = new T.InstancedMesh(bloom(), new T.MeshStandardMaterial({ roughness: .8, vertexColors: true }), n), o = new T.Object3D(), q = new T.Color(); let i = 0, t = 0;
-  while (i < n && t++ < n * 40) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * (c.r - 7), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (no(x, z) || !openAt(x, z)) continue; o.position.set(x, .16, z); o.scale.setScalar(rnd(.7, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.set(pick(cols))); i++ } m.count = i; m.receiveShadow = true; V.sc.add(m);
+  while (i < n && t++ < n * 40) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * (c.r - 7), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (no(x, z) || !openAt(x, z) || KEEP.some(k => Math.abs(x - k[0]) < k[2] && Math.abs(z - k[1]) < k[3])) continue; o.position.set(x, .16, z); o.scale.setScalar(rnd(.7, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.set(pick(cols))); i++ } m.count = i; m.receiveShadow = true; V.sc.add(m);
 }
 function townStars(l) { for (const [x, z] of l) { const m = V.stars[0].clone(); m.position.set(x, 1.3, z); m.y0 = 1.3; m.air = false; m.off = 0; m.visible = true; V.sc.add(m); V.stars.push(m) } }
 
@@ -55,5 +56,5 @@ function makeSignal(k, x, z, cx, cz) { // x, z: 신호등 자리, cx, cz: 건널
   const a = V.act(g, '건널목', x, z + (z > cz ? .9 : -.9), 1.2, () => { if (STOPL[k] > 2) return talk('초록불이야! 손을 들고 건너자!'); snd.star(); STOPL[k] = 11; kid.pose = 'cheer'; talk('초록불이 켜졌다! 손을 들고 건너자!') }, 5); a.v = '단추 누르기';
   V.steps.push(dt => { const on = STOPL[k] > 0; if (on) { STOPL[k] = Math.max(0, STOPL[k] - dt); if ((tick -= dt) < 0) { tick = .5; if (Math.hypot(P.x - x, P.z - z) < 16) tone(1180, 1180, 0, .09, 'sine', .05) } } const bl = on && STOPL[k] < 3 && Math.sin(now * 14) < 0; gr.material.emissiveIntensity = on && !bl ? 1.1 : .05; red.material.emissiveIntensity = on ? .05 : 1 }); return a;
 }
-share({ ROADS, roadGap, onRoad, roadLane, laneAt, makeRoads, makePaths, makeLamps, makeTrees, makeBenches, makeFlowers, townStars, roadCar, makeSignal, roBusy });
+share({ KEEP, ROADS, roadGap, onRoad, roadLane, laneAt, makeRoads, makePaths, makeLamps, makeTrees, makeBenches, makeFlowers, townStars, roadCar, makeSignal, roBusy });
 })();

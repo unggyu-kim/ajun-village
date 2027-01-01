@@ -1,7 +1,8 @@
 // 모래성: 모래밭에서 진짜로 모래를 퍼서 쌓는다. 모래는 바둑판처럼 나눈 칸의 높이(h)로 되어 있고, 가파르면 흘러내린다
 let openSand; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ sandToy });
+const SANDP = [204.5, 25.7]; // 햇살마을 바닷가. 모래성 앞에 서는 자리
+share({ SANDP, sandTown });
 /* 칸마다 h 높이, f 얼마나 단단히 다졌는지(0 마른 모래 ~ 1 틀로 찍은 모래), w 고인 물, c 젖은 정도.
    마른 모래는 산처럼 비스듬히만 쌓이고, 틀로 찍거나 손으로 다진 모래는 벽처럼 선다. 물은 낮은 데로 흐르고, 많이 부으면 모래가 물러진다 */
 const DX = .08, NX = 126, NZ = 80, N = NX * NZ, SX = (NX - 1) * DX / 2, SZ = (NZ - 1) * DX / 2, BASE = .7, TOP = 4.6;
@@ -69,6 +70,7 @@ BIG.sand = ['모래성', '#ffe9b8', sandPic, () => openSand()];
 /* ---------- 놀이터의 모래밭: 아이가 마지막으로 만든 모래성이 그대로 서 있다 ---------- */
 let toy = null;
 function sandToy(par, x, z) { toy = { g: grp(par, x, 0, z) }; toy.g.scale.setScalar(.41); const q = grp(toy.g); frameM(q); bake([q]); toy.m = sandMesh(NX / 2, NZ / 2); toy.d = grp(toy.g); toy.g.add(toy.m); toyShow(); return toy.g }
+function sandTown() { const [x, z] = SANDP, q = sandToy(V.sc, x, z - 3.1); V.obs.push({ x, z: z - 3.1, w: 2.2, d: 1.45 }); V.act(q, '모래 놀이터', x, z, 1.1, () => openSand(), 2.6).v = '모래성 만들기' }
 function toyShow() { if (!toy) return; toy.who = keyOf('sand'); const s = read() || castle0(); shape(toy.m, s, 2); toy.d.clear(); const q = grp(); s.deco.forEach(d => decoM(q, d)); if (q.children.length) { bake([q]); toy.d.add(q) } }
 
 /* ---------- 놀이 ---------- */
@@ -76,7 +78,7 @@ const TOOLS = { dig: '삽', round: '둥근 탑', wall: '성벽', cone: '지붕',
 const toolPic = k => thumb('snd' + k, () => mk(g => { if (k === 'dig') { shovelM(g); g.load.visible = true; g.rotation.set(.3, .5, -.35) } else if (k === 'pat') { handM(g); g.rotation.x = .9 } else if (k === 'water') canM(g); else if (k === 'deco') { DECO.flag[1](g); DECO.shell[1](grp(g, .35, 0, .25)); DECO.star[1](grp(g, -.3, 0, .2)) } else moldM(g, k) }), null, 200);
 let sandM = null;
 openSand = function () {
-  const m = sandM = { sc: new T.Scene(), home: [-21, 9.3, '모래성을 또 만들자!'], lum: [1.75, 2.5, [-7, 12, 7], 9] }, sc = m.sc; sc.background = V.sky.sun;
+  const m = sandM = { sc: new T.Scene(), home: [...SANDP, '모래성을 또 만들자!'], lum: [1.75, 2.5, [-7, 12, 7], 9] }, sc = m.sc; sc.background = V.sky.sun;
   add(sc, new T.CircleGeometry(40, 50), '#8fd977', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); add(sc, new T.CircleGeometry(9, 50), '#ffd9b8', 0, 0, 0, { r: [-1.57, 0, 0], s: [1.25, 1, 1], flat: 1 }); for (const [x, z, s] of [[-13, -9, 1.5], [-7, -12, 1.3], [9, -11, 1.4], [14, -8, 1.6]]) tree(sc, x, z, s); frameM(sc);
   const mesh = sandMesh(NX, NZ), wm = new T.Mesh(new T.PlaneGeometry(SX * 2, SZ * 2, NX - 1, NZ - 1).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#4fb8ee', transparent: true, opacity: .74, roughness: .12, metalness: .1 })); sc.add(mesh, wm); wm.visible = false; wm.frustumCulled = false; wm.receiveShadow = true;
   let s = read(), old = !!s, tool = 'dig', turn = 0, phase = 'play', hot = 1, t = 0, idle = 0, load1 = 0, from = null, at = [0, BASE, 0], down = false, moved = 0, pour = [], press = null, nDeco = 0, did1 = {}, made = 0, paid = 0, orbit = 0, peak = [0, 2, 0], patT = 0, wT = 0; s ??= bed0(); const deco = [], tools = {}, tg = grp(sc), last = {};
