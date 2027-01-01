@@ -30,7 +30,7 @@ function houseOut(k, L) { // 꾸민 집 한 채. spots: 부딪히는 자리
 function storeys() {
   if (!V?.home || !mine0) return; const one = (k, L) => {
     const h = k === 'home' ? { x: -14, z: -24 } : HOUSES[k], g = k === 'home' ? V.home : V.hs[k], up = !!L?.p?.[1]?.some(Boolean), plain = !L || (!up && !L.o.some(Boolean)), sig = plain ? '' : JSON.stringify([up, L.o]), u = g.userData;
-    if ((u.sig || '') !== sig) { const n = houseOut(k, plain ? null : L); if (!n.userData.spin.length) bake([n, n.userData.sg]); for (const o of u.obs || []) V.obs.splice(V.obs.indexOf(o), 1); u.obs = n.userData.spots.map(s => ({ ...s, x: s.x + h.x, z: s.z + h.z })); V.obs.push(...u.obs); g.clear(); g.add(...n.children); Object.assign(u, { sig, sg: n.userData.sg, resign: n.userData.resign, spin: n.userData.spin }); if (u.t) u.resign(u.t) }
+    if ((u.sig || '') !== sig) { const n = houseOut(k, plain ? null : L); if (!n.userData.spin.length) bake([n, n.userData.sg], stillMat); for (const o of u.obs || []) V.obs.splice(V.obs.indexOf(o), 1); u.obs = n.userData.spots.map(s => ({ ...s, x: s.x + h.x, z: s.z + h.z })); V.obs.push(...u.obs); g.clear(); g.add(...n.children); Object.assign(u, { sig, sg: n.userData.sg, resign: n.userData.resign, spin: n.userData.spin }); if (u.t) u.resign(u.t) }
     const t = hearts(k, L); if (u.hn !== t) { u.hn = t; u.hs?.parent?.remove(u.hs); u.hs = null; if (t) { const s = u.hs = nameTag(`♥ ${t}`); s.position.set(h.x, 9.2, h.z + 4); s.scale.multiplyScalar(2); s.visible = true; g.parent.add(s) } } if (u.hs) u.hs.position.y = up ? 12 : 9.2;
   }; one('home', mine0.L); for (const k in V.hs) one(k, liveIn(k).length ? HL[k]?.L : null);
 }
