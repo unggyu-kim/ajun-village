@@ -35,6 +35,7 @@ openStack = function () {
   m.pick = k => { if (phase !== 'menu' && phase !== 'again') return; snd.tap(); kind = k; wipeAll(); night.position.y = STMAX * hh(); cards(0); kid.pose = 'stand'; slips = warned = tilt = shake = 0; info(); fresh(.9); talk('초록빛이 되면 콕 눌러 봐!') };
   const fresh = s => { phase = 'wait'; t = s }, hang = () => { const g = STK[kind][4](L.length); sc.add(g); cur = { g, x: 0, y: 0, k: 0 }; dir = -dir; x = -dir * A; phase = 'move'; idle = 0 };
   const near = () => slips > 1 ? .62 : .44; // 이만큼 가까우면 초록빛과 별. 두 번 놓치면 더 쉽게
+  m.how = () => phase === 'menu' ? [barBtn()] : phase === 'move' ? [[tx(), top() + .3, 0]] : null;
   m.down = () => { if (phase === 'again' && t <= 0) return m.pick(kind); if (phase !== 'move') return; phase = 'drop'; cur.v = 0; beam.visible = false; tone(620, 300, 0, .22, 'sine', .1) };
   // 위에 얹힌 것들의 무게 중심이 받치는 것 밖으로 나가면 무너진다. 돌려주는 값: 가장 위태로운 정도(1이면 무너짐)와 방향
   const lean = () => { let r = 0, s = 0, sum = 0; for (let i = L.length - 1, n = 1; i > 0; i--, n++) { sum += L[i].x; const d = (sum / n - L[i - 1].x) / (w() / 2); if (Math.abs(d) > r) { r = Math.abs(d); s = Math.sign(d) } } return [r, s] };
