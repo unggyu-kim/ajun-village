@@ -40,7 +40,7 @@ function moreTown(V, { sc, build, act, strip, ride }) {
   const sm = V.man = grp(sc, 3.5, 0, -7.9); sm.b = [add(sm, ball(1.05), W, 0, .95), add(sm, ball(.75), W, 0, 2.35), grp(sm, 0, 3.4, 0)]; const h = sm.b[2]; add(h, ball(.56), W); for (const s of [-1, 1]) { add(h, ball(.075), K, s * .2, .1, .5); add(sm.b[2], G('twig', () => tube([[0, 0, 0], [.5, .25, 0], [1, .6, 0]], [.07, .05, .02], 10, 6)), wood2, s * .65, -1, 0, { r: [0, s > 0 ? 0 : Math.PI, 0] }) } add(h, G('nose', () => new T.ConeGeometry(.1, .5, 12)), '#ff8a2e', 0, -.02, .72, { r: [1.57, 0, 0] }); add(h, cyl(.62, .62, .07), '#e8392c', 0, .45); add(h, cyl(.4, .42, .5), '#e8392c', 0, .7); add(h, torus(.5, .13), '#58a6ff', 0, -.5, 0, { r: [1.57, 0, 0] }); for (let i = 0; i < 3; i++) add(h, ball(.07), '#5a3522', 0, -.8 - i * .3, .68 + i * .06);
   sm.a = act(sm, '눈사람', 3.5, -5.2, 1.4, () => buildSnowman(), 3); sm.n = 0; sm.visible = false;
   /* 산 물건과 만든 것, 그림 다시 놓기 */
-  for (const k of S.own) SHOP.find(s => s[0] === k)?.[5]?.(true, V); if (S.robot) putRobot(V); if (S.mycar) putCar(V); S.stick.forEach((u, i) => putSticker(V, u, i));
+  for (const k of S.own) OLDSHOP.find(s => s[0] === k)?.[5]?.(true, V); if (S.robot) putRobot(V); if (S.mycar) putCar(V); S.stick.forEach((u, i) => putSticker(V, u, i));
 }
 
 /* ---------- 날씨 ---------- */
@@ -84,16 +84,20 @@ function aimWater() { if (M.cur !== 'fire' || M.i !== 2 || M.hp <= 0) return nul
 /* ---------- 별가게 ---------- */
 const spot = (mk2, x, z, h, name, hello) => (o => ({ on: (V) => V.ride(o = mk2(), x, z, h, name, hello), mk: mk2 }))();
 const vUfo = V => { const o = V.ride(makeUfo(), 36, 11, Math.PI, '우주선', '삐융! 우주선이 떠오른다!'); add(V.sc, cyl(3.2, 3.2, .08, 40), '#8a6bf0', 36, .05, 11, { flat: 1 }) };
-const SHOP = [
+// 이제 팔지 않는 것: 사면 저절로 마을에 서던 탈것과 놀이기구. 이미 산 사람의 마을에는 그대로 선다(회전목마는 놀이공원이 열릴 때 그쪽으로 옮긴다)
+const OLDSHOP = [
   ['v-police', '탈것', null, '경찰차', 30, (q, V) => V.ride(makePolice(), 4, -10, Math.PI / 2, '경찰차', '삐뽀삐뽀! 경찰차 출동!'), () => makePolice().g], ['v-ufo', '탈것', null, '우주선', 50, (q, V) => vUfo(V), () => makeUfo().g],
-  ['t-car', '마을', null, '회전목마', 40, (q, V) => { const c = makeCarousel(); c.g.position.set(-18.4, 0, -2.9); V.sc.add(c.g); V.obs.push({ x: -18.4, z: -2.9, r: 4.5 }); V.steps.push(c.step); V.act(c.g, '회전목마', -18.4, 2.6, 1.6, () => { const h = c.horses.reduce((a, b) => b.getWorldPosition(new T.Vector3()).z > a.getWorldPosition(new T.Vector3()).z ? b : a); attach(h, 0, -.1, -.05, 'sit'); talk('빙글빙글! 회전목마다!'); if (!song) { playSong('star'); setTimeout(() => song === 'star' && stopSong(), 9000) } chain([9.5], [.01, () => { detach(-18.4, 2.6, 0); cheer() }]) }, 8.5) }, () => makeCarousel().g], ['t-bal', '마을', null, '열기구', 25, (q, V) => { const b = makeBalloon(); b.position.set(8, 0, 46); V.sc.add(b); V.steps.push((dt, t) => { b.position.y = 1 + (Math.sin(t * .25) + 1) * 5; b.position.x = 8 + Math.sin(t * .13) * 3 }) }, () => makeBalloon()], ['t-rain', '마을', null, '무지개', 20, (q, V) => { const r = makeRainbow(); r.position.set(-4, -2, -58); V.sc.add(r) }, () => makeRainbow()],
-  ['f:drum', '가구', 'f', '북', 8], ['f:aquarium', '가구', 'f', '어항', 10], ['f:xmas', '가구', 'f', '반짝 트리', 10], ['f:rocket', '가구', 'f', '로켓', 12], ['f:castle', '가구', 'f', '장난감 성', 15]
+  ['t-car', '마을', null, '회전목마', 40, (q, V) => { const c = makeCarousel(); c.g.position.set(-18.4, 0, -2.9); V.sc.add(c.g); V.obs.push({ x: -18.4, z: -2.9, r: 4.5 }); V.steps.push(c.step); V.act(c.g, '회전목마', -18.4, 2.6, 1.6, () => { const h = c.horses.reduce((a, b) => b.getWorldPosition(new T.Vector3()).z > a.getWorldPosition(new T.Vector3()).z ? b : a); attach(h, 0, -.1, -.05, 'sit'); talk('빙글빙글! 회전목마다!'); if (!song) { playSong('star'); setTimeout(() => song === 'star' && stopSong(), 9000) } chain([9.5], [.01, () => { detach(-18.4, 2.6, 0); cheer() }]) }, 8.5) }, () => makeCarousel().g], ['t-bal', '마을', null, '열기구', 25, (q, V) => { const b = makeBalloon(); b.position.set(8, 0, 46); V.sc.add(b); V.steps.push((dt, t) => { b.position.y = 1 + (Math.sin(t * .25) + 1) * 5; b.position.x = 8 + Math.sin(t * .13) * 3 }) }, () => makeBalloon()], ['t-rain', '마을', null, '무지개', 20, (q, V) => { const r = makeRainbow(); r.position.set(-4, -2, -58); V.sc.add(r) }, () => makeRainbow()]
+];
+const SHOP = [
+  ['f:drum', '가구', 'f', '북', 30], ['f:aquarium', '가구', 'f', '어항', 50], ['f:xmas', '가구', 'f', '반짝 트리', 50], ['f:rocket', '가구', 'f', '로켓', 60], ['f:castle', '가구', 'f', '장난감 성', 80] // 다른 특별한 가구는 furn2.js가 더한다
 ];
 // 옷은 옷가게에서 팔고(cloth.js의 CPRICE), 여섯 벌은 놀면서 받는 선물이다(hero.js의 HCLOTH)
-const locked = k => (SHOP.some(s => s[0] === k) || k in CPRICE || k in HCLOTH || GCRAFT.some(c => c[0] === k) || k.startsWith('f:nb')) && !has(k); // GCRAFT: 직접 만들어야 생기는 것(grow.js)
-const shopPic = s => s[6] ? thumb('s' + s[0], s[6]) : s[2] === 'f' ? thumb('f' + s[0].slice(2), () => makeFurn(s[0].slice(2), FCOL[0])) : clothPic(s[2], s[0].split(':')[1]);
-function openShop() { snd.door(); panel('별가게', `<div class="goods">${SHOP.map((s, i) => `<button data-buy="${i}" ${has(s[0]) ? 'class="got"' : S.stars < s[4] ? 'class="far"' : ''}><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><span>${has(s[0]) ? ico('check') : ico('star') + s[4]}</span></button>`).join('')}</div>`, 'shop', true); say('어서 와! 별로 물건을 살 수 있어!') }
-function askBuy(i) { const s = SHOP[i]; if (has(s[0])) { snd.tap(); return say(topic(s[3]) + ' 벌써 샀어!') } snd.tap(); const ok = S.stars >= s[4]; $('pbody').insertAdjacentHTML('beforeend', `<div class="ask"><div><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><p>${ico('star')}${s[4]}</p>${ok ? '' : `<small>별이 ${s[4] - S.stars}개 더 필요해요</small>`}<div class="askrow"><button data-no aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-yes="${i}" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div></div>`); say(ok ? s[3] + '! 살까?' : `별이 ${s[4] - S.stars}개 더 있어야 해! 미션을 해 보자!`) }
+const locked = k => (SHOP.some(s => s[0] === k) || k in CPRICE || k in HCLOTH || GCRAFT.some(c => c[0] === k) || k.startsWith('f:nb') || MORE[k.slice(2)] === 'mail') && !has(k); // GCRAFT: 직접 만들어야 생기는 것(grow.js)
+const starTag = n => `<span class="stag ${S.stars >= n ? '' : 'far'}">${ico('star')}<b>×${n}</b></span>`; // 값 보여 주기: 별 ×15
+const shopPic = s => s[6] ? thumb('s' + s[0], s[6]) : s[2] === 'f' ? furnPic(s[0].slice(2)) : clothPic(s[2], s[0].split(':')[1]);
+function openShop() { snd.door(); panel('별가게', `<div class="goods">${SHOP.map((s, i) => [s, i]).sort((a, b) => has(a[0][0]) - has(b[0][0]) || a[0][4] - b[0][4]).map(([s, i]) => `<button data-buy="${i}" ${has(s[0]) ? 'class="got"' : S.stars < s[4] ? 'class="far"' : ''}><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><span>${has(s[0]) ? ico('check') : starTag(s[4])}</span></button>`).join('')}</div>`, 'shop', true); say('어서 와! 별로 물건을 살 수 있어!') }
+function askBuy(i) { const s = SHOP[i]; if (has(s[0])) { snd.tap(); return say(topic(s[3]) + ' 벌써 샀어!') } snd.tap(); const ok = S.stars >= s[4]; $('pbody').insertAdjacentHTML('beforeend', `<div class="ask"><div><img alt="" src="${shopPic(s)}"><b>${s[3]}</b><p>${starTag(s[4])}</p>${ok ? '' : `<small>별이 ${s[4] - S.stars}개 더 필요해요</small>`}<div class="askrow"><button data-no aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-yes="${i}" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div></div>`); say(ok ? s[3] + '! 살까?' : '별이 더 있어야 해! 미션을 해 보자!') }
 function buy(i) { const s = SHOP[i]; if (S.stars < s[4] || has(s[0])) return; stars(-s[4]); S.own.push(s[0]); save('own', S.own); s[5]?.(false, V); snd.yay(); openShop(); talk(s[3] + '! 샀다! ' + (s[1] === '가구' ? '집 꾸미기에서 놓아 보자!' : '마을에 나가 보자!')) }
 
 /* ---------- 공작소 ---------- */
@@ -178,5 +182,5 @@ function playStep(dt) {
   ntGuide(dt);
 }
 function target(a) { if (!a) return; const d = Math.hypot(a.x - P.x, a.z - P.z), h = Math.atan2(a.x - P.x, a.z - P.z), r = P.ride ? 4.4 : 2.3; V.arrow.visible = !selfie; V.arrow.position.set(a.x, (a.kind || M.cur === 'fire' ? 5 : 3.2) + Math.sin(now * 5) * .35, a.z); if (d > r + 3) { V.guide.visible = !selfie; V.guide.position.set(P.x + Math.sin(h) * r, .55 + Math.sin(now * 6) * .1, P.z + Math.cos(h) * r); V.guide.rotation.y = h; V.guide.scale.setScalar(P.ride ? 1.5 : 1) } }
-share({ has, NUMK, WN, M, near, flame, MISS, step, txt, SHOP, locked, LABN, parts, PC, PS, pet, closePet, foodPic, dishPic, hopPet });
+share({ starTag, OLDSHOP, askBuy, openShop, has, NUMK, WN, M, near, flame, MISS, step, txt, SHOP, locked, LABN, parts, PC, PS, pet, closePet, foodPic, dishPic, hopPet });
 })();

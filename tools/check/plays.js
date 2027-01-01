@@ -72,6 +72,17 @@ async function main() {
     for (const [t, pose] of l) { const r = await g.page.evaluate(t => { const L = H.data(); L.items = [[t, 2, 0, 0, 0]]; H.open(L); const o = H.items.find(o => o.t === t); HOMEACT[t](o); if (!$('panel').hidden) document.querySelectorAll('#pbody [data-fp]')[1]?.click(); return [kid.pose, kid.g.parent === o.m] }, t); if (r[0] !== pose || !r[1]) throw Error(`${t}: 자세가 ${pose}가 아님 (${r})`); await g.run(7000); if (await g.page.evaluate(() => kid.g.parent !== H.sc || !!busy)) throw Error(t + '에서 일어나지 못함') }
   }]);
 
+  // 그림자를 눌러 재료를 보고 뚝딱 만들어 놓기, 색 고르기, 별가게에서 사기
+  jobs.push(['make:craft', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(() => { const bad = GCRAFT.filter(c => Object.keys(c[1]).some(k => !GIT[k])).map(c => c[0]); startEdit(); document.querySelector('[data-sh=seat]').click(); const q = document.querySelector('#decolist [data-lk=cloudsofa]'); if (!q) return '그림자가 없음'; q.click(); if ($('pbody').querySelector('[data-gmk]')) return '재료가 없는데 만들 수 있음'; closePanel(true); S.nt.it.cotton = 8; S.nt.it.pearl = 3; q.click(); $('pbody').querySelector('[data-gmk]').click(); return bad.length ? '모르는 재료: ' + bad : '' });
+    if (r) throw Error(r); await g.run(2500); for (let i = 0; i < 8; i++) { await g.page.evaluate(() => MINI?.down?.({})); await g.run(300) } await g.run(7000);
+    const e = await g.page.evaluate(() => [has('f:cloudsofa'), S.nt.it.cotton, S.nt.it.pearl, !!MINI]); if (!e[0] || e[1] !== 0 || e[2] !== 1 || e[3]) throw Error('뚝딱 결과가 다름 ' + e);
+  }], ['make:color', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); const r = await g.page.evaluate(() => { startEdit(); const out = []; for (const t of Object.keys(FURN).filter(k => !FURN[k][3] && !['eunwoo'].includes(k))) { const hex = c => { const a = new Set(); makeFurn(t, FCOL[c]).traverse(m => m.isMesh && a.add(m.material.uuid)); return [...a].sort().join() }; if (hex(firstCol(t)) === hex(firstCol(t) === 15 ? 12 : 15)) out.push(t) } putNew('appleseat', 2); document.querySelector('#swatch [data-sw="14"]').click(); const c = H.data().items.find(i => i[0] === 'appleseat')[4]; document.querySelector('#swatch .own').click(); const d = H.data().items.find(i => i[0] === 'appleseat')[4]; endEdit(); return [out, c, d] });
+    if (r[0].length) throw Error('색이 안 바뀌는 가구: ' + r[0]); if (r[1] !== 14 || r[2] > 7) throw Error('고른 색이 저장되지 않음 ' + r);
+  }], ['make:shop', async g => { const r = await g.page.evaluate(() => { S.stars = 95; openShop(); const i = SHOP.findIndex(s => s[0] === 'f:moonseat'); askBuy(i); $('pbody').querySelector('[data-yes]').click(); const a = [S.stars, has('f:moonseat'), locked('f:moonseat')]; askBuy(SHOP.findIndex(s => s[0] === 'f:throne')); a.push(!!$('pbody').querySelector('[data-yes]')); closePanel(true); return a }); if (r.join() !== '5,true,false,false') throw Error('별가게 결과가 다름 ' + r) }]);
+
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {
