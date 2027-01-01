@@ -112,6 +112,49 @@
             }
           }
         },
+        "chat": {
+          ".read": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__'",
+          ".indexOn": [
+            "t"
+          ],
+          "$id": {
+            ".write": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && ((!data.exists() && newData.exists() && $id.matches(/^[-_A-Za-z0-9]{20}$/) && newData.parent().parent().child('chatat/' + auth.uid + '/i').val() === $id && newData.parent().parent().child('chatat/' + auth.uid + '/t').val() === now) || (!newData.exists() && (!data.exists() || data.child('u').val() === auth.uid || data.child('t').val() < now - 86400000)))",
+            ".validate": "newData.hasChildren(['u', 'w', 't']) && ((newData.child('m').exists() && !newData.child('p').exists()) || (newData.child('p').exists() && !newData.child('m').exists()))",
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "w": {
+              ".validate": "newData.isString() && (newData.val().matches(/^1?[0-9]$/) || (newData.val().matches(/^k[a-z0-9]{6,12}$/) && (root.child('town/c/' + newData.val() + '/o').isString() && (root.child('town/c/' + newData.val() + '/o').val() === auth.uid || root.child('town/c/' + newData.val() + '/o').val() === root.child('dev/' + auth.uid + '/g').val()))))"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "p": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "chatat": {
+          "$uid": {
+            ".write": "auth != null && root.child('rooms/' + $room + '/members/' + auth.uid).val() === true && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && auth.uid === $uid && newData.exists() && (!data.exists() || data.child('t').val() < now - 1500)",
+            ".validate": "newData.hasChildren(['i', 't'])",
+            "i": {
+              ".validate": "newData.isString() && newData.val().matches(/^[-_A-Za-z0-9]{20}$/)"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "sig": {
           "$to": {
             ".read": "auth != null && auth.uid === $to",

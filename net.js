@@ -1,4 +1,4 @@
-// 친구 접속: 들어오면 바로 같은 마을에서 만난다. 글자·사진은 보내지 않는다. 음성은 voice.js
+// 친구 접속: 들어오면 바로 같은 마을에서 만난다. 사진은 보내지 않는다. 음성은 voice.js, 글 채팅은 msg.js
 (() => {
 share({ tapNet, showRoom, connect, askPass, passFree, drop, remote, publish, netStep, closeBar, guestMove, callRace, setWho, introWho, autoNet });
 const FB = { apiKey: 'AIzaSyBClgpQfB-t2T174mFwMI5mmcxL0lzqWWc', authDomain: 'ajun-village.firebaseapp.com', databaseURL: 'https://ajun-village-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'ajun-village', appId: '1:859568269562:web:94a282a482de8ca6850143' };
@@ -71,9 +71,9 @@ async function enterTown() { // 자리 있는 마을을 찾아 들어간다. 안
 async function enter(code) {
   await slow(N.db.ref(`rooms/${code}/members/${N.uid}`).set(true)); const all = N.db.ref(`rooms/${code}/p`), snap = await slow(all.once('value')); let n = 0; snap.forEach(s => { if (s.key !== N.uid && nowS() - (s.val().t || 0) < 30000) n++ }); if (n >= FULL) throw Error('full');
   drop(); N.code = code; N.on = 1; N.last = {}; N.all = all; N.mineRef = all.child(N.uid); N.con = N.db.ref('.info/connected'); N.con.on('value', s => { if (s.val() && N.on) { N.mineRef.onDisconnect().remove(); N.last = {}; vcAgain() } });
-  const got = s => { if (s.key !== N.uid) remote(s.key, s.val()) }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => bye(s.key)); N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge(); vcStart();
+  const got = s => { if (s.key !== N.uid) remote(s.key, s.val()) }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => bye(s.key)); N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge(); vcStart(); mgStart();
 }
-function drop() { vcStop(); if (N.all) { N.all.off(); N.race.off(); N.con.off(); N.mineRef.onDisconnect().cancel(); N.mineRef.remove().catch(() => { }) } for (const k in N.R) bye(k, 1); N.on = 0; N.all = null; badge() }
+function drop() { vcStop(); mgStop(); if (N.all) { N.all.off(); N.race.off(); N.con.off(); N.mineRef.onDisconnect().cancel(); N.mineRef.remove().catch(() => { }) } for (const k in N.R) bye(k, 1); N.on = 0; N.all = null; badge() }
 const badge = () => { const n = Object.keys(N.R).length; $('b-net').classList.toggle('live', !!N.on); $('netn').textContent = n; $('netn').hidden = !n };
 setInterval(() => started && !document.hidden && publish(.17), 165); // 가게나 그림판을 열고 있어도 연결은 이어진다
 document.addEventListener('visibilitychange', () => { if (!N.on) return; N.last = {}; if (document.hidden) N.mineRef.remove().catch(() => { }) });
