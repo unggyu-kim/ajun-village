@@ -22,7 +22,11 @@ const DEED = {
   study: { t: [2, 6, 15], s: n => `공부를 ${n} 번이나 했구나!`, m: '공부를 또 많이 했구나!', h: '공부를 하면 편지가 와!', p: mBig('num'), c: '#fff0b3', o: 'num' },
   coop: { t: [2, 6, 15], s: n => `친구와 ${n} 번 힘을 합쳤구나!`, m: '친구와 또 많이 힘을 합쳤구나!', h: '둘이 같이 물건을 들면 편지가 와!', p: mMiss('coop'), c: '#e6d8fb', o: 'coop' },
   bed: { t: [1, 5, 12], s: n => `잠자리 준비를 ${n} 번 했구나!`, m: '잠자리 준비를 또 많이 했구나!', h: '잠자리 준비를 하면 편지가 와!', p: mBig('bed'), c: '#d9defc', o: 'bed' },
-  mon: { t: [1, 3, 10], s: n => `몬스터 대장을 ${n} 번 이겼구나!`, m: '몬스터 대장을 또 많이 이겼구나!', h: '몬스터 대장을 이기면 편지가 와!', p: () => stagePic(0), c: '#e6dcff', o: 'mon' }
+  mon: { t: [1, 3, 10], s: n => `몬스터 대장을 ${n} 번 이겼구나!`, m: '몬스터 대장을 또 많이 이겼구나!', h: '몬스터 대장을 이기면 편지가 와!', p: () => stagePic(0), c: '#e6dcff', o: 'mon' },
+  pizza: { t: [2, 6, 15], s: n => `피자를 ${n} 판 구워 줬구나!`, m: '피자를 또 많이 구워 줬구나!', h: '피자를 구워 주면 편지가 와!', p: mBig('pizza'), c: '#ffe1de', o: 'pizza' },
+  ice: { t: [2, 6, 15], s: n => `아이스크림을 ${n} 개 만들었구나!`, m: '아이스크림을 또 많이 만들었구나!', h: '아이스크림을 만들면 편지가 와!', p: mBig('ice'), c: '#ffe1ef', o: 'ice' },
+  hide: { t: [1, 4, 10], s: n => `숨바꼭질을 ${n} 번 했구나!`, m: '숨바꼭질을 또 많이 했구나!', h: '숨은 친구를 모두 찾으면 편지가 와!', p: mBig('hide'), c: '#fff3b8', o: 'hide' },
+  swim: { t: [1, 4, 10], s: n => `물놀이를 ${n} 번 했구나!`, m: '물놀이를 또 많이 했구나!', h: '물놀이를 하면 편지가 와!', p: mBig('swim'), c: '#cdeeff', o: 'swim' }
 };
 // 선물이 나오는 차례. 이미 가진 것은 건너뛰고, 다 받았으면 별 다섯 개
 const MGIFT = ['shield1', 'armor0', 'sword1', 'armor1', 'shield2', 'sword2', 'armor2', 'hat:pirate', 'shield3', 'sword3', 'top:tiger', 'armor3', 'acc:wings', 'hat:wizard', 'top:police', 'hat:police'], MSTAR = 5;
