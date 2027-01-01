@@ -1,19 +1,20 @@
 // 가구의 종류: 침대, 의자, 식탁, 불, 깔개처럼 종류마다 하는 일을 정해 두어, 새 가구도 종류만 적으면 아이와 가족이 쓸 수 있다
-/* 가구마다 { k: 종류, s: 앉는 자리들, lie: 눕는 자리들, q: 덮는 이불 [가로, 높이, 길이, x, y, z], top: 윗면 [높이, 가로 반, 세로 반], small: 탁자 위에 올라가는 작은 것, say: 쓸 때 하는 말 }.
+/* 가구마다 { k: 종류, s: 앉는 자리들, lie: 눕는 자리들, q: 덮는 이불 [가로, 높이, 길이, x, y, z], top: 윗면 [높이, 가로 반, 세로 반], small: 탁자 위에 올라가는 작은 것, c2: 둘째 색을 칠할 곳의 처음 색(없으면 models.js가 저절로 찾고, 0이면 둘째가 없다), say: 쓸 때 하는 말 }.
    처음부터 있던 가구는 아래 PROP에, 새 가구는 FURN의 다섯째 칸에 적는다. 종류: bed 침대, seat 의자, table 식탁, light 불, rug 깔개, book 책장, plant 화분, toy 장난감, clock 시계, window 창문, drawer 여는 것, water 물, music 소리 나는 것, vase 꽃병(v: [입구 높이, 입구 반지름, 꽂는 수]), deco 꾸미개, pic 그림. 종류가 없는 가구가 있으면 tools/check/plays.js가 알려 준다 */
 (() => {
 share({ prop, propLight, propPut });
 const QUILT = [2.32, 1, 2.7, 0, 1.18, .65], LIE = [[0, 1.2, .5]], SOFA = [[.68, .5, .3], [-.4, .5, .3]], MAT = [[-.75, -.42, .3], [.75, -.42, .3]];
 const PROP = {
-  bed: { k: 'bed', lie: LIE, q: QUILT }, shelllamp: { k: 'bed', lie: LIE, q: QUILT, qc: '#bfe9ff', top: [1.13, 1, 1.5] },
+  bed: { k: 'bed', lie: LIE, q: QUILT }, shelllamp: { k: 'bed', lie: LIE, q: QUILT, qc: '#bfe9ff', c2: '#bfe9ff', top: [1.13, 1, 1.5] },
   sofa: { k: 'seat', s: SOFA, say: '푹신푹신하다!' }, peachsofa: { k: 'seat', s: SOFA, say: '푹신푹신하다!' }, chair: { k: 'seat', s: [[0, .3, .1]] }, logseat: { k: 'seat', s: [[0, .25, .05]] }, appleseat: { k: 'seat', s: [[0, .5, .3]] },
   table: { k: 'table' }, orangetable: { k: 'table' }, lamp: { k: 'light' }, pearlamp: { k: 'light' }, pumplamp: { k: 'light' }, starlight: { k: 'light' },
-  rug: { k: 'rug', s: MAT }, carpet: { k: 'rug', s: MAT }, starrug: { k: 'rug', s: MAT }, bearrug: { k: 'rug', s: MAT }, flowerrug: { k: 'rug', s: MAT },
-  wallclock: { k: 'clock' }, cherryclock: { k: 'clock' }, window: { k: 'window' }, roundwin: { k: 'window' }, shelf: { k: 'book' }, wallshelf: { k: 'book' }, xmas: { k: 'tree' }, conetree: { k: 'tree' }, screen: { k: 'hide' }, tent: { k: 'seat', s: [[0, .1, .6]], say: '여기는 비밀 기지야!', own: 1 },
-  toilet: { k: 'bath' }, sink: { k: 'bath' }, bath: { k: 'bath' }, shower: { k: 'bath' }, mirror: { k: 'bath' }, towel: { k: 'bath' }, fridge: { k: 'cook' }, stove: { k: 'cook' }, plant: { k: 'plant' }, tv: { k: 'play' }, piano: { k: 'play' }, drum: { k: 'play' }, radio: { k: 'play' }, desk: { k: 'play' }, wardrobe: { k: 'play' }, aquarium: { k: 'play' }, rocket: { k: 'play' }, castle: { k: 'play' }, toybox: { k: 'play' }, cake: { k: 'play' },
+  rug: { k: 'rug', s: MAT }, carpet: { k: 'rug', s: MAT }, starrug: { k: 'rug', s: MAT, c2: 0 }, bearrug: { k: 'rug', s: MAT }, flowerrug: { k: 'rug', s: MAT },
+  wallclock: { k: 'clock' }, cherryclock: { k: 'clock' }, window: { k: 'window' }, roundwin: { k: 'window', c2: 0 }, shelf: { k: 'book' }, wallshelf: { k: 'book' }, xmas: { k: 'tree' }, conetree: { k: 'tree' }, screen: { k: 'hide' }, tent: { k: 'seat', s: [[0, .1, .6]], say: '여기는 비밀 기지야!', own: 1 },
+  toilet: { k: 'bath' }, sink: { k: 'bath' }, bath: { k: 'bath' }, shower: { k: 'bath' }, mirror: { k: 'bath', c2: 0 }, towel: { k: 'bath' }, fridge: { k: 'cook', c2: '#c9cfe6' }, stove: { k: 'cook' }, plant: { k: 'plant' }, tv: { k: 'play', c2: '#2f3550' }, piano: { k: 'play' }, drum: { k: 'play' }, radio: { k: 'play' }, desk: { k: 'play' }, wardrobe: { k: 'play' }, aquarium: { k: 'play' }, rocket: { k: 'play' }, castle: { k: 'play' }, toybox: { k: 'play' }, cake: { k: 'play' },
   frame: { k: 'pic' }, dinopic: { k: 'pic' }, flags: { k: 'pic' }, wallbow: { k: 'pic' }, teddy: { k: 'toy' }, dinotoy: { k: 'toy' }, rextoy: { k: 'toy' }, cartoy: { k: 'toy' }, robottoy: { k: 'toy' }, balloon: { k: 'toy' }, stairs: { k: 'stairs' }, stairdn: { k: 'stairs' }
 };
-function prop(t) { return FURN[t]?.[4] || PROP[t] || (/^nb/.test(t) ? PROP.teddy : {}) }
+const NBTOY = { k: 'toy', c2: 0 };
+function prop(t) { return FURN[t]?.[4] || PROP[t] || (/^nb/.test(t) ? NBTOY : {}) }
 
 /* ---------- 종류마다 하는 일 ---------- */
 const at = (o, s) => { const k = SIZE[o.s]; return [o.x + (s[0] * Math.cos(o.r) + s[2] * Math.sin(o.r)) * k, o.z + (-s[0] * Math.sin(o.r) + s[2] * Math.cos(o.r)) * k] };

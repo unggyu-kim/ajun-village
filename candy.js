@@ -90,7 +90,7 @@ const CITY = [
     [['cotton', 15, at(0, 8.2, 0, g => { tier(g, 2.7, 2.6, '#fff0b3', 0, TAU); drip(g, 2.75, 2.6, '#fff0f6', 0, TAU); tier(g, 2.6, .3, '#fff0f6', 0, TAU).position.y = 2.75 })], ...[0, 1].map(i => ['pearl', 4, at(0, 0, 0, g => { for (let k = 0; k < 12; k++) { const a = (k + i * 12) * .2618; add(g, ball(.2, 10), wet('#fff3fb', .1), Math.sin(a) * 4.45, 5.7 + Math.cos(k * 1.57) * .2, Math.cos(a) * 4.45) } })]), ['flower', 15, at(0, 11.1, 0, g => { for (let i = 0; i < 8; i++) puff(g, Math.sin(i * .785) * 2, 0, Math.cos(i * .785) * 2, .7, i % 2 ? PK : W) })], ['berry', 15, at(0, 11.2, 0, g => berry(g, 0, 0, 0, 2.7))], ['gem', 9, at(0, 14, 0, g => { const m = mat('#ffd24a', { roughness: .25, emissive: '#ffb300', emissiveIntensity: .3 }); add(g, cyl(.95, .8, .5, 20), m, 0, .25); for (let i = 0; i < 7; i++) { add(g, cyl(.03, .2, .7, 8), m, Math.sin(i * .898) * .85, .75, Math.cos(i * .898) * .85); gum(g, Math.sin(i * .898) * .85, 1.15, Math.cos(i * .898) * .85, .13, CC[i % 6]) } })]]
   ] }
 ];
-// 1.85부터 나무 한 그루에서 나는 재료가 줄어서, 드는 재료도 그만큼 줄인다(1,259개에서 약 830개)
+// 1.86부터 나무 한 그루에서 나는 재료가 줄어서, 드는 재료도 그만큼 줄인다(1,259개에서 약 830개)
 for (const s of CITY) for (const l of s.ph) for (const q of l) q[1] = Math.max(1, Math.round(q[1] * .66));
 // 단계를 한 줄로 늘어놓고, 단계마다 드는 재료를 더한다
 const PH = CITY.flatMap((s, si) => s.ph.map((l, i) => { const need = {}; for (const [k, n] of l) need[k] = (need[k] || 0) + n; return { s, si, i, l, need, last: i === s.ph.length - 1 } }));

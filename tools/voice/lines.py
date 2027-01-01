@@ -3,7 +3,7 @@ import re,json,sys,os
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("하루에 많아야 한 번 와서 장난을 치고, 가족과 함께 막아요. 다치거나 잃는 것은 없어요.|마을에서 놀고 있으면 1분 안에 와요. 밤이거나 다른 놀이를 하는 중이면 끝난 다음에 와요.|가끔 오기|오지 않기|지금 불러 보기|아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]; src=lambda f:re.sub(r'(?m)^ *stAdd\(.*$|\bn: \'[^\']*\', d1','',open(f'{G}/{f}').read().split('/* ---------- 부모님 설정')[0]) # 공부 단계 설명과 부모님 설정 아래는 부모님만 본다
-for f in "real sand jet ride sights seatown dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag put furn2 woods cost roads news park hop work lunch candy candy2 timer furn3 flower rail".split():
+for f in "real sand jet ride sights seatown dive tank models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand raid menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag put furn2 woods cost roads news park hop work lunch candy candy2 timer sci think daily eng furn3 flower rail".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",src(f+".js")):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -46,6 +46,30 @@ WKN=['사무실','방송국','동물병원','우체국','빵집','병원','학�
 HN='한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split()
 for h in HN: add(f'빨간 바늘을 {h} 시로 돌려 봐!',f'{h} 시가 됐다!')
 add('댕댕댕!',*[f'{x}!' for x in '하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열 열하나 열둘 만세 빙글빙글 폴짝 갸우뚱'.split()],'별 세 개!','별 다섯 개!')
+# 생활 놀이(daily.js)
+add('빵집에 가자!','마트에 가자!','꽃집에 가자!','유치원에 가자!','길을 건너야 해!','어느 통에 넣을까?','노란 단추를 눌러 보자!','빨간 바늘을 돌려 보자!','파란 긴 바늘을 돌려 보자!')
+MI=['','십 분','이십 분','반','사십 분','오십 분']
+for h in HN:
+    for x in MI: add(f'{h} 시 {x}'.strip()+'!')
+for a,h in [('아침','일곱'),('아침','여덟'),('아침','아홉'),('낮','열두'),('낮','세'),('낮','네'),('저녁','여섯'),('저녁','일곱'),('밤','아홉')]:
+    for x in MI: add(f'{a} {h} 시 {x}'.strip()+'!')
+add('맞았어!','다시 찾아보자!')
+for b in ('종이','플라스틱','캔','유리','일반 쓰레기'): add(f'{b}!',f'{b} 통은 아니야!')
+for t in re.findall(r"^  \w+: \['([^']+)', '(?:paper|plastic|can|glass|trash)'",src('daily.js'),re.M): add(t+'!')
+for x in ('기뻐','슬퍼','화가 났어','졸려','무서워','깜짝 놀랐어'): add(f'친구는 지금 {x}!',x+'?')
+add('무슨 일이 있었는지 다시 보자!')
+# 영어 친구 코코(eng.js). 대문자로 시작하는 영어는 코코의 목소리로 만든다(gen.py)
+EW='apple banana carrot milk tomato egg cake car star balloon train boat robot rabbit'.split(); EC='red blue yellow green'.split()
+add("Hello! I'm Coco!",'Thank you! Yummy!','I love it!','Good job!','No, thank you!','One more, please!','Too many!','You are my best friend!')
+add(*[f'{w}!' for w in EW],*[f'{w.capitalize()}, please!' for w in EW],*[f'{n}!' for n in 'one two three four five six'.split()])
+for w in ('apple','banana','carrot','egg','star'): add(*[f'{n} {w}s, please!' for n in ('Two','Three','Four','Five')])
+for w in ('ball','car','star','hat','balloon'):
+    for c in EC: add(f'{c} {w}!',f'{c.capitalize()} {w}, please!')
+for w in ('ball','star','hat'):
+    for c in EC: add(*[f'{z} {c} {w}!' for z in ('big','small')],*[f'{z} {c} {w}, please!' for z in ('Big','Small')])
+for a,b in re.findall(r"\['(\w+)', '(\w+)'\]",re.search(r'PAIRS = (\[\[.*?\]\])',src('eng.js'))[1]): add(f'{a.capitalize()} and {b}, please!')
+for w in ('apple','banana','star','car'): add(*[f'Put the {w} {p}!' for p in ('in the box','on the table','under the table')])
+add('상자 안에 놓아 보자!','탁자 위에 놓아 보자!','탁자 아래에 놓아 보자!','사과!','바나나!','별!','자동차!')
 N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
 for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
 OWNH=['해찬이네 집','주우네 집','엄마네 집','아빠네 집','이모네 집','미미네 집'] # 처음부터 있던 캐릭터가 이사 간 집
@@ -169,6 +193,8 @@ add('재료!','먹을 것!','보물!',*[f'{x}!' for x in D['FODD']+D['TOYS']],*[
 add(*[f'{x}!' for x in ('내 가구','의자','식탁','침대','불','깔개','화분','살림','바깥','지금 만들 것','벽걸이','장난감')],'집에 놓아 보자!',*[f'{w}' for g,o,w in D['GITO']])
 # 잠수(dive.js)
 add(*[f'{g[0]}! 캤다!' for g in D['GITO']],*[y for t in D['TREN'] for y in (f'{t}!',f'{t}! 옛날 보물을 찾았다!',f'{t}! 또 찾았네!')])
+# 과학관(sci.js, think.js)
+add(*D['SCI'],*[f'{n} {m}개 중에서 {i}개' for n,m in (('물에 퐁당',5),('색 섞기',5),('로봇',5),('자석 놀이',4),('미로 찾기',3)) for i in range(1,m+1)])
 # 가족 심부름
 for n in [*NN[:7],'가족']: add(f'{iga(n)} 부탁이 있대!',f'{n}한테 가져다주자!',f'{n}한테 가자!')
 for x in D['ERI']:

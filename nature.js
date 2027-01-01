@@ -108,8 +108,11 @@ const ntRoad = (x, z) => (Math.abs(Math.abs(x) - 27) < 5.5 && Math.abs(z - 2) < 
 const ntClear = (x, z, m) => V.obs.every(o => o.r ? Math.hypot(x - o.x, z - o.z) > o.r + m : Math.abs(x - o.x) > o.w + m || Math.abs(z - o.z) > o.d + m);
 function ntFree(q, r) { for (let i = 0; i < 3; i++) for (const o of V.obs) { const dx = q.x - o.x, dz = q.z - o.z; if (o.r) { const d = Math.hypot(dx, dz) || .01; if (d < o.r + r) { q.x = o.x + dx / d * (o.r + r); q.z = o.z + dz / d * (o.r + r) } } else { const a = o.w + r - Math.abs(dx), b = o.d + r - Math.abs(dz); if (a > 0 && b > 0) a < b ? q.x += Math.sign(dx || 1) * a : q.z += Math.sign(dz || 1) * b } } }
 const ntPickOf = l => { let r = Math.random() * l.reduce((a, i) => a + BUGS[i][5] * (S.nt.bug[i] ? 1 : 2), 0); return l.find(i => (r -= BUGS[i][5] * (S.nt.bug[i] ? 1 : 2)) < 0) ?? l[0] };
+// 돌아다니는 곤충은 몸과 날개를 한 덩어리씩 굽는다. 구운 모양은 같은 곤충끼리 함께 쓴다
+const BUGG = {};
+function bugM(i) { const m = BUGS[i][3](), l = [m, ...m.children.filter(c => c.s)]; if (!BUGG[i]) { bake(l); BUGG[i] = l.map(j => j.children.filter(c => c.isMesh)); return m } const w = l.slice(1); l.forEach((j, n) => { j.clear(); for (const c of BUGG[i][n]) j.add(c.clone()) }); for (const c of w) m.add(c); return m }
 function ntPut(i, x, z, y = 0) {
-  const g = grp(V.sc, x, y, z), m = BUGS[i][3](); m.scale.setScalar(BUGS[i][1] === 'air' ? .85 : .72); m.traverse(o => o.castShadow = o.castShadow && BUGS[i][1] !== 'air'); g.add(m); const b = { i, g, m, x, z, hx: x, hz: z, h: rnd(0, 6), t: rnd(0, 6), s: 0, kind: BUGS[i][1] === 'air' ? 'air' : 'ground', fall: y, rest: rnd(.5, 2) };
+  const g = grp(V.sc, x, y, z), m = bugM(i); m.scale.setScalar(BUGS[i][1] === 'air' ? .85 : .72); m.traverse(o => o.castShadow = o.castShadow && BUGS[i][1] !== 'air'); g.add(m); const b = { i, g, m, x, z, hx: x, hz: z, h: rnd(0, 6), t: rnd(0, 6), s: 0, kind: BUGS[i][1] === 'air' ? 'air' : 'ground', fall: y, rest: rnd(.5, 2) };
   b.a = V.act(g, BUGS[i][0], x, z, 1.25, () => ntSwing(b), 2.6); b.a.v = '잡기'; b.a.calm = 1; b.a.small = 2; NT.bugs.push(b); return b;
 }
 function ntGone(b) { V.sc.remove(b.g); NT.bugs.splice(NT.bugs.indexOf(b), 1); V.acts.splice(V.acts.indexOf(b.a), 1); V.picks.splice(V.picks.indexOf(b.g), 1) }

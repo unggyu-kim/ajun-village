@@ -4,13 +4,13 @@ share({ clampIn, normL, makeHome, makeStage });
 const wearKey = () => 'wear' + (load('me', 0) || '');
 const WALLS = [['#cdeefa', 'drop'], ['#d9d3ff', 'star'], ['#ffe6b3', 'stripe'], ['#d6f3cf', 'dot'], ['#ffd6df', 'heart'], ['#bfe3ff', 'cloud'], ['#f6f1e4', 'plain'], ['#2f3a6b', 'star'], ['#c9f0d8', 'flower'], ['#fff0c9', 'flower'], ['#e9a58a', 'brick'], ['#cfe0ff', 'wave'], ['#ffd1b8', 'dot'], ['#e7d3ff', 'heart']];
 const FLOORS = [['#eef6fa', 'tile'], ['#dba877', 'wood'], ['#b87c50', 'wood'], ['#ffe9c7', 'tile'], ['#bfe6c4', 'check'], ['#ffc9d6', 'check'], ['#c3d4ff', 'tile'], ['#8b93b8', 'wood'], ['#8fd68a', 'grass'], ['#ffe2a3', 'sand'], ['#ff9f9f', 'carpet'], ['#9fb4ff', 'carpet'], ['#f4f0ff', 'check']];
-const wallTex = w => isTile(w) ? bathWall(w) : wallTex0(w), floorTex = w => isTile(w) ? bathFloor(w) : floorTex0(w); // 타일은 bath.js
+const wallTex = w => isTile(w) ? bathWall(w) : wallTex0(w), floorTex = w => isTile(w) ? bathFloor(w) : w[1][0] === 'F' ? newFloor(w) : floorTex0(w); // 타일은 bath.js, 새 바닥은 floors.js
 const wallTex0 = ([bg, k]) => canvasTex(512, 320, (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.55)'; const dark = bg === '#2f3a6b'; if (dark) c.fillStyle = '#ffe28a'; for (let y = 0, r = 0; y < h; y += 52, r++)for (let x = r % 2 * 32; x < w; x += 64) { c.beginPath(); if (k === 'dot') c.arc(x + 16, y + 26, 9, 0, 7), c.fill(); if (k === 'drop') c.arc(x + 16, y + 30, 8, 0, 7), c.lineTo(x + 16, y + 10), c.fill(); if (k === 'star') starPath(c, x + 16, y + 26, 11); if (k === 'heart') c.moveTo(x + 16, y + 38), c.bezierCurveTo(x - 4, y + 22, x + 10, y + 10, x + 16, y + 22), c.bezierCurveTo(x + 22, y + 10, x + 36, y + 22, x + 16, y + 38), c.fill(); if (k === 'cloud') c.arc(x + 10, y + 26, 9, 0, 7), c.arc(x + 22, y + 22, 12, 0, 7), c.arc(x + 34, y + 27, 8, 0, 7), c.fill() } if (k === 'flower') for (let y = 20, r = 0; y < h; y += 58, r++) for (let x = 20 + r % 2 * 34; x < w; x += 68) { c.fillStyle = ['#ff9cc6', '#ffffff', '#ffc52e'][(r + (x / 68 | 0)) % 3]; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.257) * 9, y + Math.sin(i * 1.257) * 9, 6.5, 0, 7); c.fill() } c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill() } if (k === 'brick') { c.fillStyle = 'rgba(255,255,255,.4)'; for (let y = 0, r = 0; y < h; y += 40, r++) { c.fillRect(0, y, w, 4); for (let x = r % 2 * 42; x < w; x += 84) c.fillRect(x, y, 4, 40) } } if (k === 'wave') { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 7; for (let y = 24; y < h; y += 44) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, y + Math.sin(x / 512 * 6.2832 * 6) * 9); c.stroke() } } if (k === 'stripe') for (let x = 0; x < w; x += 64) c.fillRect(x, 0, 30, h) });
 const floorTex0 = ([bg, k]) => canvasTex(512, 512, (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(60,40,40,.16)'; c.lineWidth = 3; if (k === 'wood') for (let y = 0, r = 0; y < h; y += 57, r++) { c.fillStyle = r % 2 ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.03)'; c.fillRect(0, y, w, 57); c.strokeRect(-9, y, w + 18, 57); for (let x = r % 3 * 90 + 60; x < w; x += 250) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 57); c.stroke() } } else if (['grass', 'sand', 'carpet'].includes(k)) { const q = k === 'grass' ? 1500 : 2600; for (let i = 0; i < q; i++) { const x = (i * 197.3) % w, y = (i * 331.7 + i * i * .13) % h; c.fillStyle = i % 2 ? 'rgba(255,255,255,.2)' : 'rgba(30,60,30,.1)'; k === 'grass' ? c.fillRect(x, y, 3, 11) : c.fillRect(x, y, 4, 4) } if (k === 'carpet') { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 9; c.strokeRect(22, 22, w - 44, h - 44) } } else for (let y = 0; y < 8; y++)for (let x = 0; x < 8; x++) { if (k === 'check' && (x + y) % 2) { c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x * 64, y * 64, 64, 64) } if (k === 'tile') c.strokeRect(x * 64, y * 64, 64, 64) } });
 
 /* ---------- 집 모양 ----------
    집은 두 층이고, 한 층은 가로 네 칸(c), 앞으로 세 칸(r)까지다. 한 칸은 가로 9, 깊이 8.4. 모든 칸은 뒷벽에서부터 앞으로 이어진다.
-   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), items: [가구, x, z, 돌린 각, 색, 크기, 층, 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
+   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), dc: 층마다 문 색(walls.js), items: [가구, x, z, 돌린 각, 색, 크기, 층, 둘째 색(0은 처음 색, 나머지는 FCOL 번호 + 1), 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수, 둘째 색], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
    예전에 저장한 집(v 없음)은 네 칸이 옆으로 늘어선 1층짜리로 읽고, 늘 있던 창문 셋과 액자를 벽걸이로 넣는다 */
 const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, STMAX2 = 60, SIZE = [.75, 1, 1.35];
 const WINS0 = [['window', -12.3, 4.4, 0, 1], ['window', -4.5, 4.4, 0, 5], ['window', 16.5, 4.3, 0, 2], ['frame', 6.2, 4.25, 0, 7]];
@@ -29,13 +29,13 @@ function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 �
   const g = [0, 1].map(k => Array.from({ length: 9 }, (_, i) => n(L.g?.[k]?.[i], i < 3 ? 4 : 3, i < 3 ? 1 : 0))), cnt = [0, 0], items = [];
   for (const i of [...(Array.isArray(L.items) ? L.items : []), ...(old ? WINS0 : [])]) {
     if (!Array.isArray(i) || !Object.hasOwn(FURN, i[0]) || !i.slice(1, 4).every(Number.isFinite)) continue; const fl = i[6] === 1 && p[1].some(Boolean) ? 1 : 0, hang = HANG.has(i[0]); if (cnt[fl]++ >= ITEMMAX + 3) continue;
-    let [, x, z] = i; if (hang) { x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl, ...(typeof i[7] === 'string' && /^[a-z0-9.]{1,60}$/.test(i[7]) ? [i[7]] : [])]);
+    let [, x, z] = i; if (hang) { x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl, n(i[7], FCOL.length + 1), ...i.slice(7, 9).filter(d => typeof d === 'string' && /^[a-z0-9.]{1,60}$/.test(d)).slice(0, 1)]);
   }
   if (p[1].some(Boolean)) for (const [t, fl] of [['stairs', 0], ['stairdn', 1]]) if (!items.some(i => i[0] === t && i[6] === fl)) { const c = p[fl].findIndex(Boolean); items.push([t, colX(c), 1, 0, 2, 1, fl]) }
-  const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, STMAX2).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99)]), ht = n(L.ht, 1e5);
+  const o = [OROOF, OWALL, ODOOR, OMAIL, OFENCE, OYARD, OYARD].map((l, i) => n(L.o?.[i], l.length)), st = (Array.isArray(L.st) ? L.st : []).filter(i => Array.isArray(i) && Object.hasOwn(FURN, i[0])).slice(0, STMAX2).map(i => [i[0], n(i[1], FCOL.length), n(i[2], SIZE.length, 1), clamp(i[3] | 0, 1, 99), ...(n(i[4], FCOL.length + 1) ? [i[4]] : [])]), ht = n(L.ht, 1e5);
   const wl = p.map((q, i) => { const s = wallRead(L.wl?.[i], q, g[i]); if (raw) return s; const a = wallArr(s); return wallDoors(q, a) ? wallStr(a) : s });
   const ft = [0, 1].map(k => floorRead(L.ft?.[k])), ow = [0, 1].map(k => typeof L.ow?.[k] === 'string' && /^[03]{0,45}$/.test(L.ow[k]) ? L.ow[k] : '');
-  return { v: 2, p, w, f, ft, g, wl, ow, items, o, st, ht };
+  return { v: 2, p, w, f, ft, g, wl, ow, dc: [0, 1].map(k => doorStr(doorArr(L.dc?.[k]), wallArr(wl[k]))), items, o, st, ht };
 }
 
 /* ---------- 벽에 거는 것, 계단, 새 가구 ---------- */
@@ -66,6 +66,7 @@ Object.assign(FURN, {
 });
 // 작은 것은 탁자나 책장 위에 올라간다. [윗면 높이, 가로 반, 세로 반]
 const TOPH = { table: [1.38, 1.15, 1.15], desk: [1.44, 1.3, .62], orangetable: [1.34, 1.1, 1.1], bed: [1.12, 1, 1.7], sofa: [1.18, 1.25, .7], peachsofa: [1.1, 1.15, .6], shelf: [3.35, 1, .45], drum: [1.38, .75, .75], stove: [1.69, 1.8, .65], chair: [.9, .5, .45], logseat: [.9, .6, .6], fridge: [3.95, .9, .65], wardrobe: [4.17, 1.2, .65], piano: [2.4, 1.5, .5] };
+const furnOf = (t, c, c2) => makeFurn(t, FCOL[c], c2 ? FCOL[c2 - 1] : 0); // 저장된 색 번호로 가구 만들기
 const canColor = t => !['eunwoo', 'gframe'].includes(t); // 아기 침대와 꽃동산 액자 말고는 모두 색을 바꾼다
 const SMALL = new Set(['teddy', 'dinotoy', 'rextoy', 'cartoy', 'robottoy', 'plant', 'lamp', 'balloon', 'pearlamp', 'cherryclock', 'pumplamp', 'cake', 'radio']), isSmall = t => SMALL.has(t) || /^nb/.test(t); // 새 가구는 props.js가 더한다
 const wallMat = k => G('wm' + k, () => texMat(wallTex(WALLS[k]))), floorMat = k => G('fm' + k, () => texMat(floorTex(FLOORS[k])));
@@ -82,11 +83,11 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
     }
     H.p = H.L.p; H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
   };
-  H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.filter(o => !o.auto).map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl || o.d) l.push(o.s); if (o.fl || o.d) l.push(o.fl ? 1 : 0); if (o.d) l.push(o.d); return l }) } };
+  H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.filter(o => !o.auto).map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl || o.c2 || o.d) l.push(o.s); if (o.fl || o.c2 || o.d) l.push(o.fl ? 1 : 0); if (o.c2 || o.d) l.push(o.c2); if (o.d) l.push(o.d); return l }) } };
   H.save = () => { if (guest && !keep) return; if (edit && HIST.length) for (const o of H.all) o.auto = 0; H.L = H.data(); keep ? keep(H.L) : homeSave(H.L) };
   const sift = () => { H.items = H.all.filter(o => o.fl === H.fl); H.picks = H.items.map(o => o.g); for (const o of H.all) o.g.visible = o.fl === H.fl };
-  H.add = ([t, x, z, r = 0, c = 0, s = 1, fl = 0, d = '']) => { const hang = HANG.has(t), o = { t, x, z: hang ? WALLZ : z, y: hang ? z : 0, r: hang ? 0 : r, c, s, fl, hang, d }; o.g = grp(sc); H.all.push(o); H.make(o); sift(); return o };
-  H.make = o => { if (o.m) o.g.remove(o.m); o.m = makeFurn(o.t, FCOL[o.c]); o.m.userData.fill?.(o.d); o.rad = FURN[o.t][1] * SIZE[o.s]; o.g.add(o.m); o.g.scale.setScalar(SIZE[o.s]); o.g.userData.item = o; if (o.m.userData.pic && H.art) o.m.userData.pic.material = H.art; H.put(o) };
+  H.add = ([t, x, z, r = 0, c = 0, s = 1, fl = 0, c2 = 0, d = '']) => { const hang = HANG.has(t), o = { t, x, z: hang ? WALLZ : z, y: hang ? z : 0, r: hang ? 0 : r, c, s, fl, hang, c2, d }; o.g = grp(sc); H.all.push(o); H.make(o); sift(); return o };
+  H.make = o => { if (o.m) o.g.remove(o.m); o.m = furnOf(o.t, o.c, o.c2); o.m.userData.fill?.(o.d); o.rad = FURN[o.t][1] * SIZE[o.s]; o.g.add(o.m); o.g.scale.setScalar(SIZE[o.s]); o.g.userData.item = o; if (o.m.userData.pic && H.art) o.m.userData.pic.material = H.art; H.put(o) };
   // 자리에 놓기: 작은 것은 아래에 탁자가 있으면 그 위로 올라간다
   H.put = o => {
     if (!o.hang) { o.on = null; o.y = 0; if (isSmall(o.t)) for (const q of H.all) { const t = q.fl === o.fl && q !== o && TOPH[q.t]; if (!t) continue; const k = SIZE[q.s], dx = o.x - q.x, dz = o.z - q.z, a = dx * Math.cos(q.r) - dz * Math.sin(q.r), b = dx * Math.sin(q.r) + dz * Math.cos(q.r); if (Math.abs(a) < t[1] * k && Math.abs(b) < t[2] * k && t[0] * k > o.y) { o.y = t[0] * k; o.on = q } } }
@@ -117,6 +118,6 @@ function makeStage() {
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) add(sc, cyl(.42, .5, 9, 16), i % 2 ? '#e8486a' : '#f56a86', s * (3.4 + i * .75), 3.6, -3.2 + Math.abs(i % 2) * .2);
   return sc;
 }
-share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, STMAX2, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor,
+share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, STMAX2, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor, furnOf,
   SMALL, isSmall, floorMat });
 })();
