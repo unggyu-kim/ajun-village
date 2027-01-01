@@ -36,7 +36,7 @@ for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.js') && !LIBS.incl
 
 /* ---------- 저장 자리 ---------- */
 // 캐릭터마다 나눌 기록은 lib.js의 PERCH(계정에도 저장)나 PICS(기기에만)에 넣어야 한다. 여기 적힌 것은 기기에 하나만 있어도 되는 것
-const DEVICE = ['acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'mig', 'hseen', 'solo', 'sound', 'music', 'voice', 'lastw', 'dinomv', 'pwbad', 'ptime', 'roomhint', 'viewhint', 'baks'];
+const DEVICE = ['acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'mig', 'hseen', 'solo', 'sound', 'music', 'voice', 'lastw', 'dinomv', 'pwbad', 'ptime', 'roomhint', 'viewhint', 'baks', 'newsv'];
 const lib = read('lib.js'), list = n => [...lib.match(new RegExp(n + ' = \\[([^\\]]*)\\]'))[1].matchAll(/'(\w+)'/g)].map(m => m[1]), KEEP = [...list('PERCH'), ...list('PICS'), 'wear', ...DEVICE];
 for (const f of files) for (const m of read(f).matchAll(/\b(?:save|load|raw|rawSave)\('(\w+)'/g)) if (!KEEP.includes(m[1])) say(f, `저장 자리 "${m[1]}"이(가) 목록에 없습니다. 캐릭터마다 나눌 기록이면 lib.js의 PERCH에, 기기에 하나면 tools/check/names.js의 DEVICE에 넣으세요`);
 // 예전부터 쓰던 저장 자리가 사라지면 아이 기록이 안 보이게 된다
@@ -50,5 +50,7 @@ const ver = html.match(/const VER = '([\d.]+)'/)?.[1], vs = [...html.matchAll(/\
 if (vs.some(v => v !== ver)) say('index.html', `?v= 번호가 VER(${ver})와 다릅니다: ${[...new Set(vs)].join(', ')}`); if (!html.includes(`<small id="ver">버전 ${ver}</small>`)) say('index.html', '첫 화면의 버전 글자가 다릅니다');
 try { if (JSON.parse(read('version.json')).v !== ver) say('version.json', `index.html(${ver})과 다릅니다`) } catch { say('version.json', '비었거나 잘못됐습니다. 이러면 켜져 있는 기기가 새 버전을 받지 못합니다') }
 const log = read('CHANGELOG.md').match(/^## ([\d.]+) /m)?.[1]; if (log !== ver) say('CHANGELOG.md', `맨 위 기록(${log})이 ${ver}이(가) 아닙니다`);
+
+const news = read('news.js').match(/const NEWS = \[\s*\['([\d.]+)'/)?.[1]; if (news !== ver) say('news.js', `게시판의 맨 위 소식(${news})이 ${ver}이(가) 아닙니다. 새 버전마다 NEWS 맨 위에 쉬운 말로 한두 줄을 더하세요. 지난 소식은 지우지 않습니다`);
 
 if (bad.length) { console.log(bad.join('\n') + `\n\n고칠 곳 ${bad.length}곳`); process.exit(1) } console.log(`이름, 저장 자리, 버전 모두 좋음 (버전 ${ver}, 파일 ${files.length}개, 함께 쓰는 이름 ${Object.keys(pub).length}개)`);
