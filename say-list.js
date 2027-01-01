@@ -178,6 +178,7 @@ const SAY_LIST = `
 02xkc0d
 02y2h7e
 02y2n9o
+02yw48u
 02z7k7l
 02z94ol
 02zecx0
