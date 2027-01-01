@@ -19,7 +19,8 @@ const COVER = () => {
   window.COV = {
     // 지금 화면에서 가려진 것들
     look() {
-      if (!MINI || !$('panel').hidden || $('wipe').classList.contains('on') || !$('chat').hidden) return []; const out = new Set(), m = MINI, pts = [...(m.hits?.() || []), ...(m.how?.() || []).filter(p => p && !p.getBoundingClientRect)];
+      if (!MINI || !$('panel').hidden || $('wipe').classList.contains('on') || !$('chat').hidden) return []; const bar = $('minibar').hidden + $('minibar').innerHTML; if (bar !== this.bar) { this.bar = bar; tgt = [] } // 단추가 바뀌면 할 일도 바뀐 것이라, 다음에 누를 때 만질 것을 다시 적는다
+      const out = new Set(), m = MINI, pts = [...(m.hits?.() || []), ...(m.how?.() || []).filter(p => p && !p.getBoundingClientRect)];
       for (const p of pts) { const s = scr(V3(...p)), q = s && bad(...s, 16); if (q) out.add(`${q}이(가) 만질 자리 (${p.map(n => n.toFixed(1))})를 가림`) }
       for (const t of tgt) { if (!t.isObject3D) { const s = scr(t), q = s && bad(...s, 16); if (q) out.add(`${q}이(가) 누르는 자리 (${t.toArray().map(n => n.toFixed(1))})를 가림`); continue } if (!shown(t)) continue; const b = box(t); if (!b || (b[2] - b[0]) * (b[3] - b[1]) > innerWidth * innerHeight * .3) continue; // 배경만큼 큰 것은 어디를 눌러도 된다
         let n = 0, who; for (const x of [.25, .5, .75]) for (const y of [.25, .5, .75]) { const q = over(b[0] + (b[2] - b[0]) * x, b[1] + (b[3] - b[1]) * y); if (q) { n++; who = q } } if (n > 2) out.add(`${who}이(가) 만질 물건을 가림 (${n}/9)`) }
