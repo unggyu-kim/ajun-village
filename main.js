@@ -18,7 +18,8 @@ function place(x, z, h) { if (mode === 'town') townNow(x, z); P.x = x; P.z = z; 
 function attach(par, x, y, z, pose, rot = [0, 0, 0]) { par.add(kid.g); kid.g.position.set(x, y, z); kid.g.rotation.set(...rot); kid.pose = pose; kid.umb.visible = false }
 function detach(x, z, h = 0) { scene().add(kid.g); kid.pose = 'stand'; kid.g.scale.setScalar(1); place(x, z, h) }
 function snapCam() { camera(1) }
-function wipe(fn) { const w = $('wipe'); w.classList.add('on'); setTimeout(() => { fn(); snapCam(); w.classList.remove('on') }, 380) }
+// 장면을 바꾸다 오류가 나도 노란 막은 꼭 걷는다
+function wipe(fn) { const w = $('wipe'); w.classList.add('on'); setTimeout(() => { try { fn(); snapCam() } finally { w.classList.remove('on') } }, 380) }
 function setMode(m) { JOY.end(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() }
 
 function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? '빈집이야! 우리 집으로 할까?' : houseName(who || 'home') + '에 놀러 왔다!') }) }

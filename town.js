@@ -31,7 +31,9 @@ function readCh(v) {
 }
 const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) => CID.test(k)).map(([k, v]) => [k, readCh(v)]).filter(q => q[1]));
 function readRoom(L) { try { return normL(typeof L === 'string' ? JSON.parse(L) : L) } catch { return null } } // 방 모양과 가구 확인은 house.js
-let TOWN = readTown(raw('town')), MY = raw('mych', []).filter(k => TOWN[k]), PEND = raw('chp', {}), HL = raw('hl', {}), HPEND = raw('hlp', {}), HIDE = raw('hide', []), ED = null, TUP = 0;
+// 집 기록은 늘 지금 모양으로 맞춰서 들고 있는다. 처음 주는 가구(HOUSES의 home)는 예전 모양이라 그대로 넣으면 마을에 집을 그리다 멈춘다
+const firstRoom = k => readRoom(JSON.stringify(HOUSES[k].home)), readHL = l => Object.fromEntries(Object.entries(l || {}).map(([k, v]) => [k, { by: v?.by, L: v?.L && readRoom(v.L) }]).filter(q => q[1].L));
+let TOWN = readTown(raw('town')), MY = raw('mych', []).filter(k => TOWN[k]), PEND = raw('chp', {}), HL = readHL(raw('hl', {})), HPEND = raw('hlp', {}), HIDE = raw('hide', []), ED = null, TUP = 0;
 { const m = raw('me'); if (typeof m === 'string' && (!TOWN[m] || !MY.includes(m))) rawSave('me', null) }
 // 전에 캐릭터끼리 같이 쓰던 그림과 사진은 한 캐릭터에게 옮긴다(별을 옮겨 받은 캐릭터, 없으면 아준이, 아준이도 없으면 지금 노는 캐릭터). 이미 제 것이 있으면 사진첩만 합친다
 function picsTo(c) {
@@ -64,7 +66,7 @@ $('b-claim').onclick = () => {
   const l = liveIn(k), old = TOWN[N.me].h; panel(houseName(k), `<div class="famask"><img alt="" src="${housePic(k)}"><p class="note big">${l.length ? `${ine(whoIs(headOf(k)))} 집에서 같이 살까요?` : '이 집을 우리 집으로 할까요?'}</p>${HOUSES[old] ? `<p class="note">지금 사는 ${houseName(old)}에서 이사 와요</p>` : ''}<div class="netrow"><button data-fam="no">다음에</button><button data-fam="claim" data-h="${k}" class="ok">${ico('check')} 우리 집으로 하기</button></div></div>`, 'fam'); say('이 집을 우리 집으로 할까?');
 };
 const housePic = k => thumb('hs' + k, () => k === 'home' ? makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }) : makeHouse({ ...HOUSES[k], name: '우리 집', w: 8.6 }));
-function claim(k) { const c = TOWN[N.me], was = liveIn(k).length; c.h = k; if (!was) { HL[k] = { by: N.me, L: JSON.parse(JSON.stringify(HOUSES[k].home)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND) } chPush(N.me); wipe(() => { delete homes[k]; useHome(k); H.sc.add(kid.g); place(...inHome(4.6, 2.2), 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') }) }
+function claim(k) { const c = TOWN[N.me], was = liveIn(k).length; c.h = k; if (!was) { HL[k] = { by: N.me, L: firstRoom(k) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND) } chPush(N.me); wipe(() => { delete homes[k]; useHome(k); H.sc.add(kid.g); place(...inHome(4.6, 2.2), 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') }) }
 
 /* ---------- 돌아다니는 사람들: 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터 ---------- */
 let palBub = null; const lastAt = {}, played = n => n != null && ((N.me ?? 0) === n || Object.values(N.R).some(r => r.d.n === n));
