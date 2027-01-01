@@ -10,6 +10,7 @@ Object.assign(IC, {
    새 버전을 올릴 때마다 맨 위에 [버전, 날짜, [[그림, 글], ...]]를 더한다. 지난 소식은 지우지 않고 쌓아 둔다.
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
+  ['1.74.0', '2027-01-01', [['news', '게시판에서 소식을 누르면 어떻게 하는지 그림으로 알려 줘!']]],
   ['1.73.0', '2027-01-01', [['town', '나무가 몽글몽글해졌어! 바람이 불면 살랑살랑 흔들려!'], ['snow', '눈이 오면 지붕에도 눈이 소복소복 쌓여!']]],
   ['1.72.0', '2027-01-01', [['dive', '바다로 걸어 들어가면 튜브를 타고 헤엄칠 수 있어!'], ['spade', '바닷속에 잠수해서 보물을 캐 보자!'], ['fishy', '수족관에 물고기를 넣고 먹이를 줄 수 있어!']]],
   ['1.71.0', '2027-01-01', [['house', '한 가족에 집은 하나씩! 온 가족이 한집에 모여 살아!']]],
@@ -48,11 +49,12 @@ const NEWS = [
   ['1.0.0', '2026-12-31', [['star', '아준이네 마을이 문을 열었어!']]]
 ];
 /* ---------- 어떻게 하는지 ----------
-   '소식 글': [제목, [[그림, 글, 손짓], ...], 가는 곳]. NEWS의 글을 그대로 적으면 그 소식에 붙는다. 없어도 되고, 없으면 게시판에 소식 글이 그대로 제목으로 나온다
+   소식 글: [제목, [[그림, 글, 손짓], ...], 가는 곳]. NEWS의 글을 그대로 적으면 그 소식에 붙는다. 없어도 되고, 없으면 게시판에 소식 글이 그대로 제목으로 나온다
    제목은 게시판을 열 때 읽는 짧은 말. 걸음은 두세 개가 알맞고, 소식 글이 첫 장이 되므로 그 다음부터 적는다. 새 글이니 목소리도 만든다
    그림과 가는 곳은 같은 말로 적는다: 'play:dive'(BIG), 'miss:errand'(MISS), 'place:옷가게'(map.js의 MPL), 'town:rain'(TOWNS). 그림은 IC 이름, 'furn:rocketbed'(FURN), 함수도 된다. 가는 곳은 'home', 'map', 'bag', 'mail', 'at:x,z'(마을의 아무 자리)도 된다
    손짓은 'tap'(콕 누르기), 'push'(누르고 밀기). 적지 않아도 된다 */
 const HOW = {
+  '게시판에서 소식을 누르면 어떻게 하는지 그림으로 알려 줘!': ['친절한 게시판', [['hand', '궁금한 소식을 콕 눌러 봐!', 'tap'], ['run', '다 보고 나서 해 보러 가기를 누르면 바로 놀 수 있어!', 'tap']]],
   '바다로 걸어 들어가면 튜브를 타고 헤엄칠 수 있어!': ['바다 수영', [['run', '바닷가에서 바다 쪽으로 걸어가 봐!'], ['water', '화면을 누르고 밀면 첨벙첨벙 헤엄쳐!', 'push']], 'at:26,58'],
   '바닷속에 잠수해서 보물을 캐 보자!': ['바닷속 보물 캐기', [['dive', '헤엄치다가 잠수하기 단추를 눌러!', 'tap'], ['star', '반짝이는 모래를 찾아서 헤엄쳐 가!', 'push'], ['play:dive', '삽 단추를 콕콕 누르면 보물이 나와!', 'tap']], 'play:dive'],
   '수족관에 물고기를 넣고 먹이를 줄 수 있어!': ['내 수족관', [['fishy', '내가 잡은 물고기를 골라서 수족관에 넣어!', 'tap'], ['feed', '먹이를 주면 물고기가 냠냠 먹고 쑥쑥 커!', 'tap']], 'play:tank'],
@@ -88,7 +90,7 @@ const nwTitle = t => HOW[t]?.[0] || t;
 let nwOn = null; // 지금 제목을 읽는 중이면 그 표시. 다른 것을 누르거나 닫으면 멈춘다
 const nwStop = () => { nwOn = null; hush() };
 function newsList(top = 0) {
-  panel('새 소식', `<div class="news">${NEWS.map(([v, d, l], i) => `<section${i ? '' : ' class="new"'}><h3>${i ? '' : '<i>새 소식</i>'}<b>${nwDay(d)}</b><small>버전 ${v}</small></h3><div>${l.map(([p, t], j) => `<button data-news="${i},${j}">${nwPic(p)}<span>${nwTitle(t)}</span>${ico('hand')}</button>`).join('')}</div></section>`).join('')}</div>`, 'newsp'); panelClose = nwStop; $('pbody').scrollTop = top;
+  panel('새 소식', `<div class="news">${NEWS.map(([v, d, l], i) => `<section${i ? '' : ' class="new"'}><h3 data-noread>${i ? '' : '<i>새 소식</i>'}<b>${nwDay(d)}</b><small>버전 ${v}</small></h3><div>${l.map(([p, t], j) => `<button data-news="${i},${j}">${nwPic(p)}<span>${nwTitle(t)}</span>${ico('hand')}</button>`).join('')}</div></section>`).join('')}</div>`, 'newsp'); panelClose = nwStop; $('pbody').scrollTop = top;
 }
 function openNews() {
   const first = unread(); rawSave('newsv', NEWS[0][0]); newsList(); if (first) snd.star();
