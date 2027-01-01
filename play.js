@@ -40,7 +40,7 @@ function moreTown(V, { sc, build, act, strip, ride }) {
   const sm = V.man = grp(sc, 3.5, 0, -7.9); sm.b = [add(sm, ball(1.05), W, 0, .95), add(sm, ball(.75), W, 0, 2.35), grp(sm, 0, 3.4, 0)]; const h = sm.b[2]; add(h, ball(.56), W); for (const s of [-1, 1]) { add(h, ball(.075), K, s * .2, .1, .5); add(sm.b[2], G('twig', () => tube([[0, 0, 0], [.5, .25, 0], [1, .6, 0]], [.07, .05, .02], 10, 6)), wood2, s * .65, -1, 0, { r: [0, s > 0 ? 0 : Math.PI, 0] }) } add(h, G('nose', () => new T.ConeGeometry(.1, .5, 12)), '#ff8a2e', 0, -.02, .72, { r: [1.57, 0, 0] }); add(h, cyl(.62, .62, .07), '#e8392c', 0, .45); add(h, cyl(.4, .42, .5), '#e8392c', 0, .7); add(h, torus(.5, .13), '#58a6ff', 0, -.5, 0, { r: [1.57, 0, 0] }); for (let i = 0; i < 3; i++) add(h, ball(.07), '#5a3522', 0, -.8 - i * .3, .68 + i * .06);
   sm.a = act(sm, '눈사람', 3.5, -5.2, 1.4, () => buildSnowman(), 3); sm.n = 0; sm.visible = false;
   /* 산 물건과 만든 것, 그림 다시 놓기 */
-  for (const k of S.own) SHOP.find(s => s[0] === k)?.[5]?.(true, V); if (S.robot) putRobot(V); if (S.mycar) putCar(V); S.stick.forEach((u, i) => putSticker(V, u, i));
+  for (const k of S.own) if (k !== 't-car') SHOP.find(s => s[0] === k)?.[5]?.(true, V); /* 회전목마는 놀이공원으로 이사 갔다(park.js) */ if (S.robot) putRobot(V); if (S.mycar) putCar(V); S.stick.forEach((u, i) => putSticker(V, u, i));
 }
 
 /* ---------- 날씨 ---------- */
