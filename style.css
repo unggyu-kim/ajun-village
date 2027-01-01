@@ -489,3 +489,7 @@ body:not(.play) #b-msg,body:not([data-mode=town]):not([data-mode=home]) #b-msg,:
 @media(pointer:coarse),(max-height:600px){#msgbox.typing .mp{display:none}#msgbox.typing .ml{max-height:clamp(46px,38vh - 104px,300px)}}
 #msgbox.kid .mf{display:none}#msgbox.kid .mp{display:grid;grid-template-columns:repeat(5,1fr);overflow:visible}#msgbox.kid .mp button{width:auto;font-size:17px}#msgbox.kid .mp i{width:clamp(40px,11vh,64px);height:clamp(40px,11vh,64px)}#msgbox.kid .ml{max-height:clamp(60px,20vh,240px)}
 @media(orientation:portrait) and (max-width:600px){#msgbox{left:10px;width:calc(100vw - 20px)}}
+
+/* 어른인지 아이인지 고르기 */
+.agew{display:flex;flex-direction:column;align-items:center;gap:2vh;width:100%;height:100%;min-height:0}.agew .note.big{margin:0;flex:none;height:auto}.ages{display:flex;gap:clamp(14px,3vw,34px);justify-content:center;width:100%;min-height:0;flex:1}.ages button{flex:0 1 380px;min-height:0;height:100%;min-width:0;border-radius:40px;padding:10px 14px 14px;display:flex;flex-direction:column;align-items:center;color:var(--ink);box-shadow:0 6px 0 #0002,0 10px 24px #2f355040;border:7px solid #fff0}.ages button[aria-pressed=true]{border-color:var(--sun)}.ages img{flex:1;height:0;width:100%;object-fit:contain}.ages b{font-weight:400;font-size:clamp(28px,7vh,52px)}
+.edr .ages{height:min(46vh,380px);flex:none}.edr .ages b{font-size:clamp(20px,4.6vh,34px)}

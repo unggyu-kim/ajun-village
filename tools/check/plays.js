@@ -59,6 +59,10 @@ async function main() {
     let p = await on('cut'); while (p.phase === 'cut' && p.cuts.length) { await drag(...p.cuts[0]); p = await pk() } p = await on('deal');
     for (let i = 0; i < 2; i++) { const a = p.left.at(-1); await drag([a[0] + (i ? 50 : -50), a[1]], p.plates[i][1]); p = await pk() } if (p.plates.some(o => o[0] !== 1)) throw Error('조각이 접시에 가지 않음: ' + p.plates.map(o => o[0])); if (!await g.page.evaluate(() => { const b = document.querySelector('[data-sl=go]'); b?.click(); return b })) throw Error('다 나눴어 단추가 없음'); await g.run(300); if ((await pk()).phase !== 'eat') throw Error('똑같이 나눴는데 끝나지 않음'); await g.page.setViewportSize(size)
   }]);
+  jobs.push(['kin:age', async g => { // 캐릭터를 만들 때 어른인지 아이인지 먼저 고르고, 예전 기록의 이모는 어른, 하유나는 아이로 읽는다
+    const r = await g.page.evaluate(() => { const c = q => { const b = document.querySelector(`[data-ed="${q}"]`); if (!b) throw Error(q + ' 단추가 없음'); b.click() }, rd = o => isBig(readTown({ kaaaaaaa1: { o: 'x', h: '', t: 1, d: JSON.stringify(o) } }).kaaaaaaa1.z), o = []; for (const a of ['old', 'kid']) { openEdit(); o.push(!document.querySelector('.editor')); c('age:' + a); ED.nm = '검사'; c('ok'); c('make'); const id = MY.at(-1); o.push(oldOf(id)); openEdit(id); c('tab:age'); c('age:' + (a === 'old' ? 'kid' : 'old')); c('ok'); c('make'); o.push(oldOf(id)) } closePanel(true); return [...o, rd({ nm: '이모', z: 'b' }), rd({ nm: '하유나', z: 'd' }), rd({ nm: '하유나', z: 'd', g: 1 }), rd({ nm: '지우', z: 'b' })].join() });
+    if (r !== 'true,true,false,true,false,true,true,false,true,false') throw Error('어른과 아이가 다르게 정해짐: ' + r);
+  }]);
   jobs.push(['lunch:dad', async g => { // 아빠가 접속해 있어도 도시락은 아빠가 받고, 내가 아빠면 다른 사람이 받는다
     const l = await g.page.evaluate(() => { const was = N.R, me = N.me, o = []; N.R = { q: { id: 'q', d: { n: 4, w: wearCode(S.wear) } } }; MISS.lunch.begin(); o.push(LB.who); N.R = {}; N.me = 4; MISS.lunch.begin(); o.push(LB.who); N.me = me; N.R = was; return o }); if (l[0] !== 4 || l[1] === 4 || l[1] == null) throw Error('도시락 받을 사람이 다름: ' + l);
   }]);
