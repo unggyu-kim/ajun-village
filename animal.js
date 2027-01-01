@@ -67,7 +67,7 @@ const EVT = {
   pumpkin: ['호박 잔치', d => md(d) >= 1020 && md(d) <= 1102, '사탕 받기', '호박 등불이 반짝! 사탕을 받았다!', ['#ff9a2e', '#a97bf0', '#ffd93b'], 'pumpkin', g => { evTent(g, '#ff9a2e', '#a97bf0'); for (const [x, z, s] of [[-1.3, 0, 1], [1.3, .3, .8], [0, -.8, 1.4]]) { const f = makeFurn('pumplamp', FCOL[0]); f.position.set(x, 0, z); f.scale.setScalar(s); g.add(f) } }],
   xmas: ['크리스마스 트리', d => md(d) >= 1210 && md(d) <= 1228, '선물 열기', '메리 크리스마스! 선물이다!', ['#ff5a48', '#5cc26a', '#ffd93b', '#fff'], 'cone', g => { evTent(g, '#ff5a48', '#5cc26a'); add(g, cyl(.3, .35, .9, 12), '#8f5d3a', 0, .45, -.4); [[1.7, 1.8, 1.7], [1.35, 1.6, 2.8], [.95, 1.5, 3.8]].forEach(([r, h, y], i) => { add(g, cyl(.05, r, h, 20), '#2f955b', 0, y, -.4); for (let q = 0; q < 7; q++) { const a = q * .9 + i; add(g, ball(.14, 10), glow(['#ff5a48', '#ffd93b', '#58a6ff'][q % 3], .5), Math.cos(a) * r * .82, y - h * .32, -.4 + Math.sin(a) * r * .82) } }); add(g, starGeo(.45, .15), glow('#ffd93b', .9), 0, 4.8, -.4, { r: [0, 1.57, 0] }); for (const [x, s] of [[-1.5, .26], [1.4, .32]]) { const p = mk(giftM); p.scale.setScalar(s); p.position.set(x, 0, 1); g.add(p) } }]
 };
-const EVP = [-20, -8], EVX = { k: '', g: null, sw: 0 };
+const EVP = [-29.5, -16.5], EVX = { k: '', g: null, sw: 0 };
 const evNow = () => Object.keys(EVT).find(k => EVT[k][1](SEAD())) || '';
 function evPlay() {
   const [, , , line, col, it] = EVT[EVX.k], k = EVX.k, first = S.nt.ev !== k + today(); P.h = Math.atan2(EVP[0] - P.x, EVP[1] - P.z); kid.pose = k === 'seollal' ? 'work' : 'wave'; EVX.sw = 3; if (k === 'newyear') { tone(392, 380, 0, 2.2, 'sine', .3); tone(784, 780, 0, 1.4, 'sine', .1) } else snd.star();
