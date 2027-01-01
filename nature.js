@@ -214,7 +214,7 @@ function ntStop() { if (!ntOn()) return; NT.go = NT.aim = null; NT.find = 0; if 
 function ntChip() { const c = $('chip'); c.querySelector('img')?.remove(); $('chiptext').textContent = BIG[NT.k][0]; $('chiptext').insertAdjacentHTML('beforebegin', `<img alt="" src="${thumb('B' + NT.k, BIG[NT.k][2])}">`); c.hidden = mode !== 'town' }
 function ntGuide(dt) { // playStep 끝에서 불린다
   if (!ntOn()) return; if (M.cur || onPu()) return ntStop();
-  if (NT.go) return atSea() || near(...NT.go, 4) || (NT.lim -= dt) <= 0 ? ntStop() : target({ ...erVia({ x: NT.go[0], z: NT.go[1] }), kind: 1 });
+  if (NT.go) return atSea() || near(...NT.go, 4) || (NT.lim -= dt) <= 0 ? ntStop() : (q => target(q && { ...q, kind: 1 }))(erVia({ x: NT.go[0], z: NT.go[1] }));
   if ((NT.find -= dt) <= 0 || farOff()) { NT.find = NT.find || 1; return ntStop() }
   // 한 마리를 정하면 그 곤충만 따라간다. 다른 곤충이 훨씬 가까울 때만 바꿔서 화살표가 왔다 갔다 하지 않는다
   const far = q => Math.hypot(q.x - P.x, q.z - P.z), b = NT.bugs.reduce((a, q) => !a || far(q) < far(a) ? q : a, null); if (!NT.bugs.includes(NT.aim) || (b !== NT.aim && far(b) < far(NT.aim) * .5 - 1)) NT.aim = b;
