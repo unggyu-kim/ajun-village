@@ -4,7 +4,7 @@
    처음 한 번은 그 기록에서 고른다. 넓혀 둔 아빠 집이 먼저고, 없으면 가장 넓은 집. 그때의 t는 작은 수라서 진짜로 꾸민 집이 늘 이긴다. 로그인하지 않은 기기는 전과 같다 */
 let FHS, FHP; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ homeLoad, homeSave, fhIn, fhPush });
+share({ homeLoad, homeSave, fhIn, fhPush, homeReady });
 FHS = raw('fhs', {}); FHP = raw('fhp', 0); let FHV = null, fhBase = null, fhT = 0;
 const fhKey = (c = myCard()) => c.slice(2), fhNew = (a, b) => !b || a.t > b.t || (a.t === b.t && (a.L.ht || 0) > (b.L.ht || 0)), fhKeep = () => { rawSave('fhs', FHS); rawSave('fhp', FHP) };
 const fhStr = (L, ht) => { const q = readRoom(JSON.stringify(L)); if (q && !ht) q.ht = 0; return JSON.stringify(q) };
@@ -34,6 +34,8 @@ function fhApply() {
   clearTimeout(fhT); const q = fhBest(); if (!q || !mine0 || fhStr(q.L, 1) === fhStr(fhBase, 1)) return; const inn = H === mine0 && mode === 'home'; if (H === mine0 && (edit || busy || (inn && $('wipe').classList.contains('on')))) return void (fhT = setTimeout(fhApply, 1500));
   fhBase = q.L; mine0.open(q.L); if (inn) { place(...inHome(P.x, P.z)); hud() } storeys();
 }
+// 아준이네 집에 무언가 더 넣어도 되는 때: 가족의 가장 새 집을 받아서 펼쳐 놓은 다음
+function homeReady() { if (!ACCT) return true; const q = fhBest(); return !!(acctPull.ok && FHV && q && fhStr(q.L, 1) === fhStr(fhBase, 1)) }
 async function fhPush() { // town.js의 townPush가 카드를 올린 다음에 부른다
   const own = fhKey(), q = FHS[own]; if (!FHP || !q || ACCT.stale || CPEND || CARDS[myCard()]?.h !== own) return;
   try { await slow(N.db.ref('town/h/' + own).set({ by: myCard(), d: JSON.stringify({ ...q.L, t: q.t }) })); if (FHS[own] === q) { FHP = 0; fhKeep() } } catch (e) { console.warn('family house', e?.code || e?.message) }

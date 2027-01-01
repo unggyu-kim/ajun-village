@@ -110,7 +110,12 @@ function edBody() {
     if (e.to === null) return own.length ? set('누구의 가족이에요? 우리 가족', own) + set('이웃', rest) : `<p class="lead">우리 가족의 첫 번째 캐릭터예요! 가족은 다음 캐릭터를 만들 때 이어 주면 돼요.</p>${set('이웃', rest)}`;
     return `<div class="duo"><span><img alt="" src="${edPic()}"><b>${cleanName(e.nm).trim() || '새 캐릭터'}</b></span><em>${e.as ? `${whoIs(e.to)}의 <b>${e.as}</b>` : `${whoIs(e.to)}의 무엇이에요?`}</em><span>${facePic(e.to)}<b>${whoIs(e.to)}</b></span><button data-ed="to:">다시 고르기</button></div><div class="rgs">${RGRP.map(([t, l]) => `<div><small>${t}</small><div class="opts chips">${l.map(r => opt('as:' + r, r === e.as, 0, r)).join('')}</div></div>`).join('')}</div>`;
   }
-  const ok = k => { const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => nearTo(c, e.id || '', e.to)) }; return `<p class="lead">어느 집에서 살까요?</p><div class="opts houses">${opt('h:', !e.h, 0, '나중에 고르기')}${opt('h:home', e.h === 'home', housePic('home'), '아준이네 집')}${Object.keys(HOUSES).filter(ok).map(k => { const l = liveIn(k).filter(c => c !== e.id); return opt('h:' + k, e.h === k, housePic(k), l.length ? ine(whoIs(l[0])) + ' 집' : HOUSES[k].name + ' (빈집)') }).join('')}</div>`;
+  const { ok } = edHome(); return `<p class="lead">어느 집에서 살까요?</p><div class="opts houses">${opt('h:', !e.h, 0, '나중에 고르기')}${ok('home') ? opt('h:home', e.h === 'home', housePic('home'), '아준이네 집') : ''}${Object.keys(HOUSES).filter(ok).map(k => { const l = liveIn(k).filter(c => c !== e.id); return opt('h:' + k, e.h === k, housePic(k), l.length ? ine(whoIs(l[0])) + ' 집' : HOUSES[k].name + ' (빈집)') }).join('')}</div>`;
+}
+// 고를 수 있는 집. 한 가족에 집은 한 채라서, 식구가 이미 사는 집이 있으면 그 집만 나온다
+function edHome() {
+  const e = ED, f = homeFam(null, e), hs = Object.keys(f.hs).filter(h => HOUSES[h]), one = f.aj ? 'home' : hs.includes(e.h) ? e.h : hs[0];
+  return { one, ok: k => { if (one) return k === one; if (k === 'home') return true; const l = liveIn(k).filter(c => c !== e.id); return !l.length || l.some(c => nearTo(c, e.id || '', e.to)) } };
 }
 function drawEdit() { const top = $('pbody').querySelector('.edr')?.scrollTop || 0; panel(ED.id ? '캐릭터 고치기' : '새 캐릭터 만들기', `<div class="editor"><div class="edl"><img alt="" src="${edPic()}"><input id="ednm" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off" value="${cleanName(ED.nm)}"><p class="rel">${ED.as ? `${whoIs(ED.to)}의 ${ED.as}` : ''}</p><button data-ed="ok" class="ok">다 골랐어요</button></div><div class="edm"><div class="tabs2">${ETABS.map(([k, n]) => `<button data-ed="tab:${k}" aria-pressed="${k === ED.tab}">${n}</button>`).join('')}</div><div class="edr">${edBody()}</div></div></div>`, 'fam'); $('pbody').querySelector('.edr').scrollTop = drawEdit.tab === ED.tab ? top : 0; drawEdit.tab = ED.tab; $('ednm').oninput = e => { ED.nm = e.target.value }; $('ednm').onkeydown = e => { if (e.key === 'Enter') e.target.blur() } }
 function doEdit(a) {
@@ -119,14 +124,14 @@ function doEdit(a) {
 }
 // 확인 화면: 여기서 한 번 더 눌러야 만들어진다
 function sureEdit() {
-  const e = ED; e.nm = cleanName(e.nm).trim(); if (!e.nm) { snd.no(); talk('이름을 지어 줘!'); return $('ednm').focus() } if (e.to !== null && !e.as) { e.tab = 'fam'; drawEdit(); snd.no(); return talk('어떤 가족인지 골라 줘!') } snd.tap(); const row = (i, t) => `<p class="line">${ico(i)}<span>${t}</span></p>`, l = e.h && liveIn(e.h).filter(c => c !== e.id);
+  const e = ED; e.nm = cleanName(e.nm).trim(); if (!e.nm) { snd.no(); talk('이름을 지어 줘!'); return $('ednm').focus() } if (e.to !== null && !e.as) { e.tab = 'fam'; drawEdit(); snd.no(); return talk('어떤 가족인지 골라 줘!') } snd.tap(); if (e.h) { const q = edHome(); if (!q.ok(e.h)) e.h = q.one || '' } const row = (i, t) => `<p class="line">${ico(i)}<span>${t}</span></p>`, l = e.h && liveIn(e.h).filter(c => c !== e.id);
   panel(e.id ? '이대로 바꿀까요?' : '이대로 만들까요?', `<div class="seeme sure"><div class="pic"><img alt="" src="${edPic()}"></div><div class="inf"><h2>${e.nm}</h2>${row('tree', e.as ? `${whoIs(e.to)}의 ${e.as}` : '가족은 나중에 정하기')}${row('house', !e.h ? '집은 나중에 고르기' : e.h === 'home' ? '아준이네 집' : l.length ? ine(whoIs(l[0])) + ' 집' : HOUSES[e.h].name)}<div class="netrow"><button data-ed="more">${ico('pencil')} 더 고치기</button><button data-ed="make" class="ok">${ico('check')} ${e.id ? '바꾸기' : '만들기'}</button></div></div></div>`, 'fam'); say(e.id ? '이대로 바꿀까?' : '이대로 만들까?');
 }
 function finishEdit() {
   const e = ED, nm = e.nm, fresh = !e.id, id = e.id || 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), x => (x % 36).toString(36)).join(''), was = fresh ? '' : TOWN[id]?.h;
   TOWN[id] = { o: ACCT?.g || N.uid || '', h: e.h, t: Date.now(), nm, s: e.s, z: e.z, k: e.k, w: wearCode(e.wr), to: e.to, as: e.to === null ? null : e.as }; if (!MY.includes(id)) MY.push(id);
   if (HOUSES[e.h] && e.h !== was && liveIn(e.h).length === 1) { HL[e.h] = { by: id, L: firstRoom(e.h) }; HPEND[e.h] = id; rawSave('hl', HL); rawSave('hlp', HPEND); if (homes[e.h] && H !== homes[e.h]) delete homes[e.h] }
-  save('wear' + id, e.wr); if (N.me === id) { S.wear = { ...e.wr }; kid.who(id); kid.wear(S.wear) } ED = null; chPush(id); snd.yay(); townSeen(); hud(); openSee(id); say(fresh ? '새 캐릭터 완성!' : '예쁘게 바뀌었다!');
+  if (e.h) packTo(was, e.h); save('wear' + id, e.wr); if (N.me === id) { S.wear = { ...e.wr }; kid.who(id); kid.wear(S.wear) } ED = null; chPush(id); snd.yay(); townSeen(); hud(); openSee(id); say(fresh ? '새 캐릭터 완성!' : '예쁘게 바뀌었다!');
 }
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; if (b.dataset.ed !== undefined) return doEdit(b.dataset.ed); const a = b.dataset.fam, n = numOr(b.dataset.n); if (!a) return; snd.tap();
