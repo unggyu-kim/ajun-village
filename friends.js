@@ -8,7 +8,7 @@ const FR = {}; // 마을에 사는 사람들(town.js가 채운다): 누군가 �
 let mine0 = null, pal = null, tag = null, evT = 45; const homes = {};
 const friendsInit = () => { mine0 = H };
 /* 집 바꾸기: 우리 집과 친구 집은 같은 구조를 쓴다 */
-function useHome(k) { if (!k) H = mine0; else { if (!homes[k]) { homes[k] = houseHome(k); lightUp(homes[k].sc, 'home', 2.5, 1.5, [6, 16, 16], 19); homes[k].light = lights.home; homes[k].who = k } H = homes[k] } H.go?.(0); if (k && k === myHouse() && !H.art) H.hang(load('art', null)); mine0.light ??= lights.home; lights.home = H.light }
+function useHome(k) { mine0.light ??= lights.home; if (!k) H = mine0; else { if (!homes[k]) { homes[k] = houseHome(k); lightUp(homes[k].sc, 'home', 2.5, 1.5, [6, 16, 16], 19); homes[k].light = lights.home; homes[k].who = k } H = homes[k] } H.go?.(0); if (k && k === myHouse() && !H.art) H.hang(load('art', null)); mine0.light ??= lights.home; lights.home = H.light }
 /* 만났을 때 뜨는 아이콘 */
 function startTag(f) { if (farOff()) return talk('술래잡기는 마을에서 하자!'); if (mode !== 'town') return talk('술래잡기는 밖에 나가서 하자!'); tag = { f, t: 0, c: 0, x0: f.px, z0: f.pz }; [tag.x, tag.z] = backOff(f.px, f.pz, P.x, P.z, true); tagReady(f.px, f.pz, nowS() + 4600, () => talk('나 잡아 봐라!')); closePal(3); f.join = 0; talk('술래잡기 하자! 멀리 떨어지고 시작!') }
 const PAL = [['hi', 'hand', '안녕하기'], ['ball', 'ball', '공놀이'], ['tag', 'run', '술래잡기'], ['dance', 'dance', '춤추기'], ['snack', 'snack', '간식 먹기'], ['join', 'join', '같이 다니기']];
