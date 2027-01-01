@@ -36,7 +36,7 @@ const two = () => H.p[1].some(Boolean), wide = p => p.every(d => !d || d === RMA
 
 /* ---------- 열고 닫기, 되돌리기 ---------- */
 function startEdit() {
-  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1 }; eTilt = 0; hvReset(); kid.g.visible = false; marks = grp(H.sc);
+  if (busy || !H.p || !H.mine) return; JOY.end(); pid = null; drag = null; edit = 1; sel = null; swOn = true; HIST = []; P.act = null; P.tx = null; document.body.classList.add('edit'); EC = { x: P.x, z: P.z - 1.5, d: 1 }; eTilt = 0; hvReset(); kid.g.visible = false; marks = grp(H.sc);
   const m = mat('#ffc52e', { emissive: '#ffc52e', emissiveIntensity: .6 }); cellBox = grp(H.sc); for (const s of [-1, 1]) { add(cellBox, rbox(RW - .1, .12, .16, .05), m, 0, .12, s * (RD / 2 - .12), { flat: 1 }); add(cellBox, rbox(.16, .12, RD - .1, .05), m, s * (RW / 2 - .12), .12, 0, { flat: 1 }) }
   ecFit(); deco('item'); undoShow(); talk(load('roomhint', 0) ? '가구를 끌어서 옮겨 봐!' : '가구를 끌어서 옮겨 봐! 방 단추를 누르면 집이 넓어져!'); save('roomhint', 1)
 }
