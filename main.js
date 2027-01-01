@@ -116,8 +116,8 @@ function tapAt() {
   tapping = 1; try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
-  if (raidTap()) return; if (seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } }
-  else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
+  if (raidTap()) return; if (seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
+  else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } const n = sayNo(); go(a.x, a.z, a); if (sayNo() === n) say(a.name, { soft: 1 }); return } } else signTap() }
 }
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
 function tapSmall(hit) {
@@ -176,8 +176,8 @@ function camera(k) {
   else if (mode === 'home' && lfCam(tall)) { homeView(0); k *= hvG ? 2 : .7 }
   else if (mode === 'home') { const b = H.box?.[H.fl] || { x0: -18, x1: 18, z1: 4.4 }, m = cam.aspect < 1 ? 2 : 5, mid = (b.x0 + b.x1) / 2; camX = b.x1 - b.x0 > m * 2 ? clamp(P.x, b.x0 + m, b.x1 - m) : mid; if ((H.deep?.[H.fl] || 1) > 1 || H.wide?.[H.fl]) { const z = clamp(P.z, -1, b.z1 - 3); want.set(camX, 10.5 * tall, z + 16.5 * tall); look.set(camX, 1.3, z - .8) } else { want.set(camX, 5.2, 17.2 * tall); look.set(camX, 2.25, -.8) } homeView(1); if (hvG) k *= 2.5 } // 앞으로 넓힌 집은 조금 위에서 내려다본다
   else if (SEA.f) { fishCam(tall); k *= .8 }
-  else if (chatCam(tall)) k *= .7;
   else if (raidCam(tall)) k *= .7;
+  else if (chatCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);

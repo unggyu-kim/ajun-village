@@ -29,7 +29,13 @@ for t in L:
             parts=[q.strip() for q in s.split(',')] if ' 개, ' in s else [s]
             for q in parts:
                 if q not in clips and q+'!' not in clips: clips[q]=1
-allk=sorted({key(mine(t,i)) for t in L for i in range(7)})
+# 화면 글씨는 맨 나중에: 이미 있는 대사(느낌표가 붙은 것도)로 읽을 수 있으면 새로 만들지 않는다
+U=json.load(open('ui.json'))
+for t in U:
+    for i in range(7):
+        k=key(mine(t,i))
+        if not have(k): clips[k]=1
+allk=sorted({key(mine(t,i)) for t in L+U for i in range(7)})
 assert all(have(k) for k in allk)
 C=list(clips);print(len(allk),len(C),sum(map(len,C)))
 json.dump(C,open('clips.json','w'),ensure_ascii=False,indent=0);json.dump(allk,open('all.json','w'),ensure_ascii=False)

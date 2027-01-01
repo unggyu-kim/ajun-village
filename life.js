@@ -1,7 +1,7 @@
 // 집에서 사는 재미: 가족이 가구를 스스로 쓰고, 냉장고 재료로 요리해서 같이 먹고, 친구를 불러 파티를 연다
 /* 벽과 문은 walls.js가 맡는다. 여기서는 gapWay(다음에 들를 자리)와 wallFree(사이에 벽이 없는지)만 불러 쓴다. 서버로 보내는 것은 없다 */
 (() => {
-share({ lfSits, lfHere, lifeStep, lfSpend, lfFridge, lfTick, lfCam });
+share({ hpHome, lfSits, lfHere, lifeStep, lfSpend, lfFridge, lfTick, lfCam });
 Object.assign(IC, {
   party: '<path d="M7 41L17 14 33 31z" fill="#ffb01f"/><path d="M13 25l9 11M16 17l13 14" stroke="#ff5a80" stroke-width="3.500"/><circle cx="34" cy="10" r="3.500" fill="#58a6ff"/><circle cx="42" cy="21" r="3" fill="#5ccf76"/><circle cx="24" cy="7" r="2.800" fill="#ff5a80"/><path d="M27 18q2-7 9-4t7-5M32 23q6-3 9 4" fill="none" stroke="#b765d9" stroke-width="3.500"/>',
   blow: '<path d="M5 17h23a6 6 0 1 0-6-6M5 26h32a6 6 0 1 1-6 6M5 35h15a5 5 0 1 1-5 5" fill="none" stroke="#3f9df5" stroke-width="4.500"/>'
@@ -90,9 +90,10 @@ function lfDoor(o, dt) {
 }
 
 /* ---------- 재료: 마트에서 산 것, 텃밭과 나무에서 얻은 것, 내가 잡은 고등어 ---------- */
+const fishUse = i => i ? 'sea' + i : 'sea', fishLeft = i => Math.max(0, (S.sea.fish[i] || 0) - (S.food[fishUse(i)] || 0)); // 잡은 물고기 가운데 아직 요리에 쓰지 않은 수
 // S.food.sea: 잡은 고등어 가운데 요리에 쓴 수. 물고기 도감의 수는 줄지 않는다
 const LFG = { berry: '텃밭에서 키운 딸기야!', carrot: '텃밭에서 키운 당근이야!', apple: '나무에서 딴 사과야!', fish: '내가 잡은 고등어야!' };
-const lfWild = k => k === 'fish' ? Math.max(0, (S.sea.fish[0] || 0) - (S.food.sea || 0)) : LFG[k] ? S.nt.it[k] || 0 : 0, lfStock = k => (S.food[k] || 0) + lfWild(k);
+const lfWild = k => k === 'fish' ? fishLeft(0) : LFG[k] ? S.nt.it[k] || 0 : 0, lfStock = k => (S.food[k] || 0) + lfWild(k);
 function lfSpend(k) { if (S.food[k] > 0) S.food[k]--; else if (k === 'fish') { if (lfWild(k)) S.food.sea = (S.food.sea || 0) + 1 } else if (lfWild(k)) { S.nt.it[k]--; ntSave() } }
 /* 요리 첫 단계: 냉장고를 열고 그림과 같은 재료를 꺼낸다 */
 let lfc = null;
@@ -239,5 +240,5 @@ DEED.hparty = { t: [1, 4, 10], s: n => `우리 집 파티를 ${n} 번 열었구�
   const b = document.createElement('button'); b.id = 'b-party'; b.hidden = true; b.innerHTML = ico('party'); b.setAttribute('aria-label', '파티 열기'); b.onclick = () => { if (!busy) { snd.tap(); hpOpen() } }; $('b-deco').before(b);
   hud = (h0 => () => { h0(); b.hidden = !atMine() || !H.p || !!LF.ev; if (LF.ev) $('b-deco').hidden = true })(hud);
 }
-share({ lfStock, LFU });
+share({ lfStock, LFU, fishLeft });
 })();

@@ -130,7 +130,7 @@ function hero1(dt) {
 }
 
 // 싸울 때는 조금 뒤에서 높이 내려다보아 몬스터가 모두 보인다. 대장이 떠날 때는 대장을 올려다본다
-function raidCam(tall) { const R = RAID; if (!R || P.ride || !R.on && !R.sor) return false; const o = R.mons.find(o => o.up), x = lerp(P.x, AX, .4), z = lerp(P.z, AZ, .4), d = 22 * tall; want.set(x, d * .8 + 1, z + d + (o ? 0 : 3)); look.set(x, 1.2 + (o ? Math.min(8, o.up * 2.2) : 0), z + (o ? -4 : 2.5)); return true }
+function raidCam(tall) { const R = RAID; if (!R || P.ride || !R.on && !R.sor) return false; const o = R.mons.find(o => o.up), b = !o && R.mons.find(o => o.s === 'sorry'); if (b) { const x = (P.x + b.x) / 2, z = (P.z + b.z) / 2, d = 15 * tall; want.set(x, d * .85 + 1, z + d + 1.5); look.set(x, 1, z + 1.5); return true } const x = lerp(P.x, AX, .4), z = lerp(P.z, AZ, .4), d = 22 * tall; want.set(x, d * .8 + 1, z + d + (o ? 0 : 3)); look.set(x, 1.2 + (o ? Math.min(8, o.up * 2.2) : 0), z + (o ? -4 : 2.5)); return true }
 
 /* ---------- 미션 ---------- */
 const foe = () => { const l = live(), o = l.sort((a, b) => far(a) - far(b))[0]; return o ? { x: o.x, z: o.z, kind: 1 } : null }, pic1 = () => stagePic(0), pic2 = () => stagePic(HSTAGE.findIndex(s => s[6][0] === bossOf()[0]));
