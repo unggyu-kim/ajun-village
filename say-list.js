@@ -1439,6 +1439,7 @@ const SAY_LIST = `
 0cy4il3
 0cy6nh0
 0cy8l6y
+0cyqtlh
 0czboue
 0czc4qa
 0d03nd0
@@ -2445,6 +2446,7 @@ const SAY_LIST = `
 0lyv7wy
 0lz1ufo
 0lzi774
+0lzq5fl
 0lzxse5
 0m0g0sw
 0m10xny
