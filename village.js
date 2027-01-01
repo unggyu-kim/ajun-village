@@ -25,7 +25,7 @@ function makeVillage() {
   // 건물
   const build = (o, x, z, name, run) => { const g = makeHouse(o); bake([g, g.userData.sg]); g.position.set(x, 0, z); sc.add(g); box(x, z, (o.w || 8) + .8, (o.d || 6) + 1.2); act(g, name, x, z + 5.2, 1.3, run, 9).door = 1; (V.tall ??= []).push({ g, w: (o.w || 8) / 2 + 2.5, d: (o.d || 6) / 2 }); return g };
   const ho = { wall: '#fff0c9', roof: '#ff6b57', name: '아준이네 집', door: '#3f7df0', w: 9 }; (V.home = build(ho, -14, -24, '아준이네 집', () => enterHouse())).userData.o = ho;
-  build({ wall: '#ffd1e3', roof: '#ff86b5', name: '옷가게', door: '#ff7a59', kind: 'flat', w: 8 }, 9, -24, '옷가게', () => openCloset());
+  build({ wall: '#ffd1e3', roof: '#ff86b5', name: '옷가게', door: '#ff7a59', kind: 'flat', w: 8 }, 9, -24, '옷가게', () => openCloth());
   build({ wall: '#d3f1ff', roof: '#ffb01f', name: '그림방', door: '#2f9e6e', w: 8 }, 21, -40, '그림방', () => openDraw()).userData.act.back = true;
   build({ wall: '#ffdccb', roof: '#e8392c', name: '소방서', garage: 1, kind: 'flat', w: 9 }, 28, -25, '소방서', () => { snd.siren(); talk('출동! 소방차에 타 볼까?') });
   { const g = grp(sc, 52.5, 0, -14); add(g, cyl(1.5, 2, 7, 24), '#f4f6ff', 0, 3.5); add(g, cyl(1.62, 1.72, .7, 24), '#ff6b57', 0, 5); add(g, cyl(2.7, 2, 1.9, 24), '#8fd6f5', 0, 7.8); add(g, cyl(2.9, 2.9, .35, 24), W, 0, 8.9); add(g, cyl(.2, 2.6, 1, 24), '#3f7df0', 0, 9.5); add(g, cyl(.06, .06, 1.5), '#8b93b8', 0, 10.5); add(g, ball(.2), '#ff5a48', 0, 11.2); sign(g, '공항', '#3f7df0', 3, 0, 3.4, 2.1); V.obs.push({ x: 52.5, z: -14, r: 2.7 }) }

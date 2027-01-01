@@ -74,7 +74,7 @@ function eat() { const [n, f] = pick(foods), g = grp(kid.b, 0, 1.45, .85); f(g);
 /* ---------- 옷장 화면 ---------- */
 const SLOTS = { hat: ['모자', HATS], top: ['윗옷', TOPS], pants: ['바지', PANTS], shoes: ['신발', SHOES], acc: ['소품', ACCS], hair: ['머리색', HAIR] }; let curTab = 'hat', spin = 0, spinV = 0, tkid;
 $('tabs').innerHTML = Object.entries(SLOTS).map(([k, v]) => `<button data-t="${k}">${v[0]}</button>`).join('');
-function clothPic(t, k) { tkid ??= makeKid(WEAR0); return thumb('w' + t + k, () => { tkid.wear({ ...WEAR0, [t]: k }); tkid.g.rotation.y = ['bag', 'cape', 'tail', 'wings'].includes(k) ? 2.5 : -.3; return tkid.g }, { hat: [k === 'wizard' ? 2.35 : 2.05, k === 'wizard' ? 2.7 : 2.1], hair: [1.8, 1.7], top: [1, 1.5], pants: [.5, 1.45], shoes: [.2, .95], acc: [1.2, 2.7] }[t]) }
+function clothPic(t, k) { tkid ??= makeKid(WEAR0); return thumb('w' + t + k, () => { tkid.wear({ ...WEAR0, [t]: k }); tkid.g.rotation.y = t === 'acc' && CBACK(k) ? 2.5 : t === 'shoes' && (k === 'wing' || k === 'jet') ? -1.2 : -.3; return tkid.g }, { hat: [CTALL.has(k) ? 2.35 : 2.05, CTALL.has(k) ? 2.7 : 2.1], hair: [1.8, 1.7], top: [CWIDE.has(k) ? .8 : 1, CWIDE.has(k) ? 1.95 : 1.5], pants: [.5, 1.45], shoes: [.2, .95], acc: k === 'balloon' ? [1.9, 4.2] : k === 'dragonw' ? [1.2, 3.1] : CFACE.has(k) ? [1.75, 1.7] : [1.2, 2.7] }[t]) }
 function tab(t) {
   curTab = t; for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); tkid ??= makeKid(WEAR0); const set = SLOTS[t][1];
   $('clothes').innerHTML = Object.keys(set).filter(k => !locked(t + ':' + k)).map(k => `<button data-k="${k}" aria-label="${set[k][0]}" aria-pressed="${S.wear[t] === k}">${k === 'none' ? ico('x') : `<img alt="" src="${clothPic(t, k)}">`}</button>`).join('');
@@ -152,7 +152,7 @@ function camera(k) {
   if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]) }
   else if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
   else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
-  else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25 }
+  else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25; if (w && CS.on) want.x = look.x = 1.75 }
   else if (mode === 'town' && GD.sit) { want.set(GD.x + .4, 5.4, GD.z + 13.5 * tall); look.set(GD.x + .4, 1.9, GD.z - 1); k *= .35 }
   else if (mode === 'town' && NT.sky) { want.set(P.x, 2.3, P.z + 11 * tall); look.set(P.x, 5.6, P.z - 8); k *= .6 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
@@ -177,7 +177,7 @@ function frame(ts) {
   requestAnimationFrame(frame); size(); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; lastDt = dt; now += dt; if (document.body.classList.contains('cover')) return;
   let sp = 0; if (busy) { const b = busy; b.t += dt; const k = Math.min(1, b.t / b.dur); b.fn?.(k); if (k >= 1 && busy === b) { busy = null; b.done?.() } if (!P.ride && kid.g.parent === scene()) sp = kid.pose === 'stand' ? 5 : 0; if (P.ride) sp = 10 } else if (started && !edit && !onStage()) sp = move(dt);
   if (mode === 'mini') sp = MINI.sp ?? sp; if (!P.ride && kid.g.parent === scene() && !onStage()) { kid.g.position.set(P.x, P.y, P.z); if (!busy) kid.g.rotation.y += angle(P.h - kid.g.rotation.y) * Math.min(1, dt * 14) ; if (selfie) kid.g.rotation.y = P.h = 0 }
-  if (mode === 'stage') { spin += spinV * dt; spinV *= .94; kid.g.rotation.y = spin; if (!drag && Math.abs(spinV) < .3) { spin = angle(spin); spin = lerp(spin, 0, dt * .8) } }
+  if (mode === 'stage') { if (CS.on) { csPics(); CS.clerk.step(dt) } spin += spinV * dt; spinV *= .94; kid.g.rotation.y = spin; if (CS.on && !drag && Math.abs(spinV) < 3) spin = CS.face + angle(spin - CS.face) * (1 - Math.min(1, dt * 4)); else if (!drag && Math.abs(spinV) < .3) { spin = angle(spin); spin = lerp(spin, 0, dt * .8) } }
   if (sp && !P.ride && kid.pose === 'wave') kid.pose = 'stand'; kid.step(dt, P.ride ? 0 : sp); for (const o of V.rides) o === P.ride ? o.step(dt, sp) : mode === 'town' && o.step(dt, 0);
   if (mode === 'town') { for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still || a.calm) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !selfie && !NT.sky; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 2.2); const k = Math.sin(o.hop * Math.PI * 2) * o.hop; o.m.scale.set(1 + k * .1, 1 - k * .16, 1 + k * .1); if (!o.hop) o.m.scale.set(1, 1, 1) } }
