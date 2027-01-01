@@ -116,7 +116,7 @@ function tapAt() {
   tapping = 1; try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
-  if (raidTap()) return; if (putTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
+  if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
   else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } const n = sayNo(); go(a.x, a.z, a); if (sayNo() === n) say(a.name, { soft: 1 }); return } } else signTap() }
 }
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
@@ -209,7 +209,7 @@ async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
   try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀터배타는곳대장간몬스섬레벨모미할부지엄빠푸치즈크블럭쌓기학교유옆동박물관곤충바텃밭뚝딱빵꽃산의나다무개햇살러ABC123판세차ㄱ종석피숨꼭질닷표사롤코람빙글찻잔범퍼카회전목점프도과탕문길초콜강쿠솜젤케성실송체'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); // 느린 인터넷에서도 나머지 파일이 다 온 다음 시작
-  await new Promise(r => setTimeout(r, 30)); S.wear = wearFor(N.me || 0); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit(); yardInit(); tmInit(); funInit(); dinoInit(); gardenInit(); townsInit(); sunInit(); parkInit(); cityInit(); coInit(); natureInit(); growInit(); animalInit(); visitInit(); wkInit(); mailInit();
+  await new Promise(r => setTimeout(r, 30)); S.wear = wearFor(N.me || 0); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit(); yardInit(); tmInit(); funInit(); dinoInit(); gardenInit(); townsInit(); sunInit(); sciInit(); parkInit(); cityInit(); coInit(); natureInit(); growInit(); animalInit(); visitInit(); wkInit(); mailInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; townSeen(); acctInit(); if (sessionStorage.getItem('go') && N.me !== null && !needLogin() && !ptOver()) { sessionStorage.removeItem('go'); begin() } else introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
 }
