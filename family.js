@@ -148,5 +148,5 @@ function tapFolk() {
   const l = PUPS.filter(f => f.k && f.k.g.visible && f.k.g.parent === scene()); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(l.map(f => f.k.g), true).filter(q => !q.object.isSprite)[0]; if (!h) return false; if (mode === 'town') { const b = ray.intersectObjects(V.picks, true)[0]; if (b && b.distance < h.distance) return false }
   let o = h.object; while (!o.userData.folk) o = o.parent; const f = o.userData.folk; snd.tap(); if (Math.hypot(P.x - f.x, P.z - f.z) < 3.6) greet(f); else { f.hold = 6; const a = Math.atan2(P.x - f.x, P.z - f.z); go(f.x + Math.sin(a) * 1.9, f.z + Math.cos(a) * 1.9, { r: 1, run: () => greet(f) }) } return true;
 }
-share({ bark, DOGS, PUPS, WALK, CROSS, strolls, nearNode, nameTag, stepTo, faceMe, busy2, folkOnRoad });
+share({ bark, DOGS, PUPS, WALK, WALKTO, CROSS, strolls, nearNode, nameTag, stepTo, faceMe, busy2, folkOnRoad });
 })();
