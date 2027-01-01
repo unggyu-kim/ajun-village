@@ -1,4 +1,6 @@
 // 편지: 선물은 갑자기 나오지 않고 우체통에 편지로 온다. 편지를 열면 무엇을 잘해서 받는지 그림과 목소리로 알려 주고, 선물 상자를 눌러야 받는다
+(() => {
+share({ did, mailInit, mailBook });
 Object.assign(IC, { mail: '<rect x="4" y="10" width="40" height="29" rx="6" fill="#fff8ea" stroke="#e2c9a0" stroke-width="2"/><path d="M6 14l18 15 18-15" fill="none" stroke="#e2b988" stroke-width="3.500"/><path d="M24 35q-8-6-7-11 2-4 7 0 5-4 7 0 1 5-7 11z" fill="#ff5a80"/>' });
 // 잘한 일마다: t 편지가 오는 횟수, s 편지에 적힌 말(횟수를 넣는다), m 그 뒤로 또 많이 했을 때, h 어떻게 하면 오는지, p 그림, c 색, o 어느 놀이(아직 안 열렸으면 모음에서 뺀다)
 const MNUM = { 1: '한', 2: '두', 3: '세', 4: '네', 5: '다섯', 6: '여섯', 8: '여덟', 10: '열', 12: '열두', 15: '열다섯', 25: '스물다섯', 50: '쉰', 150: '백오십' };
@@ -94,3 +96,5 @@ $('pbody').addEventListener('click', e => {
 });
 // 목소리를 만들 때 쓰는 대사 목록(tools/voice/enum.js)
 const mailLines = () => [...Object.values(DEED).flatMap(d => [...d.t.map(n => d.s(MNUM[n])), d.m, d.h]), ...MGIFT.map(g => mailGiftName(g) + '!')];
+share({ DEED, mailOnce, mailLines });
+})();

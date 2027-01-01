@@ -1,4 +1,6 @@
 // 마을 여럿: 마을마다 이름이 있고, 표지판이나 메뉴의 "마을 놀러가기"로 오간다. 다른 마을은 처음부터 짓지 않고 다가가거나 놀러 갈 때 짓는다
+(() => {
+share({ townLazy, townNow, townStep, goSign, openTowns, goTown, townsInit });
 Object.assign(IC, { towns: '<path d="M4 25L15 14l11 11v17H4z" fill="#ff7a59"/><path d="M22 27l11-11 11 11v15H22z" fill="#3f9df5"/><path d="M11 42V31h8v11zM29 42V32h8v10z" fill="#fff"/><path d="M6 12q18-14 36 0" fill="none" stroke="#ffc52e" stroke-width="4"/>' });
 /* ---------- 필요할 때 짓기 ----------
    townLazy(마을, [짓는 일들]): 걸어서 다가가면 한 장면에 하나씩 짓고, 놀러 가면 화면이 가려진 동안 한꺼번에 짓는다.
@@ -68,3 +70,5 @@ function townsInit() {
     for (const [x, z] of [[X, 35.5], [X - 12, 25], [X + 12, 25], [X - 11, 4], [X + 11, 4], [X, 4]]) { const m = V.stars[0].clone(); m.position.set(x, 1.3, z); m.y0 = 1.3; m.air = false; m.off = 0; m.visible = true; sc.add(m); V.stars.push(m) }
   }]);
 }
+share({ N3, onSun, TWN, TOWNS, townAt, sunM, noTrip });
+})();

@@ -1,4 +1,7 @@
 // 자연 놀이: 나무 흔들기, 곤충 잡기, 화석 캐기, 모은 것을 직접 전시하는 박물관, 밤에 별똥별 소원 빌기
+let openMuseum; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ ntHang, ntShake, makeMuseum, natureInit, ntLead, ntStop, ntGuide });
 Object.assign(IC, {
   wish: '<path d="M4 40L24 22" stroke="#ffe27a" stroke-width="6"/><path d="M10 26l10-8M20 42l10-10" stroke="#fff0b8" stroke-width="3.500"/><path d="M31 5l3.500 8 8.500 1-6.500 6 2 8.500-7.500-4.500-7.500 4.500 2-8.500-6.500-6 8.500-1z" fill="#ffc52e"/>'
 });
@@ -149,7 +152,7 @@ function makeMuseum() {
 const MHALL = [['곤충', -14, '#d6f3cf', () => ntPic(0)], ['공룡', 0, '#ffe9c7', () => ntFosPic(0)], ['바다', 14, '#cdeeff', () => thumb('fish1', FISH[1][2])]];
 const ntShade = (g, m = mat('#59627f', { roughness: 1, transparent: true, opacity: .55 })) => { g.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false } }); return g };
 let musM = null;
-function openMuseum() {
+openMuseum = function () {
   const m = { sc: new T.Scene(), lum: [2.3, 1.5, [6, 14, 13], 13], home: [MUS.x, MUS.z + 6.6, '박물관에 또 오자!'] }, sc = m.sc, L = [], TR = /^f[0-4]$/; let at = 1, cx = 0, idle = 0, sel = null, fly = null; sc.background = new T.Color('#f3e2c4');
   m.cam = a => { const w = a > 1, d = clamp((w ? 16.6 : 12.6) / 2 / Math.tan(.314) / a, 15.5, 46); return [cx, w ? 5.2 : 6, d, cx, w ? 2.35 : 2.6, 0] };
   const fl = texMat((() => { const t = floorTex(['#f0dcb8', 'tile']); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 8); return t })()); add(sc, new T.PlaneGeometry(70, 60), fl, 0, 0, 22, { r: [-1.57, 0, 0], flat: 1 });
@@ -187,7 +190,7 @@ function openMuseum() {
     for (const b of m.bub) { b.p = (b.p + dt * .16) % 1; b.position.y = 1.2 + b.p * 5.7 } if ((idle += dt) > 14) { idle = 0; talk(sel ? '반짝이는 자리에 놓아 보자!' : bag().length ? '아래 그림을 하나 골라 봐!' : '전시품을 콕콕 눌러 봐!') }
   };
   m.peek = () => ({ at, sel, fly, L }); m.bar = 1; musM = m; openMini(m);
-}
+};
 $('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d || !musM || MINI !== musM) return; if (d.mub) musM.pick(d.mub); else if (d.mu) musM.hall(+d.mu) });
 BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { ntLead('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
 STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', makeMuseum)];
@@ -217,3 +220,5 @@ function ntGuide(dt) { // playStep 끝에서 불린다
   const far = q => Math.hypot(q.x - P.x, q.z - P.z), b = NT.bugs.reduce((a, q) => !a || far(q) < far(a) ? q : a, null); if (!NT.bugs.includes(NT.aim) || (b !== NT.aim && far(b) < far(NT.aim) * .5 - 1)) NT.aim = b;
   if (NT.aim) target({ x: NT.aim.x, z: NT.aim.z }); else NT.t = Math.min(NT.t, .2)
 }
+share({ ntSave, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
+})();

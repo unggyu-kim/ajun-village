@@ -1,5 +1,9 @@
 // 마을에 사는 사람들: 직접 만든 캐릭터, 가족 관계, 빈집을 자기 집으로 만들기. 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터는 스스로 돌아다닌다
 /* 집 여섯 채. 다섯 채는 햇살마을에, mimi는 무지개마을에 있다. 처음에는 모두 빈집이고, 살 사람이 정해지면 문패가 바뀐다. home: 이사 오면 놓이는 가구 */
+let TOWN, MY, HIDE, ED = null, BH = {}, GUEST, CARDS, CPEND = 0; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ readRoom, bhSet, picsTo, houseAt, mainStreets, signs, houseHome, claim, metB, resSync, resSay, townSeen, chPush, townPush, townUp, kin, cardSync,
+  openInv, invDo });
 const HOUSES = {
   haechan: { name: '파란 지붕 집', x: 114, z: 18, wall: '#cfe6ff', roof: '#3f7df0', door: '#ff5a48', home: { w: [6, 5, 0, 2], f: [6, 7, 1, 0], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 0], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 0], ['desk', -3.8, -2.8, 0, 1], ['shelf', -1.5, -2.9, 0, 2], ['cartoy', -4.4, 1, .6, 0], ['cartoy', -2.4, 1.6, -.5, 2], ['rug', 4.6, .5, 0, 1], ['tv', 2, -2.9, 0, 1], ['sofa', 6, -2.5, 0, 0], ['robottoy', 7.7, 1.2, -.4, 2], ['stove', 11.4, -2.8, 0, 1], ['fridge', 14.9, -2.7, 0, 0], ['table', 14.6, .4, 0, 2], ['plant', 17, -2.9, 0, 1]] } },
   juwoo: { name: '초록 지붕 집', x: 154, z: 18, wall: '#fff0b8', roof: '#5ccf76', door: '#ff9a3d', home: { w: [3, 2, 5, 0], f: [4, 3, 2, 6], items: [['bath', -15.4, -2.2, 0, 3], ['toilet', -12.2, -2.5, 0, 2], ['sink', -10.2, -2.9, 0, 3], ['bed', -7, -1.4, 0, 3], ['wardrobe', -3.6, -2.9, 0, 2], ['tent', -2.6, .8, 0, 3], ['dinotoy', -5.3, 1.4, .6, 3], ['rug', 4.6, .5, 0, 2], ['piano', 2, -2.4, 0, 1], ['sofa', 6, -2.5, 0, 3], ['teddy', 7.7, .9, -.4, 7], ['balloon', .9, .6, 0, 0], ['stove', 11.4, -2.8, 0, 2], ['fridge', 14.9, -2.7, 0, 3], ['table', 14.6, .4, 0, 0], ['chair', 12.5, .7, 1.2, 1], ['lamp', 17, -2.9, 0, 4]] } },
@@ -33,12 +37,12 @@ const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) =>
 function readRoom(L) { try { return normL(typeof L === 'string' ? JSON.parse(L) : L) } catch { return null } } // 방 모양과 가구 확인은 house.js
 // 집 기록은 늘 지금 모양으로 맞춰서 들고 있는다. 처음 주는 가구(HOUSES의 home)는 예전 모양이라 그대로 넣으면 마을에 집을 그리다 멈춘다
 const firstRoom = k => readRoom(JSON.stringify(HOUSES[k].home)), readHL = l => Object.fromEntries(Object.entries(l || {}).map(([k, v]) => [k, { by: v?.by, L: v?.L && readRoom(v.L) }]).filter(q => q[1].L));
-let TOWN = readTown(raw('town')), MY = raw('mych', []).filter(k => TOWN[k]), PEND = raw('chp', {}), HL = readHL(raw('hl', {})), HPEND = raw('hlp', {}), HIDE = raw('hide', []), ED = null, TUP = 0;
+TOWN = readTown(raw('town')); MY = raw('mych', []).filter(k => TOWN[k]); let PEND = raw('chp', {}), HL = readHL(raw('hl', {})), HPEND = raw('hlp', {}); HIDE = raw('hide', []); let TUP = 0;
 /* 처음부터 있던 일곱 명(아준, 이모 등)이 고른 집. 같은 이모라도 계정마다 따로라서 계정과 번호로 만든 자리(bhId)에 하나씩 적는다.
    서버에서는 직접 만든 캐릭터와 같은 town/c에 올려 규칙을 그대로 쓴다. 이름이 없는 기록이라 readTown은 지나친다. 기록이 없으면 전과 같다 */
 const bhId = (n, g = ACCT?.g) => 'kb' + n + cardId(g).slice(2, 11);
 function readBH(l) { const o = {}; for (const k in l || {}) try { if (!CID.test(k) || !k.startsWith('kb')) continue; const v = l[k], n = (typeof v.d === 'string' ? JSON.parse(v.d) : v).b; if (isB(n) && HOUSES[v.h] && bhId(n, String(v.o)) === k) o[k] = { o: String(v.o), b: n, h: v.h, t: +v.t || 0 } } catch { } return o }
-let BH = {}, BPEND = raw('bhp', {}); const keepBH = () => { rawSave('bh', BH); rawSave('bhp', BPEND) };
+let BPEND = raw('bhp', {}); const keepBH = () => { rawSave('bh', BH); rawSave('bhp', BPEND) };
 const meId = () => typeof N.me === 'string' ? N.me : ACCT ? bhId(N.me ?? 0) : null, resOf = k => TOWN[k] || BH[k];
 function bhSet(n, h) { const k = bhId(n); if (h) BH[k] = { o: ACCT.g, b: n, h, t: Date.now() }; else if (BH[k]) delete BH[k]; else return; BPEND[k] = 1; keepBH(); townLater(400) }
 { const m = raw('me'); if (typeof m === 'string' && (!TOWN[m] || !MY.includes(m))) rawSave('me', null) }
@@ -61,7 +65,7 @@ const headOf = k => { const l = liveIn(k), f = l.filter(c => !l.includes(TOWN[c]
 const lookSig = n => { const c = typeof n === 'string' && lookOf(n); return c ? `${n}-${c.s}${c.z}${c.k}` : n }, faceFor = (n, w, f = [1.75, 1.75]) => thumb('nf' + lookSig(n) + wearCode(w), () => makeKid(w, n).g, f);
 const wearFor = n => typeof n === 'string' ? { ...wearOf(TOWN[n]?.w || '0.0.0.0.0.0'), ...(isMine(n) ? load('wear' + n, {}) : {}) } : { ...WEAR0, ...NWEAR[n], ...load(n ? 'wear' + n : 'wear', {}) };
 // 로그인하면 계정에 기록이 있는 캐릭터만 나온다. 로그인하지 않은 기기는 첫 화면에서 로그인부터 한다(GUEST: 로그인이 안 되는 날에만 그냥 놀기)
-let GUEST = !!sessionStorage.getItem('guest');
+GUEST = !!sessionStorage.getItem('guest');
 const needLogin = () => !ACCT && !GUEST, inAcct = i => PERCH.some(k => raw(`@${i}:${k}`) != null), shown = i => !HIDE.includes(i) && (!ACCT || inAcct(i));
 const pickList = () => [...[0, 1, 2, 3, 4, 5, 6].filter(shown), ...MY];
 
@@ -131,7 +135,7 @@ function townUp() { // 비밀번호를 넣은 기기만 볼 수 있다. 새 규�
    계정마다 카드 한 장을 town에 올린다. b: 그 계정의 원래 캐릭터 번호, i: 내가 가족으로 고른 계정의 카드. 서로 고르면 가족이다(남의 카드는 못 고치므로 수락 없이는 묶이지 않는다) */
 const cardId = g => { const h = s => { let x = s; for (const c of String(g)) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0; return x.toString(36) }; return 'kf' + (h(2166136261) + h(33554467)).slice(0, 10) };
 function readCards(l) { const o = {}; for (const k in l || {}) try { if (!CID.test(k) || !k.startsWith('kf')) continue; const v = l[k], d = typeof v.d === 'string' ? JSON.parse(v.d) : v; if ((d.fam !== 1) || cardId(v.o) !== k) continue; o[k] = { fam: 1, h: String(v.h || ''), o: String(v.o), b: [...new Set(d.b)].filter(i => Number.isInteger(i) && i >= 0 && i < 7), i: [...new Set(d.i)].filter(i => CID.test(i) && i !== k).slice(0, 20), l: okLk(d.l) } } catch { } return o }
-BH = readBH(raw('bh')); let CARDS = readCards(raw('cards')), CPEND = 0, FNO = raw('fno', []); const SEEN = new Set();
+BH = readBH(raw('bh')); CARDS = readCards(raw('cards')); let FNO = raw('fno', []); const SEEN = new Set();
 const myCard = () => ACCT ? cardId(ACCT.g) : '', cardOf = k => CARDS[k] || { b: [], i: [] }, both = (a, b) => cardOf(a).i.includes(b) && cardOf(b).i.includes(a);
 function kin() { const m = myCard(), l = m ? [m] : []; for (let i = 0; i < l.length; i++) for (const k of cardOf(l[i]).i) if (!l.includes(k) && both(l[i], k)) l.push(k); return l } // 나와 이어진 모든 계정
 const kinCh = k => typeof k === 'string' && !!resOf(k) && kin().some(c => cardOf(c).o === resOf(k).o), kinB = () => [...new Set(kin().flatMap(c => c === myCard() ? [] : cardOf(c).b))];
@@ -156,3 +160,7 @@ function invDo(a, k) {
   const m = myCard(), i = cardOf(m).i; if (!m || !CARDS[k]) return openInv(); if (a === 'nope') { save('fno', FNO = [...FNO, k]); invDot(); return openFam() } if (!N.ext) return talk('지금은 인터넷이 안 돼. 조금 이따 다시 해 보자!');
   if (a === 'out') cardPut(i.filter(q => q !== k)); else if (i.length < 20 && !i.includes(k)) cardPut([...i, k]); invDot(); if (a !== 'yes') return openInv(); snd.yay(); openFam(); talk('우리는 가족이야!');
 }
+share({ readTown, HOUSES, SIZES, SKINS, STYLES, RELS, MAXMINE, CID, cleanName, hasB, iga, rang, iya, ine, firstRoom, PEND, HL, HPEND, BPEND, LOADED, lookOf, keepTown,
+  isMine, whoIs, callOf, homeOf, liveIn, myHouse, houseName, lookSig, faceFor, wearFor, needLogin, inAcct, shown, pickList, nearTo, atMine, claimable,
+  housePic, lastAt, played, isB, bigOf, npcWear, relOf, relText, townLater, myCard, kinCh, kinB, famAsk, askRows });
+})();

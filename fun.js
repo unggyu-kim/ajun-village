@@ -1,4 +1,7 @@
 // 돌보기와 파티 놀이: 이 닦기, 강아지 목욕, 설거지, 세차(문질러 거품을 내고 물로 헹군다), 빵집 생일파티, 하루에 하나 나오는 깜짝 알
+let openWash, openParty, openEgg; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ funPick, washArch, funInit });
 S.toys = { d: '', got: {}, ...load('toys', {}) }; // d: 마지막으로 알을 연 날, got: 모은 장난감
 const funCam = (w, y, ly, min = 11.5, max = 34) => miniCam(w, y, ly, min, max), today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
 // 집에서 시작한 놀이는 집으로, 마을에서 시작한 놀이는 있던 자리로 돌아간다
@@ -40,7 +43,7 @@ const WASH = {
 };
 function washArch() { const g = grp(); for (const s of [-1, 1]) { add(g, rbox(.7, 4.2, 1.2, .2), '#58a6ff', s * 3, 2.1, 0); for (let i = 0; i < 5; i++) add(g, cyl(.42, .42, .5, 18), i % 2 ? W : '#ff86b5', s * 2.5, .6 + i * .55, .1) } add(g, rbox(7.2, 1, 1.4, .25), '#3f7df0', 0, 4.5, 0); sign(g, '세차장', '#3f9df5', 3.6, 0, 4.6, .75); for (let i = 0; i < 6; i++) add(g, ball(.16 + i % 3 * .07, 12), mat('#ffffff', { transparent: true, opacity: .8 }), -3.2 + i * 1.28, 5.2 + i % 2 * .3, .3, { flat: 1 }); return g }
 let washM = null;
-function openWash(id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바로 고를 것, next: 끝나면 할 일, house, home: 돌아갈 자리 }
+openWash = function (id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바로 고를 것, next: 끝나면 할 일, house, home: 돌아갈 자리 }
   const C = WASH[id], m = cameFrom({ sc: new T.Scene(), cam: funCam(12.4, 3.6, id === 'brush' ? 3 : 2.5), lum: [2.4, 1.6, [4, 12, 11], 10] }, ...(id === 'car' ? WASHAT : [-8.6, 10.2]), '깨끗하게 씻었다!'), sc = m.sc; if (op) { m.house = op.house; m.home = op.home } C.room(sc);
   let ob = null, spots = [], phase = 'menu', held = 0, idle = 0, t = 0, snT = 0, tool = null, kind = Object.keys(C.L)[0], bye = 0;
   const cards = on => { $('minibar').innerHTML = on ? Object.entries(C.L).map(([k, c]) => `<button data-wsh="${k}" style="background:${c[1]}"><img alt="" src="${thumb('wsh' + id + k, c[2])}"><span>${c[0]}</span></button>`).join('') : ''; $('minibar').hidden = !on }, info = () => $('mini-info').textContent = C.n;
@@ -69,7 +72,7 @@ function openWash(id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바로 
     for (const s of spots) { const w = idle > 4 || (idle < 1.5 && spots.filter(q => phase === 'rub' ? q.d : q.f).length < 4) ? 1 + Math.sin(now * 7) * .16 : 1; s.dirt.visible = s.d > .02; s.dirt.parent.scale.setScalar(1); if (s.d) { const k = .35 + s.d * .65; s.dirt.scale.set(...(s.k0 ??= s.dirt.scale.toArray()).map(v => v * k * w)) } s.foam.visible = s.f > .02; s.foam.scale.setScalar(Math.max(.01, s.f * (phase === 'rinse' ? w : 1))); s.foam.rotation.z += dt * .4 }
   };
   m.peek = () => ({ phase, left: spots.filter(s => phase === 'rinse' ? s.f : s.d).length, at: spots.filter(s => phase === 'rinse' ? s.f : s.d).map(s => { s.g.getWorldPosition(v3).project(cam); return [v3.x, v3.y] }) }); m.bar = 1; washM = m; openMini(m);
-}
+};
 const WASHAT = [17, 5.4];
 for (const [k, c] of [['brush', '#e6d8fb'], ['tub', '#ffe1ef'], ['car', '#d3e8ff']]) BIG[k] = [WASH[k].n, c, { brush: () => mk(g => { const m = bigMouth('#b98af0', '#8a55cf'); m.teeth.forEach(t => t.material = mat(W)); g.add(m.g) }), tub: () => mk(g => { const d = makeDog(DOGS[0]).g; d.scale.setScalar(2.4); d.rotation.y = .4; d.position.y = .5; g.add(d); add(g, rbox(3.6, 1.1, 2, .35), '#7fc8f5', 0, .5, .2); for (let i = 0; i < 7; i++) { const f = foamM(.3); f.position.set(-1.4 + i * .47, 1.15, .9); g.add(f) } }), car: () => washArch() }[k], () => openWash(k), 1];
 // 집 안: 세면대와 욕조에서 고르기
@@ -88,7 +91,7 @@ const candleM = i => { const g = grp(), c = ['#ff5a48', '#3f9df5', '#ffb01f', '#
 const partyCake = () => { const g = sheetM('berry'); g.add(creamM('#ffffff')); for (let i = 0; i < 3; i++) { const c = candleM(i); c.position.set((i - 1) * .7, 1.42, 0); c.fl.visible = true; g.add(c) } return g }; BIG.party = ['생일파티', '#ffe1ef', partyCake, () => openParty(), 1];
 const HBD = [[4, .75], [4, .25], [5, 1], [4, 1], [7, 1], [6, 2], [4, .75], [4, .25], [5, 1], [4, 1], [8, 1], [7, 2], [4, .75], [4, .25], [11, 1], [9, 1], [7, 1], [6, 1], [5, 2], [10, .75], [10, .25], [9, 1], [7, 1], [8, 1], [7, 2.5]]; // 생일 축하 노래(저작권이 끝난 곡)의 계이름과 길이
 let partyM = null;
-function openParty() {
+openParty = function () {
   const m = cameFrom({ sc: new T.Scene(), cam: a => [0, a > 1 ? 5 : 5.6, clamp(5.6 / .325 / a, 12, 34), 0, a > 1 ? 2.5 : 2.2, 0], lum: [2.4, 1.6, [4, 12, 11], 10] }, 26, -101.8, '파티 또 하자!'), sc = m.sc; funRoom(sc, '#ffe7c9', ['#ffc9d6', 'check'], '#fff3e0'); m.home = [26, -101.8, '파티 또 하자!'];
   ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0', '#ff86b5', '#ff5a48', '#ffb01f', '#5ccf76'].forEach((c, i) => add(sc, new T.CircleGeometry(.55, 3), c, (i - 4) * 1.35, 6.5 - Math.sin(i / 8 * 3.14) * .5, -4.3, { r: [0, 0, -1.57], flat: 1 }));
   add(sc, cyl(2.9, 2.9, .22, 50), W, 0, 1.05); add(sc, cyl(2.95, 2.7, .7, 50), '#ff9cc6', 0, .75); add(sc, cyl(.5, .8, .9, 24), '#d99a5b', 0, .3); add(sc, cyl(2.15, 2, .1, 50), '#dfe4f5', 0, 1.2);
@@ -125,7 +128,7 @@ function openParty() {
     if (['top', 'candle', 'blow', 'pump'].includes(ph) && (idle += dt) > 10) ask(say9)
   };
   m.peek = () => ({ ph, tops, c: cds.length, lit, bi }); m.bar = 1; partyM = m; openMini(m);
-}
+};
 $('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.wsh && MINI === washM) washM.pick(d.wsh); if (d.pt && MINI === partyM) partyM.pick(d.pt) });
 { const bread = bakery; bakery = () => funPick('빵집', '빵집에서 무엇을 할까?', [['생일파티 하기', '#ffe1ef', thumb('Bparty', partyCake), () => openParty()], ['갓 구운 빵 먹기', '#ffe9c4', thumb('breadc', () => mk(g => { add(g, ball(.6, 20), '#e2a35c', 0, .4, 0, { s: [1.5, .85, .9] }); for (const x of [-.38, 0, .38]) add(g, rbox(.1, .08, .7, .03), '#fff0c9', x, .88, .05) })), bread]]) }
 
@@ -135,7 +138,7 @@ const TOYS = {
 };
 function openToys(t) { panel('깜짝 알 장난감', `<div class="book">${Object.entries(TOYS).map(([k, c]) => `<div class="fi ${S.toys.got[k] ? 'on' : ''}"><img alt="" src="${thumb('toy' + k, c[1])}"><b>${S.toys.got[k] ? c[0] : '?'}</b></div>`).join('')}</div>`, 'sea'); say(t) }
 const eggsM = p => { const g = grp(p), pts = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI; pts.push(new T.Vector2(Math.max(.001, Math.sin(a) * (1.25 - .22 * -Math.cos(a))), -Math.cos(a) * 1.65)) } return [g, new T.LatheGeometry(pts, 40), pts] };
-function openEgg() {
+openEgg = function () {
   if (S.toys.d === today()) return openToys('오늘은 알을 벌써 열었어! 내일 또 나와!');
   const m = cameFrom({ sc: new T.Scene(), cam: funCam(9, 3.4, 2, 11), lum: [2.3, 1.8, [4, 12, 11], 9] }, -49.4, 1.5, '내일 또 만나, 깜짝 알!'), sc = m.sc; sc.background = V.sky.sun; add(sc, new T.PlaneGeometry(90, 90), '#8fd977', 0, 0, 0, { r: [-1.57, 0, 0], flat: 1 }); for (const [x, z, s] of [[-7, -7, 1.2], [8, -8, 1.4], [-13, -11, 1.5]]) tree(sc, x, z, s);
   for (let i = 0; i < 3; i++) add(sc, torus(1.75 + i * .12, .34), i % 2 ? '#b5743f' : '#a5673f', 0, .25 + i * .22, 0, { r: [1.57, 0, i] }); const [egg, geo, pts] = eggsM(sc); egg.position.y = 2.1; const em = texMat(canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#fff3d6'; c.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { c.fillStyle = ['#ff86b5', '#58a6ff', '#ffc52e', '#5ccf76'][i % 4]; c.beginPath(); c.arc(i * 53 % 256, 30 + i * 37 % 200, 15, 0, 7); c.fill() } })); add(egg, geo, em); const cr = Array.from({ length: 4 }, (_, i) => { const l = [], a0 = -.9 + i * .5; for (let j = 0; j < 4; j++) { const a = a0 + j * .17, y = .3 + (j % 2 ? .16 : -.12) + i % 2 * .05; l.push([Math.sin(a) * 1.27, y, Math.cos(a) * 1.27]) } const q = add(egg, new T.TubeGeometry(new T.CatmullRomCurve3(l.map(p => new T.Vector3(...p)), false, 'catmullrom', 0), 12, .035, 6), '#6b4a35', 0, 0, 0, { flat: 1 }); q.visible = false; return q });
@@ -144,7 +147,7 @@ function openEgg() {
   const open = () => { done = 1; sc.remove(egg); for (const s of [0, 1]) { const cut = pts.filter((_, i) => s ? i >= 13 : i <= 13), h = add(sc, new T.LatheGeometry(cut, 40), new T.MeshStandardMaterial({ map: em.map, side: 2, roughness: .8 }), 0, 2.1, 0); if (s) { h.v = new T.Vector3(2.4, 6, -3); h.g = 12; h.life = 1.4; bits.push(h) } } const ks = Object.keys(TOYS), left = ks.filter(k => !S.toys.got[k]), k = pick(left.length ? left : ks); S.toys.got[k] = (S.toys.got[k] || 0) + 1; S.toys.d = today(); save('toys', S.toys); toy = sized(TOYS[k][1](), 2.5, 0); toy.position.y = 2; toy.scale.setScalar(.01); sc.add(toy); stars(3); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 5; i++) setTimeout(() => MINI === m && burst(sc, rnd(-2.5, 2.5), rnd(3, 5), 1, undefined, 26, 6, 6), i * 280); talk(`${TOYS[k][0]}! 깜짝 선물이 나왔다! 별 세 개!`); setTimeout(() => { if (MINI !== m) return; closeMini(...m.home.slice(0, 2)); setTimeout(() => mode === 'town' && !MINI && $('panel').hidden && openToys('장난감을 모아 보자! 내일 또 나와!'), 900) }, 5200) };
   m.step = dt => { const w = cam.aspect > 1; kid.g.position.set(w ? -3.9 : -3, 0, w ? .6 : 1.8); sh = Math.max(0, sh - dt * 2.4); egg.rotation.z = Math.sin(sh * 22) * sh * .16 + Math.sin(now * 2) * .02; if (toy) { tt += dt; const k = Math.min(1, tt * 1.6); toy.scale.setScalar(Math.max(.01, k * (1 + Math.sin(k * 3.14) * .3))); toy.position.y = 2 + Math.min(1, tt) * .5 + Math.sin(tt * 2.5) * .12; toy.rotation.y = tt * 1.3 } else if ((idle += dt) > 8) { idle = 0; talk('깜짝 알이다! 콕콕 눌러 봐!') } };
   m.peek = () => ({ n, done }); openMini(m);
-}
+};
 BIG.egg2 = ['깜짝 알', '#fff3d6', () => mk(g => { const [e, geo] = eggsM(g); add(e, geo, '#fff3d6'); for (const [a, y, c] of [[0, .5, '#ff86b5'], [.7, -.3, '#58a6ff'], [-.7, -.2, '#5ccf76'], [.1, -.8, '#ffc52e']]) add(e, ball(.26, 14), c, Math.sin(a) * 1.1, y, Math.cos(a) * 1.1, { s: [1, 1, .4], flat: 1 }) }), () => openEgg(), 1];
 
 /* 마을에 놓기: 세차장, 공룡 마을의 알 둥지 */
@@ -152,3 +155,5 @@ function funInit() {
   const g = grp(V.sc, WASHAT[0], 0, 1.2); add(V.sc, rbox(6.6, .06, 6.6, .03), '#b9c3da', WASHAT[0], .014, 1, { flat: 1 }); const w = washArch(); w.scale.setScalar(.78); g.add(w); const c = makeCar('#3f9df5'); c.g.scale.setScalar(.8); c.g.position.set(0, 0, .5); g.add(c.g); for (let i = 0; i < 9; i++) { const f = foamM(.26 + i % 3 * .07); f.position.set((i % 3 - 1) * .7, 1.05 + i % 2 * .35, .2 + (i / 3 | 0) * .75); g.add(f) } for (const s of [-1, 1]) V.obs.push({ x: WASHAT[0] + s * 2.3, z: 1.2, r: .6 }); V.obs.push({ x: WASHAT[0], z: 1.6, r: 1.6 }); V.act(g, '세차장', ...WASHAT, 1.2, () => openWash('car'), 5.4);
   const a = V.acts.find(q => q.name === '공룡 알'); if (a) { a.name = '깜짝 알'; a.run = openEgg }
 }
+share({ funCam, today, cameFrom, funRoom, foamM, sized, WASH, WASHAT, dishCard, partyCake, TOYS });
+})();

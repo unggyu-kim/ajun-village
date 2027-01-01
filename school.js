@@ -1,5 +1,7 @@
 // 학교와 유치원 놀이. 학교: 숫자(num.js), 한글, 영어, 모양, 순서, 크기 비교. 유치원: 율동, 짝 맞추기. 틀려도 잃는 것은 없고 다시 고른다
 // 그림 낱말: [한글, 영어, 모양]
+let openSchool, openKinder; // 다른 파일도 읽고 바꾸는 값
+(() => {
 const EDU = {
   apple: ['사과', 'apple', () => foodM('apple')], banana: ['바나나', 'banana', () => foodM('banana')], carrot: ['당근', 'carrot', () => foodM('carrot')], berry: ['딸기', 'strawberry', () => foodM('berry')], milk: ['우유', 'milk', () => foodM('milk')], tomato: ['토마토', 'tomato', () => foodM('tomato')], mushroom: ['버섯', 'mushroom', () => foodM('mushroom')],
   car: ['자동차', 'car', () => makeCar().g], plane: ['비행기', 'airplane', () => makePlane().g], dino: ['공룡', 'dinosaur', () => makeBrachio().g], robot: ['로봇', 'robot', () => makeRobot().g], dog: ['강아지', 'dog', () => makeDog({ fat: 1.1, collar: '#3f9df5' }).g], tree: ['나무', 'tree', () => tree(grp(), 0, 0)], star: ['별', 'star', () => { const g = grp(); add(g, starGeo(1, .3), '#ffc52e', 0, 0, 0, { r: [0, Math.PI / 2, 0] }); return g }], house: ['집', 'house', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '집', door: '#3f7df0' })]
@@ -36,8 +38,8 @@ const bigArms = (k, mv, t) => k.arms.forEach((a, i) => { if (mv === 'cheer' || m
 const movePic = k => { const q = makeKid(NWEAR[2]); q.pose = k === 'turn' ? 'stand' : k === 'jump' ? 'cheer' : k; for (let i = 0; i < 24; i++) q.step(.05); bigArms(q, k, 0); if (k === 'turn') { q.g.rotation.y = 2.6; const g = grp(); g.add(q.g); add(g, torus(1.25, .1, 4.6), '#ff7a59', 0, 1, 0, { r: [1.45, 0, .4] }); return g } if (k === 'jump') { const g = grp(); g.add(q.g); q.g.position.y = 1; add(g, cyl(.8, .8, .06), '#8b93b8', 0, 0, 0); for (const x of [-.6, .6]) add(g, capsule(.07, .5), '#ff7a59', x, .55, 0); return g } return q.g };
 
 let classM = null;
-let openSchool = () => openClass(SUBJ, '학교', [7, -120.4, '학교에 또 오자!'], '어떤 공부를 할까?');
-let openKinder = () => openClass(KIND, '유치원', [33, 39, '유치원에 또 오자!'], '유치원에서 무엇을 하고 놀까?');
+openSchool = () => openClass(SUBJ, '학교', [7, -120.4, '학교에 또 오자!'], '어떤 공부를 할까?');
+openKinder = () => openClass(KIND, '유치원', [33, 39, '유치원에 또 오자!'], '유치원에서 무엇을 하고 놀까?');
 BIG.school = ['학교', '#d3e8ff', () => makeSchool(), () => openSchool()]; BIG.kinder = ['유치원', '#ffe1ef', () => KIND.pair[2](), () => openKinder()];
 function openClass(cards, title, home, ask0) {
   const kin = cards === KIND, wide = () => cam.aspect > 1, m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 11.5) / 2 / Math.tan(.314) / a, 12, 46); return [0, 3.2 + d * (a > 1 ? .16 : .2), d, 0, a > 1 ? 1.5 : 1, -.8] }, home, lum: [2.4, 1.7, [5, 15, 11], 13] }, sc = m.sc, qbox = $('numq'); sc.background = new T.Color(kin ? '#ffe9f1' : '#e3f1fb');
@@ -131,3 +133,5 @@ function openClass(cards, title, home, ask0) {
 }
 $('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !classM || MINI !== classM) return; if (d.cls) classM.pick(d.cls); if (d.pickv) classM.answer(d.pickv, b); if (d.mv) classM.mv(d.mv) });
 $('numq').addEventListener('click', () => { if (classM && MINI === classM) classM.again() });
+share({ EDU, HANW, ENGW, SHP, SHC, shuf, TRL, MOVES });
+})();

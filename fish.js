@@ -1,5 +1,8 @@
 // 낚시: 물고기 그림자, 던지기, 입질, 여러 번 눌러 당기기(게이지), 번쩍 들어 자랑하기, 배 없이 하는 낚시터, 물고기 도감
 /* ---------- 물고기 ---------- */
+let gotFish; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ fishInit, stopFish, fishTap, fishStep, fishCam, openBook });
 function fishM(c, d, { s = [1.25, .8, .5], tail = d, stripe, spike, eye = .16 } = {}) { const g = grp(); add(g, ball(1), c, 0, 0, 0, { s }); add(g, cyl(.02, .62, .8, 4), tail, -s[0] - .32, 0, 0, { r: [0, 0, -Math.PI / 2], s: [1, 1, .28] }); add(g, cyl(.02, .5, .6, 4), tail, -.1, s[1] + .12, 0, { r: [0, 0, .5], s: [1, 1, .2] }); for (const q of [-1, 1]) { add(g, ball(eye * 1.5, 12), W, s[0] * .6, s[1] * .28, q * s[2] * .74); add(g, ball(eye, 10), K, s[0] * .66, s[1] * .28, q * s[2] * .9); add(g, ball(.3, 10), tail, 0, -.15, q * s[2], { s: [1, .6, .3] }) } if (stripe) for (const x of [-.45, .3]) add(g, ball(1), stripe, x, 0, 0, { s: [.13, s[1] * .98, s[2] * 1.12] }); if (spike) for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1 - (i + .5) / 13, r = Math.sqrt(1 - y * y), m = add(g, cyl(.01, .07, .3, 5), spike, Math.cos(a) * r * s[0], y * s[1], Math.sin(a) * r * s[2]); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)) } return g }
 function octo(c, n, squid) { const g = grp(); add(g, ball(.85), c, 0, .5, 0, { s: squid ? [.62, 1.35, .62] : [1, 1.05, 1] }); if (squid) for (const s of [-1, 1]) add(g, cyl(.02, .5, .8, 4), c, s * .5, 1.4, 0, { r: [0, 0, s * -.8], s: [1, 1, .2] }); for (const s of [-1, 1]) { add(g, ball(.2, 12), W, s * .3, .42, squid ? .52 : .76); add(g, ball(.12, 10), K, s * .3, .42, squid ? .68 : .92) } for (let i = 0; i < n; i++) { const a = i / n * 6.283, x = Math.cos(a), z = Math.sin(a); add(g, tube([[x * .4, -.1, z * .4], [x * .7, -.7, z * .7], [x * 1.05, -.95, z * 1.05]], [.2, .16, .05], 8, 8), c) } return g }
 // 이름, 사는 곳(섬 번호, pier: 선착장, 없으면 어디나), 모양, 나오는 날씨(없으면 늘). 기록이 차례로 쌓이므로 새 물고기는 늘 맨 뒤에 넣는다
@@ -88,11 +91,11 @@ function fishPull(w = 1) { // 한 번 당기기. 꾹 누르고만 있으면 절�
 }
 function gaugeDraw() { const f = SEA.f, e = $('fgauge'); e.style.setProperty('--g', f.gs.toFixed(3)); e.classList.toggle('full', f.gs > .75); e.classList.toggle('jerk', f.jk > .45) }
 const fishMk = s => s.odd != null ? FODD[s.odd][1]() : FISH[s.k][2]();
-function gotFish() { // 다 당겼다: 물 위로 튀어 올라 손에 들어온다. 기록은 바로 남긴다
+gotFish = function () { // 다 당겼다: 물 위로 튀어 올라 손에 들어온다. 기록은 바로 남긴다
   const f = SEA.f, s = f.s, odd = s.odd != null; $('now').hidden = $('fgauge').hidden = true; $('now').classList.remove('pull', 'hit'); FI.hold = 0; splash(s.x, s.z, 40, 10); splash(s.x, s.z, 20, 7); snd.water(); tone(300, 1300, 0, .45, 'sine', .14);
   const m = f.m = grp(V.sc), g = fishMk(s), b = new T.Box3().setFromObject(g), c = b.getSize(new T.Vector3()); g.position.sub(b.getCenter(new T.Vector3())); m.add(g); f.sc = fishLen(s.cm) * .82 / Math.max(c.x, c.y); m.scale.setScalar(f.sc); f.mh = c.y * f.sc / 2; f.fx = s.x; f.fz = s.z; s.g.visible = false; fishPh('show');
   const q = odd ? S.sea.odd ??= {} : S.sea.fish, i = odd ? s.odd : s.k; f.n = q[i] || 0; q[i] = f.n + 1; if (!odd) { S.sea.cm ??= {}; f.best = f.n > 0 && s.cm > (S.sea.cm[i] || 0); if (s.cm > (S.sea.cm[i] || 0)) S.sea.cm[i] = s.cm } f.st = odd ? 1 : f.n ? f.best ? 2 : 1 : 3; seaSave(); if (!odd) did('fish'); stars(f.st);
-}
+};
 function fishShow() { // 번쩍 들었을 때의 이름표
   const f = SEA.f, s = f.s, odd = s.odd != null, name = odd ? FODD[s.odd][0] : FISH[s.k][0], c = $('catch'); snd.yay(); FI.a.copy(f.m.position); burst(V.sc, FI.a.x, FI.a.y, FI.a.z, undefined, 30, 6);
   c.innerHTML = `<b>${name}</b>${odd ? '' : `<em>${s.cm}cm</em>`}<span>${odd ? '이건 뭐지?' : f.best ? '제일 큰 기록!' : f.n ? `${f.n + 1}마리째!` : '새 물고기!'} ${ico('star')}${f.st}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct);
@@ -142,3 +145,5 @@ $('now').onpointerdown = e => { e.preventDefault(); fishTap(1) }; $('b-fish').on
 const bookCard = (img, name, on, sub) => `<div class="fi ${on ? 'on' : ''}"><img alt="" src="${img}"><b>${on ? name : '?'}</b><span>${sub}</span></div>`;
 const fishWhere = f => f[3] ? { sun: '맑은 날', rain: '비 오는 날', night: '밤', snow: '눈 오는 날' }[f[3]] : f[1] === null ? '바다 어디나' : f[1] === 'pier' ? '배 타는 곳' : isOpen(SEA.isles[f[1]]) ? ISLES[f[1]][0] + ' 근처' : '먼 섬 근처';
 function openBook() { stopFish(); const n = FISH.filter((_, i) => S.sea.fish[i]).length, o = S.sea.odd || {}, m = S.sea.cm || {}; panel(`물고기 도감 ${n} / ${FISH.length}`, `<div class="book">${FISH.map((f, i) => bookCard(thumb('fish' + i, f[2]), f[0], S.sea.fish[i], S.sea.fish[i] ? `${S.sea.fish[i]}마리${m[i] ? ` · ${m[i]}cm` : ''}` : fishWhere(f)).replace('<span>', (f[3] ? `<i class="fw">${ico(f[3])}</i>` : '') + '<span>')).join('')}${FODD.map((f, i) => bookCard(thumb('fodd' + i, f[1]), f[0], o[i], o[i] ? o[i] + '개' : '가끔 나와요')).join('')}${MEET.map(([m, f], i) => bookCard(thumb('meet' + i, () => f()), m, S.sea['m' + i], S.sea['m' + i] ? '만났어요' : '바다에서 만나요')).join('')}</div>`, 'sea'); say('물고기 도감') }
+share({ FISH, FODD });
+})();

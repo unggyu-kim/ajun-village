@@ -1,4 +1,6 @@
 // 숫자 공부(옆동네 학교 안): 공룡 태우며 세기(10까지), 자동차 더하기, 사과 빼기. 더하기와 빼기는 5까지에서 시작해 잘하면 10까지 늘어난다
+let openNum; // 다른 파일도 읽고 바꾸는 값
+(() => {
 S.num = Object.assign({ add: 5, sub: 5 }, load('num', {}));
 const NK = ['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘'], NC = ['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'], NS = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십'], NJ = n => NS[n] + ([2, 4, 5, 9].includes(n) ? '는' : '은');
 const appleM = p => { const g = grp(p); add(g, ball(.52, 18), '#f0483e', 0, .5, 0, { s: [1, .92, 1] }); add(g, cyl(.04, .05, .3, 8), '#7a4a2c', 0, 1.05); add(g, ball(.17, 10), '#5ccf76', .17, 1.1, 0, { s: [1.4, .4, .7] }); return g };
@@ -7,7 +9,7 @@ const DC = [['#6fd38a', '#3fae67'], ['#8fd6f5', '#4f9fd0'], ['#ffb3cf', '#ff7fae
 const NUMG = { count: ['공룡 세기', '#d6f3cf', () => dinoM(0).g], add: ['더하기', '#d3e8ff', () => { const g = grp(); for (const [x, c] of [[-1.5, '#ff5a48'], [1.500, '#3f9df5']]) { const q = makeCar(c).g; q.scale.setScalar(.6); q.position.x = x; g.add(q) } return g }], sub: ['빼기', '#ffe1de', () => { const g = grp(); appleM(g).position.x = -.65; coreM(g).position.x = .65; return g }] };
 BIG.num = ['숫자 공부', '#fff0b3', () => blocks3(['1', '2', '3']), () => openNum()];
 
-function openNum() {
+openNum = function () {
   const m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 12.6) / 2 / Math.tan(.314) / a, 12, 46); return [0, 3.4 + d * (a > 1 ? .24 : .3), d, 0, a > 1 ? .75 : .2, -.8] }, home: [7, -120.4, '숫자 놀이 또 하자!'], lum: [2.4, 2, [5, 15, 11], 13] }, sc = m.sc; sc.background = V.sky.sun;
   add(sc, new T.PlaneGeometry(160, 160), '#8fd977', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); for (const [x, z, s] of [[-13, -11, 1.4], [-7, -13, 1.2], [8, -13, 1.3], [14, -10, 1.5], [0, -15, 1.4]]) tree(sc, x, z, s); for (let i = 0; i < 12; i++) add(sc, rbox(2, 1.1, .16, .06), ['#ff9a8f', '#ffe08a', '#a9dcf7', '#c9f0b8'][i % 4], -13 + i * 2.4, .55, -8);
   let set = grp(sc), kind = null, q = 0, good = 0, items = [], ans = 0, on = 0, asked = 0, miss = 0, idle = 0, bus = null, last = ''; const qbox = $('numq'), later = (s, f) => chain([s], [.01, () => MINI === m && f()]);
@@ -55,6 +57,8 @@ function openNum() {
     kid.g.position.set(cam.aspect > 1 ? -6.5 : -3, 0, cam.aspect > 1 ? .6 : 9.5); idle += dt; const b = $('minibar').querySelector('[data-numgo]'); if (b) b.classList.toggle('hint', on && asked === ans && idle > 2.5);
   };
   m.bar = 1; numM = m; openMini(m);
-}
+};
 let numM = null;
 $('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || MINI !== numM || !numM) return; if (d.num) numM.pick(d.num); if ('numgo' in d) numM.depart(); if (d.ans) numM.answer(+d.ans, b) });
+share({ NK, NC, NS, NJ, appleM, DC });
+})();

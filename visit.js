@@ -1,6 +1,8 @@
 // 집 구경: 동물 이웃의 방 꾸며 주기, 이웃이 우리 집에 놀러 와서 칭찬하기, 친구 집에 하트 남기기
 /* ---------- 동물 이웃의 방 ----------
    S.nt.nb[이웃]: rq: 지금 바라는 방, rd: 다 꾸며 주었는지. S.nt.rm[이웃]: 방 모양(house.js의 L을 글자로) */
+(() => {
+share({ enterNb, nbBar, tapHost, visitHud, gstOut, visitStep, visitInit });
 S.nt.rm = S.nt.rm || {};
 // [부탁, 벽지, 바닥, 가구들]. 벽지와 바닥은 맨 앞의 것을 그림으로 보여 주고, 비슷한 것도 맞다고 한다
 const RWISH = [
@@ -51,3 +53,5 @@ function visitInit() {
   V.steps.push(() => { for (const g of [V.home, ...Object.values(V.hs)]) for (const q of g.userData.spin || []) q.rotation.z += .03 });
 }
 BIG.nbroom = ['이웃 방 꾸미기', '#e3f0ff', () => mk(g => { const o = makeAnim('gil'); o.g.position.x = -.8; g.add(o.g); const s = makeFurn('starlight', '#ffd93b'); s.position.set(.9, 1.6, 0); g.add(s) }), () => { const l = NBK.filter(k => !nbSt(k).rd), k = pick(l.length ? l : NBK), [x, z] = ANIM[k][2]; ntLead('nbroom', [x - 2.2, z + 2]); talk('이웃 집에 놀러 가서 방을 꾸며 주자!') }];
+share({ NBK, hearts, GST });
+})();

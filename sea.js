@@ -1,4 +1,6 @@
 // 바다: 선착장과 배, 하나씩 열리는 섬, 보물찾기, 같이 노 젓기, 돌고래와 고래
+(() => {
+share({ makeBoat, seaInit, boatMove, seaOff, sailTo, softOff, seaTap, seaWalk, seaCam, ashore, rowed, makeDolphin, makeWhale, seaStep });
 Object.assign(IC, {
   boat: '<path d="M5 29h38l-7 13H12z" fill="#ff5a48"/><path d="M23 5v22" stroke="#a06a43" stroke-width="3.500"/><path d="M26 6q14 8 12 19H26z" fill="#fff" stroke="#c9d3ea" stroke-width="1.500"/>',
   rod: '<path d="M7 42L31 7" stroke="#a06a43" stroke-width="4.500"/><path d="M31 7q8 6 7 20" fill="none" stroke="#6b6f86" stroke-width="2"/><circle cx="38" cy="31" r="5.500" fill="#ff5a48"/><path d="M32.500 31a5.500 5.500 0 0 0 11 0z" fill="#fff"/>',
@@ -171,3 +173,5 @@ function seaStep(dt) {
   }
   fishStep(dt); guests(dt);
 }
+share({ PIER, SEA, seaSave, boatRide, isleAt, atSea, bush, ISLES, hop3, isOpen, onPier, seaGround, seaCard });
+})();

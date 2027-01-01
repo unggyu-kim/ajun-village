@@ -1,5 +1,7 @@
 // 아준이네 말티즈 푸, 치즈, 크림, 유나네 하얀 시골 강아지 종석이와 사람들이 다니는 산책길, 어른 머리 모양과 옷
 /* ---------- 새 얼굴 ---------- */
+(() => {
+share({ dressUp, bake, makeDog, route, familyInit, outOf, strollHome, inRoom, familyStep, tapFolk });
 const mustache = (g, c, w = .16) => { for (const s of [-1, 1]) add(g, capsule(.055, w), c, s * .11, -.125, .6, { r: [0, 0, s * 1.25] }) };
 Object.assign(LOOKS, {
   7: (g, h) => { for (const s of [-1, 1]) h(capsule(.08, .16), s * .6, -.02, .16); h(ball(.3, 18), .12, .5, .34, { s: [1.5, .7, .8], r: [-.4, 0, -.25] }) },
@@ -145,3 +147,5 @@ function tapFolk() {
   const l = PUPS.filter(f => f.k && f.k.g.visible && f.k.g.parent === scene()); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(l.map(f => f.k.g), true).filter(q => !q.object.isSprite)[0]; if (!h) return false; if (mode === 'town') { const b = ray.intersectObjects(V.picks, true)[0]; if (b && b.distance < h.distance) return false }
   let o = h.object; while (!o.userData.folk) o = o.parent; const f = o.userData.folk; snd.tap(); if (Math.hypot(P.x - f.x, P.z - f.z) < 3.6) greet(f); else { f.hold = 6; const a = Math.atan2(P.x - f.x, P.z - f.z); go(f.x + Math.sin(a) * 1.9, f.z + Math.cos(a) * 1.9, { r: 1, run: () => greet(f) }) } return true;
 }
+share({ bark, DOGS, PUPS, WALK, CROSS, strolls, nearNode, nameTag, stepTo, faceMe, busy2, folkOnRoad });
+})();

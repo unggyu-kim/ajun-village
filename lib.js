@@ -1,20 +1,26 @@
 // 공통 도구: 저장, 소리, 말하기, 3D 모양
+/* 파일마다 (() => { ... })() 안에 있어서, 그 안에서 만든 이름은 다른 파일과 부딪치지 않는다. 다른 파일이 쓸 이름만 share({ 이름 })로 내놓는다.
+   다른 파일이 값을 바꾸기까지 하는 이름은 파일 맨 위, 괄호 밖의 let으로 둔다. 규칙과 검사는 tools/check/README.md */
+const SHARED = new Set(), share = o => { for (const k in o) { if (SHARED.has(k)) console.error('이름 겹침: ' + k); SHARED.add(k); Object.defineProperty(window, k, { value: o[k], writable: true, configurable: true, enumerable: true }) } };
+let ACCT, saveOff = 0, soundOn, AC, gameVol = 1, toastT; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ tone, noise, talk, mat, tube, add, canvasTex, sign, burst, stepBits });
 const T = THREE, $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const raw = (k, d = null) => { try { return JSON.parse(localStorage.getItem('tt-' + k)) ?? d } catch { return d } }, rawSave = (k, v) => { try { v == null ? localStorage.removeItem('tt-' + k) : localStorage.setItem('tt-' + k, JSON.stringify(v)); return true } catch { return false } };
 /* 기록 자리: 구글로 로그인했거나 직접 만든 캐릭터면 캐릭터마다 따로(@번호:이름) 쌓는다. 로그인하지 않은 기본 캐릭터는 전처럼 기기에 하나로 쌓는다 */
-let ACCT = raw('acct'), saveOff = 0;
+ACCT = raw('acct');
 const PERCH = ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'home', 'errand', 'opn', 'nt', 'mail'], PICS = ['art', 'draft', 'stick', 'stn', 'album'], slotOf = c => ACCT || typeof c === 'string' ? `@${c || 0}:` : '';
 // PERCH는 계정에도 올리고, PICS(그림과 사진)는 캐릭터마다 나누되 이 기기에만 둔다
 const keyOf = k => { if (/^wear/.test(k)) { const c = k.slice(4), s = slotOf(/^\d*$/.test(c) ? +c : c); return s ? s + 'wear' : k } return PERCH.includes(k) || PICS.includes(k) ? slotOf(raw('me', 0)) + k : k };
 const load = (k, d) => raw(keyOf(k), d), save = (k, v) => { if (saveOff) return true; const q = keyOf(k), ok = rawSave(q, v); if (ok) try { saved(k, q) } catch { } return ok };
 
 /* ---------- 소리 ---------- */
-let soundOn = load('sound', true), AC;
+soundOn = load('sound', true);
 // 아이폰: 무음 스위치가 켜져 있어도 소리가 나게 하고, 음성 안내나 다른 앱 때문에 끊긴 소리는 손을 뗄 때 되살린다
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch { }
 const ac = () => { AC ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (AC.state !== 'running') AC.resume().catch(() => { }); return AC };
-const out = c => { if (!c.out) { c.out = c.createGain(); c.out.gain.value = gameVol; c.out.connect(c.destination) } return c.out }; let gameVol = 1; // 게임 소리는 모두 여기를 지나고, 친구와 말할 때 작아진다(voice.js)
+const out = c => { if (!c.out) { c.out = c.createGain(); c.out.gain.value = gameVol; c.out.connect(c.destination) } return c.out };  // 게임 소리는 모두 여기를 지나고, 친구와 말할 때 작아진다(voice.js)
 let quietEl = null, badT = 0;
 function wake() {
   if (!soundOn) return;
@@ -56,7 +62,7 @@ const snd = {
   water() { noise(0, 1.6, 1500, .16, 500) }, bubble() { for (let i = 0; i < 9; i++) tone(rnd(400, 900), rnd(900, 1500), i * .13, .09) }, bite() { [0, .28, .56].forEach(t => noise(t, .09, 2200, .22)) },
   shutter() { noise(0, .05, 3000, .3); noise(.09, .07, 1800, .3) }, engine() { tone(70, 130, 0, .7, 'sawtooth', .1) }
 };
-let toastT; function talk(t, silent) { chatOff(); $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); if (!silent) say(t) }
+ function talk(t, silent) { chatOff(); $('toast').textContent = mine(t); $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2600); if (!silent) say(t) }
 
 /* ---------- 3D 모양 ---------- */
 const mats = {};
@@ -129,3 +135,6 @@ const IC = {
   frame: '<rect x="6" y="9" width="36" height="30" rx="3" fill="#a06a43"/><path d="M11 14h26v20H11z" fill="#fff"/><path d="M12 33l9-11 6 6 4-5 6 10z" fill="#5ccf76"/>', back: '<path d="M30 7L13 24l17 17" fill="none" stroke="#fff" stroke-width="6"/>', page: '<path d="M10 4h20l9 9v31H10z" fill="#fff" stroke="#8b93b8" stroke-width="2.500"/><path d="M16 32q4-14 9-7t8-6" fill="none" stroke="#e8482c" stroke-width="3"/>'
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+share({ T, $, rnd, pick, clamp, lerp, raw, rawSave, PERCH, PICS, slotOf, keyOf, load, save, ac, out, pianoNote, snd, glass, G, rbox, ball, dome, cyl, capsule,
+  torus, grp, texMat, bits, IC, ico });
+})();

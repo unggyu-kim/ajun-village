@@ -2,6 +2,8 @@
 /* 이모가 사는 집에만 있다. 창고에 넣거나 하나 더 만들거나 다른 집에 놓을 수 없고, 이모가 이사하면 따라간다.
    자리는 그 집의 가구 기록에 함께 적힌다. 기록에 없으면(처음이거나 예전 버전이 저장했을 때) 빈자리에 다시 놓는다.
    FURN에 보이지 않게 넣어서 가구 목록과 가구의 처음 색(차례로 정한다)은 그대로다 */
+(() => {
+share({ babyHome, babyMove, babyPat });
 const BABY = 'eunwoo';
 Object.defineProperty(FURN, BABY, { value: ['은우', 1.4, (g, c) => {
   const w = '#fff4e2', skin = '#ffdcc6', quilt = c === W ? '#bfe0ff' : c, line = '#6b4a3f';
@@ -40,3 +42,5 @@ function babyPat(o) {
   babySide(o); const m = o.m.userData.robot; hop(o); if (m.up > 0) { m.up = 0; [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, i * .36, .5, 'sine', .1)); return talk('토닥토닥, 은우야 잘 자!') }
   m.up = 14; cheer(2); [[620, 880, 0], [700, 980, .28], [660, 1040, .56]].forEach(([a, b, t]) => tone(a, b, t, .2, 'sine', .14)); burst(H.sc, o.x, 2.4, o.z, ['#ff9cc6', '#ffd93b', '#fff'], 16, 3); talk('은우가 방긋 웃었어!');
 }
+share({ BABY });
+})();

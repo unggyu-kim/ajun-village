@@ -1,4 +1,6 @@
 // 추가 모델: 별가게 물건, 새 탈것, 공작소 부품, 음식
+(() => {
+share({ redCross, makeAmb, makePolice, makeUfo, makeRainbow, makeBalloon, makeCarousel, makeMyRobot, makeMyCar });
 const glow = (c, i = .7) => mat(c, { emissive: c, emissiveIntensity: i });
 
 /* ---------- 별가게에서 파는 옷 ---------- */
@@ -105,3 +107,5 @@ const RECIPE = {
   cake: ['딸기 케이크', ['egg', 'milk', 'berry'], '#ffe3ec', g => { plate(g); add(g, cyl(.9, .9, .4, 40), '#ffe0a8', 0, .35); add(g, cyl(.92, .92, .14, 40), W, 0, .6); add(g, cyl(.9, .9, .35, 40), '#ffe0a8', 0, .82); add(g, cyl(.94, .94, .16, 40), W, 0, 1.06); for (let i = 0; i < 8; i++) add(g, ball(.14), W, Math.cos(i * .785) * .7, 1.17, Math.sin(i * .785) * .7); for (let i = 0; i < 5; i++) { const q = grp(g, Math.cos(i * 1.257) * .4, 1.45, Math.sin(i * 1.257) * .4); q.scale.setScalar(.32); q.rotation.x = Math.PI; FOOD.berry[1](q) } add(g, cyl(.05, .05, .45), '#58a6ff', 0, 1.35); add(g, ball(.09), glow('#ffb01f', 1), 0, 1.65, 0, { s: [.8, 1.4, .8] }) }]
 };
 const mk = f => { const g = grp(); f(g); return g };
+share({ glow, RP, PAINT, CP, starGeo, FOOD, plate, RECIPE, mk });
+})();

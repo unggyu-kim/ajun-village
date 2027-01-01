@@ -2,7 +2,10 @@
 /* 계정마다 town/h 아래 제 칸(가족 카드 번호) 하나에 집을 올리고, 한 가족으로 이어진 계정들의 칸 가운데 가장 나중에 꾸민 집을 다 같이 본다.
    FHS[칸] = { t: 마지막으로 꾸민 때, L: 집 기록 }, FHP: 아직 못 올렸는지. 캐릭터마다 따로 있던 전의 기록(@번호:home)은 지우지도 고치지도 않는다.
    처음 한 번은 그 기록에서 고른다. 넓혀 둔 아빠 집이 먼저고, 없으면 가장 넓은 집. 그때의 t는 작은 수라서 진짜로 꾸민 집이 늘 이긴다. 로그인하지 않은 기기는 전과 같다 */
-let FHS = raw('fhs', {}), FHP = raw('fhp', 0), FHV = null, fhBase = null, fhT = 0;
+let FHS, FHP; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ homeLoad, homeSave, fhIn, fhPush });
+FHS = raw('fhs', {}); FHP = raw('fhp', 0); let FHV = null, fhBase = null, fhT = 0;
 const fhKey = (c = myCard()) => c.slice(2), fhNew = (a, b) => !b || a.t > b.t || (a.t === b.t && (a.L.ht || 0) > (b.L.ht || 0)), fhKeep = () => { rawSave('fhs', FHS); rawSave('fhp', FHP) };
 const fhStr = (L, ht) => { const q = readRoom(JSON.stringify(L)); if (q && !ht) q.ht = 0; return JSON.stringify(q) };
 function fhBest() { let r = null; if (ACCT) for (const c of kin().sort()) { const q = FHS[fhKey(c)]; if (q && fhNew(q, r)) r = q } return r }
@@ -35,3 +38,5 @@ async function fhPush() { // town.js의 townPush가 카드를 올린 다음에 �
   const own = fhKey(), q = FHS[own]; if (!FHP || !q || ACCT.stale || CPEND || CARDS[myCard()]?.h !== own) return;
   try { await slow(N.db.ref('town/h/' + own).set({ by: myCard(), d: JSON.stringify({ ...q.L, t: q.t }) })); if (FHS[own] === q) { FHP = 0; fhKeep() } } catch (e) { console.warn('family house', e?.code || e?.message) }
 }
+share({ fhKey, fhKeep });
+})();

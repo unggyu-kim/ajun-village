@@ -1,4 +1,6 @@
 // 등장인물, 탈것, 건물, 가구
+(() => {
+share({ makeKid, eyes, makeBrachio, makeRex, makeRobot, wheel, face, makeCar, makeTruck, makePlane, windowAt, makeHouse, tree, pine, palm, makeFurn });
 const SKIN = '#ffd3b0', W = '#ffffff', K = '#2a2433';
 
 /* ---------- 옷장 ---------- */
@@ -179,3 +181,5 @@ const FURN = {
   tent: ['놀이 텐트', 1.5, (g, c) => { add(g, G('tent', () => new T.CylinderGeometry(.08, 1.6, 3.2, 6, 1, true, .55, 5.18)), mat(c, { side: 2, flatShading: true }), 0, 1.6); add(g, G('tent2', () => new T.CylinderGeometry(.085, .5, .85, 6)), W, 0, 2.8); add(g, cyl(1.3, 1.3, .1), '#ffe9a8', 0, .06); add(g, ball(.14), '#ffd93b', 0, 3.3) }]
 };
 function makeFurn(t, c) { const g = grp(); FURN[t][2](g, c); return g }
+share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN });
+})();

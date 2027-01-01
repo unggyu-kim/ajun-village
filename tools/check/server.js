@@ -1,0 +1,23 @@
+// 구글 계정에 쌓는 기록과 백업을 진짜 규칙(database.rules.json)으로 확인한다. 연습용 Firebase(에뮬레이터)만 쓰고 진짜 서버에는 닿지 않는다
+// 먼저 README.md대로 에뮬레이터를 켜 둔다(127.0.0.1의 9000, 9099). 꺼져 있으면 건너뛴다
+const { serve, launch, open } = require('./game.js'), fs = require('fs'), path = require('path'), G = 'checkaccount0000000000000001', NS = 'ajun-village-default-rtdb', F = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-1.62.0.json'), 'utf8')).account;
+const db = async (m, p, v) => { const r = await fetch(`http://127.0.0.1:9000/${p}.json?ns=${NS}`, { method: m, headers: { Authorization: 'Bearer owner' }, body: v === undefined ? undefined : JSON.stringify(v) }); if (!r.ok) throw Error(p + ' ' + await r.text()); return r.json() };
+const must = (ok, t) => { if (!ok) throw Error(t); console.log('✓ ' + t) }, nap = ms => new Promise(ok => setTimeout(ok, ms)), until = async (f, t, n = 120) => { for (let i = 0; i < n; i++) { const r = await f().catch(() => 0); if (r) return r; await nap(250) } throw Error('기다려도 되지 않음: ' + t) };
+// 게임이 연습용 서버를 보게 한다
+const toEmu = async p => { await p.route('**/net.js*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(process.env.GAME || path.join(__dirname, '../..'), 'net.js'), 'utf8').replace('firebase.apps.length || firebase.initializeApp(FB)', `if (!firebase.apps.length) { firebase.initializeApp(FB); firebase.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true }); firebase.database().useEmulator('127.0.0.1', 9000) }`) })); await p.route(/127\.0\.0\.1:9[0-9]+/, r => r.continue()) };
+(async () => {
+  try { await fetch('http://127.0.0.1:9000/') } catch { console.log('연습용 Firebase가 꺼져 있어 건너뜀'); process.exit(process.env.CI ? 1 : 0) }
+  await db('PUT', '', null); await db('PUT', 'town/c/kabc1234', { o: G, h: 'north1', d: JSON.stringify({ nm: '하늘이', w: '1.2.1.1.0.1', s: 3, z: 'b', k: 1, to: 0, as: '동생', lk: [] }), t: 1 }); const srv = await serve(), br = await launch();
+  const device = async (save, name) => { // 비밀번호를 넣고 구글 계정에 이어진 기기
+    const g = await open(br, srv.url, { save: { ...save, 'tt-solo': '1' }, guest: false, real: true, start: null, route: toEmu }), uid = await until(() => g.page.evaluate(() => N.uid), name + ' 접속'); await db('PUT', 'pass/' + uid, '1234'); await db('PUT', 'dev/' + uid, { g: G, k: 'x', e: '' }); await g.page.reload(); await g.boot(); return g;
+  }, star = async c => JSON.parse((await db('GET', `save/${G}/c/${c}`))?.d || '{}').stars, parts = async () => Object.entries(await db('GET', `save/${G}/c`)).filter(([k]) => k.startsWith('kzzzzz'));
+  const fresh = Object.fromEntries(Object.entries(F).filter(([k]) => k !== 'tt-sync')), a = await device(fresh, '첫 기기');
+  await until(async () => await star(0) === 357 && await star(4) === 41, '기록 올리기'); must(true, '캐릭터마다 계정에 올라감'); const p = await until(async () => { const l = await parts(); return l.some(([k]) => k[6] === 'w') && l }, '계정 백업'); must(p.length >= 2, `계정 백업이 규칙을 통과해 올라감(${p.length}칸)`);
+  await a.page.reload(); await a.boot(); await nap(12000); must(JSON.stringify(await parts()) === JSON.stringify(p), '같은 날에는 다시 올리지 않음'); must(await a.page.evaluate(() => !Object.keys(JSON.parse(localStorage.getItem('tt-sync'))).some(k => k.startsWith('kzzzzz'))), '평소에는 백업 칸을 내려받지 않음');
+  // 잘못해서 별이 0이 되고 그것이 계정에도 올라간 다음, 계정 백업으로 되돌린다
+  await a.page.evaluate(() => { choose(0) }); await a.page.waitForFunction(() => started); await a.page.evaluate(() => { S.stars = 0; save('stars', 0); indexedDB.deleteDatabase('ajun-backup') }); await until(async () => await star(0) === 0, '별 0 올리기'); await a.page.evaluate(() => { ptPanel(); document.querySelector('[data-bk=list]').click() });
+  await until(() => a.page.evaluate(() => { const b = [...document.querySelectorAll('[data-bk=see]')].find(b => b.textContent.includes('구글')); b?.click(); return !!b }), '계정 백업 목록'); const nav = a.page.waitForNavigation({ timeout: 30000 }); for (let i = 0; i < 2; i++) await a.page.evaluate(() => document.querySelector('[data-bk=back][data-v^="ch|0"]').click()); await nav; await a.boot();
+  await until(async () => await star(0) === 357, '되돌린 별 올리기'); must(true, '계정 백업으로 되돌리면 계정에도 올라감'); must(await star(4) === 41, '다른 캐릭터는 그대로임');
+  const b = await device({ 'tt-acct': F['tt-acct'] }, '둘째 기기'); await until(() => b.page.evaluate(() => JSON.parse(localStorage.getItem('tt-@0:stars')) === 357 && JSON.parse(localStorage.getItem('tt-@kabc1234:stars')) === 12), '둘째 기기'); must(true, '새 기기에서 로그인하면 모두 내려받음');
+  const bad = [...new Set([...a.bad, ...b.bad])]; if (bad.length) throw Error(bad.join('\n')); await br.close(); srv.close(); console.log('\n계정 기록 검사 모두 좋음'); process.exit(0);
+})().catch(e => { console.log('✗ ' + e.message); process.exit(1) });

@@ -1,10 +1,15 @@
 // 움직임, 카메라, 화면 버튼
+let mode = 'town', started = false, busy = null, V, H, stage, kid, edit = null, sel = null, lastTown, selfie = false, now = 0, setMode, mount, spin = 0,
+  spinV = 0, tr, tsc, tcam, drag = null, pid = null, hud, lastDt = .016; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ lightUp, place, attach, detach, snapCam, wipe, enterHouse, exitHouse, dismount, special, playSlide, gotStar, eat, clothPic, thumbKit, thumb, go,
+  showMark, collide, size, boot });
 const gl = $('gl'), R = new T.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping;
 const cam = new T.PerspectiveCamera(36, 1, .5, 420), camAt = new T.Vector3(), ray = new T.Raycaster(), floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0), v3 = new T.Vector3(), v2 = new T.Vector2();
 const S = { wear: { ...WEAR0, ...load(wearKey(), {}) }, stars: load('stars', 0) };
 const P = { x: -6, y: 0, z: -10, h: .4, tx: null, tz: null, held: 0, act: null, wait: 0, lim: 0, ride: null, stuck: 0 };
-let mode = 'town', started = false, busy = null, V, H, stage, kid, edit = null, sel = null, lastTown = [-14, -18.4], selfie = false, now = 0;
+lastTown = [-14, -18.4];
 const lights = {};
 function lightUp(sc, k, hemi, sun, pos, span) { const hemi0 = new T.HemisphereLight(k === 'town' ? '#eaf6ff' : '#ffffff', k === 'town' ? '#a8c98a' : '#f0d3ba', hemi); sc.add(hemi0); const d = new T.DirectionalLight('#fff0d4', sun); d.position.set(...pos); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); const c = d.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 110; d.shadow.bias = -.0006; d.shadow.normalBias = .05; d.shadow.radius = 4; sc.add(d, d.target); d.off = pos; lights[k] = d; d.hemi = hemi0 }
 const scene = () => mode === 'town' ? V.sc : mode === 'home' ? H.sc : mode === 'lab' ? labScene : mode === 'bus' ? BUS.sc : mode === 'mini' ? MINI.sc : stage, onStage = () => ['stage', 'lab', 'bus', 'mini'].includes(mode);
@@ -20,7 +25,7 @@ function detach(x, z, h = 0) { scene().add(kid.g); kid.pose = 'stand'; kid.g.sca
 function snapCam() { camera(1) }
 // 장면을 바꾸다 오류가 나도 노란 막은 꼭 걷는다
 function wipe(fn) { const w = $('wipe'); w.classList.add('on'); setTimeout(() => { try { fn(); snapCam() } finally { w.classList.remove('on') } }, 380) }
-function setMode(m) { JOY.end(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() }
+setMode = function (m) { JOY.end(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() };
 
 function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? '빈집이야! 우리 집으로 할까?' : houseName(who || 'home') + '에 놀러 왔다!') }) }
 function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }) }
@@ -29,10 +34,10 @@ function openCloset() { if (P.ride) dismount(); snd.door(); stageFrom = mode; co
 function closeCloset() { snd.tap(); wipe(() => { setMode(stageFrom[0]); scene().add(kid.g); place(stageFrom[1][0], stageFrom[1][1], 0); cheer(); talk('멋지다!') }) }
 
 /* ---------- 탈것 ---------- */
-function mount(o) {
+mount = function (o) {
   if (P.ride) return; P.ride = o; attach(o.b || o.g.children[0], ...o.seat, 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); o.v = 0; P.x = o.x; P.z = o.z; P.h = o.h; P.tx = null; P.act = null; P.air = 0;
   ({ car: o.siren ? snd.siren : snd.engine, truck: snd.siren, amb: snd.siren, plane: snd.plane, dino: snd.roar, pet: snd.roar }[o.kind] || snd.yay)(); closePet(); talk(o.hello); hud();
-}
+};
 function dismount(cb) {
   const o = P.ride; if (!o || busy) return; if (boatRide()) return seaOff(o, cb); if (o.kind === 'guest' && P.y > .5) return talk('친구가 땅에 내리면 내리자!');
   const off = () => { P.ride = null; P.y = 0; o.x = P.x; o.z = P.z; o.h = P.h; o.v = 0; const s = o.kind === 'plane' ? 5.4 : 2.6; const c = [[Math.cos(P.h) * s, -Math.sin(P.h) * s], [-Math.cos(P.h) * s, Math.sin(P.h) * s]].map(d => [P.x + d[0], P.z + d[1]]).sort((a, b) => o.kind === 'plane' || Math.abs(a[1] - b[1]) < 1 ? Math.hypot(...a) - Math.hypot(...b) : b[1] - a[1])[0]; detach(...c, 0); o.act.x = o.x; o.act.z = o.z; collide(.6); hud(); cb?.() };
@@ -72,7 +77,7 @@ const hop = o => { o.hop = 1 };
 function eat() { const [n, f] = pick(foods), g = grp(kid.b, 0, 1.45, .85); f(g); P.h = 0; kid.g.rotation.y = 0; kid.pose = 'work'; talk(n + '! 냠냠냠!'); setTimeout(snd.bite, 400); chain([.5, k => g.scale.setScalar(k)], [1.5, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star(); burst(H.sc, P.x, 2.4, P.z + .6) }]) }
 
 /* ---------- 옷장 화면 ---------- */
-const SLOTS = { hat: ['모자', HATS], top: ['윗옷', TOPS], pants: ['바지', PANTS], shoes: ['신발', SHOES], acc: ['소품', ACCS], hair: ['머리색', HAIR] }; let curTab = 'hat', spin = 0, spinV = 0, tkid;
+const SLOTS = { hat: ['모자', HATS], top: ['윗옷', TOPS], pants: ['바지', PANTS], shoes: ['신발', SHOES], acc: ['소품', ACCS], hair: ['머리색', HAIR] }; let curTab = 'hat', tkid;
 $('tabs').innerHTML = Object.entries(SLOTS).map(([k, v]) => `<button data-t="${k}">${v[0]}</button>`).join('');
 function clothPic(t, k) { tkid ??= makeKid(WEAR0); return thumb('w' + t + k, () => { tkid.wear({ ...WEAR0, [t]: k }); tkid.g.rotation.y = t === 'acc' && CBACK(k) ? 2.5 : t === 'shoes' && (k === 'wing' || k === 'jet') ? -1.2 : -.3; return tkid.g }, { hat: [CTALL.has(k) ? 2.35 : 2.05, CTALL.has(k) ? 2.7 : 2.1], hair: [1.8, 1.7], top: [CWIDE.has(k) ? .8 : 1, CWIDE.has(k) ? 1.95 : 1.5], pants: [.5, 1.45], shoes: [.2, .95], acc: k === 'balloon' ? [1.9, 4.2] : k === 'dragonw' ? [1.2, 3.1] : CFACE.has(k) ? [1.75, 1.7] : [1.2, 2.7] }[t]) }
 function tab(t) {
@@ -84,7 +89,7 @@ $('clothes').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 $('wear-ok').onclick = closeCloset; $('wear-mix').onclick = () => { for (const t in SLOTS) S.wear[t] = pick(Object.keys(SLOTS[t][1]).filter(k => !locked(t + ':' + k))); save(wearKey(), S.wear); kid.wear(S.wear); spinV = 12; snd.yay(); burst(stage, 0, 2, .6); tab(curTab) };
 
 /* ---------- 작은 그림 만들기 ---------- */
-const thumbs = {}; let tr, tsc, tcam;
+const thumbs = {}; 
 function thumbKit() { if (tr) return; tr = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); tsc = new T.Scene(); tsc.add(new T.HemisphereLight('#fff', '#e8d2c0', 2.3)); const d = new T.DirectionalLight('#fff3dd', 2); d.position.set(3, 6, 6); tsc.add(d); tcam = new T.PerspectiveCamera(24, 1, .1, 200) }
 function thumb(key, make, frame, px = 220) { if (thumbs[key]) return thumbs[key]; thumbKit(); tr.setSize(px, px, false); tcam.aspect = 1; const o = make(); tsc.add(o); const b = new T.Box3().setFromObject(o), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()); let r = Math.max(s.x, s.y, s.z) * 1.12; if (frame) { c.set(0, frame[0], 0); r = frame[1] } const d = r / 2 / Math.tan(.2094) + (frame ? 0 : s.z * .3); tcam.position.set(c.x + d * (frame ? 0 : .35), c.y + d * (frame ? .06 : .3), c.z + d * .93); tcam.lookAt(c); tcam.updateProjectionMatrix(); tr.render(tsc, tcam); tsc.remove(o); return thumbs[key] = tr.domElement.toDataURL() }
 
@@ -92,7 +97,7 @@ function thumb(key, make, frame, px = 220) { if (thumbs[key]) return thumbs[key]
 const xy = e => { const r = gl.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); return v2 };
 const groundAt = p => { ray.setFromCamera(p, cam); return ray.ray.intersectPlane(floorPlane, v3) ? v3 : null };
 const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersectObjects(list, true)[0]; let o = h?.object; while (o && !o.userData[key]) o = o.parent; return o?.userData[key] };
-let drag = null, pid = null; const ptr = new T.Vector2();
+ const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
   if (edit) return decoDown(e); if (hvDown(e)) return; if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
   if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && SEA.f) return fishTap();
@@ -168,13 +173,13 @@ function camera(k) {
 let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알려 주므로 매 순간 실제 크기를 확인한다
 function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
 
-function hud() {
+hud = function () {
   const t = mode === 'town', o = P.ride; const pu = t && onPu(); $('b-home').hidden = !t || !!o || pu; $('b-out').hidden = mode !== 'home' && !pu; $('b-deco').hidden = !(atMine() || (mode === 'home' && H.nbk)) || !H.p; if (V.hs && typeof GST !== 'undefined') visitHud(); $('b-claim').hidden = !claimable(); $('b-miss').hidden = pu || !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-mail').hidden = pu || !t && mode !== 'home'; $('b-tmap').hidden = pu || !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !(M.cur || ntOn()); $('b-off').hidden = !o; $('b-horn').hidden = !o || !!boatRide(); $('b-map').hidden = o?.kind !== 'boat'; $('b-row').hidden = !boatRide(); $('b-fish').hidden = !boatRide() && !SEA.f; if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : 'horn'); document.body.dataset.ride = boatRide() ? 'boat' : o ? o.kind : '';
-}
+};
 $('b-home').onclick = () => !busy && enterHouse(myHouse()); $('b-out').onclick = () => !busy && (mode === 'home' ? exitHouse() : leavePu()); $('b-deco').onclick = () => startEdit(); $('b-off').onclick = () => { snd.tap(); boatRide() ? softOff() : dismount() }; $('b-horn').onclick = special; $('b-wear').onclick = () => { if (boatRide()) return talk('배에서 내려서 갈아입자!'); if (!busy && !(P.ride && P.y > .3)) openCloset(); else talk('먼저 땅에 내려 보자!') }; $('b-draw').onclick = () => openDraw(); $('b-phone').onclick = () => openPhone();
 const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-sound').onclick = () => { soundOn = !soundOn; save('sound', soundOn); rainSound(); if (!soundOn) { hush(); stopSong() } else snd.tap(); showSound() };
 
-let last = 0, dtMax = .05, lastDt = .016;
+let last = 0, dtMax = .05;
 function frame(ts) {
   requestAnimationFrame(frame); size(); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; lastDt = dt; now += dt; if (document.body.classList.contains('cover')) return;
   let sp = 0; if (busy) { const b = busy; b.t += dt; const k = Math.min(1, b.t / b.dur); b.fn?.(k); if (k >= 1 && busy === b) { busy = null; b.done?.() } if (!P.ride && kid.g.parent === scene()) sp = kid.pose === 'stand' ? 5 : 0; if (P.ride) sp = 10 } else if (started && !edit && !onStage()) sp = move(dt);
@@ -198,3 +203,6 @@ async function boot() {
 }
 const begin = () => { try { ac() } catch { } started = true; $('panel').hidden || closePanel(true); $('intro').classList.add('gone'); document.body.classList.add('play'); snd.yay(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 2500); chat(byMe(), '안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!'); setTimeout(sayWarm, 2500); JOY.hint(); setTimeout(() => JOY.used || busy || CHAT.on || mode !== 'town' || talk('화면을 누르고 밀면 걸어갈 수 있어!'), 6500); autoNet(); $('b-miss').classList.add('hint'); setTimeout(() => $('b-miss').classList.remove('hint'), 9000) };
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
+share({ gl, R, cam, camAt, ray, v3, v2, S, P, lights, scene, onStage, anim, chain, turnTo, cheer, back, foods, HOMEACT, hop, SLOTS, thumbs, xy, find, ptr, angle,
+  camP, want, look, begin });
+})();

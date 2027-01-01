@@ -1,4 +1,6 @@
 // 그림판: 종이 결에 걸리는 색연필. 애플펜슬의 힘과 기울기를 쓴다
+(() => {
+share({ openDraw });
 const DW = 1600, DH = 1100, ink = $('ink'), lines = $('lines'), dc = ink.getContext('2d'), lc = lines.getContext('2d'); ink.width = lines.width = DW; ink.height = lines.height = DH;
 const COLORS = ['#e23b2e', '#ff7a2e', '#ffb400', '#ffe03a', '#a7d63a', '#3fae49', '#1c7a4a', '#2fc3b0', '#5cc6f2', '#2f7be0', '#2a3f9e', '#7a4fd0', '#b765d9', '#ff7fb6', '#e0447c', '#ffc9a3', '#c98a55', '#8a5230', '#5a3522', '#c9ccd6', '#7c8194', '#26242e'];
 const CN = ['빨강', '주황', '귤색', '노랑', '연두', '초록', '진초록', '청록', '하늘', '파랑', '남색', '보라', '연보라', '분홍', '진분홍', '살구', '황토', '갈색', '고동', '연회색', '회색', '검정'];
@@ -55,3 +57,5 @@ $('tplist').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 const artwork = (w = 800) => { const c = document.createElement('canvas'); c.width = w; c.height = w * DH / DW; const x = c.getContext('2d'); x.fillStyle = '#fffdf6'; x.fillRect(0, 0, w, c.height); x.drawImage(ink, 0, 0, w, c.height); x.drawImage(lines, 0, 0, w, c.height); return c.toDataURL('image/jpeg', .85) };
 $('d-hang').onclick = () => { const u = artwork(); save('art', u); hangArt(u); addPhoto(u); snd.yay(); talk('멋지다! 거실 벽에 걸었어!') };
 $('d-x').onclick = () => { $('draw').hidden = true; $('tpls').hidden = true; document.body.classList.remove('cover'); snd.tap(); if (drawn) keep(); cheer() };
+share({ ink, lines, CN, TOOLS, keep, TPL, shrink });
+})();

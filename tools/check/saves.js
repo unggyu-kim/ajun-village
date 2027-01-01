@@ -1,0 +1,45 @@
+// 예전 기록이 새 버전에서 그대로 열리는지, 백업이 만들어지고 되돌려지는지 확인한다. save-1.62.0.json은 1.62.0으로 놀아서 만든 기록이다(고치지 말고, 저장 모양이 바뀌면 새 파일을 더한다)
+const { serve, launch, open } = require('./game.js'), fs = require('fs'), path = require('path');
+const OLD = fs.readdirSync(__dirname).filter(f => /^save-.*\.json$/.test(f)).map(f => [f, JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'))]);
+// 잃은 것이 있으면 어디인지 돌려준다. 늘어난 것은 괜찮다
+const FREE = /\.(d|t|nw|dug|nb|bed|s)$/; function lost(a, b, at = '') { if (FREE.test(at)) return []; if (typeof a === 'number') return typeof b === 'number' && b >= a ? [] : [at]; if (Array.isArray(a)) return Array.isArray(b) && b.length >= a.length ? [] : [at]; if (a && typeof a === 'object') return b && typeof b === 'object' ? Object.keys(a).flatMap(k => lost(a[k], b[k], at + '.' + k)) : [at]; return a === b ? [] : [at] }
+const dump = g => g.page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
+const must = (ok, t) => { if (!ok) throw Error(t) }, same = (old, now, t) => { const l = Object.keys(old).filter(k => !/tt-(sync|acct|me)$/.test(k)).flatMap(k => lost(JSON.parse(old[k]), now[k] == null ? null : JSON.parse(now[k]), k)); must(!l.length, t + ' 잃어버린 기록: ' + l.join(', ')) };
+const wait = async (g, f, a, n = 60) => { for (let i = 0; i < n; i++) { const r = await g.page.evaluate(f, a); if (r) return r; await g.run(250); await new Promise(ok => setTimeout(ok, 15)) } throw Error('기다려도 되지 않음: ' + f) };
+const baks = () => new Promise((ok, no) => { const q = indexedDB.open('ajun-backup', 1); q.onupgradeneeded = () => q.result.createObjectStore('b', { keyPath: 't' }); q.onerror = no; q.onsuccess = () => { const r = q.result.transaction('b').objectStore('b').getAll(); r.onsuccess = () => { q.result.close(); ok(r.result) } } });
+const again = async g => { await g.page.reload(); await g.boot() };
+const press = (g, q) => g.page.evaluate(q => { const b = document.querySelector(q); if (!b) throw Error('단추가 없음: ' + q); b.click() }, q);
+// 부모님 설정에서 가장 오래된 백업을 열어 kind를 되돌린다
+async function back(g, kind) { await g.page.evaluate(() => ptPanel()); await press(g, '[data-bk=list]'); await wait(g, () => document.querySelector('[data-bk=see]')); await g.page.evaluate(() => [...document.querySelectorAll('[data-bk=see]')].pop().click()); const nav = g.page.waitForNavigation({ timeout: 60000 }); for (let i = 0; i < 2; i++) await g.page.evaluate(k => [...document.querySelectorAll('[data-bk=back]')].find(b => b.dataset.v.startsWith(k)).click(), kind); let on = 1; nav.then(() => on = 0, () => on = 0); while (on) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 20)) } await g.boot() }
+
+const T = {};
+for (const [f, F] of OLD) for (const who of ['guest', 'account']) T[`${f} ${who} 열기`] = async o => {
+  const g = await o({ save: F[who], guest: who === 'guest' }); await g.run(5000); same(F[who], await dump(g), '연 다음'); const p = who === 'guest' ? 'tt-' : 'tt-@0:', n = JSON.parse(F[who][p + 'stars']);
+  must(await g.page.evaluate(() => S.stars) === n, '별 수가 다름'); await g.page.evaluate(() => { stars(3); did('fish'); enterHouse() }); await g.run(2500); await g.page.evaluate(() => { startEdit(); $('deco-ok').click() }); await g.run(1500); await again(g); await g.begin(); same(F[who], await dump(g), '놀고 다시 연 다음'); must(await g.page.evaluate(() => S.stars) === n + 3, '새로 받은 별이 남지 않음'); return g;
+};
+const [, F] = OLD[OLD.length - 1];
+T['캐릭터마다 따로'] = async o => {
+  const g = await o({ save: F.account, guest: false }); const go = async (c, n) => { await g.page.evaluate(c => { choose(c) }, c); for (let i = 0; i < 40; i++) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 15)) } await g.boot(); const s = await wait(g, () => started && [N.me, S.stars]); must(s[0] === c && s[1] === n, `${c}의 별이 ${n}이 아님: ${s}`) };
+  await go(4, 41); await go('kabc1234', 12); await go(0, 357); same(F.account, await dump(g), '캐릭터를 바꾼 다음'); return g;
+};
+for (const who of ['guest', 'account']) T[`백업과 되돌리기 ${who}`] = async o => {
+  const g = await o({ save: F[who], guest: who === 'guest' }), p = who === 'guest' ? 'tt-' : 'tt-@0:'; await g.run(7000); const l = await wait(g, baks).then(l => l.length ? l : wait(g, baks)); must(l.length === 1, '백업 수: ' + l.length); for (const k in F[who]) must(l[0].d[k] === F[who][k], '백업이 원래 기록과 다름: ' + k);
+  await g.page.evaluate(acc => { saveOff = 1; localStorage.setItem(acc ? 'tt-@0:stars' : 'tt-stars', '0'); localStorage.removeItem(acc ? 'tt-@0:hero' : 'tt-hero'); if (acc) { MY = []; delete TOWN.kabc1234; keepTown(); localStorage.removeItem('tt-fhs') } const h = JSON.parse(localStorage.getItem('tt-home')); h.items = []; localStorage.setItem('tt-home', JSON.stringify(h)) }, who === 'account'); await again(g); must(await g.page.evaluate(p => localStorage.getItem(p + 'stars'), p) === '0', '지워지지 않음');
+  await back(g, 'ch|0'); let d = await dump(g); must(d[p + 'stars'] === F[who][p + 'stars'] && d[p + 'hero'] === F[who][p + 'hero'], '별이나 장비가 돌아오지 않음: ' + d[p + 'stars']);
+  if (who === 'guest') { await back(g, 'home'); d = await dump(g); must(JSON.parse(d['tt-home']).items.length === JSON.parse(F.guest['tt-home']).items.length, '집이 돌아오지 않음') }
+  else { await back(g, 'ch|k'); must(await g.page.evaluate(() => MY.includes('kabc1234') && TOWN.kabc1234.nm) === '하늘이', '지운 캐릭터가 돌아오지 않음'); must(JSON.parse((await dump(g))['tt-sync'])[0].d > 0, '되돌린 기록을 계정에 올릴 차례로 표시하지 않음') }
+  const u = await g.page.evaluate(baks); must(u.some(b => b.undo), '되돌리기 전의 기록을 남기지 않음'); return g;
+};
+T['백업 개수와 파일'] = async o => {
+  const g = await o({ save: F.guest }); for (let i = 0; i < 45; i += 3) { await g.page.clock.fastForward(3 * 864e5); await again(g); await g.run(6500); await wait(g, i => JSON.parse(localStorage.getItem('tt-baks') || '{}').d && 1) } await g.run(500);
+  const l = await g.page.evaluate(baks); must(l.length >= 9 && l.length <= 11, '남은 백업 수: ' + l.length); must(l[0].t < l.at(-1).t - 30 * 864e5, '오래된 백업이 남지 않음');
+  const file = { ajun: 1, t: Date.now(), v: '1.62.0', g: null, d: { ...F.guest, 'tt-stars': '999', evil: '1' } }; await g.page.evaluate(() => ptPanel()); await g.page.setInputFiles('.bkf input', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) }); await wait(g, () => [...document.querySelectorAll('.bkr')].some(r => r.textContent.includes('999')));
+  await g.page.evaluate(() => ptPanel()); await g.page.setInputFiles('.bkf input', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from('아무 글') }); await wait(g, () => $('pbody').textContent.includes('읽을 수 없어요')); const dl = g.page.waitForEvent('download'); await press(g, '[data-bk=file]'); const s = JSON.parse(fs.readFileSync(await (await dl).path(), 'utf8')); must(s.ajun === 1 && s.d['tt-stars'] === F.guest['tt-stars'], '저장한 파일이 다름'); return g;
+};
+T['처음 온 아이'] = async o => { const g = await o({ save: {} }); await g.run(8000); must(await g.page.evaluate(() => S.stars) === 0, '별이 0이 아님'); must(!(await g.page.evaluate(baks)).length, '기록이 없는데 백업함'); return g };
+
+(async () => {
+  const srv = await serve(), br = await launch(), only = process.argv.slice(2), q = Object.entries(T).filter(([n]) => !only.length || only.some(o => n.includes(o))); let fail = 0; const t0 = Date.now();
+  await Promise.all([0, 1, 2, 3].map(async () => { let j; while (j = q.shift()) { const [n, f] = j; let g, t = Date.now(); try { await f(async o => g = await open(br, srv.url, { start: 0, ...o })); if (g.bad.length) throw Error([...new Set(g.bad)].join('\n    ')); console.log(`✓ ${n} (${((Date.now() - t) / 1000).toFixed(0)}초)`) } catch (e) { fail++; console.log(`✗ ${n}\n    ${e.message.slice(0, 700)}`) } await g?.close().catch(() => { }) } }));
+  await br.close(); srv.close(); console.log(fail ? `\n기록 검사 ${fail}개 실패` : `\n기록 검사 모두 좋음. ${((Date.now() - t0) / 1000).toFixed(0)}초`); process.exit(fail ? 1 : 0);
+})();

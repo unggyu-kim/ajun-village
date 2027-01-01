@@ -1,5 +1,7 @@
 // 대화창: 누가 말하면 화면 아래에 얼굴, 이름, 대사가 나온다. 안내하는 말은 지금처럼 작은 알림(talk)으로 나온다
 // 누가: { n: 이름, c: 색, pic: 얼굴 그림 만들기, at: 서 있는 자리([x, z]). 있으면 카메라가 둘에게 다가간다 }
+(() => {
+share({ chat, chatOff, chatCam });
 const CHC = ['#ff8a3d', '#3f9df5', '#3fae67', '#b765d9', '#f0609a', '#22a7a0'], chCol = s => CHC[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % CHC.length];
 const byMe = () => ({ n: ME().name, c: '#ff5a48', pic: myFace });
 const byPal = f => ({ n: f.name, c: chCol(f.id), pic: () => palFace(f.id), at: () => [f.px, f.pz] });
@@ -41,3 +43,5 @@ function chatCam(tall) {
   if (!CHAT.on || !CHAT.zoom || mode !== 'town' || JOY.on || P.ride || tag || TGO || N.tag || GD.sit) return false; const [x, z] = CHAT.zoom(), e = Math.hypot(x - P.x, z - P.z); if (e > 7) return false;
   const d = (12.5 + e * .7) * tall, X = (P.x + x) / 2, Z = (P.z + z) / 2; want.set(X, d * .46 + 1, Z + d); look.set(X, .75, Z); return true;
 }
+share({ byMe, byPal, byNet, byAnim, byDog, byKey, CHAT });
+})();

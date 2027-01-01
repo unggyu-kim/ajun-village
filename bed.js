@@ -1,4 +1,6 @@
 // 잠자리 놀이: 내 이 닦기, 거품 목욕, 잠옷 고르기, 그림 이야기 하나, 불 끄고 자기. 씻기는 fun.js의 문질러 씻기를 그대로 쓴다
+let openBedtime; // 다른 파일도 읽고 바꾸는 값
+(() => {
 const bedMe = o => makeKid({ ...S.wear, hat: 'none', acc: 'none', ...o }, N.me || 0);
 // 크게 벌린 내 입: 이빨이 하나씩 떨어져 있다
 function bedMouth() {
@@ -80,7 +82,8 @@ function openNight(from) {
   m.peek = () => ({ ph, at, book }); m.bar = 1; bedM = m; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const k = e.target.closest('[data-bd]')?.dataset.bd; if (k && MINI === bedM) bedM.pick(k) });
-function openBedtime() { const h = cameFrom({}, -8.6, 10.2, ''); openWash('mytooth', { ...h, k: 'me', next: () => openWash('mybath', { ...h, k: 'me', next: () => openNight(h) }) }) }
+openBedtime = function () { const h = cameFrom({}, -8.6, 10.2, ''); openWash('mytooth', { ...h, k: 'me', next: () => openWash('mybath', { ...h, k: 'me', next: () => openNight(h) }) }) };
 const bedPic = () => mk(g => { const b = makeFurn('bed', '#58a6ff'), k = bedMe(bedWear('bedstar')); k.umb && (k.umb.visible = false); k.pose = 'sleep'; k.step(.05); b.add(k.g); k.g.position.set(0, 1.2, .5); k.g.rotation.set(-Math.PI / 2, 0, 0); add(b, rbox(2.32, 1, 2.7, .4), '#58a6ff', 0, 1.18, .65); b.rotation.set(.75, .35, 0); g.add(b); add(g, starGeo(.45, .16), '#ffd93b', 1.9, 3.2, 0, { r: [0, 1.57, 0] }) });
 BIG.bed = ['잠자리 놀이', '#d9defc', bedPic, () => openBedtime(), 1];
 { const bed0 = HOMEACT.bed; HOMEACT.bed = o => funPick('침대', '이제 잘까?', [['잠자리 놀이', '#d9defc', thumb('Bbed', bedPic), () => openBedtime()], ['바로 자기', '#fff0b3', thumb('bednow', () => makeFurn('bed', FCOL[o.c])), () => bed0(o)]]) }
+})();

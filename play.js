@@ -1,4 +1,8 @@
 // 놀이: 미션, 별가게, 공작소, 아기 공룡, 살아난 그림, 마트와 요리, 날씨
+let panelClose = null, weather = 'sun', labKind = 'robot', labScene, eatDish; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ stars, panel, closePanel, moreTown, setWeather, rainSound, startMission, endMission, next, aimWater, tapPet, flyTo, openCook, playInit, playTap,
+  playStep, target });
 Object.assign(IC, {
   flag: '<path d="M11 5v38" stroke="#a06a43" stroke-width="5"/><path d="M13 7h26l-7 9 7 9H13z" fill="#ff5a48"/>', sun: '<circle cx="24" cy="24" r="10" fill="#ffc52e"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4" stroke="#ffc52e" stroke-width="4.500"/>',
   night: '<path d="M30 6a19 19 0 1 0 13 26A16 16 0 0 1 30 6z" fill="#7a6bea"/><path d="M36 10l1.800 4 4.200.600-3 3 .700 4.300-3.700-2-3.800 2 .800-4.300-3-3 4.200-.600z" fill="#ffd93b"/>', rain: '<path d="M14 27a8 8 0 0 1 0-15 11 11 0 0 1 20-1 8 8 0 0 1 1 16z" fill="#8fb4e8"/><path d="M15 32l-3 8M25 32l-3 8M35 32l-3 8" stroke="#3f8df0" stroke-width="4"/>',
@@ -11,7 +15,7 @@ const has = k => S.own.includes(k), NUMK = ['', '하나', '둘', '셋', '넷', '
 function stars(n) { if (n > 0) { opGain(n); gainXp(n) } S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
 
 /* ---------- 큰 화면판 ---------- */
-let panelClose = null;
+
 function panel(title, html, cls = '', starred) { P.held = 0; pid = null; $('panel').className = cls; $('ptitle').textContent = title; $('pstar').hidden = !starred; $('pstar').lastElementChild.textContent = S.stars; $('pbody').innerHTML = html; if (/^miss\b/.test(cls)) opTrim(); $('pbody').scrollTop = 0; $('panel').hidden = false; document.body.classList.add('cover') }
 function closePanel(q) { $('panel').hidden = true; document.body.classList.remove('cover'); if (!q) snd.tap(); const f = panelClose; panelClose = null; f?.() }
 $('panel-x').onclick = () => closePanel();
@@ -40,7 +44,7 @@ function moreTown(V, { sc, build, act, strip, ride }) {
 }
 
 /* ---------- 날씨 ---------- */
-let weather = 'sun', wetT = 0, rainN = null; const WN = { sun: '해가 떴다! 반짝반짝!', night: '깜깜한 밤이야. 별이 반짝!', rain: '비가 온다! 물웅덩이를 첨벙첨벙!', snow: '눈이다! 눈사람을 만들자!' };
+let wetT = 0, rainN = null; const WN = { sun: '해가 떴다! 반짝반짝!', night: '깜깜한 밤이야. 별이 반짝!', rain: '비가 온다! 물웅덩이를 첨벙첨벙!', snow: '눈이다! 눈사람을 만들자!' };
 const greens = [['#54c274', '#dff3ea'], ['#62cf7d', '#e6f6ee'], ['#49b86d', '#d8efe5'], ['#7bdc90', '#f4fbf8'], ['#2f955b', '#cfe8e0'], ['#3da868', '#e4f3ee']];
 function setWeather(w) {
   weather = w; const L = lights.town, n = w === 'night'; V.sc.background = V.sky[w]; V.sc.fog.color.set({ sun: '#bfe9fb', night: '#2b3a80', rain: '#b4c4d1', snow: '#dfecf6' }[w]); L.hemi.intensity = { sun: 2.1, night: .85, rain: 1.75, snow: 2.1 }[w]; L.hemi.color.set(n ? '#8f9ff0' : '#eaf6ff'); L.intensity = { sun: 2.5, night: .75, rain: 1, snow: 1.7 }[w]; L.color.set(n ? '#a9b8ff' : '#fff0d4');
@@ -93,7 +97,7 @@ function askBuy(i) { const s = SHOP[i]; if (has(s[0])) { snd.tap(); return say(t
 function buy(i) { const s = SHOP[i]; if (S.stars < s[4] || has(s[0])) return; stars(-s[4]); S.own.push(s[0]); save('own', S.own); s[5]?.(false, V); snd.yay(); openShop(); talk(s[3] + '! 샀다! ' + (s[1] === '가구' ? '집 꾸미기에서 놓아 보자!' : '마을에 나가 보자!')) }
 
 /* ---------- 공작소 ---------- */
-let labKind = 'robot', labTab = 'head', lab = null, spec = {}, labObj = null, labScene; const LABN = { head: '머리', body: '몸통', arm: '팔', leg: '다리', wheel: '바퀴', deco: '장식', color: '색' };
+let labTab = 'head', lab = null, spec = {}, labObj = null; const LABN = { head: '머리', body: '몸통', arm: '팔', leg: '다리', wheel: '바퀴', deco: '장식', color: '색' };
 const parts = () => labKind === 'robot' ? RP : CP, builder = () => labKind === 'robot' ? makeMyRobot : makeMyCar;
 function makeLab() { const sc = new T.Scene(); sc.background = canvasTex(8, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6fb8e8'); g.addColorStop(1, '#cfeaf7'); c.fillStyle = g; c.fillRect(0, 0, w, h) }); add(sc, cyl(40, 40, .2, 50), '#9fb3cc', 0, -.6, 0, { flat: 1 }); add(sc, cyl(2.7, 3, .5, 50), '#5b6180', 0, -.25); add(sc, cyl(2.4, 2.4, .06, 50), '#ffc52e', 0, .01); for (const s of [-1, 1]) { add(sc, rbox(.4, 7, .4, .1), '#ffb01f', s * 4.4, 2.8, -2.6); for (let i = 0; i < 4; i++) add(sc, torus(.5 + (i % 2) * .25, .16), i % 2 ? '#ff5a48' : '#8b93b8', s * (3.4 - (i % 2) * .9), .9 + i * 1.3, -3) } add(sc, rbox(9.4, .5, .5, .12), '#ffb01f', 0, 6.2, -2.6); return sc }
 function openLab() { if (P.ride) dismount(); snd.door(); wipe(() => { if (!labScene) { labScene = makeLab(); lightUp(labScene, 'lab', 2.3, 1.8, [4, 10, 9], 8) } setMode('lab'); setLab(labKind, true); talk('무엇을 만들어 볼까? 부품을 골라 봐!') }) }
@@ -151,7 +155,7 @@ function cookCut(r) { const ks = RECIPE[r][1]; cook = { r, ks, cut: {}, in: 0, s
 function cutTap(b) { const k = b.dataset.cut, n = cook.cut[k] || 0; if (cook.pot) { if (b.dataset.in) return; b.dataset.in = 1; snd.tap(); flyTo(Object.assign(new Image(), { src: foodPic(k) }).src ? (() => { const m = b.getBoundingClientRect(), i = new Image(); i.src = foodPic(k); i.getBoundingClientRect = () => m; return i })() : b, $('pot'), () => { noise(0, .25, 900, .2, 300); cook.in++; const s = $('soup'); if (!s) return; for (let q = 0; q < 3; q++) { const i = new Image(); i.src = foodPic(k); i.alt = ''; i.style.cssText = `left:${rnd(18, 66)}%;top:${rnd(18, 66)}%;rotate:${rnd(0, 360)}deg`; s.append(i) } if (cook.in === 3) { $('pot').classList.add('hot'); say('손가락으로 빙글빙글 저어 보자!') } }); b.classList.add('gone'); return } if (n >= 3) return; cook.cut[k] = n + 1; b.dataset.n = n + 1; noise(0, .05, 2600, .35); tone(220, 160, 0, .06, 'square', .08); if (n === 2) say('썩둑!'); if (cook.ks.every(q => cook.cut[q] >= 3)) setTimeout(toPot, 700) }
 function toPot() { if (!cook || cook.pot || !$('pbody').querySelector('.board')) return; cook.pot = 1; $('pbody').insertAdjacentHTML('beforeend', `<div id="pot" aria-label="냄비"><div id="soup" style="--c:${RECIPE[cook.r][2]}"></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" pathLength="100"/></svg></div>`); $('pbody').classList.add('two'); say('이제 냄비에 퐁당 넣자!'); let last = null; const pot = $('pot'); pot.onpointerdown = e => { last = null; try { pot.setPointerCapture(e.pointerId) } catch { } }; pot.onpointermove = e => { if (cook.in < 3 || cook.fin || !(e.buttons || e.pointerType === 'touch')) return; const r = pot.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); if (last !== null) { const d = Math.abs(angle(a - last)); cook.stir += Math.min(d, .5); cook.rot = (cook.rot || 0) + angle(a - last); $('soup').style.rotate = cook.rot + 'rad'; pot.style.setProperty('--p', Math.min(100, cook.stir / 22 * 100)); if ((cook.bub = (cook.bub || 0) + d) > 2) { cook.bub = 0; tone(rnd(300, 500), rnd(600, 900), 0, .1) } if (cook.stir > 22) dish() } last = a } }
 function dish() { cook.fin = 1; did('cook'); const r = cook.r; for (const k of cook.ks) lfSpend(k); save('food', S.food); snd.yay(); panel(RECIPE[r][0], `<div class="tada"><img alt="${RECIPE[r][0]}" src="${thumb('H' + r, () => mk(RECIPE[r][3]), null, 420)}"><button data-eat="${r}">잘 먹겠습니다!</button></div>`, 'cook'); stars(3); talk(RECIPE[r][0] + ' 완성! 별 세 개!') }
-function eatDish(r) { closePanel(true); if (mode !== 'home') return; place(P.x, Math.max(P.z, .8), 0); const g = grp(kid.b, 0, 1.05, .95); RECIPE[r][3](g); g.rotation.x = .25; kid.pose = 'work'; talk('냠냠냠! 정말 맛있다!'); for (const t of [500, 1500]) setTimeout(snd.bite, t); chain([.5, k => g.scale.setScalar(k * .55)], [2.4, k => g.scale.setScalar(.55 * (1 - k * .8))], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(2); snd.star(); burst(H.sc, P.x, 2.6, P.z + .6) }]) }
+eatDish = function (r) { closePanel(true); if (mode !== 'home') return; place(P.x, Math.max(P.z, .8), 0); const g = grp(kid.b, 0, 1.05, .95); RECIPE[r][3](g); g.rotation.x = .25; kid.pose = 'work'; talk('냠냠냠! 정말 맛있다!'); for (const t of [500, 1500]) setTimeout(snd.bite, t); chain([.5, k => g.scale.setScalar(k * .55)], [2.4, k => g.scale.setScalar(.55 * (1 - k * .8))], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(2); snd.star(); burst(H.sc, P.x, 2.6, P.z + .6) }]) };
 
 /* ---------- 판 안의 버튼 ---------- */
 $('pbody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.m) startMission(d.m); else if (d.buy) askBuy(+d.buy); else if (d.yes) buy(+d.yes); else if ('no' in d) { snd.tap(); b.closest('.ask').remove() } else if (d.f) martTap(b); else if (b.id === 'pay') pay(); else if (d.r) startCook(d.r); else if (d.cut) cutTap(b); else if (d.eat) eatDish(d.eat) });
@@ -174,3 +178,5 @@ function playStep(dt) {
   ntGuide(dt);
 }
 function target(a) { if (!a) return; const d = Math.hypot(a.x - P.x, a.z - P.z), h = Math.atan2(a.x - P.x, a.z - P.z), r = P.ride ? 4.4 : 2.3; V.arrow.visible = !selfie; V.arrow.position.set(a.x, (a.kind || M.cur === 'fire' ? 5 : 3.2) + Math.sin(now * 5) * .35, a.z); if (d > r + 3) { V.guide.visible = !selfie; V.guide.position.set(P.x + Math.sin(h) * r, .55 + Math.sin(now * 6) * .1, P.z + Math.cos(h) * r); V.guide.rotation.y = h; V.guide.scale.setScalar(P.ride ? 1.5 : 1) } }
+share({ has, NUMK, WN, M, near, flame, MISS, step, txt, SHOP, locked, LABN, parts, PC, PS, pet, closePet, foodPic, dishPic, hopPet });
+})();

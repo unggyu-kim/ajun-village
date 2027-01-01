@@ -1,10 +1,13 @@
 // 집 안에서 크게 보기, 작게 보기, 기울이기: 두 손가락을 벌리고 오므리면 커지고 작아지고, 함께 위아래로 밀면 기울어진다. 꾸미는 동안의 확대는 deco.js가 맡는다
+let hvG = null, eTilt = 0; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ hvReset, homeView, hvDown, editView });
 Object.assign(IC, {
   vback: '<path d="M6 25L24 8l18 17v17H6z" fill="#fff3d6" stroke="#ffc52e" stroke-width="3"/><path d="M15 31a9 9 0 1 0 3-8" fill="none" stroke="#5a6bd8" stroke-width="4.500" stroke-linecap="round"/><path d="M12 19l8 1-4 8z" fill="#5a6bd8"/>',
   tilt: '<path d="M7 31l10-9h24l-8 9z" fill="#ffc52e"/><path d="M7 31h26v5H7z" fill="#e0a860"/><path d="M12 15a20 20 0 0 1 22-6" fill="none" stroke="#5a6bd8" stroke-width="4.500" stroke-linecap="round"/><path d="M32 3l9 9-12 3z" fill="#5a6bd8"/>'
 });
 const PMIN = .09, PMAX = 1.33, HV = { d: 1, p: 0, base: .5, lo: .35, hi: 2, k: 1 }; // d: 카메라 거리 배수, p: 더 기울인 각, base: 원래 각, lo~hi: 거리의 끝
-const HF = new Map(); let hvG = null, hvT = 0; // HF: 화면에 닿은 손가락, hvG: 두 손가락 조작 중
+const HF = new Map(); let hvT = 0; // HF: 화면에 닿은 손가락, hvG: 두 손가락 조작 중
 const hvOn = () => mode === 'home' && started && !edit && !selfie, hvMoved = () => Math.abs(HV.d - 1) > .04 || Math.abs(HV.p) > .03;
 function hvSet(d, p) { HV.d = clamp(d, HV.lo, HV.hi); HV.p = clamp(p, PMIN - HV.base, PMAX - HV.base); hvShow() }
 function hvShow() { const v = $('b-view'), h = !(mode === 'home' && hvMoved()); if (v.hidden !== h) v.hidden = h }
@@ -41,8 +44,10 @@ $('b-view').onclick = () => { snd.tap(); hvReset(); say('원래대로!') };
 // 집에 들어올 때마다 원래 화면으로 시작하고, 처음 두 번은 어떻게 하는지 알려 준다
 setMode = (f => m => { f(m); hvReset(); if (m === 'home' && navigator.maxTouchPoints > 1 && load('viewhint', 0) < 2) setTimeout(() => { if (!hvOn() || busy || CHAT.on || hvMoved()) return; save('viewhint', load('viewhint', 0) + 1); talk('두 손가락을 벌리면 크게 보여! 위아래로 밀면 기울어져!') }, 6000) })(setMode);
 /* ---------- 꾸미는 동안의 각도: 단추로 보통, 위에서, 옆에서 ---------- */
-const ETILT = [0, 1.25, .3]; let eTilt = 0; // 0은 원래 각
+const ETILT = [0, 1.25, .3];  // 0은 원래 각
 $('e-tilt').onclick = () => { snd.tap(); eTilt = (eTilt + 1) % 3; say(['원래대로!', '위에서 보기!', '옆에서 보기!'][eTilt]) };
 const ePitch = () => decoTab === 'hang' || decoTab === 'out' ? 0 : ETILT[eTilt];
 function editView() { const p = ePitch(); if (!p) return; const v = v3.subVectors(want, look), D = v.length(); want.set(look.x, look.y + Math.sin(p) * D, look.z + Math.cos(p) * D) }
 const ePan = () => { const p = ePitch(); return p ? .86 / Math.sin(p) : 1.3 }; // 손가락을 위아래로 밀 때 바닥이 손을 따라오는 빠르기
+share({ HV, ePan });
+})();

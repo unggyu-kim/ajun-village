@@ -1,5 +1,7 @@
 // 부모님 설정: 하루 놀이 시간과 놀이 여는 방법. 놀이 시간은 처음에는 꺼져 있고, 이 기기에서 노는 모든 캐릭터에 함께 센다
 // ptime = { m: 하루 몇 분(0이면 끔), d: 날짜, u: 오늘 논 초, x: 오늘만 더 준 분 }. 하루는 새벽 4시에 새로 시작한다
+(() => {
+share({ ptPanel, ptGate });
 const PT = Object.assign({ m: 0, d: '', u: 0, x: 0 }, raw('ptime', {})), ptDay = () => { const d = new Date(Date.now() - 144e5); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` };
 const ptSave = () => rawSave('ptime', PT), ptLeft = () => { if (PT.d !== ptDay()) { PT.d = ptDay(); PT.u = PT.x = 0; ptSave() } return PT.m ? (PT.m + PT.x) * 60 - PT.u : Infinity }, ptOver = () => ptLeft() <= 0;
 let ptAt = Date.now(), ptSaid = 9, ptEnd = 0, ptQ = null;
@@ -23,9 +25,9 @@ $('bye').addEventListener('click', e => { if (e.target.closest('#b-byepar')) { s
 
 /* ---------- 부모님 확인과 설정 화면 ---------- */
 function ptGate(msg = '', next) { ptGate.next = next; ptQ = [rnd(6, 10) | 0, rnd(6, 10) | 0]; panel('부모님 확인', `<div class="gp"><p class="note big">${ptQ[0]} × ${ptQ[1]} = ?</p><input id="ptq" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답"><p class="note" role="status">${msg || '부모님이 답을 넣어 주세요.'}</p><div class="netrow"><button data-pt="x">다음에</button><button data-pt="ans" class="ok">확인</button></div></div>`, 'par') }
-function ptPanel(msg = '') {
+function ptPanel(msg = '', bk = '') {
   const left = ptLeft(), b = (k, v, on, n) => `<button data-pt="${k}" data-v="${v}" aria-pressed="${!!on}">${n}</button>`, who = N.me === null ? '' : whoIs(N.me);
-  panel('부모님 설정', `<div class="ptset"><section><h3>하루 놀이 시간</h3><div class="ptrow">${[0, 10, 20, 30, 45, 60].map(m => b('m', m, PT.m === m, m ? m + '분' : '끄기')).join('')}</div><p>${PT.m ? `오늘 ${Math.floor(PT.u / 60)}분 놀았고, ${left > 0 ? `${Math.ceil(left / 60)}분 남았어요` : '정한 시간이 다 됐어요'}. 이 기기에서만 세고 새벽 4시에 다시 시작해요.` : '시간을 정하면 끝나기 3분 전부터 해가 지고, 인사한 다음 게임이 끝나요.'}</p>${PT.m ? `<div class="ptrow">${b('x', 10, 0, '오늘만 10분 더')}</div>` : ''}</section>${who ? `<section><h3>${who}의 놀이</h3><div class="ptrow">${b('o', 0, !opAll(), '하나씩 열기')}${b('o', 1, opAll(), '모두 열기')}</div><p>하나씩 열기를 누르면 처음 놀이 몇 가지부터 다시 시작해서 별을 모을 때마다 하나씩 열려요. 모은 별과 선물은 그대로예요.</p></section>` : ''}<section><h3>마을 비밀번호</h3><div class="ptrow">${b('pw', 1, 0, '비밀번호 잠금 풀기')}</div><p role="status">${msg || '친구 기기에서 비밀번호가 잠겼다고 나오면 눌러 주세요.'}</p></section></div>`, 'par');
+  panel('부모님 설정', `<div class="ptset"><section><h3>하루 놀이 시간</h3><div class="ptrow">${[0, 10, 20, 30, 45, 60].map(m => b('m', m, PT.m === m, m ? m + '분' : '끄기')).join('')}</div><p>${PT.m ? `오늘 ${Math.floor(PT.u / 60)}분 놀았고, ${left > 0 ? `${Math.ceil(left / 60)}분 남았어요` : '정한 시간이 다 됐어요'}. 이 기기에서만 세고 새벽 4시에 다시 시작해요.` : '시간을 정하면 끝나기 3분 전부터 해가 지고, 인사한 다음 게임이 끝나요.'}</p>${PT.m ? `<div class="ptrow">${b('x', 10, 0, '오늘만 10분 더')}</div>` : ''}</section>${who ? `<section><h3>${who}의 놀이</h3><div class="ptrow">${b('o', 0, !opAll(), '하나씩 열기')}${b('o', 1, opAll(), '모두 열기')}</div><p>하나씩 열기를 누르면 처음 놀이 몇 가지부터 다시 시작해서 별을 모을 때마다 하나씩 열려요. 모은 별과 선물은 그대로예요.</p></section>` : ''}<section><h3>마을 비밀번호</h3><div class="ptrow">${b('pw', 1, 0, '비밀번호 잠금 풀기')}</div><p role="status">${msg || '친구 기기에서 비밀번호가 잠겼다고 나오면 눌러 주세요.'}</p></section>${bkPart(bk)}</div>`, 'par');
 }
 $('pbody').addEventListener('keydown', e => { if (e.target.id === 'ptq' && e.key === 'Enter') $('pbody').querySelector('[data-pt=ans]').click() });
 $('pbody').addEventListener('click', e => {
@@ -36,3 +38,5 @@ $('pbody').addEventListener('click', e => {
 });
 $('b-par').onclick = () => { snd.tap(); ptGate() };
 document.addEventListener('visibilitychange', () => { ptAt = Date.now(); if (document.hidden) ptSave() }); setInterval(ptTick, 1000);
+share({ ptOver, ptParent });
+})();

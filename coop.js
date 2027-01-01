@@ -1,6 +1,9 @@
 // 둘이 함께하는 미션: 아주 큰 물건을 둘이 같이 머리 위로 들어 옮기고, 동그라미를 하나씩 밟는다. 접속한 가족이나 친구와 하고, 아무도 없으면 로봇 친구가 돕는다
+let CO = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ coAsk, coGot });
 Object.assign(IC, { lift: '<path d="M8 6h32v15H8z" fill="#ff9cc6"/><path d="M21 6h6v15h-6z" fill="#ff5a48"/><circle cx="13" cy="29" r="5" fill="#ff9a3d"/><circle cx="35" cy="29" r="5" fill="#3f9df5"/><path d="M6 44q0-9 7-9t7 9zM28 44q0-9 7-9t7 9z" fill="#5a6bd8"/>' });
-let CO = null; // { k: 물건 번호, id: 같이 하는 기기(없으면 로봇), x, z, y: 물건 자리, held: 들고 있는지 }
+ // { k: 물건 번호, id: 같이 하는 기기(없으면 로봇), x, z, y: 물건 자리, held: 들고 있는지 }
 const melonM = g => { add(g, ball(1.7, 36), '#3fae67', 0, 1.35, 0, { s: [1.25, .8, 1] }); for (let i = 0; i < 7; i++) add(g, torus(1.7, .09), '#23774a', 0, 1.35, 0, { r: [0, i * .449, 0], s: [1.25 - Math.abs(Math.sin(i * .449)) * .24, .81, 1], flat: 1 }); add(g, capsule(.09, .4), '#7a5a30', 0, 2.85, 0, { r: [0, 0, .5] }) };
 const giftM = g => { add(g, rbox(3.3, 2.1, 3.3, .18), '#ff9cc6', 0, 1.05); add(g, rbox(3.5, .5, 3.5, .14), '#ff86b5', 0, 2.1); for (const r of [0, 1.57]) add(g, rbox(.6, 2.45, 3.56, .06), '#ffd93b', 0, 1.2, 0, { r: [0, r, 0] }); for (const s of [-1, 1]) add(g, torus(.45, .16), '#ffd93b', s * .45, 2.7, 0, { r: [0, .3, s * .6] }) };
 const bigCakeM = g => { const q = partyCake(); q.scale.set(1.1, 1.15, 1.1); g.add(q) };
@@ -56,3 +59,5 @@ function coGot(r, k) {
   $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div><div class="erb"><span class="ern big"><img alt="" src="${coPic(c)}"></span><b>같이 들자!</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; snd.horn(); say('둘이 같이 들자!');
   const end = () => { clearTimeout(t); $('invite').hidden = true }, t = setTimeout(end, 20000); $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) return; snd.tap(); end(); if (b.dataset.er === '0' || !N.R[r.id]) return emote(22, r.id); emote(2100 + c, r.id); coStart(c, r.id) }; return true;
 }
+share({ giftM, coInit });
+})();

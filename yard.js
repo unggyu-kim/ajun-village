@@ -1,4 +1,6 @@
 // 놀이터: 노는 것을 한곳에 모은다. 블럭쌓기, 모래 놀이터, 회전목마(사면), 그리고 모든 놀이를 고르는 알림판
+(() => {
+share({ yardInit });
 const YARD = { x: -14, z: 6 };
 function yardInit() {
   const sc = V.sc; add(sc, rbox(15.4, .06, 20.4, .03), '#ffd9b8', -16, .012, 2.2, { flat: 1 });
@@ -12,3 +14,4 @@ function openYard() {
   panel('놀이터에서 뭐 하고 놀까?', `<div class="cards">${big('stack')}${yardFriend() ? c('data-yard="tag"', '#dff5d8', palFace(yardFriend().id), '술래잡기') : ''}${c('data-race="1"', '#e3e7f6', thumb('mrace', () => makeMyCar({ body: 'rocket', wheel: 'normal', deco: 'flag', color: 1 }).g), '자동차 경주')}${c('data-m="egg"', MISS.egg.c, thumb('megg', MISS.egg.make), MISS.egg.name)}${['bug', 'museum', 'farm', 'craft', 'folk', 'party', 'car', 'tub', 'brush', 'bed', 'egg2', 'dig', 'fly', 'doc', 'kinder', 'pizza', 'ice', 'hide', 'swim'].map(big).join('')}</div>`, 'miss'); say('놀이터에서 뭐 하고 놀까?');
 }
 $('pbody').addEventListener('click', e => { if (!e.target.closest('[data-yard]')) return; snd.tap(); closePanel(true); const f = yardFriend(); if (!f) return talk('친구 가까이 가서 술래잡기를 눌러 봐!'); f.on = null; f.px = P.x + 2.4; f.pz = P.z + 1.4; f.met = 1; startTag(f) });
+})();

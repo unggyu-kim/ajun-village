@@ -1,4 +1,7 @@
 // 햇살마을 놀이 네 가지: 피자 가게, 아이스크림 트럭, 해바라기 숨바꼭질, 바닷가 물놀이. 글을 몰라도 그림과 목소리로 하고, 틀려도 잃는 것이 없다
+let openPizza, openIce, openHide, openSwim; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ sunInit });
 const SNP = { pizza: [176, -3.8], bell: [128, 22.8], hide: [172, 43.6], swim: [182.6, 15] }; // 문 앞 자리
 // 꽃을 심지 않을 곳(towns.js): 새 길, 가게, 꽃밭, 모래밭
 const snBusy = (x, z) => Math.hypot(x - 188, z - 13) < 13.5 || (Math.abs(z - 3.9) < 2.2 && x > 155) || (Math.abs(x - 164) < 2.4 && z > 2 && z < 46) || Math.abs(x - 121.5) < 2 || (Math.abs(z - 25) < 2.2 && x > 155) || (Math.abs(x - 176) < 2 && z > -5 && z < 5) || (x > 163 && x < 180 && z > 30 && z < 46);
@@ -34,7 +37,7 @@ const PZT = {
   pine: ['파인애플', '#fff0c4', g => { add(g, G('pinew', () => new T.CylinderGeometry(.42, .42, .13, 16, 1, false, 0, 1.25)), '#ffd84a', -.18, .08, -.2); add(g, G('pinew2', () => new T.CylinderGeometry(.44, .44, .1, 16, 1, false, .05, 1.15)), '#f0b429', -.18, .08, -.2) }]
 };
 const snPizza = () => { const g = grp(); add(g, cyl(1.9, 1.95, .2, 48), '#f0c884', 0, .1); add(g, torus(1.82, .2), '#e6ad62', 0, .18, 0, { r: [1.57, 0, 0] }); add(g, cyl(1.66, 1.66, .06, 44), '#ffdf7a', 0, .22); const ks = Object.keys(PZT); for (let i = 0; i < 9; i++) { const q = grp(g, Math.cos(i * 2.4) * (.4 + i * .11), .24, Math.sin(i * 2.4) * (.4 + i * .11)); PZT[ks[[0, 1, 2, 0, 3, 5][i % 6]]][2](q) } return g };
-function openPizza() {
+openPizza = function () {
   const m = cameFrom({ sc: new T.Scene(), cam: a => funCam(11, 6.2, a > 1.7 ? 1.75 : 2.15, 13, 30)(a), lum: [2.4, 1.6, [4, 12, 11], 10] }, ...SNP.pizza, '피자 또 만들자!'), sc = m.sc, run = snRun(); funRoom(sc, '#ffe3b8', ['#f2b27c', 'check'], '#fff0d2'); snTape(sc, -7, 7, 7.6, -4.3);
   // 화덕, 조리대, 피자 받침
   const ov = grp(sc, 0, 0, -3); add(ov, rbox(5.4, 2, 2.6, .3), '#c97a52', 0, 1, 0); add(ov, dome(2.5, .5), '#d98a5f', 0, 1.9, 0, { s: [1.05, 1.15, .75] }); for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; add(ov, rbox(.55, .5, .5, .1), i % 2 ? '#f0b083' : '#e59a6c', Math.cos(a) * 1.55, 2.15 + Math.sin(a) * 1.5, 1.8, { r: [0, 0, a] }) } add(ov, G('ovm', () => new T.CircleGeometry(1.35, 30, 0, Math.PI)), '#4a2a22', 0, 2.1, 1.96, { flat: 1 }); const fire = add(ov, G('ovf', () => new T.CircleGeometry(1.15, 30, 0, Math.PI)), new T.MeshStandardMaterial({ color: '#ff8a2e', emissive: '#ff7a1e', emissiveIntensity: .7 }), 0, 2.1, 1.98, { flat: 1 }); add(ov, cyl(.4, .5, 2, 20), '#b86a45', 0, 5.3, -.3);
@@ -72,7 +75,7 @@ function openPizza() {
     run.step(dt); const w = cam.aspect > 1; kid.g.position.set(w ? 4.4 : 3.2, 0, w ? -.9 : -1.2); guest?.step(dt); if (guest) guest.g.position.y = guest.y; bub.k = w ? .8 : .7; bub.position.set(w ? [-4.3, -4.3, -3.9, -3.3][want.length] : -2.2, 4.25 + Math.sin(now * 2) * .05, -.3); for (const q of pz.children) if (q.pop) { q.pop = Math.max(0, q.pop - dt * 4); q.scale.setScalar(1 + Math.sin(q.pop * 6.28) * .4 * q.pop) } if (ph === 'sauce' || ph === 'top') { if ((idle += dt) > 9) ask(say9) } if (bub.visible) want.forEach((k, i) => bub[i].scale.setScalar(1.45 * (k === sel && (cnt[k] || 0) < 3 ? 1 + Math.sin(now * 6) * .09 : 1)));
   };
   m.peek = () => ({ ph, want, sel, cnt, n, left: sauce.filter(s => !s.visible).length }); snOpen(m);
-}
+};
 
 /* ================= 2. 아이스크림 ================= */
 const SNCUP = {
@@ -84,7 +87,7 @@ const ICF = { berry: ['딸기 맛', '#ff9cc6', '#ff5a80'], choco: ['초코 맛',
 const snScoop = k => { const g = grp(), [, c, d] = ICF[k]; add(g, ball(.86, 30), c, 0, .55, 0, { s: [1, .86, 1] }); for (let i = 0; i < 10; i++) { const a = i * .628; add(g, ball(.24 + i % 3 * .04, 12), c, Math.cos(a) * .72, .12, Math.sin(a) * .72, { s: [1, .7, 1] }) } for (let i = 0; i < 9; i++) { const a = i * 2.4, y = .35 + i * .09, r = Math.sqrt(Math.max(0, 1 - ((y - .55) / .74) ** 2)) * .86; add(g, ball(.06, 6), d, Math.cos(a) * r, y, Math.sin(a) * r, { flat: 1 }) } return g };
 const ICT = { cherry: ['체리', '#ffe1de', g => { add(g, ball(.27, 18), '#e8273c', 0, .24); add(g, ball(.06, 8), W, -.08, .36, .2, { flat: 1 }); add(g, cyl(.025, .025, .5, 6), '#4a8f4a', .08, .65, 0, { r: [0, 0, -.3] }) }], star: ['별사탕', '#fff3b8', g => { for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .2 + i * .07; add(g, starGeo(.15, .08), ['#ffd93b', '#ff6fae', '#58a6ff', '#5ccf76'][i % 4], Math.cos(a) * r, .2 - r * r * .55, Math.sin(a) * r, { r: [0, a, 0] }) } }], stick: ['초코 과자', '#f4e3d0', g => { add(g, cyl(.09, .09, 1.5, 12), '#e6b070', .2, .6, 0, { r: [0, 0, -.35] }); add(g, cyl(.11, .11, .95, 12), '#6b3d22', .3, .88, 0, { r: [0, 0, -.35] }) }], syrup: ['초코 시럽', '#eadccf', g => { add(g, dome(.62, .5), '#5a3522', 0, -.26, 0, { s: [1, .62, 1] }); for (let i = 0; i < 7; i++) add(g, capsule(.1, .12 + i % 3 * .14), '#5a3522', Math.cos(i * .9) * .6, -.32 - i % 3 * .05, Math.sin(i * .9) * .6) }] };
 const snIce = () => { const g = grp(); SNCUP.cone[2](g); ['milk', 'berry'].forEach((k, i) => { const s = snScoop(k); s.position.y = 1.75 + i * 1.05; g.add(s) }); const t = grp(g, 0, 4.05, 0); ICT.cherry[2](t); return g };
-function openIce() {
+openIce = function () {
   const MAXS = 6, m = cameFrom({ sc: new T.Scene(), lum: [2.4, 1.8, [5, 14, 12], 13] }, CT.a?.x ?? SNP.bell[0], (CT.a?.z ?? SNP.bell[1]) + 1, '아이스크림 또 먹자!'), sc = m.sc, run = snRun(); sc.background = V.sky.sun;
   add(sc, new T.PlaneGeometry(120, 60), '#9ae07c', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); add(sc, cyl(3.4, 3.4, .06, 50), '#ffe9b8', 0, .02, .4, { flat: 1 }); for (const [x, z, s] of [[-12, -11, 1.4], [-17, -14, 1.5], [13, -11, 1.5], [18, -14, 1.3]]) tree(sc, x, z, s, '#62cf7d'); for (const [x, h] of [[-8.5, 2.4], [-7.2, 3], [8.2, 2.8], [9.6, 2.2]]) snFlower(sc, x, -5, h, .9); { const t = SNTRUCK(); t.g.position.set(0, 0, -6); t.g.rotation.y = 1.25; t.g.scale.setScalar(1.25); sc.add(t.g) }
   add(sc, cyl(1.15, 1.3, .5, 40), W, 0, .25, .6); add(sc, cyl(1.2, 1.2, .1, 40), '#ff9cc6', 0, .5, .6);
@@ -109,7 +112,7 @@ function openIce() {
   };
   m.step = dt => { run.step(dt); pal?.step(dt); if (pal) pal.g.position.y = pal.y; const w = cam.aspect > 1; kid.g.position.set(w ? -3.4 : -2.5, 0, 1); view = lerp(view, top() + 3.2, Math.min(1, dt * 3)); sw = Math.max(0, sw - dt); ic.children.forEach((g, i) => { if (g.pop) { g.pop = Math.max(0, g.pop - dt * 3); const k = Math.sin(g.pop * 9) * g.pop * .16; g.scale.set(1 + k, 1 - k, 1 + k) } }); ic.rotation.z = Math.sin(now * 9) * sw * .035; if (['base', 'scoop', 'top', 'eat'].includes(ph) && (idle += dt) > 10) ask(say9) };
   m.peek = () => ({ ph, n: L.length, tops: tops.length, made, busy: run.n }); snOpen(m);
-}
+};
 
 /* ---------- 마을을 도는 트럭. 가까이 가면 서고, 광장의 종을 치면 종 앞으로 온다 ---------- */
 const CT = { u: .1, v: 0, call: 0, stay: 0, t: 0, a: null };
@@ -129,7 +132,7 @@ const snCall = () => { const g = CT.g; g.sw = 1; [0, .28, .56].forEach(t => { to
 
 /* ================= 3. 해바라기 숨바꼭질 ================= */
 const snField = () => mk(g => { snFlower(g, -1.5, -.5, 2.6, 1); snFlower(g, 1.5, -.5, 2.9, 1); snFlower(g, 0, .4, 2.2, 1.1); const p = makeAnim('dubu'); p.g.position.set(.9, .9, -.3); g.add(p.g) });
-function openHide() {
+openHide = function () {
   const m = cameFrom({ sc: new T.Scene(), cam: funCam(15, 6.6, 2.1, 14, 34), lum: [2.4, 1.9, [5, 14, 12], 15] }, ...SNP.hide, '숨바꼭질 또 하자!'), sc = m.sc, run = snRun(); sc.background = V.sky.sun; add(sc, new T.PlaneGeometry(140, 70), '#9ae07c', 0, -.02, -10, { r: [-1.57, 0, 0], flat: 1 }); add(sc, rbox(40, .05, 11, .02), '#d9a66b', 0, 0, -2.4, { flat: 1 }); sunM(sc, 8.5, 12.5, -16, 1.6);
   { const b = grp(sc); for (let i = 0; i < 17; i++) snFlower(b, -16 + i * 2, -9.6 - i % 2 * 1.3, 3.1 + i % 3 * .5, 1.1); bake([b]) } for (const [x, s] of [[-17, 1.8], [-11, 1.5], [13, 1.7], [18, 1.5]]) tree(sc, x, -14, s, '#62cf7d');
   const F = []; for (const [z, xs, h] of [[-5.6, [-5.6, -1.9, 1.9, 5.6], 2.75], [-2.6, [-4, 0, 4], 2.5], [.2, [-5.4, -1.9, 1.9, 5.4], 2.2]]) for (const x of xs) { const g = snFlower(sc, x, z, h, 1.12), e = g.e; for (const [a, b, r] of [[-.55, .42, .55], [.55, .4, .58], [0, .5, .65]]) add(g, ball(r, 12), '#4bb868', a, b, .12, { s: [1, .95, .7] }); bake([g, e]); F.push({ g, e, x, z, h, sh: 0, pal: null, seen: 0 }) }
@@ -148,13 +151,13 @@ function openHide() {
     for (const f of F) { f.sh = Math.max(0, f.sh - dt * .9); f.g.rotation.z = Math.sin(now * 1.3 + f.x) * .03 + Math.sin(now * 20) * f.sh * .11 } for (const p of got) { p.step(dt); if (p.joy > 0 && !run.n) p.g.position.y = p.y } for (const p of hid) { p.step(dt); if (ph === 'seek') { p.pk = Math.max(0, (p.pk || 0) - dt * .7); const k = Math.sin(Math.min(1, p.pk * 1.2) * 3.14); p.g.position.x = p.f.x + (p.side || 1) * k * .95; p.g.position.y = 0 } }
   };
   m.peek = () => ({ ph, left: hid.length, round, at: hid.map(p => { v3.set(p.f.x, p.f.h, p.f.z).project(cam); return [v3.x, v3.y] }), no: F.filter(f => !f.pal).map(f => { v3.set(f.x, f.h, f.z).project(cam); return [v3.x, v3.y] }) }); snOpen(m);
-}
+};
 
 /* ================= 4. 바닷가 물놀이 ================= */
 const snTube = (g, a = '#ff5a80', b = W, r = 1) => { for (let i = 0; i < 8; i++) add(g, G('sntb' + r, () => new T.TorusGeometry(r, .34, 12, 8, .7854)), i % 2 ? a : b, 0, 0, 0, { r: [1.57, 0, i * .7854] }) };
 const snBall = (r = .8) => { const g = grp(); for (let i = 0; i < 6; i++) add(g, G('snbl' + r, () => new T.SphereGeometry(r, 8, 18, 0, Math.PI / 3)), ['#ff5a48', W, '#ffd93b', W, '#3f9df5', W][i], 0, 0, 0, { r: [0, i * Math.PI / 3, 0] }); add(g, cyl(r * .2, r * .2, .05, 16), W, 0, r, 0); return g };
 const snSea = () => mk(g => { snTube(g, '#ff5a80', W, 1.2); const b = snBall(.85); b.position.set(.3, .9, 0); b.rotation.z = .4; g.add(b) });
-function openSwim() {
+openSwim = function () {
   const m = cameFrom({ sc: new T.Scene(), cam: funCam(13.5, 5.6, 1.7, 13, 32), lum: [2.5, 2, [5, 14, 12], 14] }, ...SNP.swim, '물놀이 또 하자!'), sc = m.sc, run = snRun(); sc.background = V.sky.sun; const sea = add(sc, new T.PlaneGeometry(240, 90), mat('#43c4ea', { roughness: .3 }), 0, 0, -34, { r: [-1.57, 0, 0], flat: 1 }), foam = []; for (let i = 0; i < 12; i++) foam.push(add(sc, rbox(rnd(1.6, 3.4), .05, .18, .02), mat('#ffffff', { transparent: true, opacity: .55 }), rnd(-12, 12), .02, -12 + i * 1.3, { flat: 1 }));
   for (const [x, z, r] of [[-15, -20, 5], [17, -24, 6]]) { add(sc, cyl(r, r + 1, 1, 40), '#ffe2a3', x, .1, z); palm(sc, x - 1.5, z, 1.5); palm(sc, x + 2, z + 1, 1.2) }
   const me = grp(sc), gun = grp(), F = [], drum = []; snTube(me, '#ffb01f', W, .78); add(gun, rbox(.3, .34, 1, .1), '#5ccf76', 0, 0, .2); add(gun, cyl(.1, .1, .5, 12), '#ff7a2e', 0, .04, .9, { r: [1.57, 0, 0] }); add(gun, ball(.24, 14), '#58a6ff', 0, .3, .05); add(gun, rbox(.18, .4, .2, .06), '#3fae67', 0, -.28, -.05);
@@ -182,7 +185,7 @@ function openSwim() {
     }
   };
   m.peek = () => ({ ph, n, done, w: F.map(f => f.w), hit: !!m.to && bt > bd * .5, at: F.map(f => { v3.set(f.g.position.x, 1.3, f.g.position.z).project(cam); return [v3.x, v3.y] }) }); snOpen(m);
-}
+};
 
 /* ---------- 마을에 놓기 ---------- */
 BIG.pizza = ['피자 가게', '#ffe1de', () => mk(g => { const p = snPizza(); p.rotation.x = .9; p.position.y = 1.6; g.add(p) }), () => openPizza(), 1];
@@ -207,3 +210,5 @@ function sunInit() {
     const s = grp(sc, 180.4, 0, 12); for (const q of [-1, 1]) add(s, cyl(.12, .14, 2.6), '#a06a43', q * 1.2, 1.3); bake([s]); sign(s, '바닷가', '#3f9df5', 3, 0, 2.5, .1); V.obs.push({ x: 180.4, z: 12, w: 1.6, d: .3 }); const a = V.act(g, '바닷가', ...SNP.swim, 1.4, () => openSwim(), 4.4); a.v = '물놀이 하기';
   });
 }
+share({ snBusy, SNPAL, PZT, ICF, ICT });
+})();

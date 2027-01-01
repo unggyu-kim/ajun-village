@@ -1,4 +1,7 @@
 // 마을 지도: 그림으로 그린 지도에 건물, 나, 지금 접속한 친구를 보여 준다. 지도에서 건물, 친구, 빈 땅을 누르면 거기까지 스스로 걸어간다
+let AUTO = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ autoGo, autoStop, autoStep });
 Object.assign(IC, { tmap: '<path d="M4 13l13-5 14 5 13-5v29l-13 5-14-5-13 5z" fill="#a9e08f"/><path d="M17 8v29l14 5V13z" fill="#8fd0f5"/><path d="M5 33q9-9 16-5t12 0 11-6" fill="none" stroke="#fff6df" stroke-width="4"/><path d="M26 31q-10-12-10-18a10 10 0 0 1 20 0q0 6-10 18z" fill="#ff5a48"/><circle cx="26" cy="13" r="4.200" fill="#fff"/>' });
 
 /* ---------- 지도에 나오는 곳: [이름, x, z(문 앞), 건물 가운데 z, 그림] ---------- */
@@ -81,7 +84,7 @@ function mapPath(x0, z0, x1, z1, car) {
 }
 
 /* ---------- 스스로 걸어가기 ---------- */
-let AUTO = null; // { x, z: 갈 곳, face: 도착해서 바라볼 z, pal: 친구 기기, pic, name, n: 길을 찾을 때의 막힌 것 수, t, tries }
+ // { x, z: 갈 곳, face: 도착해서 바라볼 z, pal: 친구 기기, pic, name, n: 길을 찾을 때의 막힌 것 수, t, tries }
 function autoGo(a) {
   const no = () => { talk('지금은 할 일을 하는 중이야!') }; if (busy || RC || TGO || N.tag || tag || CO?.held) return no(); if (P.ride && (P.y > .3 || P.ride.kind === 'plane')) return talk('먼저 땅에 내려 보자!'); const to = mpLand(a.x, a.z), here = mpLand(...mpMe()), t = mpTown(a.x, a.z);
   const start = () => { if (mode !== 'town' || busy) return; AUTO = { t: 0, tries: 0, ...a }; if (!autoPath()) return void (AUTO = null); autoChip(); talk(a.say || (a.pal ? a.name + '한테 가자!' : a.name ? euro(a.name) + ' 가자!' : '저기로 가자!')) };
@@ -100,3 +103,5 @@ function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈
   if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face, a.run); if (++a.tries > 4 || !autoPath()) autoStop() }
 }
 function autoDone(x, z, run) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); if (run) return run(); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }
+share({ MPL, euro, MPD });
+})();

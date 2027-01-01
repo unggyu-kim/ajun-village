@@ -1,5 +1,8 @@
 // 자동차 경주: 마을 길 두 바퀴. 혼자면 친구 캐릭터와, 접속 중이면 진짜 친구와
-let RC = null; const RN = 240, RL = 2; let course = null, trackG = null;
+let RC = null, startRace; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ endRace, raceStep });
+ const RN = 240, RL = 2; let course = null, trackG = null;
 Object.assign(IC, { race: '<path d="M11 5v38" stroke="#5b6180" stroke-width="4.500"/><path d="M13 7h28v20H13z" fill="#fff"/><path d="M13 7h7v7h-7zM27 7h7v7h-7zM20 14h7v7h-7zM34 14h7v7h-7zM13 21h7v6h-7zM27 21h7v6h-7z" fill="#2f3550"/>' });
 function makeCourse() {
   const p = [], w = 27, h = 16, r = 9, arc = (x, y, a) => { for (let i = 0; i <= 12; i++) { const t = a + i / 12 * Math.PI / 2; p.push(new T.Vector3(x + Math.cos(t) * r, 0, 2 - (y + Math.sin(t) * r))) } }; for (let i = 0; i < 12; i++) p.push(new T.Vector3(lerp(-w + r, w - r, i / 12), 0, 2 + h)); arc(w - r, -h + r, -Math.PI / 2); arc(w - r, h - r, 0); for (let i = 1; i < 12; i++) p.push(new T.Vector3(lerp(w - r, -w + r, i / 12), 0, 2 - h)); arc(-w + r, h - r, Math.PI / 2); arc(-w + r, -h + r, Math.PI); p.pop();
@@ -10,14 +13,14 @@ function makeCourse() {
 }
 const lane = (i, off) => { const a = course.at(i), h = course.hd(i); return [a.x + Math.cos(h) * off, a.z - Math.sin(h) * off, h] };
 function progress(q, x, z) { let bi = q.i, bd = 81; for (let k = -9; k < 15; k++) { const i = (q.i + k + RN) % RN, a = course.pts[i], d = (a.x - x) ** 2 + (a.z - z) ** 2; if (d < bd) { bd = d; bi = i } } if (q.i > RN - 40 && bi < 40) q.lap++; else if (q.i < 40 && bi > RN - 40) q.lap--; q.i = bi; q.s = q.lap * RN + bi }
-function startRace(at) {
+startRace = function (at) {
   const online = !!at, go = () => {
     if (P.ride) dismount(); endMission(); closePal(9); closePet(); tag = null; if (weather === 'snow') { } if (!course) makeCourse(); trackG.visible = true; if (V.bus) V.bus.visible = false; const car = V.mine || V.car, ids = online ? [N.uid, ...Object.keys(N.R)].sort() : ['me'], my = online ? ids.indexOf(N.uid) : 1;
     const grid = n => [RN - 4 - (n >> 1) * 6, n % 2 ? 1.5 : -1.5]; const [gi, go2] = grid(my), [x, z, h] = lane(gi, go2); Object.assign(car, { x, z, h }); car.g.position.set(x, 0, z); car.g.rotation.y = h; RC = { at: at || nowS() + 4200, online, phase: 'ready', car, base: car.speed, x, z, h, me: { i: gi, lap: -1, s: 0, n: ME().name }, npc: [], boost: 0, shown: 9, t0: 0 }; mount(car);
     if (!online) { const list = Object.values(FR).filter(f => !f.away).map(f => [f.name, f.wear, () => palFace(f.id), f.id]); for (const n of ['로봇', '초록 로봇', '노란 로봇']) if (n === '로봇' || list.length < 3) list.push([n, null, () => faceOf('robot')]); const cs = [{ body: 'rocket', wheel: 'normal', deco: 'flag', color: 5 }, { body: 'dino', wheel: 'big', deco: 'horn', color: 3 }, { body: 'sport', wheel: 'star', deco: 'wing', color: 2 }]; list.slice(0, 3).forEach((l, n) => { const c = makeMyCar(cs[n]), [i, o] = grid([0, 2, 3][n]); let k; if (l[1]) { k = makeKid(l[1], l[3]); k.pose = 'sit'; for (let q = 0; q < 20; q++) k.step(.05); c.b.add(k.g); k.g.position.set(...c.seat) } else { k = makeRobot('#5ccf76'); k.g.scale.setScalar(.7); c.b.add(k.g); k.g.position.set(0, .95, -.5) } V.sc.add(c.g); RC.npc.push({ c, k, n: l[0], face: l[2], i, lap: -1, s: i - RN, off: o, want: o, v: 0, pep: [.5, -.2, -.7][n], fin: 0 }) }); for (const k in FR) FR[k].racing = 1 }
     $('racehud').hidden = false; $('chip').hidden = true; talk(online ? '친구랑 경주다! 준비!' : '자동차 경주! 길을 따라 두 바퀴!'); snapCam()
   }; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (P.ride?.kind === 'guest') dismount(); if (mode === 'home') { exitHouse(); setTimeout(go, 1100) } else if (mode === 'town') go();
-}
+};
 function endRace(q) { if (!RC) return; RC.car.speed = RC.base; for (const n of RC.npc) V.sc.remove(n.c.g); for (const k in FR) FR[k].racing = 0; trackG.visible = false; if (V.bus) V.bus.visible = true; $('racehud').hidden = true; $('count').hidden = true; RC = null; if (!q) hud() }
 $('race-x').onclick = () => { snd.no(); endRace(); talk('경주 끝! 또 하자!') };
 const rivals = () => RC.online ? Object.values(N.R).filter(r => r.d.rk === RC.at).map(r => { r.pr ??= {}; if (r.pr.id !== RC.at) r.pr = { id: RC.at, i: RN - 6, lap: -1, s: 0 }; progress(r.pr, r.px, r.pz); return { n: nmOf(r.d), s: r.d.f ? 1e6 - r.d.f / 1000 : r.pr.s, fin: r.d.f || 0, face: () => remoteFace(r) } }) : RC.npc;
@@ -33,3 +36,4 @@ function raceStep(dt) {
 function podium() { const all = [{ n: ME().name, s: RC.me.s, fin: RC.fin, face: myFace, me: 1 }, ...rivals()].sort((a, b) => (a.fin || 1e9) - (b.fin || 1e9) || b.s - a.s).slice(0, 5), on = RC.online; endRace(); panel('경주 결과', `<div class="podium">${all.map((r, i) => `<div class="p${i + 1} ${r.me ? 'me' : ''}"><img alt="" src="${r.face()}"><b>${r.n}</b><i>${i + 1}</i></div>`).join('')}</div><div class="again"><button data-race="1">${ico('race')} 한 번 더!</button></div>`, 'race'); say('경주 결과!') }
 function askRace() { closePanel(true); if (N.on && Object.keys(N.R).length) callRace(); else startRace() }
 $('pbody').addEventListener('click', e => { if (e.target.closest('[data-race]')) { snd.tap(); askRace() } });
+})();

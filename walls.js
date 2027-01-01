@@ -1,6 +1,10 @@
 // 집 안의 벽: 손가락으로 그어서 세우고, 문과 창문을 달고, 가리는 벽은 낮춘다. 방 모양은 house.js, 꾸미기 화면은 deco.js
 /* 방 하나(9 x 8.4)를 가로세로 세 칸으로 나눈 바닥 칸 사이의 금마다 벽 하나가 선다. 층마다 글자 하나가 금 하나: 0 없음 1 벽 2 문 3 창문.
    앞의 99개는 앞뒤로 뻗은 금((c-1)*9+r), 뒤의 96개는 옆으로 뻗은 금(99+(r-1)*12+c). 끝의 0은 줄여서 적는다 */
+let FBR = 1, FM = 0, FS = null, WT = 1, WS = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ wallDoors, gapStop, gapWay, floorPlain, buildFloor, floorPick, floorDown, floorMove, floorUp, buildWalls, wallStep, wallPick, wallDown, wallMove, wallUp,
+  wallGrid });
 const WNX = 12, WZ = 9, WV = (WNX - 1) * WZ, WNUM = WV + WNX * (WZ - 1), TW = 3, TD = 2.8, DOORW = 1.1, WALLH = 5.9, WLOW = .15;
 const edgeOf = k => k < WV ? { v: 1, c: (k / WZ | 0) + 1, r: k % WZ } : { v: 0, c: (k - WV) % WNX, r: ((k - WV) / WNX | 0) + 1 };
 const edgeV = (c, r) => c > 0 && c < WNX && r >= 0 && r < WZ ? (c - 1) * WZ + r : -1, edgeH = (c, r) => r > 0 && r < WZ && c >= 0 && c < WNX ? WV + (r - 1) * WNX + c : -1;
@@ -50,7 +54,7 @@ function buildFloor(h, fl) {
   const R = h.floorG[fl], p = h.L.p[fl], o = { r: [-Math.PI / 2, 0, 0], flat: 1 }; R.clear();
   for (let c = 0; c < 4; c++) for (let r = 0; r < p[c]; r++) { const l = []; for (let i = 0; i < 9; i++) l.push(floorTile(h.L, fl, c * 3 + i % 3, r * 3 + (i / 3 | 0))); if (l.every(q => q === l[0])) add(R, G('flp', () => new T.PlaneGeometry(RW, RD)), floorMat(l[0]), colX(c), .05, rowZ(r), o); else l.forEach((q, i) => add(R, tileGeo(i % 3, i / 3 | 0), floorMat(q), RX0 + RW * c + TW * (i % 3 + .5), .05, RZ0 + RD * r + TD * ((i / 3 | 0) + .5), o)) }
 }
-let FBR = 1, FM = 0, FS = null; // 고른 바닥재, 0 한 칸씩 1 이어진 곳 모두, 칠하는 중
+ // 고른 바닥재, 0 한 칸씩 1 이어진 곳 모두, 칠하는 중
 const floorList = () => [['tile1', '한 칸씩'], ['tileall', '한꺼번에']].map(([i, n], k) => `<button data-fm="${k}" aria-pressed="${FM === k}">${ico(i)}<span>${n}</span></button>`).join('');
 const FHINT = ['바닥을 손가락으로 칠해 봐!', '바닥을 누르면 한꺼번에 바뀌어!'];
 function floorPick(d) { if (d.fm != null) FM = +d.fm; else FBR = +d.i; snd.tap(); for (const b of $('decolist').children) b.setAttribute('aria-pressed', b.dataset.fm != null ? +b.dataset.fm === FM : +b.dataset.i === FBR); if (d.fm != null) talk(FHINT[FM]) }
@@ -103,7 +107,7 @@ Object.assign(IC, {
   wwin: '<path d="M6 8h36v32H6z" fill="#fff" stroke="#d9c49a" stroke-width="3"/><path d="M11 13h26v22H11z" fill="#9fe3ff"/><path d="M24 13v22M11 24h26" stroke="#fff" stroke-width="4"/>',
   wrub: '<path d="M17 41L5 29 27 7l15 15-19 19z" fill="#ff86b5"/><path d="M17 41L5 29l9-9 15 15-6 6z" fill="#fff3f7"/><path d="M12 43h31" stroke="#b9bfd6" stroke-width="4"/>'
 });
-const WTOOLS = [['wdraw', '벽', 1], ['wdoor', '문', 2], ['wwin', '창문', 3], ['wrub', '지우개', 0]]; let WT = 1, WS = null;
+const WTOOLS = [['wdraw', '벽', 1], ['wdoor', '문', 2], ['wwin', '창문', 3], ['wrub', '지우개', 0]]; 
 const wallList = () => WTOOLS.map(([i, n, k]) => `<button data-wt="${k}" aria-pressed="${WT === k}">${ico(i)}<span>${n}</span></button>`).join('');
 const WHINT = ['지울 벽을 문질러 봐!', '손가락으로 죽 그으면 벽이 생겨!', '문을 달 벽을 눌러 봐!', '창문을 달 벽을 눌러 봐!'];
 function wallPick(k) { WT = k; snd.tap(); for (const b of $('decolist').children) b.setAttribute('aria-pressed', +b.dataset.wt === k); talk(WHINT[k]) }
@@ -144,3 +148,5 @@ function wallGrid(g, lines) { // 벽을 세울 수 있는 금을 바닥에 점�
   const p = H.p[H.fl], l = [], dots = new Set(); for (let k = 0; k < WNUM; k++) if (edgeOn(p, k)) { const [x, z] = edgeXZ(k), v = k < WV, d = v ? TD / 2 : TW / 2; l.push(x - (v ? 0 : d), .1, z - (v ? d : 0), x + (v ? 0 : d), .1, z + (v ? d : 0)); for (const s of [-1, 1]) dots.add((x + (v ? 0 : s * d)).toFixed(1) + ',' + (z + (v ? s * d : 0)).toFixed(1)) }
   const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(l, 3)); g.add(new T.LineSegments(b, G('wgl', () => new T.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .75 })))); if (lines) return; const m = new T.InstancedMesh(G('wgd', () => new T.CylinderGeometry(.2, .2, .06, 16)), G('wgm', () => new T.MeshBasicMaterial({ color: '#ff8a3d' })), dots.size); let i = 0; for (const q of dots) { const [x, z] = q.split(','); m.setMatrixAt(i++, new T.Matrix4().makeTranslation(+x, .12, +z)) } g.add(m);
 }
+share({ WNX, tileOn, wallStr, wallArr, wallRead, wallFree, floorRead, floorArr, floorList, FHINT, wallList, WHINT });
+})();

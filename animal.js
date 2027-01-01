@@ -1,5 +1,7 @@
 // 동물 이웃과 계절: 이웃이 갖고 싶어 하는 것을 가져다주면 선물을 돌려준다. 달마다 나무 색이 바뀌고 특별한 날에는 행사가 열린다
 /* ---------- 동물 이웃 ---------- */
+(() => {
+share({ makeAnim, animHut, animalInit });
 const anEyes = (h, y, z, w = .2, r = .085) => [-1, 1].map(s => { const e = grp(h, s * w, y, z); add(e, ball(r, 12), K, 0, 0, 0, { flat: 1, s: [1, 1.2, .7] }); add(e, ball(r * .36, 8), W, .025, .04, r * .6, { flat: 1 }); return e });
 // [이름, 종류, 집 자리, 좋아하는 것, 몸 색, 목도리 색, 머리 만들기, 집 만들기]
 const ANIM = {
@@ -92,3 +94,5 @@ function animalInit() {
     for (const n of NBR) { const d = Math.hypot(P.x - n.x, P.z - n.z); n.tag.visible = started && d < 8 && !P.ride && !selfie; if (d > 60) continue; let sp = 0; n.hold = Math.max(0, n.hold - dt); if (n.hold || d < 4.5 && !P.ride) n.h += angle(Math.atan2(P.x - n.x, P.z - n.z) - n.h) * Math.min(1, dt * 6), n.near || (n.near = 1, n.o.wave = 2); else { if (d > 7) n.near = 0; if ((n.rest -= dt) < 0) { n.to ??= [n.hx + rnd(-3, 3), n.hz + rnd(-.6, 2)]; const x = n.x, z = n.z; sp = stepTo(n, ...n.to, 1.5, dt); if (sp < .3 || n.rest < -4) { n.to = null; n.rest = rnd(2, 6) } outOf(n, .5) } } n.a.x = n.x; n.a.z = n.z; n.o.g.position.set(n.x, 0, n.z); n.o.g.rotation.y = n.h; n.o.step(dt, sp > .3 ? sp : 0); if (n.back) { n.bt += dt; const k = Math.min(1, n.bt * 1.6); n.back.position.set(n.x + (P.x - n.x) * k, 2.2 + Math.sin(k * 3.14) * 1.2, n.z + (P.z - n.z) * k); n.back.rotation.y = n.bt * 2 } n.bub.position.y += (Math.sin(now * 2.4) * .06 - (n.by || 0)); n.by = Math.sin(now * 2.4) * .06 }
   });
 }
+share({ ANIM, eulreul, anSt, EVT });
+})();
