@@ -119,7 +119,7 @@ function gBuild(c) {
   m.step = dt => { const w = cam.aspect > 1; kid.g.position.set(w ? -4.2 : -3.1, 0, w ? .8 : 2.4); sh = Math.max(0, sh - dt * 4.5); ham.rotation.z = -Math.sin(sh * 3.14) * -.9; ham.position.y = 3.4 - Math.sin(sh * 3.14) * 1.1; if (done) { tt += dt; const k = Math.min(1, tt * 1.8); made.scale.setScalar(Math.max(.01, k * (1 + Math.sin(k * 3.14) * .3))); made.rotation.y = -.35 + Math.sin(tt * 1.4) * .5 } else if ((idle += dt) > 8) { idle = 0; talk('콕콕 눌러서 뚝딱뚝딱 만들자!') } };
   m.peek = () => ({ n, done }); craftM = m; openMini(m);
 }
-BIG.farm = ['텃밭 가꾸기', '#dff5d8', () => mk(g => { GSEED.sun[3](grp(g, -.7, 0, 0)); GSEED.tulip[3](grp(g, .6, 0, .3)) }), () => { ntLead('farm', [GF.x, GF.z + 4]); talk('화살표를 따라서 텃밭으로 가자!') }];
+BIG.farm = ['텃밭 가꾸기', '#dff5d8', () => mk(g => { GSEED.sun[3](grp(g, -.7, 0, 0)); GSEED.tulip[3](grp(g, .6, 0, .3)) }), () => { ntLead('farm', [GF.x, GF.z + 4]); talk(leadSay() + ' 텃밭으로 가자!') }];
 BIG.craft = ['뚝딱 만들기', '#ffe2bd', () => makeFurn('appleseat', FCOL[0]), () => openCraft()];
 
 /* ---------- 마을에 놓기 ---------- */

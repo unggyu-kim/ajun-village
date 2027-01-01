@@ -190,6 +190,7 @@ function playStep(dt) {
   const s = step(); V.guide.visible = false; if (s) { const a = s.at(); if (s.need && P.ride?.kind !== s.need && !busy) { if (M.i > 0 && (M.lost = (M.lost || 0) + dt) > 1) { M.lost = 0; const v = { truck: V.truck, amb: V.amb, car: V.car }[s.need]; target(v) } else target({ truck: V.truck, amb: V.amb, car: V.car }[s.need]) } else { target(a); if (!busy && s.ok()) { s.done?.(); next() } } }
   ntGuide(dt);
 }
-function target(a) { if (!a) return; const d = Math.hypot(a.x - P.x, a.z - P.z), h = Math.atan2(a.x - P.x, a.z - P.z), r = P.ride ? 4.4 : 2.3; V.arrow.visible = !selfie; V.arrow.position.set(a.x, (a.kind || M.cur === 'fire' ? 5 : 3.2) + Math.sin(now * 5) * .35, a.z); if (d > r + 3) { V.guide.visible = !selfie; V.guide.position.set(P.x + Math.sin(h) * r, .55 + Math.sin(now * 6) * .1, P.z + Math.cos(h) * r); V.guide.rotation.y = h; V.guide.scale.setScalar(P.ride ? 1.5 : 1) } }
+// 갈 곳을 알려 준다. 땅에서는 강아지나 파랑새가 앞장서고(guide.js), 배와 비행기와 경주에서는 화살표가 나온다
+function target(a) { if (!a || leadTo(a)) return; const d = Math.hypot(a.x - P.x, a.z - P.z), h = Math.atan2(a.x - P.x, a.z - P.z), r = P.ride ? 4.4 : 2.3; V.arrow.visible = !selfie; V.arrow.position.set(a.x, (a.kind || M.cur === 'fire' ? 5 : 3.2) + Math.sin(now * 5) * .35, a.z); if (d > r + 3) { V.guide.visible = !selfie; V.guide.position.set(P.x + Math.sin(h) * r, .55 + Math.sin(now * 6) * .1, P.z + Math.cos(h) * r); V.guide.rotation.y = h; V.guide.scale.setScalar(P.ride ? 1.5 : 1) } }
 share({ starTag, OLDSHOP, askBuy, openShop, has, NUMK, WN, M, near, flame, MISS, step, txt, SHOP, locked, LABN, parts, PC, PS, pet, closePet, foodPic, dishPic, hopPet });
 })();

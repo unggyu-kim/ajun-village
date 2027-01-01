@@ -131,7 +131,7 @@ function familyStep(dt) {
   if (mode !== 'town' && mode !== 'home') return; const at = homeNow(), town = mode === 'town';
   if (at !== inside) { if (inside === dogHouse(JONG)) { const [x, z] = dogDoor(JONG); JONG.x = x + 1.8; JONG.z = z; JONG.fan = Math.max(JONG.fan, 6) } if (at === dogHouse(JONG)) seat0(JONG, 0); if (inside === 'home') DOGS.forEach((f, i) => { f.x = -16 + i * 2; f.z = -19.2; f.fan = Math.max(f.fan, 6) }); if (at === 'home') DOGS.forEach((f, i) => seat0(f, i + 1)); inside = at }
   for (const f of PUPS) {
-    bodyOf(f); const g = f.k.g, show = town || (at === dogHouse(f) && !H.fl); g.visible = show; if (!show) continue; if (g.parent !== scene()) scene().add(g);
+    bodyOf(f); const g = f.k.g, show = town || (at === dogHouse(f) && !H.fl); g.visible = show; if (!show) continue; if (g.parent !== scene()) scene().add(g); if (town && leadsNow(f)) continue; // 길을 안내하는 중(guide.js)
     const d = Math.hypot(P.x - f.x, P.z - f.z); f.hold = Math.max(0, (f.hold || 0) - dt); let sp = 0;
     const bx = f.x, bz = f.z; if (f.hold) faceMe(f, dt); else sp = town ? dogTown(f, dt) : strollHome(f, dt); if (d < 40) { apart(f, .5, [...bodies(null, 1), ...PUPS.filter(q => q !== f && q.k?.g.visible && q.k.g.parent === g.parent).map(q => ({ x: q.x, z: q.z, r: .5 }))], dt * 7); if (sp) sp = Math.min(sp, Math.hypot(f.x - bx, f.z - bz) / Math.max(dt, .001)) } if (town) { dodge(f, dt); outOf(f, .4) } else inRoom(f, .4);
     g.position.set(f.x, 0, f.z); g.rotation.y = f.h; f.k.step(dt, sp > .35 ? sp : 0); f.tag.visible = started && !selfie && !edit && d < 8 && !P.ride && !GD.sit;
@@ -148,5 +148,5 @@ function tapFolk() {
   const l = PUPS.filter(f => f.k && f.k.g.visible && f.k.g.parent === scene()); ray.setFromCamera(v2, cam); const h = ray.intersectObjects(l.map(f => f.k.g), true).filter(q => !q.object.isSprite)[0]; if (!h) return false; if (mode === 'town') { const b = ray.intersectObjects(V.picks, true)[0]; if (b && b.distance < h.distance) return false }
   let o = h.object; while (!o.userData.folk) o = o.parent; const f = o.userData.folk; snd.tap(); if (Math.hypot(P.x - f.x, P.z - f.z) < 3.6) greet(f); else { f.hold = 6; const a = Math.atan2(P.x - f.x, P.z - f.z); go(f.x + Math.sin(a) * 1.9, f.z + Math.cos(a) * 1.9, { r: 1, run: () => greet(f) }) } return true;
 }
-share({ bark, DOGS, PUPS, WALK, WALKTO, CROSS, strolls, nearNode, nameTag, stepTo, faceMe, busy2, folkOnRoad });
+share({ ownersOf, JONG, bark, DOGS, PUPS, WALK, WALKTO, CROSS, strolls, nearNode, nameTag, stepTo, faceMe, busy2, folkOnRoad });
 })();
