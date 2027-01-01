@@ -74,6 +74,30 @@ async function main() {
     for (const [t, pose] of l) { const r = await g.page.evaluate(t => { const L = H.data(); L.items = [[t, 2, 0, 0, 0]]; H.open(L); const o = H.items.find(o => o.t === t); HOMEACT[t](o); if (!$('panel').hidden) document.querySelectorAll('#pbody [data-fp]')[1]?.click(); return [kid.pose, kid.g.parent === o.m] }, t); if (r[0] !== pose || !r[1]) throw Error(`${t}: 자세가 ${pose}가 아님 (${r})`); await g.run(7000); if (await g.page.evaluate(() => kid.g.parent !== H.sc || !!busy)) throw Error(t + '에서 일어나지 못함') }
   }]);
 
+  // 그림자를 눌러 재료를 보고 뚝딱 만들어 놓기, 색 고르기, 별가게에서 사기
+  jobs.push(['make:craft', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(() => { const bad = GCRAFT.filter(c => Object.keys(c[1]).some(k => !GIT[k])).map(c => c[0]); startEdit(); document.querySelector('[data-sh=seat]').click(); const q = document.querySelector('#decolist [data-lk=cloudsofa]'); if (!q) return '그림자가 없음'; q.click(); if ($('pbody').querySelector('[data-gmk]')) return '재료가 없는데 만들 수 있음'; closePanel(true); S.nt.it.cotton = 8; S.nt.it.pearl = 3; q.click(); $('pbody').querySelector('[data-gmk]').click(); return bad.length ? '모르는 재료: ' + bad : '' });
+    if (r) throw Error(r); await g.run(2500); for (let i = 0; i < 8; i++) { await g.page.evaluate(() => MINI?.down?.({})); await g.run(300) } await g.run(7000);
+    const e = await g.page.evaluate(() => [has('f:cloudsofa'), S.nt.it.cotton, S.nt.it.pearl, !!MINI]); if (!e[0] || e[1] !== 0 || e[2] !== 1 || e[3]) throw Error('뚝딱 결과가 다름 ' + e);
+  }], ['make:color', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); const r = await g.page.evaluate(() => { startEdit(); const out = []; for (const t of Object.keys(FURN).filter(k => !FURN[k][3] && !['eunwoo'].includes(k))) { const hex = c => { const a = new Set(); makeFurn(t, FCOL[c]).traverse(m => m.isMesh && a.add(m.material.uuid)); return [...a].sort().join() }; if (hex(firstCol(t)) === hex(firstCol(t) === 15 ? 12 : 15)) out.push(t) } putNew('appleseat', 2); document.querySelector('#swatch [data-sw="14"]').click(); const c = H.data().items.find(i => i[0] === 'appleseat')[4]; document.querySelector('#swatch .own').click(); const d = H.data().items.find(i => i[0] === 'appleseat')[4]; endEdit(); return [out, c, d] });
+    if (r[0].length) throw Error('색이 안 바뀌는 가구: ' + r[0]); if (r[1] !== 14 || r[2] > 7) throw Error('고른 색이 저장되지 않음 ' + r);
+  }], ['make:shop', async g => { const r = await g.page.evaluate(() => { S.stars = 95; openShop(); const i = SHOP.findIndex(s => s[0] === 'f:moonseat'); askBuy(i); $('pbody').querySelector('[data-yes]').click(); const a = [S.stars, has('f:moonseat'), locked('f:moonseat')]; askBuy(SHOP.findIndex(s => s[0] === 'f:throne')); a.push(!!$('pbody').querySelector('[data-yes]')); closePanel(true); return a }); if (r.join() !== '5,true,false,false') throw Error('별가게 결과가 다름 ' + r) }]);
+
+  // 잡은 물고기로 요리해도 도감의 수는 그대로이고, 간식을 먹으면 가족이 식탁에 모여 앉았다가 의자와 자리가 제대로 돌아온다
+  jobs.push(['make:meal', async g => {
+    await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
+    const r = await g.page.evaluate(() => {
+      const L = H.data(); L.items = [['table', 2.5, 1, 0, 1], ['chair', .1, 1, .4, 1], ['chair', 4.9, 1, 0, 2], ['fridge', 5, -2, 0, 0]]; H.open(L); S.sea.fish[6] = 1; S.sea.odd = { 1: 1 }; Object.assign(S.food, { sea6: 0, seaw: 0, rice: 1, carrot: 1 });
+      const was = [lfStock('octo'), lfStock('weed')]; lfSpend('octo'); lfSpend('weed'); const a = [...was, lfStock('octo'), lfStock('weed'), S.sea.fish[6], S.sea.odd[1]].join(); openCook('octo'); const b = !!document.querySelector('#pbody [data-fg=octo]') || Object.keys(CATCH).some(k => document.querySelector(`#pbody [data-f=${k}]`)); closePanel(true);
+      HOMEACT.table(H.items[0]); document.querySelectorAll('#pbody [data-fp]')[1].click(); return [a, b] });
+    if (r[0] !== '1,1,0,0,1,1' || r[1]) throw Error('물고기 재료 셈이 다름 ' + r);
+    let e; for (let i = 0; i < 20; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.y > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit').length]); if (e[0] === 'sit' && e[1] && e[2]) break } // 모여 앉는 데 걸리는 시간은 서 있던 곳에 따라 다르다
+    if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('식탁에 모여 앉지 않음 ' + e); await g.run(14000);
+    const z = await g.page.evaluate(() => [P.y, !!busy, H.items.every(o => Math.abs(o.g.rotation.y - o.r) < .01)]); if (z.join() !== '0,false,true') throw Error('먹고 나서 제자리로 돌아오지 않음 ' + z);
+  }]);
+
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {
