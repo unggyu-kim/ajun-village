@@ -84,8 +84,10 @@ function vcTick() { // 화면에 보이는 친구하고만 연결한다
 }
 const hearAll = () => { for (const id in VC.P) { const el = VC.P[id].el; if (el?.paused) el.play().catch(() => { }) } }; // 아이폰이 소리를 막았으면 계속 다시 튼다
 const inCall = () => Object.values(VC.P).some(p => p.ok), voiceBusy = ms => inCall() && Date.now() - Math.max(VC.heard || 0, VC.said || 0) < ms;
+// 학교, 유치원, 미니게임, 그림판, 피아노는 게임이 읽어 주는 말을 들어야 놀 수 있다. 이때는 친구가 말해도 게임 소리를 끄지 않는다
+const mustHear = () => mode === 'mini' || ['draw', 'piano'].some(i => !$(i).hidden);
 function duck() { // 친구와 이어져 있으면 게임 소리를 줄이고, 누가 말하는 동안에는 더 줄인다
-  gameVol = !inCall() ? 1 : voiceBusy(1200) ? .12 : .4; if (AC?.out && AC.out.want !== gameVol) { AC.out.want = gameVol; AC.out.gain.setTargetAtTime(gameVol, AC.currentTime, gameVol < .3 ? .05 : .3) }
+  const k = inCall() && mustHear(); gameVol = !inCall() ? 1 : voiceBusy(1200) ? k ? .5 : .12 : k ? .8 : .4; if (AC?.out && AC.out.want !== gameVol) { AC.out.want = gameVol; AC.out.gain.setTargetAtTime(gameVol, AC.currentTime, gameVol < .3 ? .05 : .3) }
 }
 const vcVol = () => { for (const id in VC.P) { const e = VC.P[id].el; if (e) e.muted = CALL?.st === 'on' ? CALL.id !== id : !soundOn || !!VC.quiet[id] } };
 
@@ -99,5 +101,5 @@ $('pbody').addEventListener('click', e => { const d = e.target.closest('button')
 document.addEventListener('visibilitychange', () => document.hidden ? vcStop() : vcStart()); // 화면을 벗어나면 마이크를 바로 끈다
 for (const e of ['touchend', 'click']) addEventListener(e, hearAll, { capture: true, passive: true });
 setInterval(vcTick, 1000);
-setInterval(() => { duck(); if (!VC.v) return; vcVol(); const my = micLevel(); if (my > .02) VC.said = Date.now(); $('b-mic').classList.toggle('loud', my > .02); for (const id in VC.P) { const r = N.R[id], l = VC.P[id].recv?.getSynchronizationSources?.()[0]?.audioLevel || 0; if (!r) continue; if (l > .02) { r.loud = Date.now(); if (!VC.quiet[id]) { VC.heard = r.loud; if (l > .04 && (saying.length || window.speechSynthesis?.speaking)) hush() } } const s = spkOf(r); s.visible = !VC.quiet[id] && soundOn && Date.now() - (r.loud || 0) < 500; s.scale.setScalar(.6 + Math.min(.4, l)) } }, 150);
+setInterval(() => { duck(); if (!VC.v) return; vcVol(); const my = micLevel(); if (my > .02) VC.said = Date.now(); $('b-mic').classList.toggle('loud', my > .02); for (const id in VC.P) { const r = N.R[id], l = VC.P[id].recv?.getSynchronizationSources?.()[0]?.audioLevel || 0; if (!r) continue; if (l > .02) { r.loud = Date.now(); if (!VC.quiet[id]) { VC.heard = r.loud; if (l > .04 && !mustHear() && (saying.length || window.speechSynthesis?.speaking)) hush() } } const s = spkOf(r); s.visible = !VC.quiet[id] && soundOn && Date.now() - (r.loud || 0) < 500; s.scale.setScalar(.6 + Math.min(.4, l)) } }, 150);
 setInterval(() => { for (const b of document.querySelectorAll('.ear')) { const t = document.createElement('i'); t.innerHTML = vcMark(b.dataset.ear); if (t.textContent && t.textContent !== b.textContent) b.textContent = t.textContent } }, 1000); // 친구 화면을 열어 둔 동안 음성 상태를 바로 보여 준다
