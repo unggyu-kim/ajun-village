@@ -74,7 +74,7 @@ function makeKid(wear, who = 0) {
   k.step = (dt, sp = 0) => {
     k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose;
     k.legs.forEach((l, i) => l.rotation.x = lerp(l.rotation.x, P === 'sit' ? -1.45 : s * .85 * (i ? 1 : -1), q));
-    k.arms.forEach((a, i) => { a.rotation.x = lerp(a.rotation.x, P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, a.s * (P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
+    k.arms.forEach((a, i) => { a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
     b.position.y = P === 'cheer' ? Math.abs(Math.sin(k.t * 3)) * .4 : sp ? Math.abs(s) * .08 : 0; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)); head.rotation.z = sp ? s * .05 : Math.sin(k.t * .5) * .03;
     const bl = (k.t % 7) < .25 || P === 'sleep' ? .12 : 1; k.eyes.forEach(e => e.scale.y = bl);
   };
