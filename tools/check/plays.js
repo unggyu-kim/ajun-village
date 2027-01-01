@@ -249,6 +249,9 @@ async function main() {
     const r = await g.page.evaluate(() => { const o = Object.fromEntries(Object.entries(PUT.all()).map(([k, c]) => [k, [c.x, c.z, PUT.live[k]?.x, PUT.live[k]?.z, PUT.live[k] ? PUT.why('parkbench', 1, PUT.live[k].x, PUT.live[k].z, 0, k) : '없음']])); N.uid = window.uid0; putIn({}); return o });
     for (const k in at) { const [o, x, z] = at[k], q = r[k], stay = k === 'kpmovedee'; if (!q || q[2] === undefined) throw Error(k + ' 사라짐 ' + q); const far = Math.hypot(q[2] - x, q[3] - z); if (stay ? far : q[4] || !far || far > 20) throw Error(k + ' 비켜 선 자리가 이상함 ' + q); if ((Math.hypot(q[0] - x, q[1] - z) > 0) !== (o === 'me' && !stay)) throw Error(k + ' 기록이 다름 ' + q) }
   }]);
+  jobs.push(['walk:mart', async g => { // 마트 앞에 서 있는 엄마가 다음 갈 곳으로 지금 자리를 고르면 게임이 멈췄다
+    const r = await g.page.evaluate(() => { const [x, z] = WALK.s3, f = { id: 3, old: 1, house: '', px: x, pz: z, off: [0, 0] }; for (let i = 0; i < 400; i++) { f.px = x; f.pz = z; f.node = 's3'; f.way = []; f.rest = 0; f.pw = now; palWalk(f, .1) } return f.way.length }); if (!r) throw Error('마트 앞에서 갈 곳을 고르지 못함');
+  }]);
   jobs.push(['put:park', async g => { // 매표소와 한 덩어리로 묶인 놀이공원 길에도 놓이지 않는다
     await g.page.evaluate(() => place(-178, 40, 0)); await g.run(300); await g.page.evaluate(() => place(8, 46, 0)); await g.run(300); // 갔다가 멀어져서 꺼진 다음 다시 간다
     const r = await g.page.evaluate(() => { PUT.why('lamppost', 1, 8, 43, 0); place(-178, 40, 0); return [[-178, 0], [-178, -12], [-190, -3.4], [-178, 5]].map(([x, z]) => PUT.why('lamppost', 1, x, z, 0)) }); if (r.some(q => q !== 'road')) throw Error('놀이공원 길에 놓임: ' + r);
