@@ -46,7 +46,7 @@ BIG.folk = ['동물 이웃', '#ffe4c9', () => mk(g => { for (const [k, x] of [['
 const SEAD = () => window.seaDate || new Date(), seaOf = d => ['winter', 'spring', 'summer', 'autumn'][Math.floor((d.getMonth() + 1) % 12 / 3)];
 const SEAC = { spring: [['#ffb3d1', '#ffc4dc', '#ff9cc6'], '#ffe3ee'], summer: [['#43b864', '#54c274', '#38ad5c'], '#7bdc90'], autumn: [['#ff9a3d', '#f2643d', '#ffc13b'], '#ffd766'], winter: [['#8ccfae', '#7cc3a2', '#9ad8ba'], '#f6faff'] };
 let SZN = '';
-function seaTree(t, i) { if (t.sea === SZN) return; t.sea = SZN; let n = 0; for (const m of t.g.children) { if (!m.isMesh) continue; n++; if (t.k) { if (n === 4) { m.b0 ??= m.material; m.material = SZN === 'winter' ? mat('#f6faff') : m.b0 } } else if (n > 1 && n < 6) m.material = mat(n === 5 ? SEAC[SZN][1] : SEAC[SZN][0][i % 3]) } }
+function seaTree(t, i) { if (t.sea === SZN) return; t.sea = SZN; t.g.userData.leaf?.(SEAC[SZN][0][i % 3], t.k ? SZN === 'winter' ? '#f6faff' : '' : SEAC[SZN][1]) }
 // 꽃잎과 낙엽
 const seaFall = { m: null, l: [] };
 function seaFallStep(dt) {
