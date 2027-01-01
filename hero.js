@@ -67,7 +67,7 @@ $('b-lv').onclick = () => { snd.tap(); openGear(); say('내 장비를 골라 봐
 // 마을에서는 칼을 등에 메고 다닌다. 등에 다른 것을 멨거나 눕고 앉을 때는 숨긴다
 let backS = null;
 function heroBack(fresh) {
-  if (fresh && backS) { backS.parent?.remove(backS); backS = null } const on = mode === 'town' && started && !P.ride && !['sit', 'sleep'].includes(kid.pose) && !['bag', 'cape', 'wings', 'tail'].includes(S.wear.acc) && S.hero.on.sword >= 0;
+  if (fresh && backS) { backS.parent?.remove(backS); backS = null } const on = mode === 'town' && started && !P.ride && !RAID?.on && !['sit', 'sleep'].includes(kid.pose) && !['bag', 'cape', 'wings', 'tail'].includes(S.wear.acc) && S.hero.on.sword >= 0;
   if (on && !backS) { backS = swordM(S.hero.on.sword); backS.scale.setScalar(swordBig() * .95); backS.position.set(.42, 1.32, -.5); backS.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(-.62, -.78, 0).normalize()); kid.b.add(backS) } if (backS) backS.visible = on;
 }
 
@@ -194,5 +194,5 @@ enterMon = function () {
 };
 $('minibar').addEventListener('click', e => { const s = e.target.closest('button')?.dataset.stage; if (s !== undefined && BT && MINI === BT) BT.pick(s) });
 for (const k of ['sword', 'shield', 'spin']) $('f-' + k).addEventListener('pointerdown', e => { e.preventDefault(); if (BT && MINI === BT) BT.act(k) });
-share({ HGEAR, HCLOTH, heroSave, giftPic, stagePic, monCard, landMon });
+share({ HMON, HSTAGE, monM, monUp, crownM, heroPow, heroDress, markTex, HGEAR, HCLOTH, heroSave, giftPic, stagePic, monCard, landMon });
 })();
