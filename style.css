@@ -296,3 +296,4 @@ body #panel.par{background:#6f78c4;z-index:70}.ptset{margin:auto;display:grid;ga
 #heartn{display:flex;align-items:center;gap:4px;background:var(--paper);border-radius:99px;padding:4px 18px 4px 10px;align-self:center;font-size:26px;box-shadow:0 5px 0 #0002;color:var(--ink)}#heartn[hidden]{display:none}#heartn svg{width:34px}#heartn b{font-weight:400}
 @media(max-height:500px) and (orientation:landscape){#nbw{gap:4px;--w:38px;top:calc(20px + var(--btn) + var(--st))}#heartn{font-size:20px;padding:2px 14px 2px 8px}#decolist button>svg{width:44px;height:44px}}
 @media(orientation:portrait){#decotabs{flex-wrap:wrap}.edit #nbw{top:calc(42px + var(--btn)*2 + var(--st))}}
+.towns button{width:clamp(130px,20vw,240px)}.towns .here{outline:6px solid #fff}.towns span{min-height:34px;font-size:.8em}.towns .twpal{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:cover}

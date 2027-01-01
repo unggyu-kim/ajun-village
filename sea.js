@@ -9,7 +9,7 @@ const PIER = { x: -1, z0: 61, z1: 79 }, DOCK = { x: 2.9, z: 78.5, h: 0 };
 const SEA = { isles: [], goal: null, cam: 0, boost: 0, rowed: -9, f: null, pod: null, whale: null, slot: 0, warn: 0 };
 S.sea = Object.assign({ open: 1, fish: {}, done: 0 }, load('sea', {}));
 const seaSave = () => save('sea', S.sea), boatRide = () => P.ride && (P.ride.kind === 'boat' || P.ride.boat) ? P.ride : null, boatOf = o => o.boat || o;
-const isleAt = (x, z, m = 0) => SEA.isles.find(i => Math.hypot(x - i.x, z - i.z) < i.r + m), atSea = () => mode === 'town' && Math.hypot(P.x, P.z) > 70 && P.y < 3 && (P.z > -50 || !!boatRide());
+const isleAt = (x, z, m = 0) => SEA.isles.find(i => Math.hypot(x - i.x, z - i.z) < i.r + m), atSea = () => mode === 'town' && Math.hypot(P.x, P.z) > 70 && P.y < 3 && (P.z > -50 || !!boatRide()) && !onSun();
 
 /* ---------- 배 ---------- */
 function makeBoat() {
@@ -124,7 +124,7 @@ function seaWalk() { // 걸어 다닐 때: 섬에서는 섬 안에, 선착장에
 }
 const seaGround = (x, z) => !!isleAt(x, z) || nextGround(x, z) || (!P.ride && z > 0 && Math.abs(x - PIER.x) < 3 && z < PIER.z1 + 2);
 function seaCam(tall) { const o = P.ride, d = 25 * (tall > 1 ? 1.3 : 1); SEA.cam += angle(P.h - SEA.cam) * .02; const s = Math.sin(SEA.cam), c = Math.cos(SEA.cam); want.set(P.x - s * d, d * .4 + 1.5, P.z - c * d); look.set(P.x + s * 7, 1.2, P.z + c * 7) }
-function ashore() { if (boatRide()) dismount(); if (atSea()) { place(PIER.x, 57, Math.PI); collide(.6) } }
+function ashore() { if (boatRide()) dismount(); if (onSun()) return place(...TOWNS.main.at, 0); if (atSea()) { place(PIER.x, 57, Math.PI); collide(.6) } }
 
 /* ---------- 같이 노 젓기 ---------- */
 function rowPush() {
@@ -194,7 +194,7 @@ function seaStep(dt) {
     const v = o.kind === 'boat' ? o.v : Math.hypot(P.x - (SEA.px ?? P.x), P.z - (SEA.pz ?? P.z)) / Math.max(dt, .001); SEA.px = P.x; SEA.pz = P.z; if (v > 4 && (wakeT -= dt) < 0) { wakeT = .09; for (const s of [-1, 1]) { const m = add(V.sc, ball(.3, 8), mat('#ffffff', { transparent: true, opacity: .7 }), P.x - Math.sin(P.h) * 3 + Math.cos(P.h) * s, -.95, P.z - Math.cos(P.h) * 3 - Math.sin(P.h) * s, { flat: 1 }); m.v = new T.Vector3(Math.cos(P.h) * s * 1.6, .25, -Math.sin(P.h) * s * 1.6); m.g = 0; m.life = 1.3; bits.push(m) } }
     const n = SEA.isles[S.sea.open - 1]; if (o.kind === 'boat' && !SEA.f && !SEA.goal && !S.sea.done && !n.found && Math.hypot(P.x - n.x, P.z - n.z) > n.r + 9) { target({ x: n.x, z: n.z, kind: 1 }); V.arrow.position.y += 9 }
   } else {
-    const s = isleAt(P.x, P.z, 1), w = s && !s.calm ? s : 'pier'; if (V.boat.at !== w && !busy) park(w); if (atSea()) for (const q of [...Object.values(FR).filter(f => f.join && !f.on).map(f => [f, 'px', 'pz'])]) { const [f, a, b] = q; if (s) { const dx = f[a] - s.x, dz = f[b] - s.z, d = Math.hypot(dx, dz) || .01; if (d > s.r - 1) { f[a] = s.x + dx / d * (s.r - 1); f[b] = s.z + dz / d * (s.r - 1) } } else if (f[b] > 66) { f[a] = clamp(f[a], PIER.x - 1, PIER.x + 1); f[b] = Math.min(f[b], PIER.z1 - 1) } }
+    const s = isleAt(P.x, P.z, 1), w = s && !s.calm ? s : 'pier'; if (V.boat.at !== w && !busy) park(w); if (atSea() || onSun()) for (const q of [...Object.values(FR).filter(f => f.join && !f.on).map(f => [f, 'px', 'pz'])]) { const [f, a, b] = q; if (s) { const dx = f[a] - s.x, dz = f[b] - s.z, d = Math.hypot(dx, dz) || .01; if (d > s.r - 1) { f[a] = s.x + dx / d * (s.r - 1); f[b] = s.z + dz / d * (s.r - 1) } } else if (f[b] > 66) { f[a] = clamp(f[a], PIER.x - 1, PIER.x + 1); f[b] = Math.min(f[b], PIER.z1 - 1) } }
   }
   fishStep(dt); guests(dt);
 }
