@@ -85,7 +85,7 @@ const hammer = i => { const t = hamG ??= HCOL.map(c => { const g = grp(); add(g,
 // px, pz: 자리 이름이 사람(FR)은 px, pz이고 동물 이웃은 x, z라서 따로 적어 둔다
 function helper(o, k, X, Z, more = {}) { const i = RAID.help.length, h = { o, k, g: k.g, X, Z, i, cd: rnd(.6, 2), sw: 0, a: i * 1.3, m: null, slow: 0, ham: hammer(i), ...more }; k.arms[0].add(h.ham); RAID.help.push(h); return h }
 function callAll() {
-  const l = Object.values(FR).filter(f => !f.away && !f.on && !f.racing && f.k.g.parent).sort((a, b) => !!b.join - !!a.join || isFam(b.id) - isFam(a.id) || Math.hypot(a.px - AX, a.pz - AZ) - Math.hypot(b.px - AX, b.pz - AZ)).slice(0, 5); for (const f of l) { f.stay = f.come = 0; helper(f, f.k, 'px', 'pz') }
+  const l = Object.values(FR).filter(f => !f.away && !f.on && !f.racing && !f.work && f.k.g.parent).sort((a, b) => !!b.join - !!a.join || isFam(b.id) - isFam(a.id) || Math.hypot(a.px - AX, a.pz - AZ) - Math.hypot(b.px - AX, b.pz - AZ)).slice(0, 5); for (const f of l) { f.stay = f.come = 0; helper(f, f.k, 'px', 'pz') }
   for (const n of [3, 4, 6, 5].filter(n => n !== (N.me ?? 0) && !played(n) && !FR[n]).slice(0, Math.max(0, 2 - l.length))) { const k = makeKid(npcWear(n), n), free = bake(k.parts()), o = { id: n, x: 0, z: 0, h: 0, tag: nameTag(whoIs(n)) }; k.umb = grp(); [o.x, o.z] = WALK[l.length ? 'b1' : n % 2 ? 'a1' : 'a2']; o.tag.position.y = 3.5; k.g.add(o.tag); V.sc.add(k.g); helper(o, k, 'x', 'z', { tmp: free }) }
   for (const n of NBR) if (n.z > -48 && RAID.help.length < 7) helper(n, n.o, 'x', 'z', { nb: 1 });
 }

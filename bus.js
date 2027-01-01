@@ -5,7 +5,8 @@ share({ rideAway, busStops, openBus, busTap, busStep });
 const STOPS = {
   haechan: ['파란 지붕 집', '#cfe6ff', 134, 13.6, () => housePic('haechan')], juwoo: ['초록 지붕 집', '#d6f3cf', 174, 13.6, () => housePic('juwoo')], home: ['우리 집', '#ffd9d2', -14, -17.4, () => thumb('bh', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }))],
   school: ['학교', '#d3e8ff', 7, -131.4, () => thumb('bsc', () => makeSchool())], kinder: ['유치원', '#ffe1ef', 33, 40.4, () => thumb('bkg', () => makeHouse({ wall: '#fff0f5', roof: '#ff9a3d', name: '유치원', door: '#5ccf76', w: 8.6 }))],
-  dino: ['공룡 마을', '#dff5d8', -37, 9, () => faceOf('dino')], air: ['공항', '#e3e7f6', 37, 7, () => thumb('bp', () => makePlane().g)], mart: ['마트', '#ffe2bd', -11, 40, () => thumb('bm', () => makeHouse({ wall: '#d9f7d0', roof: '#ff8a3d', name: '마트', w: 8.4 }))]
+  dino: ['공룡 마을', '#dff5d8', -37, 9, () => faceOf('dino')], air: ['공항', '#e3e7f6', 37, 7, () => thumb('bp', () => makePlane().g)], mart: ['마트', '#ffe2bd', -11, 40, () => thumb('bm', () => makeHouse({ wall: '#d9f7d0', roof: '#ff8a3d', name: '마트', w: 8.4 }))],
+  office: ['사무실', '#d3e8ff', 23, -86.2, () => wkPic('office')], post: ['우체국', '#ffd9d2', 124, 52.8, () => wkPic('post')]
 };
 let trip = null;
 function busStops(V, sc, l = [[-3.4, -19.2], [6.5, 23.6], [-33.2, 9], [31.6, 26]]) {
