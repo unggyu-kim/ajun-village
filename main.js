@@ -52,11 +52,11 @@ function playSlide() { snd.tap(); kid.g.rotation.y = 0; chain([.5, k => { P.x = 
 function gotStar(s) { stars(1); snd.star(); burst(V.sc, s.position.x, s.position.y, s.position.z, ['#ffd93b', '#fff3b8'], 14, 4); if (S.stars % 10 === 0) { talk(`우와! 별을 ${S.stars}개 모았어!`); snd.yay(); for (let i = 0; i < 5; i++) setTimeout(() => burst(V.sc, P.x + rnd(-6, 6), P.y + rnd(5, 9), P.z - 3, undefined, 34, 7, 6), i * 350); if (!P.ride) cheer(3) } }
 
 /* ---------- 집 안에서 하는 일 ---------- */
-const back = o => [o.x + Math.sin(o.r) * (o.rad + .8), clamp(o.z + Math.cos(o.r) * (o.rad + .8), -3, 3.4)];
-const sitOn = (o, p, dur, text, fx, rot) => { attach(o.m, ...p, 'sit', rot); talk(text); fx?.(); chain([dur], [.01, () => detach(...back(o), 0)]) };
+const back = o => { if (o.hang) return inHome(o.x, -1.6, .8, 1, 1); const b = o.on || o, d = b.rad + .8; return inHome(b.x + Math.sin(b.r) * d, b.z + Math.cos(b.r) * d, .8, 1, 1) };
+const sitOn = (o, p, dur, text, fx, rot) => { attach(o.m, ...p, 'sit', rot); kid.g.scale.setScalar(1 / o.g.scale.x); talk(text); fx?.(); chain([dur], [.01, () => detach(...back(o), 0)]) };
 const foods = [['사과', p => { add(p, ball(.24), '#ff4b3e'); add(p, cyl(.02, .02, .14), wood2, 0, .27) }], ['바나나', p => add(p, torus(.28, .09, 2.4), '#ffd93b')], ['당근', p => add(p, cyl(.13, .02, .55), '#ff8a2e', 0, 0, 0, { r: [0, 0, 1.2] })], ['생선구이', p => { add(p, ball(.26), '#8fa9c9', 0, 0, 0, { s: [1.3, .7, .4] }); add(p, cyl(.01, .2, .25, 4), '#8fa9c9', -.4, 0, 0, { r: [0, 0, -1.57], s: [1, 1, .3] }) }], ['딸기', p => { add(p, ball(.22), '#ff4b5e', 0, 0, 0, { s: [1, 1.2, 1] }); add(p, cyl(.02, .16, .1, 6), '#3fae67', 0, .25) }]];
 const HOMEACT = {
-  bed: o => { attach(o.m, 0, 1.2, .5, 'sleep', [-Math.PI / 2, 0, 0]); const b = add(o.m, rbox(2.32, 1, 2.7, .4), FCOL[o.c], 0, 1.18, .65); $('night').classList.add('on'); talk('아이 졸려. 잘 자!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, .8 + i * .42, .6, 'sine', .1)); chain([5.2], [.01, () => { $('night').classList.remove('on'); o.m.remove(b); detach(...back(o), 0); cheer(2); snd.yay(); talk('좋은 아침!') }]) },
+  bed: o => { attach(o.m, 0, 1.2, .5, 'sleep', [-Math.PI / 2, 0, 0]); kid.g.scale.setScalar(1 / o.g.scale.x); const b = add(o.m, rbox(2.32, 1, 2.7, .4), FCOL[o.c], 0, 1.18, .65); $('night').classList.add('on'); talk('아이 졸려. 잘 자!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, .8 + i * .42, .6, 'sine', .1)); chain([5.2], [.01, () => { $('night').classList.remove('on'); o.m.remove(b); detach(...back(o), 0); cheer(2); snd.yay(); talk('좋은 아침!') }]) },
   piano: () => openPiano(), desk: () => openDraw(), wardrobe: () => openCloset(),
   sofa: o => sitOn(o, [-.4, .5, .3], 2.6, '푹신푹신하다!'), chair: o => sitOn(o, [0, .3, .1], 2, '의자에 앉았다!'),
   toilet: o => sitOn(o, [0, .42, .25], 3, '쉬이이! 응가도 했다!', () => { noise(.3, 1.4, 2600, .05); setTimeout(() => { snd.water(); talk('물 내리고, 손 씻으러 가자!') }, 2700) }),
@@ -69,22 +69,6 @@ const HOMEACT = {
 };
 const hop = o => { o.hop = 1 };
 function eat() { const [n, f] = pick(foods), g = grp(kid.b, 0, 1.45, .85); f(g); P.h = 0; kid.g.rotation.y = 0; kid.pose = 'work'; talk(n + '! 냠냠냠!'); setTimeout(snd.bite, 400); chain([.5, k => g.scale.setScalar(k)], [1.5, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star(); burst(H.sc, P.x, 2.4, P.z + .6) }]) }
-
-/* ---------- 집 꾸미기 ---------- */
-let decoTab = 'item';
-function startEdit() { if (busy) return; edit = 1; sel = null; document.body.classList.add('edit'); P.act = null; P.tx = null; deco(decoTab); talk('가구를 끌어서 옮겨 봐!') }
-function endEdit() { edit = null; pickItem(null); document.body.classList.remove('edit'); H.save(); snd.yay(); cheer() }
-function pickItem(o) { sel = o; H.sel.visible = !!o; if (o) { H.sel.scale.setScalar(Math.max(.9, o.rad)); H.sel.position.set(o.x, .15, o.z) } $('itemtools').hidden = !o }
-const roomAt = x => clamp(Math.round((x + 13.5) / 9), 0, 3);
-function deco(t) {
-  decoTab = t; for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist');
-  if (t === 'item') box.innerHTML = Object.keys(FURN).filter(k => !FURN[k][3] && !locked('f:' + k)).map(k => `<button data-k="${k}" aria-label="${FURN[k][0]}"><img alt="" src="${thumb('f' + k, () => makeFurn(k, k === 'teddy' ? FCOL[7] : FCOL[['bed', 'sofa', 'fridge'].includes(k) ? 1 : Object.keys(FURN).indexOf(k) % 6]))}"><span>${FURN[k][0]}</span></button>`).join('');
-  else { const L = t === 'wall' ? WALLS : FLOORS, f = t === 'wall' ? wallTex : floorTex; box.innerHTML = L.map((w, i) => `<button data-i="${i}" aria-label="${t === 'wall' ? '벽지' : '바닥'} ${i + 1}"><i style="background-image:url(${thumbs[t + i] ??= f(w).image.toDataURL('image/jpeg', .7)})"></i></button>`).join('') }
-}
-$('decotabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t) { snd.tap(); deco(t) } };
-$('decolist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) { if (H.items.length > 45) return talk('집이 꽉 찼어! 하나를 치워 볼까?'); const k = b.dataset.k, o = H.add([k, clamp(camAt.x + rnd(-1, 1), -16.5, 16.5), rnd(-.5, 1.5), 0, k === 'teddy' ? 7 : ['bed', 'sofa', 'fridge'].includes(k) ? 1 : Object.keys(FURN).indexOf(k) % 6]); o.hop = 1; snd.star(); pickItem(o); say(FURN[k][0]) } else { const r = roomAt(camAt.x); H.L[decoTab === 'wall' ? 'w' : 'f'][r] = +b.dataset.i; H.paint(); snd.star() } H.save() };
-$('i-turn').onclick = () => { sel.r = (sel.r + Math.PI / 4) % (Math.PI * 2); H.make(sel); snd.tap(); H.save() }; $('i-color').onclick = () => { sel.c = (sel.c + 1) % FCOL.length; H.make(sel); snd.star(); H.save() }; $('i-del').onclick = () => { burst(H.sc, sel.x, 1.5, sel.z, ['#fff', '#cfd3df']); H.del(sel); pickItem(null); snd.no(); H.save() };
-$('deco-ok').onclick = endEdit;
 
 /* ---------- 옷장 화면 ---------- */
 const SLOTS = { hat: ['모자', HATS], top: ['윗옷', TOPS], pants: ['바지', PANTS], shoes: ['신발', SHOES], acc: ['소품', ACCS], hair: ['머리색', HAIR] }; let curTab = 'hat', spin = 0, spinV = 0, tkid;
@@ -109,13 +93,12 @@ const groundAt = p => { ray.setFromCamera(p, cam); return ray.ray.intersectPlane
 const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersectObjects(list, true)[0]; let o = h?.object; while (o && !o.userData[key]) o = o.parent; return o?.userData[key] };
 let drag = null, pid = null; const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
-  if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
+  if (edit) return decoDown(e); if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
   if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && SEA.f && boatRide()) return fishTap();
-  if (edit) { const o = find(H.items.map(i => i.g), 'item'); pickItem(o || null); if (o) { const g = groundAt(ptr); drag = { o, dx: o.x - (g?.x ?? o.x), dz: o.z - (g?.z ?? o.z) }; snd.tap() } else drag = { pan: e.clientX, cx: camAt.x }; return }
   if (P.ride?.kind !== 'guest') { P.act = null; P.tx = null; P.way = null; JOY.start(e) } else tapAt();
 });
-gl.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } else if (drag.o) { const g = groundAt(ptr); if (g) { const o = drag.o; o.x = clamp(g.x + drag.dx, -17.4, 17.4); o.z = clamp(g.z + drag.dz, -3.5 + Math.min(1, o.rad * .5), 3.4); o.g.position.set(o.x, .06, o.z); H.sel.position.set(o.x, .15, o.z) } } else if (drag.pan != null) { camX = clamp(drag.cx - (e.clientX - drag.pan) * .03, -13.5, 13.5) } });
-const up = e => { if (e.pointerId !== pid) return; pid = null; P.held = 0; const t = JOY.end(); if (t && e.type === 'pointerup' && !busy && !edit && (mode === 'town' || mode === 'home')) { v2.set(t.x, t.y); ptr.copy(v2); tapAt() } if (drag?.o) { H.save(); snd.tap() } drag = null };
+gl.addEventListener('pointermove', e => { if (edit) return decoMove(e); if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } });
+const up = e => { if (edit) return decoUp(e); if (e.pointerId !== pid) return; pid = null; P.held = 0; const t = JOY.end(); if (t && e.type === 'pointerup' && !busy && !edit && (mode === 'town' || mode === 'home')) { v2.set(t.x, t.y); ptr.copy(v2); tapAt() } drag = null };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 // 콕 누르기: 가까이 있는 것만 만진다. 멀리 있으면 걸어가지 않고 가까이 가 보자고 알려 준다
 let tapping = 0;
@@ -123,17 +106,17 @@ function tapAt() {
   tapping = 1; try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
-  if (seaTap() || playTap()) return; if (mode === 'home') { const o = find(H.picks, 'item'), f = !o && find(H.picks, 'fix'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (f) { go(6.2, -1, { run: HOMEACT.frame, r: 2 }); return } }
+  if (seaTap() || playTap()) return; if (mode === 'home') { const o = find(H.picks, 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); const [x, z] = back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } }
   else { const a = find(V.picks, 'act'); if (a) { snd.tap(); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } go(a.x, a.z, a); return } } }
 }
 let camX = 4.5;
 function go(x, z, act) { if (tapping && Math.hypot(x - P.x, z - P.z) > (act?.r || 1) + (P.ride ? 7 : 4.5)) return talk('조금 더 가까이 가 보자!'); P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.lim = 0; P.way = null; const over = mode === 'town' && nextWay(x, z); if (over) { P.way = over; P.lim = 26; P.gx = x; P.gz = z; return showMark(x, z) } const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 7) + Math.abs(x - 7) ? -7 : 7, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
 function showMark(x, z) { if (mode === 'town') { V.mark.visible = true; V.mark.position.set(x, .12, z); V.mark.t = 0 } }
-function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY.on) return; let x = P.x + JOY.x * JOY.m * 7, z = P.z + JOY.y * JOY.m * 7; if (mode === 'home') { x = clamp(x, -17, 17); z = clamp(z, -3, 3.6) } else { const d = Math.hypot(x, z); if (d > 64 && P.z > -48 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z }
+function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY.on) return; let x = P.x + JOY.x * JOY.m * 7, z = P.z + JOY.y * JOY.m * 7; if (mode === 'home') [x, z] = inHome(x, z, 1, 1, .8); else { const d = Math.hypot(x, z); if (d > 64 && P.z > -48 && !seaGround(x, z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z }
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
-  if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } P.x = clamp(P.x, -17.2, 17.2); P.z = clamp(P.z, -3.2, 3.6); return }
+  if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } [P.x, P.z] = inHome(P.x, P.z); return }
   for (const o of V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { const d = Math.hypot(dx, dz) || .01, q = o.r + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
   if (seaWalk()) return; if (P.z < -48) return nextClamp(); const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
 }
@@ -166,7 +149,8 @@ function camera(k) {
   else if (mode === 'town' && GD.sit) { want.set(GD.x + .4, 5.4, GD.z + 13.5 * tall); look.set(GD.x + .4, 1.9, GD.z - 1); k *= .35 }
   else if (mode === 'town' && NT.sky) { want.set(P.x, 2.3, P.z + 11 * tall); look.set(P.x, 5.6, P.z - 8); k *= .6 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
-  else if (mode === 'home') { if (!edit) camX = clamp(P.x, cam.aspect < 1 ? -16 : -13, cam.aspect < 1 ? 16 : 13); want.set(camX, edit ? 6.6 : 5.2, (edit ? 15.2 : 17.2) * tall); look.set(camX, edit ? 1.1 : 2.25, -.8) }
+  else if (mode === 'home' && edit) decoCam(tall);
+  else if (mode === 'home') { const b = H.box?.[H.fl] || { x0: -18, x1: 18, z1: 4.4 }, m = cam.aspect < 1 ? 2 : 5, mid = (b.x0 + b.x1) / 2; camX = b.x1 - b.x0 > m * 2 ? clamp(P.x, b.x0 + m, b.x1 - m) : mid; if ((H.deep?.[H.fl] || 1) > 1) { const z = clamp(P.z, -1, b.z1 - 3); want.set(camX, 10.5 * tall, z + 16.5 * tall); look.set(camX, 1.3, z - .8) } else { want.set(camX, 5.2, 17.2 * tall); look.set(camX, 2.25, -.8) } } // 앞으로 넓힌 집은 조금 위에서 내려다본다
   else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
@@ -175,9 +159,9 @@ let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알
 function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
 
 function hud() {
-  const t = mode === 'town', o = P.ride; const pu = t && onPu(); $('b-home').hidden = !t || !!o || pu; $('b-out').hidden = mode !== 'home' && !pu; $('b-deco').hidden = !atMine(); $('b-claim').hidden = !claimable(); $('b-miss').hidden = pu || !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !M.cur; $('b-off').hidden = !o; $('b-horn').hidden = !o || !!boatRide(); $('b-map').hidden = o?.kind !== 'boat'; $('b-fish').hidden = $('b-row').hidden = !boatRide(); if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : 'horn'); document.body.dataset.ride = boatRide() ? 'boat' : o ? o.kind : '';
+  const t = mode === 'town', o = P.ride; const pu = t && onPu(); $('b-home').hidden = !t || !!o || pu; $('b-out').hidden = mode !== 'home' && !pu; $('b-deco').hidden = !atMine() || !H.p; $('b-claim').hidden = !claimable(); $('b-miss').hidden = pu || !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !M.cur; $('b-off').hidden = !o; $('b-horn').hidden = !o || !!boatRide(); $('b-map').hidden = o?.kind !== 'boat'; $('b-fish').hidden = $('b-row').hidden = !boatRide(); if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : 'horn'); document.body.dataset.ride = boatRide() ? 'boat' : o ? o.kind : '';
 }
-$('b-home').onclick = () => !busy && enterHouse(myHouse()); $('b-out').onclick = () => !busy && (mode === 'home' ? exitHouse() : leavePu()); $('b-deco').onclick = startEdit; $('b-off').onclick = () => { snd.tap(); boatRide() ? softOff() : dismount() }; $('b-horn').onclick = special; $('b-wear').onclick = () => { if (boatRide()) return talk('배에서 내려서 갈아입자!'); if (!busy && !(P.ride && P.y > .3)) openCloset(); else talk('먼저 땅에 내려 보자!') }; $('b-draw').onclick = () => openDraw(); $('b-phone').onclick = () => openPhone();
+$('b-home').onclick = () => !busy && enterHouse(myHouse()); $('b-out').onclick = () => !busy && (mode === 'home' ? exitHouse() : leavePu()); $('b-deco').onclick = () => startEdit(); $('b-off').onclick = () => { snd.tap(); boatRide() ? softOff() : dismount() }; $('b-horn').onclick = special; $('b-wear').onclick = () => { if (boatRide()) return talk('배에서 내려서 갈아입자!'); if (!busy && !(P.ride && P.y > .3)) openCloset(); else talk('먼저 땅에 내려 보자!') }; $('b-draw').onclick = () => openDraw(); $('b-phone').onclick = () => openPhone();
 const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-sound').onclick = () => { soundOn = !soundOn; save('sound', soundOn); rainSound(); if (!soundOn) { hush(); stopSong() } else snd.tap(); showSound() };
 
 let last = 0, dtMax = .05;
@@ -191,7 +175,7 @@ function frame(ts) {
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 2.2); const k = Math.sin(o.hop * Math.PI * 2) * o.hop; o.m.scale.set(1 + k * .1, 1 - k * .16, 1 + k * .1); if (!o.hop) o.m.scale.set(1, 1, 1) } }
   if (JOY.id !== null && JOY.id !== pid) JOY.end(); nearStep(); heroBack(); playStep(dt); friendStep(dt); familyStep(dt); busStep(dt); raceStep(dt); netStep(dt); moonStep(dt); seaStep(dt); eventStep(dt); weatherStep(); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
   stepBits(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2)));
-  const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { L.position.set(camAt.x + L.off[0], L.off[1], L.off[2]); L.target.position.set(camAt.x, 0, 0) }
+  const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { const z = (H.deep?.[H.fl] || 1) > 1 ? camAt.z : 0; L.position.set(camAt.x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(camAt.x, 0, z); if (edit) decoStep(dt) }
   R.render(scene(), cam); phoneFrame?.();
 }
 async function boot() {
