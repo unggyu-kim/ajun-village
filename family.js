@@ -17,15 +17,15 @@ function dressUp(k, [bg, line, kind], pants, shoes) { k.b.children[1].material =
 
 /* 그리는 횟수 줄이기: 같이 움직이는 조각을 한 덩어리로 합친다. 사람 한 명이 마흔 조각에서 열 조각쯤이 된다 */
 const bakeMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .72 });
-function bake(joints) {
+function bake(joints, to = bakeMat) { // to: 움직이지 않는 것은 stillMat(눈이 쌓인다), 잎은 leafMat
   const keep = new Set(joints), made = [];
   for (const j of joints) {
-    const kinds = new Map(), stay = [], walk = (o, m) => { for (const c of o.children) { if (keep.has(c)) { if (o === j) stay.push(c); continue } if (!c.visible) continue; c.updateMatrix(); const q = m.clone().multiply(c.matrix); if (c.isMesh) { const t = c.material, own = t.map || t.transparent || t.side === 2 || t.emissive.getHex() || t.roughness !== .72, key = own ? t.uuid : 'all'; if (!kinds.has(key)) kinds.set(key, { mat: own ? t : bakeMat, cast: false, l: [] }); const n = kinds.get(key); n.cast ||= c.castShadow; n.l.push([c.geometry, q, t.color]) } walk(c, q) } };
+    const kinds = new Map(), stay = [], walk = (o, m) => { for (const c of o.children) { if (keep.has(c)) { if (o === j) stay.push(c); continue } if (!c.visible) continue; c.updateMatrix(); const q = m.clone().multiply(c.matrix); if (c.isMesh) { const t = c.material, own = t !== leafMat && t !== stillMat && (t.map || t.transparent || t.side === 2 || t.emissive.getHex() || t.roughness !== .72), key = own ? t.uuid : 'all'; if (!kinds.has(key)) kinds.set(key, { mat: own ? t : to, cast: false, l: [] }); const n = kinds.get(key); n.cast ||= c.castShadow; n.l.push([c.geometry, q, t.color]) } walk(c, q) } };
     walk(j, new T.Matrix4()); j.clear(); for (const s of stay) j.add(s);
     for (const { mat: t, cast, l } of kinds.values()) {
       const pos = [], nor = [], uv = [], col = [], idx = [], v = new T.Vector3(), nm = new T.Matrix3();
-      for (const [g, m, c] of l) { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, at = pos.length / 3; nm.getNormalMatrix(m); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); u ? uv.push(u.getX(i), u.getY(i)) : uv.push(0, 0); col.push(c.r, c.g, c.b) } if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(at + g.index.getX(i)); else for (let i = 0; i < p.count; i++) idx.push(at + i) }
-      const g = new T.BufferGeometry(), f = (k, a, n) => g.setAttribute(k, new T.Float32BufferAttribute(a, n)); f('position', pos, 3); f('normal', nor, 3); f('uv', uv, 2); if (t === bakeMat) f('color', col, 3); g.setIndex(idx); const m = new T.Mesh(g, t); m.castShadow = cast; m.receiveShadow = true; j.add(m); made.push(g);
+      for (const [g, m, c] of l) { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, k = g.attributes.color, at = pos.length / 3; nm.getNormalMatrix(m); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); u ? uv.push(u.getX(i), u.getY(i)) : uv.push(0, 0); k ? col.push(c.r * k.getX(i), c.g * k.getY(i), c.b * k.getZ(i)) : col.push(c.r, c.g, c.b) } if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(at + g.index.getX(i)); else for (let i = 0; i < p.count; i++) idx.push(at + i) }
+      const g = new T.BufferGeometry(), f = (k, a, n) => g.setAttribute(k, new T.Float32BufferAttribute(a, n)); f('position', pos, 3); f('normal', nor, 3); f('uv', uv, 2); if (t === to) f('color', col, 3); g.setIndex(idx); const m = new T.Mesh(g, t); m.castShadow = cast; m.receiveShadow = true; j.add(m); made.push(g);
     }
   }
   return () => made.forEach(g => g.dispose());
