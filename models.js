@@ -89,7 +89,7 @@ function makeKid(wear, who = 0) {
   k.feel = (m, t = 2) => { mood = m; moodT = t }; k.lip = v => { tk = Math.max(tk, v) }; k.look = (p, t = .3) => { see = p; seeT = t }; k.bounce = a => { sq = a; sqT = 0 };
   k.act = n => { if (!ACTS[n] || !['stand', 'wave', 'cheer'].includes(k.pose) || (act && act.n === n)) return; act = { n, t: 0 }; if (n === 'wow' || n === 'laugh') k.feel(n === 'wow' ? 'wow' : 'joy', ACTS[n] + .3) };
   k.step = (dt, sp = 0) => {
-    k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose, still = P === 'stand' && !sp; let y = 0, v = 0, hx = 0, hz = 0, aup = null;
+    k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose, swim = P === 'swim', still = P === 'stand' && !sp; let y = 0, v = 0, hx = 0, hz = 0, aup = null;
     if (ran > 3 && !sp) k.bounce(.055); ran = sp; sqT += dt; if (sqT < .8) v += sq * Math.exp(-6 * sqT) * Math.cos(17 * sqT);
     if (act) {
       const e = (act.t += dt) / ACTS[act.n], n = act.n, up = Math.sin(clamp((e - .2) / .6, 0, 1) * Math.PI); if (e >= 1 || sp) act = null;
@@ -97,13 +97,14 @@ function makeKid(wear, who = 0) {
       else if (n === 'clap') aup = a => [-1.5, -a.s * (.12 + .42 * Math.abs(Math.sin(act.t * 11)))]; else if (n === 'nod') hx = Math.sin(e * 12.6) * .2; else if (n === 'tilt') hz = Math.sin(Math.min(1, e * 2.5) * 1.57) * (e > .75 ? (1 - e) * 4 : 1) * .3; else if (n === 'laugh') { hx = -.2; y = Math.abs(Math.sin(act.t * 15)) * .05; aup = a => [-.9, -a.s * .35] }
     }
     tk0 += (Math.max(0, tk) - tk0) * Math.min(1, dt * 22); tk = Math.max(0, tk - dt * 6); const say = tk0 > .04 && still && !act && k.rod == null; if (say) { hx += Math.sin(k.t * 3.1) * .05; const w = k.t * 1.7; aup = a => a.s === (Math.sin(k.t * .45) > 0 ? 1 : -1) ? [-1.05 + Math.sin(w) * .22, a.s * (.35 + Math.sin(w * 1.3) * .15)] : [-.25, a.s * .3] } // 말할 때 손짓
-    k.legs.forEach((l, i) => l.rotation.x = lerp(l.rotation.x, P === 'sit' ? -1.45 : s * .85 * (i ? 1 : -1), q));
-    k.arms.forEach((a, i) => { const u = aup && k.rod == null && !(P === 'wave' && i) ? aup(a) : null; a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, u ? u[0] : P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, u ? u[1] : a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
-    const c = Math.abs(Math.sin(k.t * 3)); if (P === 'cheer') v += (1 - c) ** 3 * .1 - c * .03; b.position.y = (P === 'cheer' ? c * .4 : sp ? Math.abs(s) * .08 : 0) + y; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)) * (1 - v); b.scale.x = b.scale.z = size * (1 + v * .55); b.rotation.x = lerp(b.rotation.x, sp ? Math.min(.11, sp * .014) : 0, q);
+    const kw = k.sw = (k.sw || 0) + dt * ((k.kick || .3) > .5 ? 10 : 3.4), kk = k.kick || .3; // 헤엄: 발을 차고 팔을 젓는다. 몸을 숙이는 정도는 k.lean, 고개를 드는 정도는 k.up
+    k.legs.forEach((l, i) => l.rotation.x = lerp(l.rotation.x, swim ? .15 + Math.sin(kw + i * 3.14) * (.25 + kk * .4) : P === 'sit' ? -1.45 : s * .85 * (i ? 1 : -1), q));
+    k.arms.forEach((a, i) => { const u = aup && k.rod == null && !(P === 'wave' && i) ? aup(a) : null; a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, u ? u[0] : swim ? -1.5 + Math.sin(kw * .45 + i * 3.14) * (.2 + kk * .75) : P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, u ? u[1] : a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : swim ? .5 + Math.cos(kw * .45 + i * 3.14) * .25 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
+    const c = Math.abs(Math.sin(k.t * 3)); if (P === 'cheer') v += (1 - c) ** 3 * .1 - c * .03; b.position.y = (P === 'cheer' ? c * .4 : sp && !swim ? Math.abs(s) * .08 : 0) + y; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)) * (1 - v); b.scale.x = b.scale.z = size * (1 + v * .55); b.rotation.x = lerp(b.rotation.x, swim ? k.lean || 0 : sp ? Math.min(.11, sp * .014) : 0, q);
     // 고개: 말하는 사람을 보거나, 가만히 있을 때 두리번거린다
     let wy = 0; if (see && (seeT -= dt) > 0) wy = clamp(Math.atan2(Math.sin(Math.atan2(see[0] - g.position.x, see[1] - g.position.z) - g.rotation.y), Math.cos(Math.atan2(see[0] - g.position.x, see[1] - g.position.z) - g.rotation.y)), -.8, .8);
     else if (still && !say) { if ((gzT -= dt) < 0 && (idle -= dt) < 0) { idle = 2.5 + (k.t * 7.3 % 1) * 4; gz = Math.sin(k.t * 91) * .55; gzT = 1.3; if (k.t * 5.1 % 1 < .22 && !moodT) k.act(k.t * 3.7 % 1 < .5 ? 'hop' : 'tilt') } wy = gzT > 0 ? gz : 0 }
-    yaw = lerp(yaw, wy, Math.min(1, dt * 7)); pit = lerp(pit, hx, Math.min(1, dt * 14)); til = lerp(til, hz, Math.min(1, dt * 14)); head.rotation.set(pit - b.rotation.x * .7, yaw, (sp ? s * .05 : Math.sin(k.t * .5) * .03) + til);
+    yaw = lerp(yaw, wy, Math.min(1, dt * 7)); pit = lerp(pit, hx, Math.min(1, dt * 14)); til = lerp(til, hz, Math.min(1, dt * 14)); head.rotation.set(pit - b.rotation.x * .7 - (swim ? k.up || 0 : 0), yaw, (sp ? s * .05 : Math.sin(k.t * .5) * .03) + til);
     // 얼굴
     moodT = Math.max(0, moodT - dt); const M = P === 'sleep' ? 'sleep' : moodT ? mood : P === 'cheer' ? 'joy' : '', F = FACES[M] || FACES[''], bl = (k.t % 7) < .25 ? .12 : 1, tx = F.m[0] * (1 - tk0 * .18), ty = M === 'yum' ? .55 + Math.sin(k.t * 7) * .45 : tk0 > .04 ? .3 + tk0 * 1.35 : F.m[1];
     const fq = Math.min(1, dt * 20); mx = lerp(mx, tx, fq); my = lerp(my, ty, fq); k.mouth.scale.set(mx, Math.abs(my) < .08 ? .08 : my, 1); oh.visible = M === 'wow' && tk0 < .04; k.mouth.visible = !oh.visible; arc.visible = !!F.arc; if (F.arc) { arc.scale.y = F.arc; arc.position.y = F.arc < 0 ? -.01 : .02 } brow.visible = !!F.b; if (F.b) brow.position.y = F.b;
@@ -181,7 +182,7 @@ function pine(p, x, z, s = 1) { const g = grp(p, x, 0, z); g.scale.setScalar(s);
 function palm(p, x, z, s = 1) { const g = grp(p, x, 0, z); g.scale.setScalar(s); g.rotation.y = rnd(0, 6); add(g, G('ptr', () => tube([[0, 0, 0], [.15, 1.5, 0], [.6, 3, 0], [1.1, 4.2, 0]], [.32, .24, .2, .16], 16, 10)), '#b98154'); for (let i = 0; i < 7; i++) { const l = grp(g, 1.1, 4.2, 0); l.rotation.y = i * .9; add(l, G('plf', () => tube([[0, 0, 0], [.8, .35, 0], [1.6, .1, 0], [2.2, -.7, 0]], [.1, .34, .26, .02], 12, 8)), i % 2 ? '#3fae67' : '#5cc979', 0, 0, 0, { s: [1, .7, 1] }) } for (const a of [0, 2, 4]) add(g, ball(.2), '#7a4a2c', 1.1 + Math.cos(a) * .25, 4, Math.sin(a) * .25) }
 
 /* ---------- 가구 ---------- */
-const FCOL = ['#ff7a59', '#58a6ff', '#ffc52e', '#5ccf76', '#b98af0', '#ff9cc6', '#ffffff', '#a5673f'];
+const FCOL = ['#ff7a59', '#58a6ff', '#ffc52e', '#5ccf76', '#b98af0', '#ff9cc6', '#ffffff', '#a5673f', /* 여기부터는 색을 고를 때만 쓰는 색. 차례를 바꾸지 않는다 */ '#e8392c', '#ff9f3f', '#ffe36b', '#2f9e6e', '#8fe3c8', '#9ad8ff', '#3558c8', '#7d4fd0', '#ff6fae', '#ffd3e2', '#fff1d6', '#4a4f63'];
 const wood = '#c98f5e', wood2 = '#a5673f';
 const FURN = {
   bed: ['침대', 1.7, (g, c) => { add(g, rbox(2.4, .5, 4, .15), wood, 0, .4); add(g, rbox(2.5, 1.9, .3, .15), wood, 0, .95, -2); add(g, rbox(2.5, 1.1, .3, .15), wood, 0, .55, 2); add(g, rbox(2.2, .4, 3.7, .18), W, 0, .8); add(g, rbox(2.3, .3, 2.5, .14), c, 0, .97, .6); add(g, rbox(2.3, .32, .4, .14), W, 0, 1, -.55); add(g, rbox(1.4, .32, .75, .15), '#ffe9a8', 0, 1.1, -1.4) }],
@@ -209,6 +210,14 @@ const FURN = {
   balloon: ['풍선', .5, (g, c) => { [[-.3, 3, 0, c], [.3, 3.3, .1, '#ffd93b'], [0, 3.8, -.1, '#58a6ff']].forEach(([x, y, z, q]) => { add(g, ball(.42), mat(q, { roughness: .25 }), x, y, z, { s: [1, 1.18, 1] }); add(g, cyl(.012, .012, y - .4, 6), W, x * .5, y / 2, z * .5, { r: [0, 0, -x / y] }) }); add(g, rbox(.35, .3, .35, .1), '#ff5a48', 0, .15) }],
   tent: ['놀이 텐트', 1.5, (g, c) => { add(g, G('tent', () => new T.CylinderGeometry(.08, 1.6, 3.2, 6, 1, true, .55, 5.18)), mat(c, { side: 2, flatShading: true }), 0, 1.6); add(g, G('tent2', () => new T.CylinderGeometry(.085, .5, .85, 6)), W, 0, 2.8); add(g, cyl(1.3, 1.3, .1), '#ffe9a8', 0, .06); add(g, ball(.14), '#ffd93b', 0, 3.3) }]
 };
-function makeFurn(t, c) { const g = grp(); FURN[t][2](g, c); return g }
-share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN });
+// 색을 쓰지 않고 그린 가구(사과 의자, 반짝이 트리...)인지. 이런 가구는 제 색이 기본이고, FCOL의 여덟째부터 뒤의 색을 고르면 가장 큰 색만 물들인다
+const OWNC = {}, ownCol = t => OWNC[t] ??= !FURN[t][4] && !/\bc\b/.test(FURN[t][2].toString().replace(/^[^>]*>/, '')), TINT = new Map();
+function makeFurn(t, c) { const g = grp(); FURN[t][2](g, c); if (ownCol(t) && FCOL.indexOf(c) > 7) dye(g, c); return g }
+function dye(g, c) {
+  const v = new T.Vector3(), A = {}, a = {}, b = {}, H = new T.Color(c).getHSL({}); g.updateMatrixWorld(true);
+  g.traverse(m => { if (!m.isMesh || m.material.map) return; m.geometry.computeBoundingBox(); m.geometry.boundingBox.getSize(v).applyMatrix3(new T.Matrix3().setFromMatrix4(m.matrixWorld)); const k = m.material.color.getHexString(); m.material.color.getHSL(a); if (a.l < .93 && a.l > .06) A[k] = (A[k] || 0) + (Math.abs(v.x * v.y) + Math.abs(v.y * v.z) + Math.abs(v.x * v.z)) * (a.s < .15 ? .3 : 1) });
+  const top = Object.keys(A).sort((p, q) => A[q] - A[p])[0]; if (!top) return; new T.Color('#' + top).getHSL(a);
+  g.traverse(m => { if (!m.isMesh || m.material.map) return; const k = m.material.uuid + c; let q = TINT.get(k); if (!q) { m.material.color.getHSL(b); const d = Math.abs(b.h - a.h), same = m.material.color.getHexString() === top || (b.l < .93 && a.s > .15 && b.s > .15 && Math.min(d, 1 - d) < .07); if (!same) q = m.material; else { q = m.material.clone(); q.color.setHSL(H.h, H.s, Math.min(.97, Math.max(.05, H.l + (b.l - a.l) * .8))); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color) } TINT.set(k, q) } m.material = q });
+}
+share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN, ownCol });
 })();

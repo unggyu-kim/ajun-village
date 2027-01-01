@@ -32,8 +32,8 @@ $('pbody').addEventListener('click', e => {
 function giveTicket(t) { S.park.d = today(); S.park.n++; S.park.day = []; pkSave(); gateShow(); snd.yay(); cheer(2.4); burst(V.sc, X, 4, Z + 30, undefined, 40, 7); talk(t) }
 function askTicket() {
   const who = byKey('robot', () => [X + 7, Z + 31]); if (pkTicket()) return chat(who, '표가 있구나! 어서 들어가!'); if (!S.park.n) { chat(who, '처음 온 친구는 공짜야! 자, 표 받아!'); return void giveTicket('놀이공원 표를 받았다! 문이 열렸어!') }
-  const ok = S.stars >= FEE; panel('놀이공원 표', `<div class="pktix"><div class="tk">${ico('ticket')}</div><p class="pr" aria-label="별 ${FEE}개">${ico('star')}<b>×${FEE}</b></p><p class="note">${ok ? '오늘 하루 마음껏 타요' : `별이 ${FEE - S.stars}개 더 필요해요`}</p><div class="askrow"><button data-pkt="no" aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-pkt="buy" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div>`, 'bus', true);
-  say(ok ? '놀이공원 표는 별 스무 개! 살까?' : `별이 ${FEE - S.stars}개 더 있어야 해! 미션을 해 보자!`);
+  const ok = S.stars >= FEE; panel('놀이공원 표', `<div class="pktix"><div class="tk">${ico('ticket')}</div><p class="pr">${starTag(FEE)}</p><p class="note">${ok ? '오늘 하루 마음껏 타요' : `별이 ${FEE - S.stars}개 더 필요해요`}</p><div class="askrow"><button data-pkt="no" aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-pkt="buy" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div>`, 'bus', true);
+  say(ok ? '놀이공원 표는 별 스무 개! 살까?' : '별이 더 있어야 해! 미션을 해 보자!');
 }
 const pkIn = (x = P.x, z = P.z) => onPark(x, z) && z < Z + 29.6;
 function gateShow() { const on = pkTicket() || (PK.open && pkIn()); if (on === !!PK.open || !PK.bar) return; PK.open = on; const i = V.obs.indexOf(PK.bar); if (on) { if (i >= 0) V.obs.splice(i, 1) } else if (i < 0) V.obs.push(PK.bar) }

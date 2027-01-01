@@ -1,0 +1,62 @@
+// 수족관: 낚시하거나 잠수해서 잡은 물고기를 넣고, 먹이를 주며 키운다. 우리 집 어항, 박물관 바다 전시관, 놀이 목록에서 연다
+let openTank; // 다른 파일도 읽고 바꾸는 값
+(() => {
+Object.assign(IC, { feed: '<path d="M12 15h24l-2 28H14z" fill="#ff9a2e"/><rect x="10" y="7" width="28" height="9" rx="4" fill="#ff5a48"/><path d="M15 29q7-9 14-2l5-4v11l-5-4q-7 7-14-1z" fill="#fff"/><circle cx="19" cy="28" r="1.700" fill="#2f3550"/>' });
+/* 저장(S.sea): tank { 물고기 번호: 들어 있으면 1, 꺼냈으면 0 }, love { 번호: 배불리 먹은 횟수 }, fed: 마지막으로 모두 배불리 먹은 때.
+   물고기는 보여 주기만 한다. 넣거나 빼도 잡은 수(S.sea.fish)는 그대로다 */
+const TMAX = 10, TFWD = new Set([4, 5, 10]), TLOW = new Set([4, 6, 16]), tkPic = i => thumb('fish' + i, FISH[i][2]), grownTo = n => n >= 8 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0, TSZ = [1, 1.15, 1.3, 1.45]; // 몇 번 배불리 먹으면 커지는지. 마지막에는 왕관을 쓴다
+let tankM = null;
+openTank = function (home) {
+  if (MINI && !home) return; S.sea.tank ??= {}; S.sea.love ??= {}; opMark('tank');
+  const sc = new T.Scene(), m = { sc, lum: [2.5, 1.8, [3, 14, 10], 12], tune: 'sea' }, have = () => FISH.map((_, i) => i).filter(i => S.sea.fish[i] > 0), isIn = () => have().filter(i => S.sea.tank[i]); if (home) m.home = home; else cameFrom(m, 24, 61, '물고기야, 또 올게!'); tankM = m;
+  if (!have().some(i => i in S.sea.tank)) have().slice(0, 5).forEach(i => { S.sea.tank[i] = 1 }); // 처음 열면 잡아 둔 물고기 몇 마리가 벌써 놀고 있다
+  let hw = 6, L = [], PL = [], idle = 0, feedT = 0, shut = 0, hello = 1.6; const Y0 = -2.15, Y1 = 3.1, bg = new T.Color('#7fd6f2'); sc.background = bg; sc.fog = new T.Fog('#7fd6f2', 15, 30);
+  m.cam = a => { const d = a > 1 ? 14.5 : 19, t = d * Math.tan(.314) * a - .9; if (Math.abs(t - hw) > .05) { hw = clamp(t, 2.6, 9.5); m.fit?.() } return [0, .1, d, 0, -.15, 0] };
+  /* 어항 */
+  add(sc, new T.PlaneGeometry(44, 16), '#8fdcf5', 0, 1, -6, { flat: 1 }); const floor = add(sc, rbox(34, 1.4, 9, .3), '#ffe2a3', 0, -3.25, -1.5); floor.userData.still3 = 1; { const g = grp(sc); let s = 5; const R1 = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) add(g, ball(.12 + R1() * .14, 10), ['#ff9cb8', '#8fd0f5', '#fff', '#ffd36b', '#b9a0ff'][i % 5], (R1() - .5) * 22, -2.5, R1() * 4.4 - 2.6, { s: [1, .6, 1] }); bake([g]) }
+  const deco = [-1, 1].map(s => { const g = grp(sc), q = (k, c, x, z, z1) => { const o = grp(g, x, -2.6, z); o.scale.setScalar(z1); DVD[k](o, c) }; if (s < 0) { q('branch', '#ff6f8f', 0, -2.4, 1.1); q('sponge', '#ffb01f', 1.7, -3, .9); q('anem', '#b98af0', .6, -.6, .6) } else { q('fan', '#8b7bff', 0, -2.8, 1.1); q('rock', '', -1.6, -2.6, .9); q('brain', '#ff8a3d', -.4, -.7, .55) } bake([g]); return g });
+  const castle = grp(sc, 0, -2.6, -3); { const c = '#cfd8ee'; add(castle, rbox(2.4, 1.5, 1.2, .1), c, 0, .75); for (const s of [-1, 1]) { add(castle, cyl(.5, .55, 2.6, 16), '#e3e9f8', s * 1.3, 1.3); add(castle, cyl(.02, .68, .9, 16), '#ff7a9c', s * 1.3, 3) } add(castle, cyl(.42, .46, 2.9, 16), '#e3e9f8', 0, 1.9, -.1); add(castle, cyl(.02, .6, .95, 16), '#7c9cff', 0, 3.8, -.1); add(castle, rbox(.8, 1, .1, .05), '#4b5a8c', 0, .5, .6); add(castle, dome(.4), '#4b5a8c', 0, .95, .58, { r: [1.57, 0, 0], s: [1, .3, 1] }); for (const s of [-1, 1]) add(castle, ball(.16, 12), '#4b5a8c', s * 1.3, 1.7, .46, { s: [1, 1.3, .4] }); bake([castle]) }
+  const weeds = Array.from({ length: 7 }, (_, i) => { const w = grp(sc); for (const [a, h] of [[-.22, 2], [.05, 2.9], [.3, 1.6]]) add(w, tube([[a, 0, 0], [a + .18, h * .35, 0], [a - .12, h * .7, 0], [a + .08, h, 0]], [.1, .15, .12, .03], 12, 7), ['#3fae67', '#5cc979'][i % 2], 0, 0, 0, { s: [1, 1, .5] }); bake([w]); return w });
+  const rim = grp(sc), frame = add(rim, rbox(1, .5, 7, .12), glow('#5b9df0', .35), 0, 3.72, -.4), lamp = add(rim, rbox(1, .16, 1.4, .07), glow('#fff6cf', .9), 0, 3.42, -.6), waves = add(rim, rbox(1, .1, 6, .04), glow('#dff8ff', .5), 0, 3.22, -.6, { flat: 1 });
+  rim.children.forEach(o => { o.castShadow = o.receiveShadow = false });
+  const BN = 26, bm = new T.InstancedMesh(ball(.1, 8), mat('#f3fcff', { transparent: true, opacity: .8, roughness: .1 }), BN), dm = new T.Object3D(), BB = Array.from({ length: BN }, (_, i) => ({ k: i % 2, y: rnd(Y0, Y1), p: rnd(0, 6), s: rnd(.6, 1.6) })); bm.frustumCulled = false; sc.add(bm);
+  m.fit = () => { deco[0].position.x = -hw * .72; deco[1].position.x = hw * .74; castle.position.x = hw * .2; weeds.forEach((w, i) => { w.position.set([-.97, -.5, -.3, .46, .97, -.86, .9][i] * hw, -2.6, [-2.6, -3.4, -2.9, -3.3, -2.8, .6, .8][i]) }); for (const o of [frame, lamp, waves]) o.scale.x = hw * 2 + (o === lamp ? -1 : 5) }; m.fit();
+  /* 물고기 */
+  const crown = () => mk(g => { add(g, cyl(.3, .26, .16, 16), '#ffcf3a', 0, .08); for (let i = 0; i < 5; i++) add(g, cyl(.01, .09, .24, 8), '#ffcf3a', Math.sin(i * 1.257) * .24, .26, Math.cos(i * 1.257) * .24) });
+  const put = (i, drop) => { const q = FISH[i][2](); bake([q]); const g = grp(sc), b = new T.Box3().setFromObject(q), z = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = 1.5 / Math.max(z.x, z.y, z.z); q.position.sub(c.multiplyScalar(k)); q.scale.multiplyScalar(k); const w = grp(g); w.add(q); const f = { i, g, w, top: z.y * k / 2, x: rnd(-.7, .7) * hw, y: drop ? 4.6 : rnd(Y0 + .8, Y1 - .8), z: rnd(-1.8, .8), tx: 0, ty: 0, t: 0, ry: 0, p: rnd(0, 6), eat: 0, pop: drop ? 1 : 0, spin: 0, lv: grownTo(S.sea.love[i] || 0), full: 0 }; g.scale.setScalar(TSZ[f.lv]); if (f.lv > 2) { const cr = crown(); cr.position.y = f.top - .1; w.add(cr); f.cr = cr } g.userData.tf = f; L.push(f); return f };
+  isIn().slice(0, TMAX).forEach(i => put(i));
+  const info = () => { $('mini-info').innerHTML = `<span class="tkf">${L.length ? L.map(f => `<i class="${f.full ? 'on' : ''}"><img alt="" src="${tkPic(f.i)}"><u>${ico('heart')}</u></i>`).join('') : '수족관'}</span>` };
+  const bar = () => { const l = have(), x = $('tklist')?.scrollLeft || 0; $('minibar').innerHTML = l.length ? `<button data-tk="feed" class="tkfeed" aria-label="먹이 주기">${ico('feed')}<span>먹이</span></button><div id="tklist">${l.map(i => `<button data-tk="${i}" aria-label="${FISH[i][0]}" aria-pressed="${!!S.sea.tank[i]}"><img alt="" src="${tkPic(i)}"></button>`).join('')}</div>` : `<button data-tk="dive" class="tkfeed" aria-label="잠수하기">${ico('dive')}<span>잠수하기</span></button>`; if (l.length) $('tklist').scrollLeft = x; info() };
+  const feed = (x, y, n) => { if (shut || PL.length > 26) return; snd.tap(); for (let i = 0; i < n; i++) { const o = add(sc, ball(.11, 10), ['#ff8a3d', '#ffcf3a', '#e0603a'][i % 3], 0, 0, 0); o.position.set(clamp(x + (n > 4 ? rnd(-.8, .8) * hw : rnd(-.5, .5)), -hw, hw), y + rnd(0, .8), rnd(-.8, .8)); o.v = rnd(.55, .95); PL.push(o) } for (let i = 0; i < 3; i++) noise(i * .07, .05, 3000, .1) };
+  const fedAll = () => {
+    if (shut || !L.length || !L.every(f => f.full)) return; shut = 1; const now1 = Date.now(), ok = !(now1 - (S.sea.fed || 0) < 36e5), up = []; if (ok) { S.sea.fed = now1; for (const f of L) { const n = S.sea.love[f.i] = (S.sea.love[f.i] || 0) + 1, lv = grownTo(n); if (lv > f.lv) { f.lv = lv; up.push(f) } } seaSave(); stars(3) }
+    setTimeout(() => { if (MINI !== m) return; snd.yay(); party(); for (const f of L) f.spin = 1; for (const f of up) { f.pop = 1; burst(sc, f.x, f.y, 1.4, undefined, 22, 4, 2); if (f.lv > 2 && !f.cr) { f.cr = crown(); f.cr.position.y = f.top - .1; f.w.add(f.cr) } } talk(up.some(f => f.lv > 2) ? '멋진 왕관을 썼어! 수족관 왕이다!' : up.length ? '냠냠 먹고 쑥쑥 자랐어! 몸이 커졌다!' : '모두 배불러! 물고기들이 신났어!') }, 700); setTimeout(() => { if (MINI !== m) return; for (const f of L) { f.full = 0; f.eat = 0 } shut = 0; info() }, 7000);
+  };
+  m.pick = k => {
+    idle = 0; if (k === 'feed') { if (!L.length) return talk('먼저 물고기를 넣어 보자!'); return feed(0, Y1 - .7, 12) } if (k === 'dive') { snd.tap(); const h = m.home; m.stop(); MINI = null; setMode(m.house ? 'home' : 'town'); scene().add(kid.g); place(h[0], h[1], 0); return openDive() }
+    const i = +k, f = L.find(q => q.i === i); if (f) { S.sea.tank[i] = 0; L.splice(L.indexOf(f), 1); sc.remove(f.g); snd.whoosh(); burst(sc, f.x, f.y, 1, ['#eafaff', '#fff'], 10, 2, -3); talk('다음에 또 만나!') } else { if (L.length >= TMAX) return talk('수족관이 꽉 찼어! 한 마리를 빼 보자!'); S.sea.tank[i] = 1; const n = put(i, 1); snd.water(); burst(sc, n.x, Y1, 1, ['#eafaff', '#fff'], 16, 4); talk(FISH[i][0] + '!') } seaSave(); bar();
+  };
+  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1.5); kid.pose = 'wave'; bar(); talk(L.length ? '물고기야, 안녕! 먹이를 줘 볼까?' : '물고기가 없네! 바다에 가서 잡아 오자!'); snd.bubble(); did('tank') };
+  m.stop = () => { $('minibar').innerHTML = ''; kid.g.scale.setScalar(1) };
+  m.down = () => { idle = 0; const o = find(L.map(f => f.g), 'tf'); if (o) { const f = o.g ? o : o.userData?.tf || o; f.spin = 1; f.pop = .7; snd.star(); burst(sc, f.x, f.y, 1.2, ['#ff8fb0', '#ffd0dc', '#fff'], 8, 2, -2); return talk(FISH[f.i][0] + '!') } if (!L.length) return; v3.set(v2.x, v2.y, .5).unproject(cam).sub(cam.position); const k = -cam.position.z / v3.z; feed(cam.position.x + v3.x * k, clamp(cam.position.y + v3.y * k, 0, Y1 - .6), 4) };
+  m.step = dt => {
+    idle += dt; kid.g.position.set(-hw * .36, -2.1, -4.9); kid.g.rotation.y = .12; if (hello > 0 && (hello -= dt) <= 0) kid.pose = 'stand';
+    for (let i = PL.length; i--;) { const o = PL[i]; o.position.y = Math.max(Y0 - .25, o.position.y - o.v * dt); o.position.x += Math.sin(now * 2 + i) * dt * .12; o.life2 = (o.life2 || 0) + dt; if (o.life2 > 14) { sc.remove(o); PL.splice(i, 1) } }
+    for (const f of L) {
+      f.t -= dt; f.pop = Math.max(0, f.pop - dt * 1.4); f.spin = Math.max(0, f.spin - dt * 1.1); let sp = .9, best = null, bd = 99; if (!f.full) for (const o of PL) { const d = Math.hypot(o.position.x - f.x, o.position.y - f.y); if (d < bd) { bd = d; best = o } } const low = TLOW.has(f.i);
+      if (best) { f.tx = best.position.x; f.ty = best.position.y; f.tz = best.position.z; sp = 3.4; if (bd < .5) { sc.remove(best); PL.splice(PL.indexOf(best), 1); f.eat++; f.pop = .6; noise(0, .07, 2200, .16); tone(420 + f.eat * 90, 620 + f.eat * 90, 0, .1, 'sine', .12); if (f.eat >= 3) { f.full = 1; f.t = 0; snd.star(); burst(sc, f.x, f.y + .5, 1.2, ['#ff5a80', '#ff8fb0', '#ffc2d0'], 12, 2.2, -2); info(); fedAll() } } }
+      else if (f.t < 0) { f.t = rnd(3, 7); f.tx = rnd(-.92, .92) * hw; f.ty = low ? Y0 + rnd(0, .5) : rnd(Y0 + .6, Y1 - .7); f.tz = rnd(-2, .9) }
+      const dx = f.tx - f.x, dy = f.ty - f.y, d = Math.hypot(dx, dy), v = Math.min(sp, d * 1.6); if (d > .05) { f.x += dx / d * v * dt; f.y += dy / d * v * dt } f.z = lerp(f.z, f.tz ?? 0, Math.min(1, dt)); if (Math.abs(dx) > .25) f.dir = Math.sign(dx); const w = TFWD.has(f.i) ? (f.dir || 1) * 1.1 : [3, 12].includes(f.i) ? f.dir > 0 ? 0 : Math.PI : f.dir > 0 ? -.2 : Math.PI + .2; f.ry += angle(w - f.ry) * Math.min(1, dt * 5); const j = Math.sin(f.pop * 14) * f.pop * .16, k = TSZ[f.lv];
+      g0(f, k, j, dy, v)
+    }
+    weeds.forEach((w, i) => { w.rotation.z = Math.sin(now * 1.1 + i) * .12 }); BB.forEach((b, i) => { b.y += dt * (1 + b.s * .4); if (b.y > Y1) b.y = Y0 - .3; dm.position.set((b.k ? hw * .2 : -hw * .55) + Math.sin(b.y * 2 + b.p) * .18, b.y, b.k ? -2.2 : -1.8); dm.scale.setScalar(b.s); dm.updateMatrix(); bm.setMatrixAt(i, dm.matrix) }); bm.instanceMatrix.needsUpdate = true; waves.position.y = 3.22 + Math.sin(now * 1.5) * .03;
+    if (idle > 14) { idle = 0; talk(L.length ? '먹이를 콕 눌러서 물고기에게 줘 보자!' : '물고기가 없네! 바다에 가서 잡아 오자!') }
+  };
+  const g0 = (f, k, j, dy, v) => { f.g.position.set(f.x, f.y + Math.sin(now * 1.6 + f.p) * .08, f.z); f.g.scale.set(k * (1 + j), k * (1 - j), k * (1 + j)); f.g.rotation.set(0, 0, f.spin * 6.283); f.w.rotation.set(0, f.ry + Math.sin(now * (4 + v * 4) + f.p) * .12, 0) };
+  m.peek = () => ({ L, PL, feed, pick: m.pick }); m.bar = 1; openMini(m);
+};
+$('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d || !tankM || MINI !== tankM || d.tk == null) return; tankM.pick(d.tk) });
+BIG.tank = ['수족관', '#cdeeff', () => mk(g => { add(g, rbox(2.6, 1.9, 1.2, .12), mat('#9fe6ff', { transparent: true, opacity: .4, roughness: .1 }), 0, .2, 0, { flat: 1 }); add(g, rbox(2.7, .25, 1.3, .1), '#5b8fd9', 0, 1.2); add(g, rbox(2.7, .3, 1.3, .1), '#ffe2a3', 0, -.75); for (const [i, x, y, s] of [[1, -.5, .5, .42], [0, .5, 0, .36]]) { const f = FISH[i][2](); f.scale.multiplyScalar(s); f.position.set(x, y, .3); g.add(f) } }), () => openTank()];
+DEED.tank = { t: [3, 12, 40], s: n => `수족관에 ${n} 번 놀러 갔구나!`, m: '수족관에 또 많이 놀러 갔구나!', h: '수족관에 놀러 가면 편지가 와!', p: () => thumb('Btank', BIG.tank[2]), c: '#cdeeff', o: 'tank' };
+HOMEACT.aquarium = o => { hop(o); openTank() };
+})();
