@@ -73,7 +73,10 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
         for (let r = 0; r < p[c]; r++) { add(R, rbox(9.4, .8, r ? 8.8 : 9, .2), '#e8c08e', colX(c), -.46, rowZ(r) + (r ? .2 : .1)); add(R, G('flp', () => new T.PlaneGeometry(RW, RD)), floorMat(H.L.f[fl * 12 + r * 4 + c]), colX(c), .05, rowZ(r), { r: [-Math.PI / 2, 0, 0], flat: 1 }) }
         if (p[c]) { add(R, G('wlp', () => new T.PlaneGeometry(9, 5.8)), wallMat(H.L.w[fl * 4 + c]), colX(c), 2.9, -3.95, { flat: 1 }); add(R, rbox(9, .45, .16, .06), W, colX(c), .25, -3.88); add(R, rbox(9.1, .3, .4, .1), W, colX(c), 5.85, -3.85) }
       }
-      for (let c = 0; c <= 4; c++) { const a = p[c - 1] || 0, b = p[c] || 0, x = RX0 + RW * c, lo = Math.min(a, b), hi = Math.max(a, b); if (!hi) continue; if (lo) { if (H.L.g[fl][c - 1]) add(R, rbox(.3, 5.9, 2.2, .1), '#fff4dd', x, 2.95, -2.9) } else add(R, rbox(.3, 5.9, 8.4, .1), '#fff4dd', x + (a ? .1 : -.1), 2.95, .1); for (let r = Math.max(1, lo); r < hi; r++) add(R, rbox(.3, 1, RD + .1, .1), '#fff4dd', x + (a > b ? .1 : -.1), .5, rowZ(r)) }
+      for (let c = 0; c <= 4; c++) { const a = p[c - 1] || 0, b = p[c] || 0, x = RX0 + RW * c, lo = Math.min(a, b), hi = Math.max(a, b); if (!hi) continue; if (lo) { if (H.L.g[fl][c - 1]) add(R, rbox(.3, 5.9, 2.2, .1), '#fff4dd', x, 2.95, -2.9) }
+        // 바깥벽은 앞 끝까지 한 장으로 잇는다. 옆방보다 튀어나온 곳은 뒤쪽 방이 가려지지 않게 위를 유리로 둔다
+        const X = x + (a > b ? .1 : -.1), z0 = lo ? RZ0 + RD * lo : RZ0 - .1, len = RZ0 + RD * hi + .3 - z0, Z = z0 + len / 2; if (hi === lo) continue;
+        if (!lo) add(R, rbox(.3, 5.9, len, .1), '#fff4dd', X, 2.95, Z); else { add(R, rbox(.3, 1.2, len, .1), '#fff4dd', X, .6, Z); add(R, rbox(.3, .25, len, .08), '#fff4dd', X, 5.78, Z); add(R, rbox(.3, 5.9, .3, .1), '#fff4dd', X, 2.95, z0 + .15); add(R, rbox(.3, 5.9, .3, .1), '#fff4dd', X, 2.95, z0 + len - .15); const q = new T.Mesh(rbox(.06, 4.5, len - .5, .02), G('wallglass', () => new T.MeshBasicMaterial({ color: '#dff4ff', transparent: true, opacity: .28, depthWrite: false }))); q.position.set(X, 3.4, Z); R.add(q) } }
     }
     H.p = H.L.p; H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
   };
