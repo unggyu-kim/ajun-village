@@ -43,7 +43,8 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 4. 새로 저장할 것은 `lib.js`의 `PERCH`(캐릭터마다, 계정에도)나 `PICS`(캐릭터마다, 기기에만)에 넣는다. 그래야 캐릭터끼리 섞이지 않고 백업에도 들어간다. 지금 있는 저장 자리의 이름이나 모양은 바꾸지 않는다.
 5. 화면에 3D가 많은 새 마을이나 놀이는 `speed.js`의 `AT`에 더하고 `node speed.js --save`.
 6. 새 대사는 `tools/voice/README.md`대로 목소리를 만든다.
-7. `index.html`의 버전(`VER`, `?v=`, `#ver`), `version.json`을 함께 올리고 `CHANGELOG.md` 맨 위에 적는다. 여러 작업이 함께 진행될 때는 합치기 직전에 번호를 정한다.
+7. 음악은 저절로 나온다. 새 마을이나 놀이에 제 음악을 주려면 `tools/music/README.md`.
+8. `index.html`의 버전(`VER`, `?v=`, `#ver`), `version.json`을 함께 올리고 `CHANGELOG.md` 맨 위에 적는다. 여러 작업이 함께 진행될 때는 합치기 직전에 번호를 정한다.
 
 ## 손맛과 표정 (feel.js, models.js의 makeKid)
 

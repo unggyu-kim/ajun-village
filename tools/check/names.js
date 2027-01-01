@@ -36,11 +36,14 @@ for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.js') && !LIBS.incl
 
 /* ---------- 저장 자리 ---------- */
 // 캐릭터마다 나눌 기록은 lib.js의 PERCH(계정에도 저장)나 PICS(기기에만)에 넣어야 한다. 여기 적힌 것은 기기에 하나만 있어도 되는 것
-const DEVICE = ['acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'mig', 'hseen', 'solo', 'sound', 'voice', 'lastw', 'dinomv', 'pwbad', 'ptime', 'roomhint', 'viewhint', 'baks'];
+const DEVICE = ['acct', 'sync', 'me', 'town', 'mych', 'chp', 'hl', 'hlp', 'hide', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'mig', 'hseen', 'solo', 'sound', 'music', 'voice', 'lastw', 'dinomv', 'pwbad', 'ptime', 'roomhint', 'viewhint', 'baks'];
 const lib = read('lib.js'), list = n => [...lib.match(new RegExp(n + ' = \\[([^\\]]*)\\]'))[1].matchAll(/'(\w+)'/g)].map(m => m[1]), KEEP = [...list('PERCH'), ...list('PICS'), 'wear', ...DEVICE];
 for (const f of files) for (const m of read(f).matchAll(/\b(?:save|load|raw|rawSave)\('(\w+)'/g)) if (!KEEP.includes(m[1])) say(f, `저장 자리 "${m[1]}"이(가) 목록에 없습니다. 캐릭터마다 나눌 기록이면 lib.js의 PERCH에, 기기에 하나면 tools/check/names.js의 DEVICE에 넣으세요`);
 // 예전부터 쓰던 저장 자리가 사라지면 아이 기록이 안 보이게 된다
 for (const k of ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'home', 'errand', 'opn', 'nt', 'mail']) if (!list('PERCH').includes(k)) say('lib.js', `저장 자리 "${k}"을(를) PERCH에서 빼면 지금까지의 기록이 보이지 않게 됩니다`);
+
+/* ---------- 음악 ---------- */
+{ const tunes = [...read('music.js').match(/const TUNES = \{([\s\S]*?)\n\};/)[1].matchAll(/(\w+): \{/g)].map(m => m[1]), have = fs.readdirSync(path.join(ROOT, 'tune')).map(f => f.replace('.mp3', '')); for (const k of tunes) if (!have.includes(k)) say('music.js', `tune/${k}.mp3가 없습니다`); for (const k of have) if (!tunes.includes(k)) say('tune', `${k}.mp3를 music.js의 TUNES에 넣지 않았습니다`) }
 
 /* ---------- 버전 ---------- */
 const ver = html.match(/const VER = '([\d.]+)'/)?.[1], vs = [...html.matchAll(/\?v=([\d.]+)/g)].map(m => m[1]); if (!ver) say('index.html', 'VER가 없습니다');
