@@ -132,7 +132,7 @@ function move(dt) {
   const o = P.ride; if (o?.kind === 'guest') return guestMove(); if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (JOY.on) follow(); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
-    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > 50 && Math.hypot(P.x - N3.x, P.z - N3.z) > 50) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
+    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > 50 && Math.hypot(P.x - N3.x, P.z - N3.z) > N3.r + 14) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
     o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h; o.b.rotation.z = lerp(o.b.rotation.z, -turn * .55, dt * 4); o.b.rotation.x = lerp(o.b.rotation.x, P.air > 1.3 && P.y < 11 ? -.22 : 0, dt * 3); if (Math.random() < dt * 9 && P.y > 2) { const m = add(V.sc, ball(.3, 10), mat('#ffffff', { transparent: true, opacity: .55 }), P.x - Math.sin(P.h) * 4.8 + rnd(-.5, .5), P.y + 1.4 + rnd(-.4, .4), P.z - Math.cos(P.h) * 4.5, { flat: 1 }); m.v = new T.Vector3(0, .3, 0); m.g = 0; m.life = 1.6; bits.push(m) } return o.v
   }
   if (P.tx !== null) {
@@ -189,9 +189,9 @@ function frame(ts) {
 }
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
-  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기학교유치원옆동네박물관곤충바텃밭뚝딱빵꽃동산의가나다무지개햇살놀러기ABC123판세차ㄱ종석'), new Promise(r => setTimeout(r, 2500))]) } catch { }
+  try { await Promise.race([document.fonts.load('40px Jua', '아준이네집옷가게그림방소서공항룡원별마트작병해찬주우숫자놀이터배타는곳대장간몬스터섬레벨모미할부지엄빠푸치즈크림블럭쌓기학교유치원옆동네박물관곤충바텃밭뚝딱빵꽃동산의가나다무지개햇살놀러기ABC123판세차ㄱ종석피자숨꼭질닷물밭'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); // 느린 인터넷에서도 나머지 파일이 다 온 다음 시작
-  await new Promise(r => setTimeout(r, 30)); S.wear = wearFor(N.me || 0); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit(); yardInit(); funInit(); dinoInit(); gardenInit(); townsInit(); coInit(); natureInit(); growInit(); animalInit(); visitInit(); mailInit();
+  await new Promise(r => setTimeout(r, 30)); S.wear = wearFor(N.me || 0); V = makeVillage(); H = makeHome(); stage = makeStage(); kid = makeKid(S.wear, N.me || 0); V.sc.add(kid.g); place(P.x, P.z, .4); playInit(); friendsInit(); familyInit(); seaInit(); nextInit(); stackInit(); yardInit(); funInit(); dinoInit(); gardenInit(); townsInit(); sunInit(); coInit(); natureInit(); growInit(); animalInit(); visitInit(); mailInit();
   lightUp(V.sc, 'town', 2.1, 2.5, [22, 42, 26], 40); lightUp(H.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); lightUp(stage, 'stage', 2.3, 1.7, [4, 9, 9], 8);
   $('stars').textContent = S.stars; size(); setMode('town'); setWeather('sun'); camera(1); requestAnimationFrame(frame); $('start').hidden = true; townSeen(); acctInit(); if (sessionStorage.getItem('go') && N.me !== null && !needLogin() && !ptOver()) { sessionStorage.removeItem('go'); begin() } else introWho(); for (const k of sayPlan(mine('안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!')) || []) sayFile(k).catch(() => { });
 }

@@ -340,5 +340,7 @@ body #panel.par{background:#6f78c4;z-index:70}.ptset{margin:auto;display:grid;ga
 @media(max-height:500px) and (orientation:landscape){#cshop{gap:6px 8px;padding-top:8px;padding-left:8px;border-radius:24px 0 0 24px}#cs-tabs{gap:5px;width:50px}#cs-tabs button{border-radius:15px}#cs-list{gap:7px}#cs-list button{border-radius:16px;padding:3px 3px 5px;gap:1px}#cs-list span{min-height:24px}#cs-list i{max-width:13px}#cs-list span>svg{width:24px;height:24px}#cs-pay{padding:5px 10px;border-radius:20px;--btn:46px}#cs-cost{max-width:none}#cs-cost i{width:9%;max-width:28px}#cs-cost em{width:34px}#cs-stars{font-size:22px;padding:3px 16px 3px 8px}#cs-stars svg{width:28px}}
 @media(orientation:portrait){#cshop{top:auto;left:0;width:auto;height:54vh;border-radius:32px 32px 0 0;padding-right:14px}}
 #cs-list span{max-width:96px}@media(max-height:500px) and (orientation:landscape){#cs-list span{max-width:72px}}
+/* 햇살마을 놀이: 지금 눌러 볼 단추는 살짝 통통 뛴다 */
+@keyframes snwant{50%{transform:scale(1.1)}}#minibar .want{animation:snwant .9s ease-in-out infinite;box-shadow:0 0 0 5px #5ccf76}
 
 #mubag{display:flex;gap:12px;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;border-left:4px dotted #c9d3ea;padding:6px 8px 6px 14px;margin:-6px 0;max-width:min(46vw,640px);scrollbar-width:none}#minibar #mubag button{flex:none;background:#fff3c4;touch-action:pan-x;align-self:center}#minibar #mubag img{display:block}@media(max-height:500px){#mubag{gap:8px;padding-left:10px}}@media(orientation:portrait){#mubag{max-width:88vw;border-left:0;padding-left:6px}}
