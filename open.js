@@ -10,7 +10,7 @@ const opAll = () => !!S.opn.all || (!S.opn.t && S.stars > S.opn.n), opOn = k => 
 const opIt = k => MISS[k] ? [MISS[k].name, thumb('m' + k, MISS[k].make), MISS[k].c] : k === 'race' ? ['자동차 경주', thumb('mrace', () => makeMyCar({ body: 'rocket', wheel: 'normal', deco: 'flag', color: 1 }).g), '#e3e7f6'] : k === 'sea' ? ['배 타고 바다로', thumb('boat', () => makeBoat().g), '#c9eefc'] : k === 'mon' ? ['몬스터 섬', stagePic(0), '#e6dcff'] : [BIG[k][0], thumb('B' + k, BIG[k][2]), BIG[k][1]];
 // 별을 받기 직전에 불린다(play.js의 stars). 새로 열린 놀이는 편지로 알려 준다(mail.js)
 function opGain(n) { S.opn.n += n; save('opn', S.opn) }
-function opMark(k) { if (opOn(k)) return; S.opn.l.push(k); save('opn', S.opn) }
+function opMark(k) { if (miniEnd || opOn(k)) return; /* 학교 시간에 나온 것은 찾아낸 것이 아니다 */ S.opn.l.push(k); save('opn', S.opn) }
 // 할 일 화면과 놀이터 알림판에서 아직 안 열린 놀이를 빼고, 다음에 열릴 선물 상자 하나만 보여 준다(play.js의 panel)
 const opId = d => d.m || d.big || (d.race ? 'race' : d.sea ? 'sea' : d.hisle ? 'mon' : '');
 function opTrim() {
