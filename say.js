@@ -1,6 +1,9 @@
 // 말하기: 미리 만들어 둔 AI 목소리(say/*.mp3)를 틀어 준다. 대사 목록은 say-list.js, 만드는 방법은 tools/voice/README.md
+let saying = []; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ sayPlan, sayFile, hush, say, sayWarm });
 const sayKey = t => { let h = 2166136261; for (const c of new TextEncoder().encode(t)) h = Math.imul(h ^ c, 16777619) >>> 0; return h.toString(36).padStart(7, '0') };
-const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0, saying = [];
+const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0;
 const topic = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는'); // 받침에 맞춰 은/는
 const clip = t => [t, t + '!', t.replace(/!$/, '')].map(sayKey).find(k => SAYS.has(k));
 // 대사 전체가 없으면 문장마다, 그래도 없으면 쉼표마다 나눠서 이어 읽는다. 하나라도 없으면 null
@@ -35,3 +38,5 @@ function say(t) {
 }
 // 숫자처럼 바로 나와야 하는 말은 놀기 시작한 뒤에 조금씩 미리 받아 둔다
 async function sayWarm() { for (const t of ['하나!', '둘!', '셋!', '넷!', '다섯!', '여섯!', '일곱!', '여덟!', '아홉!', '열!', '하나', '둘', '셋', '일', '이', '삼', '사', '오', '출발!', '발사!', '지금이야!', '영차!', '슝!', '썩둑!', '찰칵!', '잡았다!']) { const k = clip(t); if (k) try { await sayFile(k) } catch { return } } }
+share({ topic });
+})();

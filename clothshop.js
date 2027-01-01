@@ -1,5 +1,7 @@
 // 옷가게: 걸려 있는 옷을 눌러 입어 보고 별로 산다. 산 옷은 옷장에 걸리고, 지금 입은 옷은 그대로다
 /* 글과 숫자를 몰라도 되게, 값은 별 그림으로 줄 세운다. 가진 별만큼 노랗게 차고 모자란 만큼 빈 별로 남는다 */
+(() => {
+share({ openCloth, csPics });
 Object.assign(IC, {
   shopbag: '<path d="M9 16h30l3 27H6z" fill="#ff5a80"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#7a2444" stroke-width="3.500"/><path d="M24 24l2.800 5.700 6.200.900-4.500 4.400 1.100 6.200-5.600-3-5.600 3 1.100-6.200-4.500-4.400 6.200-.900z" fill="#ffd93b"/>',
   hanger: '<path d="M24 19v-3a5 5 0 1 0-5-5" fill="none" stroke="#5a6bd8" stroke-width="4"/><path d="M24 19L5 33q-2 5 3 5h32q5 0 3-5z" fill="#fff" stroke="#5a6bd8" stroke-width="4"/>'
@@ -54,3 +56,5 @@ $('cs-buy').onclick = () => {
   if (S.stars < n) { snd.no(); return say(`별이 ${n - S.stars}개 더 있어야 해! 미션을 해 보자!`) }
   stars(-n); S.own.push(id); save('own', S.own); CS.got = 1; snd.yay(); spinV = 16; CS.face = 0; kid.pose = CS.clerk.pose = 'cheer'; setTimeout(() => { if (CS.on) { kid.pose = 'stand'; CS.clerk.pose = 'wave' } }, 2200); for (let i = 0; i < 3; i++) setTimeout(() => CS.on && burst(stage, rnd(-1, 1), rnd(2, 3.4), .6, undefined, 24, 6), i * 260); csMarks(); csPay(); const [t, k] = id.split(':'); talk(CL[t][k][0] + '! 샀다! 옷장에 있어!');
 };
+share({ CS });
+})();

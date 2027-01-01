@@ -1,5 +1,8 @@
 // 집 꾸미기 화면: 가구를 끌어 놓고, 벽에 걸고, 크기를 바꾸고, 방을 늘리고, 2층을 만든다. 집의 모양과 저장은 house.js
-let decoTab = 'item', HIST = [], EC = { x: 0, z: 0, d: 1 }, CELL = [2, 0], marks = null, cellBox = null;
+let decoTab = 'item', HIST = []; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ startEdit, endEdit, stash, deco, decoDown, decoMove, decoUp, decoStep, decoCam, hangArt });
+let EC = { x: 0, z: 0, d: 1 }, CELL = [2, 0], marks = null, cellBox = null;
 const FPT = new Map(); let pinch = null, moved = 0;
 Object.assign(IC, {
   size: '<path d="M7 41V25l16 16zM41 7v16L25 7z" fill="#ff8a3d"/><path d="M14 34L34 14" stroke="#ff8a3d" stroke-width="5"/>',
@@ -135,3 +138,5 @@ Object.assign(HOMEACT, { stairs: climb, stairdn: climb, toybox: o => { snd.star(
   wallclock: o => { hop(o); [0, .5, 1, 1.5].forEach((t, i) => tone(i % 2 ? 900 : 1200, i % 2 ? 900 : 1200, t, .06, 'square', .1)); talk('똑딱똑딱! 시계가 간다!') }, starlight: o => { hop(o); snd.star(); burst(H.sc, o.x, o.y, o.z + .5, ['#ffd93b', '#fff2b8'], 18, 4); talk('반짝반짝 별이다!') }, dinopic: o => { hop(o); snd.roar(); talk('공룡이다! 크앙!') } });
 Object.assign(HOMEACT, bathAct); // 거울, 샤워기, 수건걸이(bath.js)
 const HVERB = { stairs: ['계단', '올라가기'], stairdn: ['계단', '내려가기'] };
+share({ TOYF, firstCol, mark0, undoShow, wallPlane, upPlane, HVERB });
+})();

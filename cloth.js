@@ -1,6 +1,7 @@
 // 옷가게 물건: 별로 사는 옷. 산 옷만 옷장에 나온다(play.js의 locked). 파는 화면은 clothshop.js
 /* 다른 기기에는 옷을 '몇 번째 옷'인지 숫자로 보낸다(net.js의 wearCode). 그래서 새 옷은 늘 맨 뒤에 더하고, 이미 있는 줄의 차례를 바꾸거나 지우지 않는다.
    옷 하나: [값(별 1~10개), 이름, ...모양]. 글을 몰라도 별을 세어 살 수 있게 값은 열 개를 넘기지 않는다 */
+(() => {
 const CPRICE = {}, CL = { top: TOPS, pants: PANTS, shoes: SHOES, hat: HATS, acc: ACCS };
 const sells = (slot, o) => { for (const k in o) { const [n, ...v] = o[k]; CL[slot][k] = v; CPRICE[slot + ':' + k] = n } };
 const pearl = (c, m = .45, r = .3) => mat(c, { metalness: m, roughness: r }), RX = Math.PI / 2, RB7 = ['#ff5a48', '#ff9a3d', '#ffd93b', '#5ccf76', '#58a6ff', '#9a63e0'];
@@ -143,3 +144,5 @@ sells('acc', {
 });
 const CBACK = k => ['bag', 'cape', 'tail', 'wings'].includes(k) || ACCS[k]?.[2] === 'back', CTALL = new Set(['wizard', 'bunnyb', 'starb', 'unicorn', 'deer', 'party', 'santah', 'tophat', 'chefh', 'propel', 'mushh', 'straw', 'cowboy', 'gat', 'cloudh', 'tiara', 'pinkrib', 'viking']);
 const CWIDE = new Set(['princess', 'snowq', 'yellowd', 'rose', 'ballet', 'fairy']), CFACE = new Set(['glasses', 'sun', 'hglass', 'sglass', 'goggle', 'nose', 'musta', 'mask']); // 그림을 찍을 때 크게 또는 가까이 잡을 것
+share({ CPRICE, CL, RX, CBACK, CTALL, CWIDE, CFACE });
+})();

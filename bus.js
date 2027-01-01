@@ -1,10 +1,13 @@
 // 버스 타기: 정류장에서 갈 곳을 고르고, 버스 안에 앉아서 간다
+let BUS = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ busStops, openBus, busTap, busStep });
 const STOPS = {
   haechan: ['파란 지붕 집', '#cfe6ff', 114, 26.4, () => housePic('haechan')], juwoo: ['초록 지붕 집', '#d6f3cf', 154, 26.4, () => housePic('juwoo')], home: ['우리 집', '#ffd9d2', -14, -17.4, () => thumb('bh', () => makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }))],
   school: ['학교', '#d3e8ff', 7, -119.6, () => thumb('bsc', () => makeSchool())], kinder: ['유치원', '#ffe1ef', 33, 40.4, () => thumb('bkg', () => makeHouse({ wall: '#fff0f5', roof: '#ff9a3d', name: '유치원', door: '#5ccf76', w: 8.6 }))],
   dino: ['공룡 마을', '#dff5d8', -37, 9, () => faceOf('dino')], air: ['공항', '#e3e7f6', 37, 7, () => thumb('bp', () => makePlane().g)], mart: ['마트', '#ffe2bd', -11, 40, () => thumb('bm', () => makeHouse({ wall: '#d9f7d0', roof: '#ff8a3d', name: '마트', w: 8.4 }))]
 };
-let BUS = null, trip = null;
+let trip = null;
 function busStops(V, sc, l = [[-3.4, -19.2], [6.5, 23.6], [-33.2, 9], [31.6, 26]]) {
   for (const [x, z] of l) { const g = grp(sc, x, 0, z); add(g, cyl(.09, .09, 3.4), '#5b6180', -1.6, 1.7); add(g, cyl(.75, .75, .14, 30), '#3f7df0', -1.6, 3.5, 0, { r: [1.57, 0, 0] }); add(g, rbox(.75, .42, .18, .1), '#ffd93b', -1.6, 3.55, .05); for (const q of [-.2, .2]) add(g, cyl(.09, .09, .2), K, -1.6 + q, 3.33, .06, { r: [1.57, 0, 0] }); for (const q of [-.7, 1.7]) add(g, cyl(.07, .07, 2.7), '#8b93b8', q, 1.35, -.6); add(g, rbox(3, .16, 1.7, .07), '#ff5a48', .5, 2.75, -.1); add(g, rbox(2.5, 1.7, .08, .04), glass(), .5, 1.5, -.62, { flat: 1 }); add(g, rbox(2.2, .16, .6, .06), '#d99a5b', .5, .7, -.25); for (const q of [-.3, 1.3]) add(g, rbox(.12, .65, .5, .04), '#5b6180', q, .34, -.25); V.obs.push({ x: x + .4, z: z - .3, r: 1.2 }); V.act(g, '버스 정류장', x, z + 1.7, 1.3, () => openBus(), 4.6) }
 }
@@ -52,3 +55,5 @@ function busStep(dt) {
   if (t.t > 7 && !t.a) { t.a = 1; if (!t.bell) talk('이번 정류장은 ' + STOPS[t.k][0] + '입니다. 빨간 벨을 눌러 봐!') } if ((t.eng = (t.eng || 0) - dt) < 0 && go) { t.eng = .55; tone(62, 74, 0, .55, 'sawtooth', .025) } if (t.t > 18 && !t.b) { t.b = 1; noise(0, .7, 2400, .08, 600) } if (t.t > 19.6 && !t.out) { t.out = 1; getOff() }
 }
 function getOff() { const k = trip.k, s = STOPS[k]; snd.door(); wipe(() => { setMode('town'); V.sc.add(kid.g); kid.g.scale.setScalar(1); kid.pose = 'stand'; place(s[2], s[3], Math.PI); for (const q in FR) if (FR[q].join) { FR[q].k.pose = 'stand'; V.sc.add(FR[q].k.g) } gather(); trip = null; petHome(); const f = FR[k]; if (f && !f.join) { f.px = s[2] + 2.6; f.pz = s[3] - 1; f.met = 0; f.quiet = 0; f.k.pose = 'wave'; f.pt = 2.5; f.stay = 14 } talk(s[0] + '에 도착했다!' + (f ? ' 문을 누르면 들어갈 수 있어!' : '')) }) }
+share({ STOPS });
+})();

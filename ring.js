@@ -1,5 +1,8 @@
 // 친구에게 거는 전화: 폰에서 접속한 친구를 누르면 친구 화면이 울리고, 받으면 끊을 때까지 둘만 서로 들린다. 목소리는 음성 대화 연결을 그대로 쓴다
-let CALL = null; // { id, st: 'out' 거는 중 | 'in' 받는 중 | 'on' 통화 중, t }
+let CALL = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ gotCall, endCall });
+ // { id, st: 'out' 거는 중 | 'in' 받는 중 | 'on' 통화 중, t }
 const sendCall = (k, id) => { emote(k, id); N.t = 1; publish(0) }, callIs = id => CALL?.st === 'on' && CALL.id === id;
 const trackFor = id => CALL?.st === 'on' && CALL.id !== id ? null : VC.track; // 통화 중에는 다른 친구에게 내 목소리를 보내지 않는다
 const retrack = () => { for (const id in VC.P) VC.P[id].send?.replaceTrack(trackFor(id)).catch(() => { }); vcVol() };
@@ -30,3 +33,5 @@ function callTick() {
 }
 setInterval(callTick, 400);
 for (const k of ['ring', 'callbar', 'screen']) $(k).addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if ('answer' in d) answer(); if ('stopcall' in d) endCall('전화를 끊었어!'); if (d.ring) ringUp(d.ring) });
+share({ trackFor, ringTone, onlineRow, dialHint });
+})();

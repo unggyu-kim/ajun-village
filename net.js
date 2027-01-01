@@ -1,4 +1,6 @@
 // 친구 접속: 들어오면 바로 같은 마을에서 만난다. 글자·사진은 보내지 않는다. 음성은 voice.js
+(() => {
+share({ tapNet, showRoom, connect, askPass, passFree, drop, remote, publish, netStep, closeBar, guestMove, callRace, setWho, introWho, autoNet });
 const FB = { apiKey: 'AIzaSyBClgpQfB-t2T174mFwMI5mmcxL0lzqWWc', authDomain: 'ajun-village.firebaseapp.com', databaseURL: 'https://ajun-village-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'ajun-village', appId: '1:859568269562:web:94a282a482de8ca6850143' };
 Object.assign(IC, { net: '<circle cx="16" cy="16" r="8" fill="#ff9a3d"/><path d="M3 41q0-15 13-15t13 15z" fill="#ff9a3d"/><circle cx="33" cy="18" r="7" fill="#3f9df5"/><path d="M22 41q0-13 11-13t12 13z" fill="#3f9df5"/>', jump: '<path d="M24 6l12 14h-7v11H19V20h-7z" fill="#5ccf76"/><path d="M9 40h30" stroke="#5ccf76" stroke-width="5"/>' });
 const NAMES = [['아준', '아준아'], ['해찬이', '해찬아'], ['주우', '주우야'], ['엄마', '엄마'], ['아빠', '아빠'], ['이모', '이모'], ['미미', '미미']], NWEAR = [WEAR0, { hat: 'cap', top: 'star', pants: 'short', shoes: 'blue', acc: 'none', hair: 'black' }, { hat: 'none', top: 'dino', pants: 'jean', shoes: 'boots', acc: 'glasses', hair: 'brown' }, { ...WEAR0, top: 'dots', pants: 'red', hair: 'brown' }, { ...WEAR0, top: 'hoodie', acc: 'glasses', hair: 'black' }, { ...WEAR0, top: 'star', pants: 'white', shoes: 'blue', hair: 'black' }, { ...WEAR0, top: 'hoodie', pants: 'gray', shoes: 'black', acc: 'glasses', hair: 'gray' }];
@@ -128,3 +130,5 @@ function introWho() { $('login').hidden = !needLogin(); if (needLogin()) { $('wh
 $('who').onclick = e => { const b = e.target.closest('button'); if (!b || started) return; if (b.dataset.old) return snd.tap(), hiddenList(); choose(/^\d+$/.test(b.dataset.i) ? +b.dataset.i : b.dataset.i) };
 function autoNet() { enterTown() }
 addEventListener('online', () => started && enterTown());
+share({ FB, NAMES, NWEAR, nmOf, CH, N, ME, nowS, myFace, mine, wearCode, wearOf, slow, remoteFace, emote, NB });
+})();

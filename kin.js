@@ -1,4 +1,6 @@
 // 우리 가족 화면(가족 나무), 캐릭터 만들기와 고치기, 캐릭터 지우기
+(() => {
+share({ openFam, hiddenList, openEdit });
 const isKin = r => r && r[1] !== '친구', FEM = ['엄마', '할머니', '누나', '언니', '딸', '이모', '고모', '숙모', '손녀', '아내'], isFem = n => FEM.includes(relOf(n)?.[1]);
 const myPick = n => typeof n === 'string' ? isMine(n) : shown(n), numOr = v => /^\d+$/.test(v) ? +v : v, facePic = (n, cls = '') => `<img alt="" class="${cls}" src="${faceFor(n, wearFor(n))}">`;
 
@@ -132,3 +134,4 @@ $('pbody').addEventListener('click', e => {
   if (a === 'see') isMine(n) && !TOWN[n]?.as && b.closest('.kshelf') ? openEdit(n, '', 'fam') : openSee(n); if (a === 'hid') { HSEL = HSEL.includes(n) ? HSEL.filter(i => i !== n) : [...HSEL, n]; hiddenList(0) } if (a === 'hidok') { setShown(HSEL); snd.star(); if (!started) { introWho(); closePanel(true) } else openFam() }
   if (a === 'dels') openDels(); if (a === 'del') askDel(n); if (a === 'del2') typeof n === 'string' ? ptGate('캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.', () => dropCh(n)) : dropCh(n);
 });
+})();

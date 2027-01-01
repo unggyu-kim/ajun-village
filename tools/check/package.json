@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "게임을 내보내기 전에 돌리는 검사. 게임 자체는 이 꾸러미를 쓰지 않는다",
+  "scripts": { "names": "node names.js", "plays": "node plays.js", "saves": "node saves.js", "speed": "node speed.js", "test": "node names.js && node plays.js && node saves.js && node speed.js" },
+  "devDependencies": { "acorn": "8.15.0", "eslint-scope": "8.4.0", "playwright": "1.63.0" }
+}

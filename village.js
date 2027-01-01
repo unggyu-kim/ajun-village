@@ -1,4 +1,6 @@
 // 마을: 땅, 길, 건물, 공룡 마을, 공항, 바다
+(() => {
+share({ makeVillage });
 function makeVillage() {
   const sc = new T.Scene(), V = { sc, acts: [], obs: [], rides: [], steps: [], stars: [], picks: [] };
   sc.background = canvasTex(8, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4db4f2'); g.addColorStop(.6, '#a9e2fb'); g.addColorStop(1, '#e4f7ff'); c.fillStyle = g; c.fillRect(0, 0, w, h) }); sc.fog = new T.Fog('#bfe9fb', 75, 190);
@@ -73,3 +75,4 @@ function makeVillage() {
   V.arrow = grp(sc); add(V.arrow, cyl(.6, .02, .9, 20), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .35 }), 0, .45, 0, { flat: 1 }); add(V.arrow, cyl(.22, .22, .7, 16), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .35 }), 0, 1.15, 0, { flat: 1 }); V.mark = add(sc, torus(.7, .1), mat('#fff', { transparent: true, opacity: .9, emissive: '#fff', emissiveIntensity: .5 }), 0, .12, 0, { r: [Math.PI / 2, 0, 0], flat: 1 }); V.mark.visible = false;
   return V;
 }
+})();

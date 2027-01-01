@@ -1,4 +1,6 @@
 // 음성 대화: 같은 마을에 있는 친구와 기기끼리(WebRTC) 말한다. Firebase에는 연결 신호만 잠깐 오가고 목소리는 저장되지 않는다
+(() => {
+share({ vcStart, vcPub, vcAgain, vcStop, openMic, setMute, vcShow });
 Object.assign(IC, { mic: '<rect x="17" y="5" width="14" height="24" rx="7" fill="#35b35a"/><path d="M10 22q0 14 14 14t14-14M24 36v7M16 43h16" fill="none" stroke="#35b35a" stroke-width="4"/>', micoff: '<rect x="17" y="5" width="14" height="24" rx="7" fill="#a7adbf"/><path d="M10 22q0 14 14 14t14-14M24 36v7M16 43h16" fill="none" stroke="#a7adbf" stroke-width="4"/><path d="M8 7l32 34" stroke="#ff5a5a" stroke-width="5"/>' });
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 // 중계 서버: LTE/5G처럼 기기끼리 바로 이어지지 않을 때만 쓴다. Open Relay가 공개한 무료 서버와 공개된 암호라 비밀이 아니다. 목소리는 암호화된 채로 지나간다
@@ -104,3 +106,5 @@ for (const e of ['touchend', 'click']) addEventListener(e, hearAll, { capture: t
 setInterval(vcTick, 1000);
 setInterval(() => { duck(); if (!VC.v) return; vcVol(); const my = micLevel(); if (my > .02) VC.said = Date.now(); $('b-mic').classList.toggle('loud', my > .02); for (const id in VC.P) { const r = N.R[id], l = VC.P[id].recv?.getSynchronizationSources?.()[0]?.audioLevel || 0; if (!r) continue; if (l > .02) { r.loud = Date.now(); if (!VC.quiet[id]) { VC.heard = r.loud; if (l > .04 && !mustHear() && (saying.length || window.speechSynthesis?.speaking)) hush() } } const s = spkOf(r); s.visible = !VC.quiet[id] && soundOn && Date.now() - (r.loud || 0) < 500; s.scale.setScalar(.6 + Math.min(.4, l)) } }, 150);
 setInterval(() => { for (const b of document.querySelectorAll('.ear')) { const t = document.createElement('i'); t.innerHTML = vcMark(b.dataset.ear); if (t.textContent && t.textContent !== b.textContent) b.textContent = t.textContent } }, 1000); // 친구 화면을 열어 둔 동안 음성 상태를 바로 보여 준다
+share({ VC, micOpen, hearAll, inCall, voiceBusy, mustHear, vcVol, vcMark, vcNote });
+})();

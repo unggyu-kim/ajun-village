@@ -1,4 +1,6 @@
 // 화장실: 타일 벽과 타일 바닥, 거울, 샤워기, 수건걸이. 저장된 집은 벽지와 바닥을 번호로 적으므로 새것은 늘 목록 맨 뒤에 붙인다
+(() => {
+share({ bathGo });
 const BW0 = WALLS.length, BF0 = FLOORS.length; // 여기부터 화장실 타일
 WALLS.push(['#ffffff', 'Tone'], ['#ffffff', 'Tcheck', '#a9def5'], ['#ffffff', 'Tbrick'], ['#58b7e8', 'Tmos'], ['#dff4ff', 'Thalf', '#8fd6f5', 'drop'], ['#fff1f5', 'Thalf', '#ffb3cb', 'bubble'], ['#7fd0f2', 'Tsea'], ['#c8f0e2', 'Tduck']);
 FLOORS.push(['#ffffff', 'Tdia', '#58a6ff'], ['#ffffff', 'Tcheck', '#a9def5'], ['#ffffff', 'Tcheck', '#ffc2d6'], ['#58b7e8', 'Tmos'], ['#d3f0fc', 'Tdrop'], ['#bfeadb', 'Tone'], ['#7fd0f2', 'Tsea'], ['#c9ced8', 'Tbig']);
@@ -48,3 +50,5 @@ const bathAct = {
   towel: o => { hop(o); snd.tap(); burst(H.sc, o.x, o.y, o.z + .6, ['#fff', '#ffd9ec'], 12, 3); cheer(); talk('뽀송뽀송! 깨끗해졌어!') },
   shower: o => { attach(o.m, 0, .24, .1, 'stand'); kid.g.scale.setScalar(1 / o.g.scale.x); snd.water(); talk('아이 시원해!'); for (let i = 0; i < 9; i++) setTimeout(() => { if (mode !== 'home') return; if (i % 2) snd.bubble(); const a = H.sc, k = SIZE[o.s]; burst(a, o.x, .06 + 3.4 * k, o.z, ['#8fd6ff', '#cdeeff', '#fff'], 12, 1.6, 0) }, i * 380); chain([3.6], [.01, () => { detach(...back(o), 0); cheer(2); snd.yay() }]) }
 };
+share({ bathWall, bathFloor, isTile, bathJump, bathAct });
+})();

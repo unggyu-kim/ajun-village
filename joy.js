@@ -1,4 +1,7 @@
 // 움직이기: 화면을 누른 자리에 연한 조이스틱이 생기고, 밀면 그쪽으로 간다. 콕 누르기는 가까이 있는 것에 인사하거나 만질 때만 쓴다
+let nearBy = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ nearStep });
 const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null, stop: -1e4 }; // stop: 밀다가 손을 뗀 때, x: 오른쪽, y: 화면 아래쪽(-1~1), m: 민 세기, press: 새로 밀기 시작했는지(전투용), tap: 콕 누른 것인지 가리는 중
 {
   const el = $('joy'), knob = el.firstElementChild; let cx = 0, cy = 0, r = 50;
@@ -16,7 +19,7 @@ const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null, stop: -1e4
 const joyWay = () => { const a = Math.atan2(camAt.x - cam.position.x, camAt.z - cam.position.z), s = Math.sin(a), c = Math.cos(a); return Math.atan2(-s * JOY.y - c * JOY.x, -c * JOY.y + s * JOY.x) };
 
 /* ---------- 가까이 가면 뜨는 단추: 건물은 들어가기, 탈것은 타기, 나머지는 해 보기 ---------- */
-let nearBy = null;
+
 function nearest1() {
   if (!started || busy || SEA.f || CO?.held || GD.sit || edit || selfie || tag || TGO || N.tag || RC || (mode !== 'town' && mode !== 'home')) return null; const o = P.ride; let best = null, bd = 9;
   if (mode === 'home') { if (o) return null; for (const i of H.items) { if (!HOMEACT[i.t]) continue; const [x, z] = back(i), d = Math.min(Math.hypot(i.x - P.x, i.z - P.z) - i.rad, Math.hypot(x - P.x, z - P.z)); if (d < 1.15 && d < bd) { bd = d; best = { key: i, name: HVERB[i.t]?.[0] || FURN[i.t][0], v: HVERB[i.t]?.[1] || '해 보기', i: 'hand', run: () => { hop(i); go(x, z, { run: () => HOMEACT[i.t](i), r: .7 }) } } } } return best }
@@ -26,3 +29,5 @@ function nearest1() {
 }
 function nearStep() { const n = nearest1(); if (n?.key === nearBy?.key) { if (n) nearBy = n; return } nearBy = n; const b = $('b-go'); b.hidden = !n; if (n) { b.innerHTML = `${ico(n.i)}<span><small>${n.name}</small><b>${n.v}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v) } }
 $('b-go').onclick = () => { if (busy || !nearBy) return; snd.tap(); nearBy.run() };
+share({ JOY, joyWay });
+})();

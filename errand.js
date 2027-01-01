@@ -1,4 +1,6 @@
 // 가족 심부름: 가족이 전화로 부탁하면 가게에 가서 숫자만큼 담아 와 가져다준다. 접속한 가족이 없어도 된다. 접속한 부모님은 친구 단추 줄에서 직접 부탁할 수 있다
+(() => {
+share({ erRing, openErAsk, erGot });
 Object.assign(IC, { basket: '<path d="M12 20Q24-4 36 20" fill="none" stroke="#a5673f" stroke-width="4.500"/><path d="M5 19h38l-5 23H10z" fill="#e0a45e"/><path d="M9 27h30M10 34h28M18 20l2 21M30 20l-2 21" stroke="#a5673f" stroke-width="2.500"/><circle cx="19" cy="15" r="6" fill="#ff4b3e"/><circle cx="29" cy="15" r="6" fill="#ffd93b"/>' });
 S.errand = load('errand', { n: 0 }); // n: 끝낸 심부름 수. 많이 할수록 큰 수를 부탁한다
 const ER = { q: null, got: 0, away: 0, last: '' };
@@ -82,3 +84,5 @@ function erGot(r, k) {
   if (k === 21) { snd.yay(); burst(V.sc, P.x, 3, P.z, ['#ff5a80', '#ff9cc6'], 26, 4, 3); talk(iga(nmOf(r.d)) + ' 심부름을 해 줬어!', true); say('심부름을 해 줬어!'); return true } if (k === 22) { talk('다음에 한대!'); return true } if (k === 23) { snd.star(); talk('심부름을 간대!'); return true }
   if (!(k >= 1000 && k < 1000 + ERKEY.length * 20)) return false; const key = ERKEY[(k - 1000) / 20 | 0], n = (k - 1000) % 20; if (ERI[key] ? n < 1 || n > 10 : n) return true; if (!started || M.cur || RC || CALL || onStage() || boatRide() || atSea() || !$('invite').hidden || !$('draw').hidden) { emote(22, r.id); return true } if (!$('panel').hidden) closePanel(true); if (!$('phone').hidden) closePhone(); erRing({ k: key, n, who: r.d.n, id: r.id }); return true;
 }
+share({ ER, ERI, erVia });
+})();

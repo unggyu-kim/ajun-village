@@ -1,4 +1,6 @@
 // 푸의 꽃동산: 메뉴에서 부모님 확인을 지나야 가는 조용한 섬. 긴 의자에 앉으면 강아지들이 곁으로 오고 잔잔한 음악이 흐른다. 말소리와 폭죽은 일부러 넣지 않았다
+(() => {
+share({ puAsk, leavePu, gardenInit });
 const GD = { x: -116, z: 60, r: 12, sit: 0, tune: 0, i: 0, ph: {}, o: null, on: 0, err: 0, big: null }, GMAX = 40, GPIC = 7; // 사진 0번은 한가운데 큰 액자, 1~6번은 옆 사진 걸이
 S.garden = load('garden', 0); // 심은 꽃의 수. 캐릭터마다 따로 쌓인다
 const GPOS = (() => { const l = []; for (let y = 1.5; y > -1.6; y -= .3) for (let x = -1.8; x <= 1.8; x += .36) { const q = x / 1.35, w = -y / 1.2 + .22, k = q * q + w * w - 1; if (k * k * k - q * q * w * w * w < -.03 && !(Math.hypot(x, y - .05) < .72)) l.push([x + Math.sin(y * 9 + x * 5) * .06, y + Math.sin(x * 7) * .05]) } return l.sort((a, b) => Math.sin(a[0] * 91 + a[1] * 37) - Math.sin(b[0] * 91 + b[1] * 37)) })();
@@ -149,3 +151,5 @@ $('pbody').addEventListener('click', async e => {
   }
   if (k === 'rm') try { await slow(N.db.ref('garden/b/' + b.dataset.k).remove()); openGBook('지웠어요') } catch (x) { openGBook(gWhy(x)) }
 });
+share({ GD, onPu });
+})();

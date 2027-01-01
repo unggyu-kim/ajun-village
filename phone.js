@@ -1,5 +1,8 @@
 // 아준의 폰: 전화, 카메라, 앨범, 음악 / 그리고 피아노
-let phoneFrame = null, app = 'main', dial = '', stream = null, camMode = 'town', deco1 = 'none', album = load('album', []), callT = [], ringing = 0;
+let phoneFrame = null, app = 'main', song = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ addPhoto, openPhone, closePhone, show, stopSong, playSong, openPiano });
+let dial = '', stream = null, camMode = 'town', deco1 = 'none', album = load('album', []), callT = [], ringing = 0;
 const video = document.createElement('video'); video.playsInline = true; video.muted = true; video.setAttribute('playsinline', '');
 const FRIENDS = { dino: ['초록 공룡', '#d6f3cf', '1', ['여보세요? 나는 초록 공룡이야!', '지금 나뭇잎을 냠냠 먹고 있어.', '공룡 마을에 놀러 와! 내 등에 태워 줄게.']], rex: ['티라노', '#e6d8fb', '2', ['크앙! 티라노야!', '사실 나는 숨바꼭질을 제일 좋아해.', '같이 쿵쿵 걸어 볼까?']], robot: ['로봇 친구', '#d3e8ff', '3', ['삐리삐리! 로봇 친구입니다!', '오늘은 새 춤을 배웠어요.', '광장으로 오면 보여 줄게요!']], truck: ['소방서', '#ffd9d2', '119', ['네, 아준이네 마을 소방서예요!', '소방차가 반짝반짝 준비됐어요.', '출동! 삐뽀삐뽀!']] };
 const faceOf = k => thumb('p' + k, () => ({ dino: makeBrachio, rex: makeRex, robot: makeRobot, truck: makeTruck, car: makeCar })[k]().g);
@@ -55,7 +58,7 @@ $('phone-x').onclick = closePhone;
 // 계이름 번호: 0=도(C4) ... 7=높은 도
 const SONGS = { star: ['반짝반짝 작은 별', '0 0 4 4 5 5 4- 3 3 2 2 1 1 0- 4 4 3 3 2 2 1- 4 4 3 3 2 2 1- 0 0 4 4 5 5 4- 3 3 2 2 1 1 0-'], bell: ['징글벨', '2 2 2- 2 2 2- 2 4 0 1 2-- 3 3 3 3 3 2 2 2 2 1 1 2 1- 4- 2 2 2- 2 2 2- 2 4 0 1 2-- 3 3 3 3 3 2 2 2 4 4 3 1 0--'], joy: ['기쁨의 노래', '2 2 3 4 4 3 2 1 0 0 1 2 2 1 1- 2 2 3 4 4 3 2 1 0 0 1 2 1 0 0-'] }, SC = [0, 2, 4, 5, 7, 9, 11], NN = ['도', '레', '미', '파', '솔', '라', '시'], KC = ['#ff5a48', '#ff9a3d', '#ffd12e', '#5ccf76', '#4bb8f0', '#5a6bd8', '#b765d9'];
 const freq = (i, sh = 0) => 261.63 * 2 ** ((SC[i % 7] + 12 * (i / 7 | 0) + sh) / 12), parse = k => SONGS[k][1].split(' ').map(n => [parseInt(n), 1 + (n.match(/-/g) || []).length]);
-let song = null, songT = 0; function stopSong() { song = null; clearTimeout(songT) } function playSong(k) { stopSong(); song = k; const n = parse(k); let i = 0; const f = () => { if (song !== k) return; const [a, l] = n[i % n.length]; tone(freq(a + 7), freq(a + 7), 0, .5 * l, 'triangle', .1); tone(freq(a) / 2, freq(a) / 2, 0, .4, 'sine', .08); if (i++ && i % n.length === 0) l; songT = setTimeout(f, 340 * l + (i % n.length ? 0 : 1200)) }; f() }
+let songT = 0; function stopSong() { song = null; clearTimeout(songT) } function playSong(k) { stopSong(); song = k; const n = parse(k); let i = 0; const f = () => { if (song !== k) return; const [a, l] = n[i % n.length]; tone(freq(a + 7), freq(a + 7), 0, .5 * l, 'triangle', .1); tone(freq(a) / 2, freq(a) / 2, 0, .4, 'sine', .08); if (i++ && i % n.length === 0) l; songT = setTimeout(f, 340 * l + (i % n.length ? 0 : 1200)) }; f() }
 let guide = null, gi = 0; const down = new Map();
 $('keys').innerHTML = Array.from({ length: 15 }, (_, i) => `<div class="wk" data-n="${i}" style="--c:${KC[i % 7]}"><b>${NN[i % 7]}</b></div>`).join('') + Array.from({ length: 14 }, (_, i) => [0, 1, 3, 4, 5].includes(i % 7) ? `<div class="bk" data-n="${i}" data-s="1" style="left:${(i + 1) / 15 * 100}%"></div>` : '').join('');
 $('psongs').innerHTML = Object.entries(SONGS).map(([k, v]) => `<button data-s="${k}">${v[0]}</button>`).join('');
@@ -65,4 +68,5 @@ const keyAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.
 $('keys').addEventListener('pointerdown', e => { e.preventDefault(); try { $('keys').setPointerCapture(e.pointerId) } catch { } press(keyAt(e), e.pointerId) }); $('keys').addEventListener('pointermove', e => { if (down.has(e.pointerId)) { const k = keyAt(e); if (k) press(k, e.pointerId) } }); for (const n of ['pointerup', 'pointercancel']) $('keys').addEventListener(n, e => press(null, e.pointerId));
 $('psongs').onclick = e => { const k = e.target.dataset.s; if (!k) return; guide = parse(k); gi = 0; hint(); talk(SONGS[k][0] + '! 반짝이는 건반을 눌러 봐!') };
 function openPiano() { stopSong(); $('piano').hidden = false; document.body.classList.add('cover'); pid = null; soundOn ? talk('피아노를 쳐 보자!') : talk('소리가 꺼져 있어! 스피커 버튼을 켜 줘!') } $('p-x').onclick = () => { $('piano').hidden = true; document.body.classList.remove('cover'); guide = null; hint(); snd.tap(); cheer() };
-
+share({ faceOf, NUM, SONGS, freq, parse });
+})();

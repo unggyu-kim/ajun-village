@@ -1,4 +1,7 @@
 // 집 바깥 꾸미기: 지붕, 벽, 문 색과 우체통, 울타리, 마당 장식. 고른 것은 집 기록의 o에 번호로 적는다(0은 처음 모습)
+let oRot = -.35; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ storeys, outShow, outHide, outList, outTap });
 const OROOF = ['', '#ff5a48', '#3f7df0', '#5ccf76', '#9a63e0', '#ff86b5', '#ffb01f', '#8a5a3c', '#2f3a6b'], OWALL = ['', '#ffffff', '#fff0b8', '#cfe6ff', '#ffd9e4', '#d6f3cf', '#e6dcff', '#ffd1b8', '#d9a877'], ODOOR = ['', '#ff5a48', '#3f7df0', '#3fae67', '#9a63e0', '#ff86b5', '#ffb01f', '#8a5a3c', '#2f3a6b'];
 const post = g => add(g, cyl(.09, .11, 1.3, 10), '#a5673f', 0, .65);
 const OMAIL = [null, g => { post(g); add(g, rbox(.75, .6, 1, .22), '#ff5a48', 0, 1.5); add(g, rbox(.5, .08, .05, .02), W, 0, 1.55, .51, { flat: 1 }); add(g, rbox(.06, .45, .2, .02), '#ffd93b', .42, 1.8, -.1) },
@@ -33,7 +36,7 @@ function storeys() {
 }
 
 /* ---------- 꾸미기 화면의 "바깥" ---------- */
-const OZ = -300; let outG = null, outM = null, oCat = -1, oRot = -.35;
+const OZ = -300; let outG = null, outM = null, oCat = -1;
 function outShow() { // 집 안 장면의 먼 곳에 집을 세워 두고 본다
   if (!outG) { outG = grp(null, 0, 0, OZ); add(outG, cyl(11, 11.4, .5, 60), '#8fd68a', 0, -.25, 0, { flat: 1 }); add(outG, rbox(2.2, .06, 5.5, .02), '#f3e3bd', 0, .02, 6, { flat: 1 }) } if (outG.parent !== H.sc) H.sc.add(outG); const k = H.who || 'home'; if (outM) outG.remove(outM); outM = houseOut(k, H.L); outM.userData.resign(houseName(k)); outG.add(outM); H.sc.background.set('#bfe9ff');
 }
@@ -48,3 +51,5 @@ function outTap(d) {
   if (d.oc != null) { oCat = +d.oc; snd.tap(); if (oCat >= 0) say(OCAT[oCat][0] + '!'); if (oCat > 4) oRot = oCat === 5 ? .45 : -.45; $('decolist').innerHTML = outList(); $('decolist').scrollLeft = 0; return }
   mark0(); H.L.o[oCat] = +d.ov; H.save(); outShow(); snd.star(); burst(H.sc, 0, 5, OZ + 6, undefined, 24, 6); for (const b of $('decolist').children) b.setAttribute('aria-pressed', b.dataset.ov === d.ov);
 }
+share({ OROOF, OWALL, ODOOR, post, OMAIL, OFENCE, OYARD, OZ, outCam });
+})();

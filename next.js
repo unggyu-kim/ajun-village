@@ -1,4 +1,7 @@
 // 무지개마을(전 이름 옆동네): 마을 북쪽 다리 건너에 있는 동네. 학교, 빵집, 운동장, 오리 연못, 빈집 하나, 동물 이웃 둘의 집이 있다. 땅과 다리만 처음에 짓고 나머지는 다가갔을 때 짓는다(towns.js). 기존 마을의 유치원도 여기서 짓는다
+let bakery; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ nextClamp, nextWay, makeSchool, nextInit, palWalk });
 const N2 = { x: 7, z: -114, r: 36 }, BRW = 2.6; // 가운데와 크기, 다리에서 걸을 수 있는 폭
 const nextDoor = () => mode === 'town' && P.z < -62 && P.y < 3 && !boatRide(), farOff = () => atSea() || nextDoor() || onSun();
 const nextGround = (x, z) => Math.hypot(x - N2.x, z - N2.z) < N2.r || (Math.abs(x - N2.x) < 4 && z < -50 && z > -90);
@@ -61,7 +64,7 @@ function nextInit() {
 }
 const hopT = o => { let t = 0; const y = o.position.y, f = dt => { t += dt; o.position.y = y + Math.abs(Math.sin(Math.min(t, 1) * 6.283)) * .5; if (t >= 1) { o.position.y = y; V.steps.splice(V.steps.indexOf(f), 1) } }; setTimeout(() => V.steps.push(f)) };
 function kick(b) { if (b.on) return; b.on = 1; tone(160, 70, 0, .16, 'sine', .3); kid.pose = 'stand'; chain([1.1, k => { b.position.x = k * 5.6; b.position.y = .5 + Math.sin(k * 3.14) * 1.3; b.rotation.z = -k * 12 }], [.01, () => { snd.yay(); cheer(); burst(V.sc, b.wx + 5, 2, b.wz); talk('슛! 골인!') }]); setTimeout(() => { b.position.set(0, .5, 0); b.on = 0 }, 4200) }
-function bakery() { const g = grp(kid.b, 0, 1.45, .85); add(g, ball(.3, 16), '#e2a35c', 0, 0, 0, { s: [1.4, .85, .9] }); for (const x of [-.18, 0, .18]) add(g, rbox(.05, .05, .36, .02), '#fff0c9', x, .22, .05); kid.pose = 'work'; P.h = 0; talk('갓 구운 빵이야! 냠냠!'); setTimeout(snd.bite, 400); chain([.4, k => g.scale.setScalar(k)], [1.6, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star() }]) }
+bakery = function () { const g = grp(kid.b, 0, 1.45, .85); add(g, ball(.3, 16), '#e2a35c', 0, 0, 0, { s: [1.4, .85, .9] }); for (const x of [-.18, 0, .18]) add(g, rbox(.05, .05, .36, .02), '#fff0c9', x, .22, .05); kid.pose = 'work'; P.h = 0; talk('갓 구운 빵이야! 냠냠!'); setTimeout(snd.bite, 400); chain([.4, k => g.scale.setScalar(k)], [1.6, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star() }]) };
 
 /* ---------- 아이들이 노는 곳 ---------- */
 const KIDSPOT = ['sun', 'sun2', 'yard', 'yard2', 'kg', 'kg2', 'school', 'field', 'pond'];
@@ -80,3 +83,5 @@ function palWalk(f, dt) {
   if (Math.hypot(x + f.off[0] - f.px, z + f.off[1] - f.pz) < .6 || (f.legT > 16 && Math.hypot(P.x - f.px, P.z - f.pz) > 22)) { if (f.legT > 16) { f.px = x; f.pz = z } f.node = n; f.leg = null; f.legT = 0; f.way.shift(); if (!f.way.length) { const s = KIDSPOT.includes(n); f.rest = s ? rnd(6, 13) : rnd(1.5, 5); if (s) { f.k.pose = 'cheer'; f.pt = 3 } goIn(f, n) } }
   return [x + f.off[0], z + f.off[1]];
 }
+share({ N2, farOff, nextGround, blocks3, duckM, hopT });
+})();

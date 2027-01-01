@@ -1,4 +1,7 @@
 // 용사 놀이: 편지로 받는 장비, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
+let enterMon; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ heroGive, gainXp, lvShow, heroBack, monInit });
 Object.assign(IC, {
   sword: '<path d="M40 5l-3 11-18 18-6-6L31 10z" fill="#dfe6f7" stroke="#8b93b8" stroke-width="2"/><path d="M10 25l13 13" stroke="#ffb01f" stroke-width="5"/><path d="M14 34l-7 7" stroke="#a5673f" stroke-width="6"/>',
   shield: '<path d="M24 4l17 6q1 24-17 34Q6 34 7 10z" fill="#3f9df5" stroke="#fff" stroke-width="2.500"/><path d="M24 11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd93b"/>',
@@ -113,7 +116,7 @@ const landMon = () => enterMon();
 /* ---------- 전투 모드 ---------- */
 let BT = null;
 const markTex = () => markTex.t ??= canvasTex(96, 96, c => { c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(48, 48, 44, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '74px Jua,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', 48, 52) });
-function enterMon() {
+enterMon = function () {
   if (MINI || busy) return; const A = 7.6, h = S.hero, m = { sc: new T.Scene(), home: [P.x, P.z, '몬스터 섬에 또 오자!'], lum: [2.3, 2, [6, 17, 9], 14] }, sc = m.sc, up = (o, k) => o.position.y = k;
   let set = grp(sc), st = null, wave = 0, mons = [], shots = [], drops = [], hp = 0, full = 0, tgt = null, walk = null, X = 0, Z = 4, H0 = Math.PI, swing = 0, hitAt = 0, guard = 0, gcool = 0, inv = 0, spinT = 0, gauge = 0, cool = 0, phase = 'menu', wait = 0, then = null, idle = 0, dress = null, told = 0, hold = 0, joyed = 0;
   const later = (s, f) => { wait = s; then = f }, info = () => { $('mini-info').innerHTML = phase === 'menu' ? `몬스터 섬` : `<span class="hp">${Array.from({ length: full }, (_, i) => `<i class="${i < hp ? '' : 'no'}">${ico('heart')}</i>`).join('')}</span>` };
@@ -188,6 +191,8 @@ function enterMon() {
     const danger = mons.some(o => o.s === 'wind') || shots.some(q => !q.back); $('f-shield').classList.toggle('hint', phase === 'fight' && danger && !guard); $('f-sword').classList.toggle('hint', phase === 'fight' && !danger && idle > 5 && alive().length > 0); $('f-shield').classList.toggle('wait', gcool > 0 && !guard);
   };
   m.bar = 1; BT = m; m.peek = () => ({ phase, st, wave, hp, full, gauge, guard, X, Z, mons: mons.map(o => ({ k: o.k, hp: o.hp, max: o.max, s: o.s, way: o.way, x: o.x, z: o.z, t: o.t, wt: o.wt })), shots: shots.length }); openMini(m);
-}
+};
 $('minibar').addEventListener('click', e => { const s = e.target.closest('button')?.dataset.stage; if (s !== undefined && BT && MINI === BT) BT.pick(s) });
 for (const k of ['sword', 'shield', 'spin']) $('f-' + k).addEventListener('pointerdown', e => { e.preventDefault(); if (BT && MINI === BT) BT.act(k) });
+share({ HGEAR, HCLOTH, heroSave, giftPic, stagePic, monCard, landMon });
+})();

@@ -1,4 +1,7 @@
 // 블럭쌓기: 좌우로 움직이는 것을 콕 눌러 떨어뜨려 쌓는다. 가운데가 맞으면 별, 한쪽으로 치우치면 흔들리다가 와르르. 서른 개까지
+let openStack; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ stackInit });
 S.stack = load('stack', {}); // 종류마다 가장 높이 쌓은 수
 const STMAX = 30, STN = n => n <= 10 ? NK[n] : ['', '열', '스물', '서른'][n / 10 | 0] + (n % 10 ? NK[n % 10] : ''), STC = n => n === 20 ? '스무' : n <= 10 ? NC[n] : ['', '열', '스물', '서른'][n / 10 | 0] + (n % 10 ? NC[n % 10] : '');
 const STCOL = ['#ff5a48', '#ffb01f', '#5ccf76', '#3f9df5', '#b98af0', '#ff86b5'];
@@ -15,7 +18,7 @@ const STAT = [-11, -2.6]; // 놀이터 안
 function stackInit() { const g = grp(V.sc, STAT[0], 0, STAT[1]); add(g, cyl(1.7, 1.8, .16, 32), '#3f9df5', 0, .08); const b = stackToy(); b.scale.setScalar(.62); b.position.y = .16; b.rotation.y = .25; g.add(b); V.obs.push({ x: STAT[0], z: STAT[1], r: 1.6 }); V.act(g, '블럭쌓기', STAT[0], STAT[1] + 3, 1.2, () => openStack(), 4.6) }
 
 let stackM = null;
-function openStack() {
+openStack = function () {
   const A = 3.7, m = { sc: new T.Scene(), home: [STAT[0], STAT[1] + 3, '블럭 또 쌓자!'], lum: [2.4, 1.9, [5, 14, 12], 12] }, sc = m.sc, sky = [new T.Color('#8fd6f5'), new T.Color('#5a7fe0'), new T.Color('#1c2358')]; sc.background = sky[0].clone();
   // 땅, 높이마다 보이는 구름과 별과 달
   add(sc, new T.CircleGeometry(20, 60), '#8fd977', 0, -.02, 0, { r: [-1.57, 0, 0], s: [2.6, 1, 1], flat: 1 }); for (const [x, z, s] of [[-12, -11, 1.4], [-7, -14, 1.2], [8, -13, 1.3], [13, -10, 1.5]]) tree(sc, x, z, s); add(sc, cyl(2.6, 2.9, .4, 40), '#d99a5b', 0, .2);
@@ -62,7 +65,9 @@ function openStack() {
     high = lerp(high, L.length / STMAX, Math.min(1, dt * 1.5)); const h = clamp(high * 1.25 - .2, 0, 1); night.visible = h > .3; h < .5 ? sc.background.lerpColors(sky[0], sky[1], h * 2) : sc.background.lerpColors(sky[1], sky[2], h * 2 - 1); if (m.light) { const y = view - 3.2; m.light.position.set(5, 14 + y, 12); m.light.target.position.set(0, y, 0) }
   };
   m.peek = () => ({ phase, n: L.length, x: cur ? cur.x - tx() : null, xs: L.map(o => o.x), near: near(), t, r: lean()[0], best: S.stack[kind], loose: loose.length }); m.bar = 1; stackM = m; openMini(m);
-}
+};
 $('minibar').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.stk; if (k && stackM && MINI === stackM) stackM.pick(k) });
 // 다른 손가락이 화면에 닿아 있어도 누를 수 있게
 gl.addEventListener('pointerdown', e => { if (stackM && MINI === stackM && pid !== null && e.pointerId !== pid) stackM.down() });
+share({ STN, STC, stackToy });
+})();

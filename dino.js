@@ -1,4 +1,6 @@
 // 공룡 마을: 내 공룡은 따라다니지 않고 여기 살면서 기다린다. 만나러 와서 돌보고, 다 크면 타고 나간다
+(() => {
+share({ dinoInit, dinoStep, petAct, petHome, petStep });
 const PETAT = [-46, -3], DINOS = [];
 // 알처럼 둥근 공룡 집. 앞(+z)에 문이 있다
 function dinoHut(c, d, s) {
@@ -53,3 +55,4 @@ function petStep(dt) {
   }
   pet.g.position.set(pet.x, 0, pet.z); pet.g.rotation.y = pet.h; o.step(dt, pet.sp); petPut();
 }
+})();

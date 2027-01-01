@@ -1,18 +1,21 @@
 // 친구들: 해찬이, 주우 — 집, 돌아다니기, 만나면 아이콘
+let mine0 = null, pal = null, tag = null, evT = 45, openPal, TGO = null; // 다른 파일도 읽고 바꾸는 값
+(() => {
+share({ useHome, startTag, closePal, tagReady, gather, bodies, apart, seatStep, friendStep, tapPal });
 Object.assign(IC, {
   hand: '<path d="M15 26V12q0-4 3-4t3 4V8q0-4 3-4t3 4v4q0-3 3-3t3 3v6q0-3 3-3t3 3v11q0 15-14 15-10 0-14-9L6 26q-1-4 2-5t7 5z" fill="#ffd3b0" stroke="#e8a87a" stroke-width="2"/>', run: '<circle cx="30" cy="9" r="5.500" fill="#ff5a48"/><path d="M28 17l-9 5-7-2M27 18l-3 12 9 4 1 9M24 30l-6 8-9-1M28 20l5 6 7-1" fill="none" stroke="#ff5a48" stroke-width="5"/>',
   dance: '<path d="M17 35V11l22-5v24" fill="none" stroke="#b765d9" stroke-width="4.500"/><circle cx="12" cy="35" r="6.500" fill="#b765d9"/><circle cx="34" cy="30" r="6.500" fill="#ff86b5"/>', join: '<path d="M4 30q0-8 8-9l5-9h15l7 9q6 1 6 9v5H4z" fill="#3f9df5"/><circle cx="14" cy="36" r="6" fill="#2f3550"/><circle cx="35" cy="36" r="6" fill="#2f3550"/><circle cx="20" cy="17" r="3.500" fill="#fff"/><circle cx="29" cy="17" r="3.500" fill="#fff"/>',
   snack: '<path d="M24 14Q12 6 7 18 5 40 18 43q6-2 6-2t6 2q13-3 11-25-5-12-17-4z" fill="#ff5a48"/><path d="M24 14q0-7 6-10" fill="none" stroke="#8a5230" stroke-width="4"/>'
 });
 const FR = {}; // 마을에 사는 사람들(town.js가 채운다): 누군가 만들었고, 지금은 아무도 그 사람으로 놀고 있지 않은 캐릭터
-let mine0 = null, pal = null, tag = null, evT = 45; const homes = {};
+ const homes = {};
 const friendsInit = () => { mine0 = H };
 /* 집 바꾸기: 우리 집과 친구 집은 같은 구조를 쓴다 */
 function useHome(k) { mine0.light ??= lights.home; if (!k) H = mine0; else { if (!homes[k]) { homes[k] = houseHome(k); lightUp(homes[k].sc, 'home', 2.5, 1.5, [6, 16, 16], 19); homes[k].light = lights.home; homes[k].who = k } H = homes[k] } if (HOUSES[k]) babyHome(H, k); H.go?.(0); if (k && k === myHouse() && !H.art) H.hang(load('art', null)); mine0.light ??= lights.home; lights.home = H.light }
 /* 사람을 누르면 뜨는 아이콘. 가까이 가기만 해서는 뜨지 않는다 */
 function startTag(f) { if (farOff()) return talk('술래잡기는 마을에서 하자!'); if (mode !== 'town') return talk('술래잡기는 밖에 나가서 하자!'); tag = { f, t: 0, c: 0, x0: f.px, z0: f.pz }; [tag.x, tag.z] = backOff(f.px, f.pz, P.x, P.z, true); tagReady(f.px, f.pz, nowS() + 4600, () => chat(byPal(f), '나 잡아 봐라!')); closePal(3); f.join = 0; chat(byMe(), '술래잡기 하자! 멀리 떨어지고 시작!') }
 const PAL = [['hi', 'hand', '안녕하기'], ['ball', 'ball', '공놀이'], ['tag', 'run', '술래잡기'], ['dance', 'dance', '춤추기'], ['snack', 'snack', '간식 먹기'], ['join', 'join', '같이 다니기']];
-function openPal(f) { if (pal === f) return; pal = f; closePet(); $('palbar').hidden = false; $('palbar').innerHTML = `<div class="face"><img alt="" src="${palFace(f.id)}"><b>${f.name}</b></div>` + PAL.map(([k, i, n]) => `<button data-pal="${k}" class="${k === 'join' && f.join ? 'did' : ''}">${ico(i)}<span>${k === 'join' && f.join ? '따로 놀기' : n}</span></button>`).join(''); if (!f.met) { f.met = 1; snd.star(); f.k.pose = 'wave'; f.pt = 2; f.hi = 0; f.say = resSay(f); chat(byPal(f), f.say[0]) } }
+openPal = function (f) { if (pal === f) return; pal = f; closePet(); $('palbar').hidden = false; $('palbar').innerHTML = `<div class="face"><img alt="" src="${palFace(f.id)}"><b>${f.name}</b></div>` + PAL.map(([k, i, n]) => `<button data-pal="${k}" class="${k === 'join' && f.join ? 'did' : ''}">${ico(i)}<span>${k === 'join' && f.join ? '따로 놀기' : n}</span></button>`).join(''); if (!f.met) { f.met = 1; snd.star(); f.k.pose = 'wave'; f.pt = 2; f.hi = 0; f.say = resSay(f); chat(byPal(f), f.say[0]) } };
 const palFace = k => faceFor(k, FR[k].wear);
 function closePal(q) { if (pal && q) pal.quiet = q; pal = null; $('palbar').hidden = true }
 const together = (f, pose, t) => { f.k.pose = kid.pose = pose; f.pt = t; clearTimeout(cheer.t); cheer.t = setTimeout(() => { if (kid.pose === pose) kid.pose = 'stand' }, t * 1000) };
@@ -27,7 +30,7 @@ $('palbar').onclick = e => {
 };
 const seatOf = o => { const s = o.seat; return o.kind === 'boat' ? [0, s[1] + .1, .25] : o.kind === 'art' ? [.7, s[1], s[2]] : o.ufo ? [0, 1.15, -1] : o.kind === 'plane' ? [0, .95, -1.6] : o.kind === 'dino' || o.kind === 'pet' ? [0, s[1] - .15, s[2] - 1.05] : [0, s[1] + .42, s[2] - 1.35] };
 /* 술래잡기 준비: 서로 떨어진 뒤 3, 2, 1을 세고 시작한다. at은 시작 시각(서버 시계라 두 기기가 같이 센다) */
-let TGO = null;
+
 const openAt = (x, z) => V.obs.every(o => o.r ? Math.hypot(x - o.x, z - o.z) > o.r + .9 : Math.abs(x - o.x) > o.w + .9 || Math.abs(z - o.z) > o.d + .9);
 function backOff(x, z, ox, oz, near) { // 상대에게서 멀어지는, 막히지 않은 자리
   const a = Math.atan2(x - ox, z - oz), inn = (u, w) => near ? Math.hypot(u, w - 2) < 17 && Math.abs(w - 2) < 12 : Math.hypot(u, w) < 60;
@@ -111,3 +114,5 @@ function tapPal() { // 마을 사람과 접속한 친구(타고 있는 탈것까
   ray.setFromCamera(v2, cam); let o = l.length && ray.intersectObjects(l, true)[0]?.object; while (o && !o.userData.pal && !o.userData.net) o = o.parent; if (!o) return false; if (o.userData.net) return tapNet(N.R[o.userData.net]);
   const f = FR[o.userData.pal]; snd.tap(); if (tag) return false; f.quiet = 0; if (Math.hypot(P.x - f.px, P.z - f.pz) < 5 && !f.on) { pal = null; openPal(f) } else go(f.px + 1.5, f.pz + 1.5, { r: 2.2, run: () => { f.quiet = 0; openPal(f) } }); return true
 }
+share({ FR, homes, friendsInit, palFace, seatOf, openAt });
+})();

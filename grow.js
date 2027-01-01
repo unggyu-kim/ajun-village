@@ -1,4 +1,6 @@
 // 텃밭과 만들기: 꽃, 채소, 과일나무를 심고 물을 주며 키운다. 나무와 바닷가에서 주운 재료로 가구를 뚝딱 만든다
+(() => {
+share({ growInit });
 const GF = { x: -28, z: 42 }, GBED = [[-3.6, -.7], [-1.2, -.7], [1.2, -.7], [3.6, -.7], [-3.6, 2.1], [-1.2, 2.1], [1.2, 2.1], [3.6, 2.1]], GTREE = [[-4.4, -4.6], [0, -4.6], [4.4, -4.6]], GROW = [30000, 60000];
 S.nt.bed = S.nt.bed || {}; // 자리: { k: 심은 것, s: 물 준 횟수(0~2), t: 마지막으로 물 준 시각 }
 const gLeaf = (g, y, n = 3, r = .32, c = '#3fae67') => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .4; add(g, ball(r, 12), c, Math.cos(a) * r * .9, y, Math.sin(a) * r * .9, { s: [1.1, .28, .6], r: [0, -a, .45], flat: 1 }) } };
@@ -98,3 +100,5 @@ function growInit() {
   { const b = grp(V.sc, GF.x + 7.4, 0, GF.z - 5); add(b, rbox(2.8, .24, 1.5, .08), '#c98f5e', 0, 1.1); for (const x of [-1.15, 1.15]) for (const z of [-.5, .5]) add(b, rbox(.22, 1, .22, .05), '#a5673f', x, .5, z); add(b, rbox(2.9, 1.3, .16, .06), '#a5673f', 0, 2, -.7); woodM(grp(b, -.6, 1.2, .2)); add(b, cyl(.05, .05, .9, 8), '#ffd9a8', .6, 1.3, .2, { r: [0, .5, 1.57] }); add(b, rbox(.3, .28, .5, .06), '#8b93b8', .95, 1.36, .02, { r: [0, .5, 0] }); sign(b, '뚝딱', '#ff8a3d', 2, 0, 2.1, -.56); V.obs.push({ x: GF.x + 7.4, z: GF.z - 5.1, w: 1.5, d: .9 }); V.act(b, '뚝딱 작업대', GF.x + 7.4, GF.z - 3, 1, openCraft, 3.4).v = '만들기' }
   let t = 0; V.steps.push(dt => { gShells(dt); for (const b of GB2) { if (b.pop) { b.pop = Math.max(0, b.pop - dt * 1.6); const k = 1 - b.pop; b.q?.scale.setScalar(Math.max(.05, k * (1 + Math.sin(k * 3.14) * .35))) } if (b.drop.visible) { b.drop.position.y = 1.65 + Math.sin(now * 3 + b.x) * .13 } if (b.q && b.l === 'full') b.q.rotation.z = Math.sin(now * 1.6 + b.x) * .04 } if ((t += dt) > 1) { t = 0; for (const b of [...GB2]) { const p = S.nt.bed[b.id]; if (p && weather === 'rain' && gLook(b).endsWith('dry')) { p.s++; p.t = Date.now(); ntSave() } gShow(b) } } });
 }
+share({ GF, GSEED, woodM, GIT, GCRAFT, gName, gItPic });
+})();

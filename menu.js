@@ -1,4 +1,6 @@
 // 메뉴: 화면에는 자주 쓰는 버튼만 두고 나머지는 여기에 모은다. 맨 아래 줄은 부모님 확인을 지나야 열린다
+(() => {
+share({ openMenu });
 Object.assign(IC, {
   menu: '<rect x="6" y="6" width="16" height="16" rx="5" fill="#ff7a59"/><rect x="26" y="6" width="16" height="16" rx="5" fill="#ffc52e"/><rect x="6" y="26" width="16" height="16" rx="5" fill="#5ccf76"/><rect x="26" y="26" width="16" height="16" rx="5" fill="#4aa8f0"/>',
   lock: '<path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#8b93b8" stroke-width="5"/><rect x="9" y="21" width="30" height="22" rx="6" fill="#ffc52e"/><circle cx="24" cy="31" r="3.500" fill="#2f3550"/>'
@@ -12,3 +14,4 @@ $('pbody').addEventListener('click', e => {
   const k = e.target.closest('[data-menu]')?.dataset.menu; if (!k) return; if (k === 'sound') { $('b-sound').click(); return openMenu() }
   if (k === 'visit') { snd.tap(); return openTowns() } if (k === 'pu') { snd.tap(); return puAsk() } if (k === 'par') { snd.tap(); return ptGate() } closePanel(true); if (k === 'sky') { snd.tap(); $('skies').hidden = false } else $('b-' + k).click();
 });
+})();

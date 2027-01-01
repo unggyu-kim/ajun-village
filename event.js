@@ -1,4 +1,6 @@
 // 갑자기 일어나는 일: 마을에서 놀고 있으면 가끔 불이 나거나 아픈 공룡이 나타나 미션이 저절로 시작된다. 안 가도 잃는 것은 없다
+(() => {
+share({ eventStep });
 const EV = { t: 50, k: null, last: null, age: 0, puff: 0 }; // t: 다음 일까지 남은 초
 const EVS = { fire: ['불이야! 도와줘!', '다른 소방관이 불을 껐대! 다음에는 같이 끄자!'], amb: ['아픈 공룡이 나타났어! 도와줘!', '의사 선생님이 공룡을 도와줬대! 다음에는 같이 가자!'] };
 // 다른 놀이, 통화, 대화, 창이 열려 있는 동안에는 일어나지 않는다
@@ -18,3 +20,5 @@ function eventStep(dt) {
   if (started && mode === 'town' && !M.cur && (EV.t -= dt) < 0) { if (evFree()) suddenly(EV.last !== 'err' ? 'err' : (EV.was = EV.was === 'fire' ? 'amb' : 'fire')); else EV.t = 4 }
 }
 const evIdle = () => !CALL && !busy && $('phone').hidden;
+share({ EV });
+})();

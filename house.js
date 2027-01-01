@@ -1,4 +1,6 @@
 // 집 안: 방 모양(가로 네 칸, 앞으로 세 칸, 두 층), 가구와 벽걸이, 벽지와 바닥. 꾸미는 화면은 deco.js
+(() => {
+share({ clampIn, normL, makeHome, makeStage });
 const wearKey = () => 'wear' + (load('me', 0) || '');
 const WALLS = [['#cdeefa', 'drop'], ['#d9d3ff', 'star'], ['#ffe6b3', 'stripe'], ['#d6f3cf', 'dot'], ['#ffd6df', 'heart'], ['#bfe3ff', 'cloud'], ['#f6f1e4', 'plain'], ['#2f3a6b', 'star'], ['#c9f0d8', 'flower'], ['#fff0c9', 'flower'], ['#e9a58a', 'brick'], ['#cfe0ff', 'wave'], ['#ffd1b8', 'dot'], ['#e7d3ff', 'heart']];
 const FLOORS = [['#eef6fa', 'tile'], ['#dba877', 'wood'], ['#b87c50', 'wood'], ['#ffe9c7', 'tile'], ['#bfe6c4', 'check'], ['#ffc9d6', 'check'], ['#c3d4ff', 'tile'], ['#8b93b8', 'wood'], ['#8fd68a', 'grass'], ['#ffe2a3', 'sand'], ['#ff9f9f', 'carpet'], ['#9fb4ff', 'carpet'], ['#f4f0ff', 'check']];
@@ -115,3 +117,6 @@ function makeStage() {
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) add(sc, cyl(.42, .5, 9, 16), i % 2 ? '#e8486a' : '#f56a86', s * (3.4 + i * .75), 3.6, -3.2 + Math.abs(i % 2) * .2);
   return sc;
 }
+share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor,
+  isSmall, floorMat });
+})();
