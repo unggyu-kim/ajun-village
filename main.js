@@ -162,10 +162,10 @@ function move(dt) {
   } else if (o) { o.v = lerp(o.v, 0, dt * 5); sp = o.v > .3 ? o.v : 0; P.x += Math.sin(P.h) * sp * dt; P.z += Math.cos(P.h) * sp * dt; collide(1.7) }
   if (o) { o.g.position.set(P.x, 0, P.z); o.g.rotation.y = P.h; o.x = P.x; o.z = P.z } return sp;
 }
-const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
+let fov0 = 36; const camP = new T.Vector3(), want = new T.Vector3(), look = new T.Vector3();
 function camera(k) {
   const tall = cam.aspect < 1 ? 1.7 : 1; cam.fov = 36;
-  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]) }
+  if (mode === 'mini') { const c = MINI.cam(cam.aspect); want.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]); if (c[6]) cam.fov = c[6] }
   else if (mode === 'bus') { const a = cam.aspect; want.set(a > 1 ? .1 : 1.2, 3.1, a > 1.9 ? 10.6 : a > 1 ? 13 : 17); look.set(a > 1 ? .1 : 1.2, 2.55, -1) }
   else if (mode === 'lab') { const w = cam.aspect > 1; const s = cam.aspect > 1.8 ? 3.9 : 2.7; want.set(w ? s : 0, 3, w ? 13 : 16); look.set(w ? s : 0, w ? 1.75 : -.9, 0) }
   else if (mode === 'stage') { const w = cam.aspect > 1; want.set(0, 2, w ? 8.2 : 11.5); look.set(w ? 1.25 : 0, w ? 1.25 : -.4, 0); if (w) want.x = 1.25; if (w && CS.on) want.x = look.x = 1.75 }
@@ -179,7 +179,7 @@ function camera(k) {
   else if (chatCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
-  k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
+  k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt); if (cam.fov !== fov0) { fov0 = cam.fov; cam.updateProjectionMatrix() }
 }
 let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알려 주므로 매 순간 실제 크기를 확인한다
 function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
