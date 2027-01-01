@@ -5757,6 +5757,7 @@ const SAY_LIST = `
 1g18xz0
 1g1rvwr
 1g1tao1
+1g28kfr
 1g2ascp
 1g2shxr
 1g2sik3
