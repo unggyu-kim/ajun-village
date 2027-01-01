@@ -44,7 +44,7 @@ function openTowns() {
 }
 $('pbody').addEventListener('click', e => { const k = e.target.closest('[data-town]')?.dataset.town; if (!k) return; snd.tap(); closePanel(true); goTown(k) });
 function goTown(k) {
-  if (noTrip() || (P.ride && P.y > .3)) return; const t = TOWNS[k], [x, z] = t.at, land = () => { P.h = 0; kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800); for (const q in FR) if (FR[q].join && !FR[q].on) { FR[q].px = x + 1.8; FR[q].pz = z + .6 } hud(); snd.yay(); burst(V.sc, x, 4, z, undefined, 30, 6, 6); talk(t.hi) };
+  if (noTrip() || (P.ride && P.y > .3)) return; const t = TOWNS[k], [x, z] = t.at, land = () => { P.h = 0; kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800); gather(); hud(); snd.yay(); burst(V.sc, x, 4, z, undefined, 30, 6, 6); talk(t.hi) };
   closePal(5); closePet(); if (mode === 'home') { lastTown = [x, z]; exitHouse(); return void setTimeout(land, 620) } snd.door(); wipe(() => { if (P.ride) boatRide() ? ashore() : dismount(); setMode('town'); place(x, z, 0); land() });
 }
 
