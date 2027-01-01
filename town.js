@@ -21,11 +21,12 @@ const RELS = { 엄마: 1, 아빠: 1, 할머니: 2, 할아버지: 2, 형: 0, 누�
 const BREL = { 1: [0, '친구'], 2: [0, '친구'], 3: [0, '엄마'], 4: [0, '아빠'], 5: [0, '이모'], 6: [0, '할머니'] }; // 처음부터 있는 일곱 명
 const MAXMINE = 12, CID = /^k[a-z0-9]{6,12}$/, cleanName = s => String(s ?? '').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]/g, '').replace(/ +/g, ' ').slice(0, 8);
 const hasB = w => { const c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 > 0 }, iga = w => w + (hasB(w) ? '이' : '가'), rang = w => w + (hasB(w) ? '이랑' : '랑'), iya = w => w + (hasB(w) ? '이야' : '야'), ine = w => w + (hasB(w) && RELS[w] === undefined ? '이네' : '네');
+const okLk = l => Array.isArray(l) ? [...new Set(l)].filter(k => Object.hasOwn(HOUSES, k)) : []; // 하트를 남긴 집들
 // 다른 기기에서 온 값은 하나하나 확인하고 쓴다
 function readCh(v) {
   try {
     const d = typeof v.d === 'string' ? JSON.parse(v.d) : v, nm = cleanName(d.nm).trim(); if (!nm) return null; const w = /^\d+(\.\d+){5}$/.test(d.w) ? d.w : '0.0.0.0.0.0', to = Number.isInteger(d.to) && d.to >= 0 && d.to < 7 ? d.to : CID.test(d.to) ? d.to : null;
-    return { o: String(v.o || ''), h: v.h === 'home' || HOUSES[v.h] ? v.h : '', t: +v.t || 0, nm, w, s: STYLES[d.s] ? +d.s : 0, z: SIZES[d.z] ? d.z : 'b', k: SKINS[d.k] ? +d.k : 1, to: RELS[d.as] !== undefined ? to : null, as: to !== null && RELS[d.as] !== undefined ? d.as : null };
+    return { o: String(v.o || ''), h: v.h === 'home' || HOUSES[v.h] ? v.h : '', t: +v.t || 0, nm, w, s: STYLES[d.s] ? +d.s : 0, z: SIZES[d.z] ? d.z : 'b', k: SKINS[d.k] ? +d.k : 1, to: RELS[d.as] !== undefined ? to : null, as: to !== null && RELS[d.as] !== undefined ? d.as : null, lk: okLk(d.lk) };
   } catch { return null }
 }
 const readTown = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) => CID.test(k)).map(([k, v]) => [k, readCh(v)]).filter(q => q[1]));
@@ -56,11 +57,6 @@ function townHouses(V, build, strip) {
   strip(29, 38.8, 34, 3, '#f3e3bd', .025); for (const x of [-7, 7]) strip(x, -27.3, 2.4, 17, '#f3e3bd'); strip(0, -34.4, 44, 2.4, "#f3e3bd", .025);
 }
 function signs() { if (!V?.hs) return; for (const k in HOUSES) { const g = V.hs[k], t = liveIn(k).length ? houseName(k) : '빈집'; if (g.userData.t !== t) { g.userData.t = t; g.userData.resign(t); g.userData.act.name = t === '빈집' ? '빈집' : t } if (STOPS[k]) STOPS[k][0] = houseName(k) } STOPS.home[0] = myHouse() ? '아준이네 집' : '우리 집'; storeys() }
-// 2층을 만든 집은 마을에서도 2층집으로 보인다
-function storeys() {
-  const up = L => !!L?.p?.[1]?.some(Boolean), set = (g, o, u) => { if (!g || !!g.userData.up === u) return; const n = makeHouse({ ...o, up: u }); g.clear(); g.add(...n.children); Object.assign(g.userData, { up: u, sg: n.userData.sg, resign: n.userData.resign }); if (g.userData.t) g.userData.resign(g.userData.t) };
-  if (mine0) set(V.home, V.home.userData.o, up(mine0.L)); for (const k in HOUSES) { const h = HOUSES[k]; set(V.hs[k], { wall: h.wall, roof: h.roof, name: '빈집', door: h.door, w: 8.6 }, liveIn(k).length > 0 && up(HL[k]?.L)) }
-}
 const canJoin = k => { const l = liveIn(k), me = N.me; return !l.length || l.some(c => isMine(c) || kinCh(c) || TOWN[me]?.to === c || TOWN[c].to === me || (TOWN[c].to !== null && TOWN[c].to === TOWN[me]?.to)) }; // 빈집이거나 가족이 사는 집
 function houseHome(k) { const L = liveIn(k).length ? readRoom(HL[k]?.L) || HOUSES[k].home : EMPTY; return makeHome(L, L => { if (homeOf(N.me) !== k) return; HL[k] = { by: headOf(k), L: JSON.parse(JSON.stringify(L)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND); townLater() }) }
 const atMine = () => mode === 'home' && (H.who || 'home') === (myHouse() || 'home'), claimable = () => mode === 'home' && HOUSES[H.who] && !atMine() && (typeof N.me !== 'string' ? !liveIn(H.who).length : canJoin(H.who));
@@ -70,7 +66,7 @@ $('b-claim').onclick = () => {
   const l = liveIn(k), old = TOWN[N.me].h; panel(houseName(k), `<div class="famask"><img alt="" src="${housePic(k)}"><p class="note big">${l.length ? `${ine(whoIs(headOf(k)))} 집에서 같이 살까요?` : '이 집을 우리 집으로 할까요?'}</p>${HOUSES[old] ? `<p class="note">지금 사는 ${houseName(old)}에서 이사 와요</p>` : ''}<div class="netrow"><button data-fam="no">다음에</button><button data-fam="claim" data-h="${k}" class="ok">${ico('check')} 우리 집으로 하기</button></div></div>`, 'fam'); say('이 집을 우리 집으로 할까?');
 };
 const housePic = k => thumb('hs' + k, () => k === 'home' ? makeHouse({ wall: '#fff0c9', roof: '#ff6b57', name: '우리 집', w: 9 }) : makeHouse({ ...HOUSES[k], name: '우리 집', w: 8.6 }));
-function claim(k) { const c = TOWN[N.me], was = liveIn(k).length; c.h = k; if (!was) { HL[k] = { by: N.me, L: JSON.parse(JSON.stringify(HOUSES[k].home)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND) } chPush(N.me); wipe(() => { delete homes[k]; useHome(k); H.sc.add(kid.g); place(4.6, 2.2, 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') }) }
+function claim(k) { const c = TOWN[N.me], was = liveIn(k).length; c.h = k; if (!was) { HL[k] = { by: N.me, L: JSON.parse(JSON.stringify(HOUSES[k].home)) }; HPEND[k] = N.me; rawSave('hl', HL); rawSave('hlp', HPEND) } chPush(N.me); wipe(() => { delete homes[k]; useHome(k); H.sc.add(kid.g); place(...inHome(4.6, 2.2), 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') }) }
 
 /* ---------- 돌아다니는 사람들: 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터 ---------- */
 let palBub = null; const lastAt = {}, played = n => n != null && ((N.me ?? 0) === n || Object.values(N.R).some(r => r.d.n === n));
@@ -97,11 +93,11 @@ function townSeen() { // 누가 바뀌었을 때 마을, 문패, 화면을 다�
 /* ---------- 여러 기기와 함께 보기 ---------- */
 let townT = 0; const townLater = (ms = 2500) => { clearTimeout(townT); townT = setTimeout(townPush, ms) };
 function chPush(id) { PEND[id] = 1; keepTown(); townLater(400) }
-const chData = c => JSON.stringify({ nm: c.nm, s: c.s, z: c.z, k: c.k, w: c.w, to: c.to, as: c.as });
+const chData = c => JSON.stringify({ nm: c.nm, s: c.s, z: c.z, k: c.k, w: c.w, to: c.to, as: c.as, ...(c.lk?.length ? { lk: c.lk } : {}) });
 async function townPush() {
   if (!TUP || townPush.on) return; townPush.on = 1; const TS = firebase.database.ServerValue.TIMESTAMP, T0 = N.db.ref('town');
   for (const id of Object.keys(PEND)) { const c = TOWN[id], sent = c && chData(c) + c.h; try { await slow(c ? T0.child('c/' + id).set({ o: ACCT?.g || N.uid, h: c.h, d: chData(c), t: TS }) : T0.child('c/' + id).remove()); if (!TOWN[id] || chData(TOWN[id]) + TOWN[id].h === sent) delete PEND[id] } catch (e) { console.warn('town', e?.code || e?.message); if (!c) delete PEND[id] } }
-  if (CPEND && myCard() && CARDS[myCard()]) { const c = CARDS[myCard()], d = JSON.stringify({ fam: 1, b: c.b, i: c.i }); try { await slow(T0.child('c/' + myCard()).set({ o: ACCT.g, h: '', d, t: TS })); const q = CARDS[myCard()]; if (JSON.stringify({ fam: 1, b: q.b, i: q.i }) === d) CPEND = 0 } catch (e) { console.warn('card', e?.code || e?.message) } }
+  if (CPEND && myCard() && CARDS[myCard()]) { const c = CARDS[myCard()], d = JSON.stringify({ fam: 1, b: c.b, i: c.i, l: c.l }); try { await slow(T0.child('c/' + myCard()).set({ o: ACCT.g, h: '', d, t: TS })); const q = CARDS[myCard()]; if (JSON.stringify({ fam: 1, b: q.b, i: q.i, l: q.l }) === d) CPEND = 0 } catch (e) { console.warn('card', e?.code || e?.message) } }
   for (const k of Object.keys(HPEND)) { const by = HPEND[k], L = HL[k]; if (homeOf(by) !== k || !L) { delete HPEND[k]; continue } if (PEND[by]) continue; const s = JSON.stringify(L.L); try { await slow(T0.child('h/' + k).set({ by, d: s })); if (JSON.stringify(HL[k].L) === s) delete HPEND[k] } catch (e) { console.warn('house', e?.code || e?.message) } }
   keepTown(); rawSave('hlp', HPEND); townPush.on = 0; if (Object.keys(PEND).length || Object.keys(HPEND).length || CPEND) townLater(20000);
 }
@@ -116,14 +112,14 @@ function townUp() { // 비밀번호를 넣은 기기만 볼 수 있다. 새 규�
 /* ---------- 가족 초대: 계정이 달라도 한 가족으로 묶기 ----------
    계정마다 카드 한 장을 town에 올린다. b: 그 계정의 원래 캐릭터 번호, i: 내가 가족으로 고른 계정의 카드. 서로 고르면 가족이다(남의 카드는 못 고치므로 수락 없이는 묶이지 않는다) */
 const cardId = g => { const h = s => { let x = s; for (const c of String(g)) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0; return x.toString(36) }; return 'kf' + (h(2166136261) + h(33554467)).slice(0, 10) };
-function readCards(l) { const o = {}; for (const k in l || {}) try { if (!CID.test(k) || !k.startsWith('kf')) continue; const v = l[k], d = typeof v.d === 'string' ? JSON.parse(v.d) : v; if ((d.fam !== 1) || cardId(v.o) !== k) continue; o[k] = { fam: 1, o: String(v.o), b: [...new Set(d.b)].filter(i => Number.isInteger(i) && i >= 0 && i < 7), i: [...new Set(d.i)].filter(i => CID.test(i) && i !== k).slice(0, 20) } } catch { } return o }
+function readCards(l) { const o = {}; for (const k in l || {}) try { if (!CID.test(k) || !k.startsWith('kf')) continue; const v = l[k], d = typeof v.d === 'string' ? JSON.parse(v.d) : v; if ((d.fam !== 1) || cardId(v.o) !== k) continue; o[k] = { fam: 1, o: String(v.o), b: [...new Set(d.b)].filter(i => Number.isInteger(i) && i >= 0 && i < 7), i: [...new Set(d.i)].filter(i => CID.test(i) && i !== k).slice(0, 20), l: okLk(d.l) } } catch { } return o }
 let CARDS = readCards(raw('cards')), CPEND = 0, FNO = raw('fno', []); const SEEN = new Set();
 const myCard = () => ACCT ? cardId(ACCT.g) : '', cardOf = k => CARDS[k] || { b: [], i: [] }, both = (a, b) => cardOf(a).i.includes(b) && cardOf(b).i.includes(a);
 function kin() { const m = myCard(), l = m ? [m] : []; for (let i = 0; i < l.length; i++) for (const k of cardOf(l[i]).i) if (!l.includes(k) && both(l[i], k)) l.push(k); return l } // 나와 이어진 모든 계정
 const kinCh = k => typeof k === 'string' && !!TOWN[k] && kin().some(c => cardOf(c).o === TOWN[k].o), kinB = () => [...new Set(kin().flatMap(c => c === myCard() ? [] : cardOf(c).b))];
 const cardCh = k => [...cardOf(k).b, ...Object.keys(TOWN).filter(c => TOWN[c].o === cardOf(k).o)], cardName = k => { const l = cardCh(k).map(whoIs); return l.slice(0, 3).join(', ') + (l.length > 3 ? ` 외 ${l.length - 3}명` : '') || '새 가족' };
 const famAsk = () => { const m = myCard(); return m ? Object.keys(CARDS).filter(k => cardOf(k).i.includes(m) && !cardOf(m).i.includes(k) && !FNO.includes(k)) : [] };
-function cardPut(i) { const m = myCard(); if (!m) return; CARDS[m] = { fam: 1, o: ACCT.g, b: [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)), i }; CPEND = 1; rawSave('cards', CARDS); townLater(200) }
+function cardPut(i) { const m = myCard(); if (!m) return; CARDS[m] = { fam: 1, o: ACCT.g, b: [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)), i, l: cardOf(m).l || [] }; CPEND = 1; rawSave('cards', CARDS); townLater(200) }
 function cardSync() { const m = myCard(); if (!m || !N.ext || !acctPull.ok || ACCT.stale) return; const b = [0, 1, 2, 3, 4, 5, 6].filter(n => inAcct(n) && !HIDE.includes(n)); if (!CARDS[m] || CARDS[m].b.join() !== b.join()) cardPut(cardOf(m).i) }
 function cardsIn(l) {
   const m = myCard(), mine = CARDS[m], was = m ? kin().length : 0, first = !cardsIn.on; cardsIn.on = 1; CARDS = readCards(l); if (CPEND && mine) CARDS[m] = mine; rawSave('cards', CARDS); if (!m) return;
