@@ -104,10 +104,10 @@ const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersec
  const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
   if (edit) return decoDown(e); if (hvDown(e)) return; if (started && pid !== null && mode === 'mini') MINI.tap2?.(); if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
-  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden || MINI.joy) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && SEA.f) return fishTap();
+  if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden || MINI.joy) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (SH.t) return shTap(); if (!edit && SEA.f) return fishTap();
   if (P.ride?.kind !== 'guest') { if (!AUTO) { P.act = null; P.tx = null; P.way = null } JOY.start(e) } else tapAt();
 });
-gl.addEventListener('pointermove', e => { if (edit) return decoMove(e); if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } });
+gl.addEventListener('pointermove', e => { if (edit) return decoMove(e); if (e.pointerId !== pid) return; ptr.copy(xy(e)); if (shMove(e)) return; if (JOY.id === pid) return JOY.push(e); if (!drag) return; if (drag.mini) return MINI?.move?.(); if (mode === 'stage') { spin += (e.clientX - drag.x) * .012; drag.x = e.clientX } });
 const up = e => { if (edit) return decoUp(e); if (e.pointerId !== pid) return; pid = null; P.held = 0; const t = JOY.end(); if (t && mode === 'mini') MINI.tapUp?.(); if (t && e.type === 'pointerup' && !busy && !edit && (mode === 'town' || mode === 'home')) { v2.set(t.x, t.y); ptr.copy(v2); tapAt() } drag = null };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 // 콕 누르기: 가까이 있는 것만 만진다. 멀리 있으면 걸어가지 않고 가까이 가 보자고 알려 준다
@@ -123,7 +123,7 @@ function tapDo() {
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
 function tapSmall(hit) {
   if (P.ride) return null; let best = null, bd = 48;
-  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2; if (d < bd) { bd = d; best = a } }
+  for (const a of V.acts) { if (!a.small || (hit && a.small < 2) || !a.obj.visible || Math.hypot(a.x - P.x, a.z - P.z) > a.r + 4.5) continue; a.obj.getWorldPosition(v3); v3.y += .25; v3.project(cam); const d = Math.hypot((v3.x - v2.x) * gl.clientWidth, (v3.y - v2.y) * gl.clientHeight) / 2 / (a.wide || 1); if (d < bd) { bd = d; best = a } }
   return best;
 }
 let camX = 4.5;
