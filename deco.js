@@ -51,26 +51,28 @@ function ecFit() { const b = H.box[H.fl]; EC.x = clamp(EC.x, b.x0 + 1, b.x1 - 1)
 
 /* ---------- 고른 가구 ---------- */
 function selRing() { if (!sel) return; H.sel.scale.setScalar(Math.max(.9, sel.rad)); sel.hang ? (H.sel.position.set(sel.x, sel.y, WALLZ + .3), H.sel.rotation.x = 0) : (H.sel.position.set(sel.x, .15 + sel.y, sel.z), H.sel.rotation.x = Math.PI / 2) }
-function pickItem(o) { sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = ['stairs', 'stairdn', BABY].includes(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = $('i-size').hidden = st }
+function pickItem(o) { if (o !== sel) SP = 0; sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = ['stairs', 'stairdn', BABY].includes(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = $('i-size').hidden = st }
 // 치운 가구는 색과 크기 그대로 창고에 들어간다. 예순 가지가 넘으면 가장 오래된 것부터 비운다
-function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); H.del(o) }
+function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s && (q[4] || 0) === o.c2), e = i < 0 ? [o.t, o.c, o.s, 0, ...(o.c2 ? [o.c2] : [])] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); H.del(o) }
 const carry = o => H.all.filter(q => q.on === o); // 위에 올려 둔 것은 함께 움직인다
 const act0 = f => () => { if (!sel) return; mark0(); f(sel); H.settle(); selRing(); H.save() };
 $('i-turn').onclick = act0(o => { const l = carry(o).map(q => [q, q.x - o.x, q.z - o.z]), a = Math.PI / 4; o.r = (o.r + a) % (Math.PI * 2); for (const [q, x, z] of l) { q.x = o.x + x * Math.cos(a) + z * Math.sin(a); q.z = o.z - x * Math.sin(a) + z * Math.cos(a); q.r = (q.r + a) % (Math.PI * 2) } snd.tap() });
 // 색 고르기: 가구를 고르면 물감이 줄지어 나오고, 누르면 그 색이 된다. 제 색이 있는 가구는 첫 칸이 원래 색이다
-let swOn = true;
+let swOn = true, SP = 0; // SP: 지금 칠하는 곳. 0 첫째, 1 둘째(models.js의 part2)
+const partName = (t, i) => { const p = prop(t); return p.k === 'bed' ? (p.qc ? !i : i) ? '침대' : '이불' : i ? '저쪽 색' : '이쪽 색' }, partPic = (o, i) => thumb(`p${i}${o.t}c${o.c}d${o.c2}`, () => paint(o.t, FCOL[o.c], o.c2 ? FCOL[o.c2 - 1] : 0, i + 1));
 function swShow() {
-  const o = sel, b = $('swatch'), on = !!o && swOn && canColor(o.t); b.hidden = !on; $('i-color').setAttribute('aria-pressed', on); if (!on) return; const own = ownCol(o.t);
-  b.innerHTML = (own ? `<button data-sw="${firstCol(o.t)}" class="own" aria-label="원래 색" aria-pressed="${o.c < 8}"><img alt="" src="${furnPic(o.t)}"></button>` : '') + SWORD.filter(i => !own || i > 7).map(i => `<button data-sw="${i}" aria-label="색" aria-pressed="${o.c === i}" style="--c:${FCOL[i]}"></button>`).join('');
+  const o = sel, b = $('swatch'), on = !!o && swOn && canColor(o.t); b.hidden = !on; $('i-color').setAttribute('aria-pressed', on); if (!on) return; const own = ownCol(o.t), two = part2(o.t), tabs = two ? `<div class="swp">${[0, 1].map(i => `<button data-sp="${i}" aria-label="${partName(o.t, i)}" aria-pressed="${SP === i}"><img alt="" src="${partPic(o, i)}"></button>`).join('')}</div>` : '';
+  if (two && SP) return void (b.innerHTML = tabs + `<button data-sw="-1" class="own" aria-label="원래 색" aria-pressed="${!o.c2}"><img alt="" src="${furnPic(o.t)}"></button>` + SWORD.map(i => `<button data-sw="${i}" aria-label="색" aria-pressed="${o.c2 === i + 1}" style="--c:${FCOL[i]}"></button>`).join(''));
+  b.innerHTML = tabs + (own ? `<button data-sw="${firstCol(o.t)}" class="own" aria-label="원래 색" aria-pressed="${o.c < 8}"><img alt="" src="${furnPic(o.t)}"></button>` : '') + SWORD.filter(i => !own || i > 7).map(i => `<button data-sw="${i}" aria-label="색" aria-pressed="${o.c === i}" style="--c:${FCOL[i]}"></button>`).join('');
 }
 const SWORD = [8, 0, 9, 2, 10, 3, 11, 12, 13, 1, 14, 4, 15, 16, 5, 17, 6, 18, 7, 19];
-$('swatch').onclick = e => { const i = e.target.closest('[data-sw]')?.dataset.sw; if (i == null || !sel) return; act0(o => { o.c = +i; H.make(o); o.hop = 1; burst(H.sc, o.x, o.y + 1.5, o.z + .4, [FCOL[+i], '#fff'], 14, 3); snd.star() })(); swShow() };
+$('swatch').onclick = e => { const p = e.target.closest('[data-sp]')?.dataset.sp; if (p != null && sel) { SP = +p; snd.tap(); swShow(); return say(prop(sel.t).k === 'bed' ? partName(sel.t, SP) + '!' : '여기는 무슨 색이 좋을까?') } const i = e.target.closest('[data-sw]')?.dataset.sw; if (i == null || !sel) return; act0(o => { if (SP) o.c2 = +i + 1; else o.c = +i; H.make(o); o.hop = 1; burst(H.sc, o.x, o.y + 1.5, o.z + .4, [FCOL[+i] || '#ffd93b', '#fff'], 14, 3); snd.star() })(); swShow() };
 $('i-color').onclick = () => { if (!sel) return; swOn = !swOn; snd.tap(); swShow(); if (swOn) say('어떤 색이 좋을까?') };
 $('i-size').onclick = act0(o => { o.s = (o.s + 1) % SIZE.length; H.make(o); tone(...[[700, 500], [500, 620], [320, 480]][o.s], 0, .16, 'triangle', .2); say(['작게!', '보통!', '크게!'][o.s]) });
 $('i-del').onclick = () => { if (!sel) return; mark0(); burst(H.sc, sel.x, sel.y + 1.5, sel.z, ['#fff', '#cfd3df']); stash(sel); pickItem(null); snd.no(); say('창고에 넣었어!'); H.save() };
-$('i-copy').onclick = () => sel && putNew(sel.t, sel.c, sel.s, sel.r, sel.x, sel.hang ? sel.y : sel.z);
-function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z) {
-  if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const [a, b] = H.free(t, x, z), o = H.add([t, a, b, r, c, s, H.fl]); H.settle(); o.hop = 1; snd.star(); pickItem(o); EC.x = lerp(EC.x, a, .7); if (!o.hang) EC.z = lerp(EC.z, b, .7); ecFit(); say(FURN[t][0]); H.save(); return o
+$('i-copy').onclick = () => sel && putNew(sel.t, sel.c, sel.s, sel.r, sel.x, sel.hang ? sel.y : sel.z, sel.c2);
+function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z, c2 = 0) {
+  if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const [a, b] = H.free(t, x, z), o = H.add([t, a, b, r, c, s, H.fl, c2]); H.settle(); o.hop = 1; snd.star(); pickItem(o); EC.x = lerp(EC.x, a, .7); if (!o.hang) EC.z = lerp(EC.z, b, .7); ecFit(); say(FURN[t][0]); H.save(); return o
 }
 
 /* ---------- 아래 판 ---------- */
@@ -80,14 +82,15 @@ function deco(t) {
   if (['item', 'toy', 'hang'].includes(t)) { box.innerHTML = furnList(t); lazyPics(box) }
   else if (t === 'out') box.innerHTML = outList();
   else if (t === 'build') box.innerHTML = wallList();
-  else if (t === 'store') box.innerHTML = H.L.st.length ? H.L.st.map(([k, c, s, n], i) => `<button data-st="${i}" aria-label="${FURN[k][0]}"><img alt="" style="scale:${[.75, .9, 1.05][s]}" src="${thumb('f' + k + 'c' + c, () => makeFurn(k, FCOL[c]))}"><span>${FURN[k][0]}</span>${n > 1 ? `<em>${n}</em>` : ''}</button>`).join('') : `<p>${ico('box')} 가구를 치우면 여기에 들어와요</p>`;
+  else if (t === 'store') box.innerHTML = H.L.st.length ? H.L.st.map(([k, c, s, n, c2], i) => `<button data-st="${i}" aria-label="${FURN[k][0]}"><img alt="" style="scale:${[.75, .9, 1.05][s]}" src="${thumb('f' + k + 'c' + c + (c2 ? 'd' + c2 : ''), () => furnOf(k, c, c2))}"><span>${FURN[k][0]}</span>${n > 1 ? `<em>${n}</em>` : ''}</button>`).join('') : `<p>${ico('box')} 가구를 치우면 여기에 들어와요</p>`;
   else if (t === 'room') box.innerHTML = `<button data-rm="wide" ${wide(H.p[H.fl]) ? 'disabled' : ''}>${ico('widen')}<span>한꺼번에 넓히기</span></button><button data-rm="up">${ico(H.fl ? 'down' : 'up')}<span>${two() ? H.fl ? '1층 가기' : '2층 가기' : '2층 만들기'}</span></button><p><b class="k1">+</b> 방 만들기 <b class="k2">−</b> 방 치우기</p>`;
-  else if (t === 'wall' || t === 'floor') { const L = t === 'wall' ? WALLS : FLOORS, f = t === 'wall' ? wallTex : floorTex; box.innerHTML = (t === 'floor' ? floorList() : '') + bathJump(t) + L.map((w, i) => `<button data-i="${i}" ${t === 'floor' ? `aria-pressed="${FBR === i}"` : ''} aria-label="${t === 'wall' ? '벽지' : '바닥'} ${i + 1}"><i style="background-image:url(${thumbs[t + i] ??= f(w).image.toDataURL('image/jpeg', .7)})"></i></button>`).join('') }
+  else if (t === 'floor') box.innerHTML = floorList();
+  else if (t === 'wall') box.innerHTML = bathJump() + WALLS.map((w, i) => `<button data-i="${i}" aria-label="벽지 ${i + 1}"><i style="background-image:url(${thumbs[t + i] ??= wallTex(w).image.toDataURL('image/jpeg', .7)})"></i></button>`).join('');
   box.scrollLeft = 0; CELL = cellAt(EC.x, EC.z); showMarks();
 }
 $('decotabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (!t) return; snd.tap(); deco(t); say(t === 'room' ? '초록색 더하기를 누르면 방이 생겨!' : t === 'hang' ? '벽에 걸어 보자!' : t === 'wall' ? '방을 누르고 골라 봐!' : t === 'floor' ? FHINT[FM] : t === 'build' ? WHINT[WT] : t === 'toy' ? '장난감!' : t === 'out' ? '집 바깥을 예쁘게 꾸며 보자!' : t === 'store' ? H.L.st.length ? '무엇을 꺼낼까?' : '창고가 비었어!' : '가구!') };
 $('decolist').onclick = e => {
-  const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.bath) return bathGo(+d.bath); if (d.oc != null || d.ov != null) return outTap(d); if (d.wt != null) return wallPick(+d.wt); if (decoTab === 'floor') return floorPick(d); if (d.st != null) { const [k, c, s] = H.L.st[+d.st]; if (putNew(k, c, s)) { const e = H.L.st[+d.st]; --e[3] || H.L.st.splice(+d.st, 1); H.save(); const x = $('decolist').scrollLeft, o = sel; deco('store'); pickItem(o); $('decolist').scrollLeft = x } return } if (d.sh) { shelf = d.sh; snd.tap(); deco('item'); return say(SHELF[shelf][0] + '!') } if (d.lk) return lockTap(d.lk); if (d.k) return putNew(d.k, firstCol(d.k)); if (d.rm === 'wide') return widen(); if (d.rm === 'up') return two() ? toFloor(1 - H.fl) : makeUp();
+  const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.bath) return bathGo(+d.bath); if (d.oc != null || d.ov != null) return outTap(d); if (d.wt != null) return wallPick(+d.wt); if (d.dc != null) return doorPick(+d.dc); if (decoTab === 'floor') return floorPick(d); if (d.st != null) { const [k, c, s, , c2] = H.L.st[+d.st]; if (putNew(k, c, s, 0, undefined, undefined, c2)) { const e = H.L.st[+d.st]; --e[3] || H.L.st.splice(+d.st, 1); H.save(); const x = $('decolist').scrollLeft, o = sel; deco('store'); pickItem(o); $('decolist').scrollLeft = x } return } if (d.sh) { shelf = d.sh; snd.tap(); deco('item'); return say(SHELF[shelf][0] + '!') } if (d.lk) return lockTap(d.lk); if (d.k) return putNew(d.k, firstCol(d.k)); if (d.rm === 'wide') return widen(); if (d.rm === 'up') return two() ? toFloor(1 - H.fl) : makeUp();
   mark0(); H.L.w[H.fl * 4 + CELL[0]] = +d.i; H.build(); snd.star(); H.save();
 };
 
@@ -163,5 +166,5 @@ Object.assign(HOMEACT, { stairs: climb, stairdn: climb, toybox: o => { snd.star(
   wallclock: o => { hop(o); [0, .5, 1, 1.5].forEach((t, i) => tone(i % 2 ? 900 : 1200, i % 2 ? 900 : 1200, t, .06, 'square', .1)); talk('똑딱똑딱! 시계가 간다!') }, starlight: o => { hop(o); snd.star(); burst(H.sc, o.x, o.y, o.z + .5, ['#ffd93b', '#fff2b8'], 18, 4); talk('반짝반짝 별이다!') }, dinopic: o => { hop(o); snd.roar(); talk('공룡이다! 크앙!') } });
 Object.assign(HOMEACT, bathAct); // 거울, 샤워기, 수건걸이(bath.js)
 const HVERB = { stairs: ['계단', '올라가기'], stairdn: ['계단', '내려가기'] };
-share({ TOYF, SHELF, shelfOf, furnPic, lazyPic, lazyPics, firstCol, mark0, undoShow, wallPlane, upPlane, HVERB });
+share({ SWORD, TOYF, SHELF, shelfOf, furnPic, lazyPic, lazyPics, firstCol, mark0, undoShow, wallPlane, upPlane, HVERB });
 })();

@@ -75,7 +75,7 @@ const HOMEACT = {
   lamp: o => { snd.tap(); const m = o.m.children[2]; m.material = m.material.clone(); m.material.emissiveIntensity = m.lit ? .45 : 1.3; m.lit = !m.lit }, teddy: () => { cheer(); snd.star(); talk('곰돌아, 사랑해!') },
   dinotoy: o => { snd.roar(); hop(o); talk('공룡이다! 크앙!') }, rextoy: o => { snd.roar(); hop(o); talk('나는 티라노다!') }, cartoy: o => { snd.horn(); hop(o); talk('빵빵!') }, balloon: o => { hop(o); snd.star(); talk('풍선이 둥실둥실!') }, shelf: () => { snd.tap(); cheer(); talk(pick(['무슨 책을 읽을까? 공룡 책!', '옛날 옛날에, 아기 공룡이 살았어요!'])) }, tent: o => sitOn(o, [0, .1, .6], 2.6, '여기는 비밀 기지야!'), plant: o => { snd.water(); talk('물을 주자. 쑥쑥 자라라!'); hop(o) }, frame: () => { snd.star(); cheer(); talk('내가 그린 그림이야!') }
 };
-const bedQuilt = (o, i = 0) => { const p = prop(o.t), [w, h, d, x, y, z] = p.q, a = p.lie[i], b = p.lie[0]; return add(o.m, rbox(w, h, d, .4), p.qc || FCOL[o.c], x + a[0] - b[0], y + a[1] - b[1], z + a[2] - b[2]) }; // 누운 사람 위에 덮는 이불
+const bedQuilt = (o, i = 0) => { const p = prop(o.t), [w, h, d, x, y, z] = p.q, a = p.lie[i], b = p.lie[0]; return add(o.m, rbox(w, h, d, .4), p.qc ? o.c2 ? FCOL[o.c2 - 1] : p.qc : FCOL[o.c], x + a[0] - b[0], y + a[1] - b[1], z + a[2] - b[2]) }; // 누운 사람 위에 덮는 이불
 const hop = o => { o.hop = 1 };
 function eat() { const [n, f] = pick(foods), g = grp(kid.b, 0, 1.45, .85); f(g); P.h = 0; kid.g.rotation.y = 0; kid.pose = 'work'; talk(n + '! 냠냠냠!'); setTimeout(snd.bite, 400); chain([.5, k => g.scale.setScalar(k)], [1.5, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star(); burst(H.sc, P.x, 2.4, P.z + .6) }]) }
 
