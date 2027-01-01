@@ -319,3 +319,6 @@ body #panel.par{background:#6f78c4;z-index:70}.ptset{margin:auto;display:grid;ga
 #autochip{position:fixed;left:50%;top:calc(12px + var(--st));translate:-50% 0;z-index:5;display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:99px;padding:5px 8px;box-shadow:0 6px 18px #2f355044}#autochip[hidden],.cover #autochip,.edit #autochip,body:not([data-mode=town]) #autochip{display:none}#autochip img{width:calc(var(--btn) - 8px);height:calc(var(--btn) - 8px);object-fit:contain;border-radius:50%;background:#eaf6ff}#autochip>svg{width:46px;fill:var(--sun)}#autochip circle{animation:autod 1s infinite}#autochip circle:nth-child(2){animation-delay:.2s}#autochip circle:nth-child(3){animation-delay:.4s}@keyframes autod{50%{opacity:.2}}#auto-x{width:calc(var(--btn) - 8px);height:calc(var(--btn) - 8px);border-radius:50%;background:#ffe1dc;padding:12px}
 @media(max-width:800px){#autochip{left:calc(12px + var(--sl));translate:0;top:calc(var(--btn) + 24px + var(--st))}}
 @media(max-height:500px){.mtabs .twpal+.twpal{margin-top:-17px}}
+
+/* 햇살마을 놀이: 지금 눌러 볼 단추는 살짝 통통 뛴다 */
+@keyframes snwant{50%{transform:scale(1.1)}}#minibar .want{animation:snwant .9s ease-in-out infinite;box-shadow:0 0 0 5px #5ccf76}

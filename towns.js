@@ -3,7 +3,7 @@ Object.assign(IC, { towns: '<path d="M4 25L15 14l11 11v17H4z" fill="#ff7a59"/><p
 /* ---------- 필요할 때 짓기 ----------
    townLazy(마을, [짓는 일들]): 걸어서 다가가면 한 장면에 하나씩 짓고, 놀러 가면 화면이 가려진 동안 한꺼번에 짓는다.
    지은 것은 그 마을 묶음 g에 모은다. 멀어지면 묶음을 통째로 빼서 그리지도 움직이지도 않고, 돌아오면 다시 끼운다 */
-const N3 = { x: 134, z: 12, r: 36 }, onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1;
+const N3 = { x: 148, z: 12, r: 50 }, onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1;
 const TWN = {}, TWC = { rain: () => N2, sun: () => N3 }, twFar = (t, x, z) => Math.hypot(x - t.c.x, z - t.c.z) - t.c.r;
 function townLazy(k, todo) { TWN[k] = { c: TWC[k](), todo, steps: [], g: grp(), on: false } }
 function townPart(t) { // 하나 짓고, 새로 생긴 것과 움직임을 묶음으로 옮긴다
@@ -48,11 +48,11 @@ function goTown(k) {
   closePal(5); closePet(); if (mode === 'home') { lastTown = [x, z]; exitHouse(); return void setTimeout(land, 620) } snd.door(); wipe(() => { if (P.ride) boatRide() ? ashore() : dismount(); setMode('town'); place(x, z, 0); land() });
 }
 
-/* ---------- 햇살마을: 집 다섯 채가 널찍하게 모여 있는 동네 ---------- */
+/* ---------- 햇살마을: 집 다섯 채가 널찍하게 모여 있는 동네. 동쪽의 가게, 꽃밭, 바닷가는 sunny.js ---------- */
 function townsInit() {
-  const sc = V.sc, { x: X, z: Z, r } = N3, g = grp(sc, X, 0, Z); add(g, cyl(r, r + 3, 1.6, 70), '#ffe2a3', 0, -.95); add(g, cyl(r - 5, r - 4, .5, 70), V.ground[0].material, 0, -.25); for (const q of [r + 2.6, r + 5]) add(g, new T.RingGeometry(q, q + .7, 70), mat('#ffffff', { transparent: true, opacity: .6 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 });
-  { const m = new T.Mesh(new T.CircleGeometry(r - 5, 60), V.white.material); m.position.set(X, -Z, .01); m.receiveShadow = true; V.white.add(m) }
-  SEA.isles.push({ i: SEA.isles.length, name: '햇살마을', x: X, z: Z, r, calm: 1, col: '#fff0b8', marks: [], chest: { visible: false }, g, mk: () => grp() }); goBoard(...SIGNS.main);
+  const sc = V.sc, { x: CX, z: Z, r } = N3, X = 134, g = grp(sc, CX, 0, Z); add(g, cyl(r, r + 3, 1.6, 70), '#ffe2a3', 0, -.95); add(g, cyl(r - 5, r - 4, .5, 70), V.ground[0].material, 0, -.25); for (const q of [r + 2.6, r + 5]) add(g, new T.RingGeometry(q, q + .7, 70), mat('#ffffff', { transparent: true, opacity: .6 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 });
+  { const m = new T.Mesh(new T.CircleGeometry(r - 5, 60), V.white.material); m.position.set(CX, -Z, .01); m.receiveShadow = true; V.white.add(m) }
+  SEA.isles.push({ i: SEA.isles.length, name: '햇살마을', x: CX, z: Z, r, calm: 1, col: '#fff0b8', marks: [], chest: { visible: false }, g, mk: () => grp() }); goBoard(...SIGNS.main);
   TWN.rain.todo.push(() => goBoard(...SIGNS.rain)); const strip = (x, z, w, d, y = .03) => add(sc, rbox(w, .06, d, .03), '#f3e3bd', x, y, z, { flat: 1 });
   townLazy('sun', [() => {
     strip(X, 19, 3, 31); strip(X, 3.9, 45, 2.6, .025); strip(X, 25, 43, 2.6, .025); add(sc, cyl(6.4, 6.4, .08, 50), '#f6e6c3', X, .035, 14.5, { flat: 1 }); add(sc, cyl(4.9, 4.9, .09, 50), '#ffe08a', X, .04, 14.5, { flat: 1 }); goBoard(...SIGNS.sun); busStops(V, sc, [[126.5, 31]]);
@@ -62,9 +62,9 @@ function townsInit() {
     const q = grp(sc, X, 0, 14.5); add(q, cyl(2.3, 2.5, .5, 36), '#ffffff', 0, .25); add(q, cyl(2.05, 2.05, .1, 36), '#a06a43', 0, .5); for (const [a, d, s] of [[0, 0, 1.5], [0, 1.25, 1.05], [1.26, 1.25, 1.15], [2.51, 1.25, 1], [3.77, 1.25, 1.15], [5.03, 1.25, 1.05]]) { const f = grp(q, Math.sin(a) * d, .5, Math.cos(a) * d); f.scale.setScalar(s); GSEED.sun[3](f) } bake([q]); V.obs.push({ x: X, z: 14.5, r: 2.7 });
     const a = V.act(grp(sc, X, 0, 14.5), '해바라기 꽃밭', X, 18.2, 1.3, () => { snd.star(); cheer(); burst(V.sc, X, 3, 15.5, ['#ffd93b', '#ffc52e', '#fff3b8'], 26, 5, 5); talk('해바라기야, 안녕!') }, 4.6); a.v = '인사하기';
     for (const [x, z, h] of [[-5.4, 11, .7], [5.4, 11, -.7]]) { const k = grp(sc, X + x, 0, z); k.rotation.y = h; add(k, rbox(2.6, .18, .9, .07), '#d99a5b', 0, .75); add(k, rbox(2.6, .7, .16, .07), '#d99a5b', 0, 1.3, -.42); for (const s of [-1, 1]) add(k, rbox(.16, .75, .7, .05), '#5b6180', s, .38); bake([k]); V.obs.push({ x: X + x, z, r: 1.1 }) }
-  }, () => { for (const [x, z, s, k] of [[-10, -12, 1.1], [10.5, -12, 1.2, 1], [-22, -23, 1.1, 1], [22, -22, 1.1], [0, -28.5, 1.3], [-10, -25, 1.1, 1], [11, -25, 1], [-28.5, -3, 1], [28.5, -3, 1, 1], [-10.5, 6, .9], [10.5, 6, .9], [-27, 17, 1, 1], [27.5, 17, 1], [-14, 26, 1], [16, 26, 1, 1]]) { (k ? pine : tree)(sc, X + x, Z + z, s, '#62cf7d'); V.obs.push({ x: X + x, z: Z + z, r: .8 }) } },
+  }, () => { for (const [x, z, s, k] of [[-10, -12, 1.1], [10.5, -12, 1.2, 1], [-22, -23, 1.1, 1], [22, -22, 1.1], [0, -28.5, 1.3], [-10, -25, 1.1, 1], [11, -25, 1], [-28.5, -3, 1], [36, -12, 1.1, 1], [-8.6, 7, .9], [10.5, 6, .9], [-27, 17, 1, 1], [23, 19, 1], [-14, 26, 1], [16, 26, 1, 1], [25, -34, 1.2], [52, -24, 1.1, 1], [40, 12, 1], [34, 40, 1.1, 1], [50, 22, 1]]) { (k ? pine : tree)(sc, X + x, Z + z, s, '#62cf7d'); V.obs.push({ x: X + x, z: Z + z, r: .8 }) } },
   () => {
-    const cols = ['#ffd93b', '#ffb01f', '#ffffff', '#ff9cc6'], n = 110, m = new T.InstancedMesh(ball(.2, 8), new T.MeshStandardMaterial({ roughness: .8 }), n), o = new T.Object3D(), c = new T.Color(); let i = 0; while (i < n) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * (r - 7), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d; if (Math.abs(x - X) < 2.4 || Math.hypot(x - X, z - 14.5) < 7 || Math.abs(z - 3.9) < 2 || Math.abs(z - 25) < 2 || !openAt(x, z)) continue; o.position.set(x, .16, z); o.scale.setScalar(rnd(.7, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(pick(cols))); i++ } sc.add(m);
+    const cols = ['#ffd93b', '#ffb01f', '#ffffff', '#ff9cc6'], n = 170, m = new T.InstancedMesh(ball(.2, 8), new T.MeshStandardMaterial({ roughness: .8 }), n), o = new T.Object3D(), c = new T.Color(); let i = 0; while (i < n) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * (r - 7), x = CX + Math.cos(a) * d, z = Z + Math.sin(a) * d; if (snBusy(x, z) || Math.abs(x - X) < 2.4 || Math.hypot(x - X, z - 14.5) < 7 || Math.abs(z - 3.9) < 2 || Math.abs(z - 25) < 2 || !openAt(x, z)) continue; o.position.set(x, .16, z); o.scale.setScalar(rnd(.7, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(pick(cols))); i++ } sc.add(m);
     for (const [x, z] of [[X, 35.5], [X - 12, 25], [X + 12, 25], [X - 11, 4], [X + 11, 4], [X, 4]]) { const m = V.stars[0].clone(); m.position.set(x, 1.3, z); m.y0 = 1.3; m.air = false; m.off = 0; m.visible = true; sc.add(m); V.stars.push(m) }
   }]);
 }

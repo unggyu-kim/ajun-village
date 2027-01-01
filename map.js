@@ -21,13 +21,13 @@ const mpName = k => k === 'home' || HOUSES[k] ? houseName(k) : k, euro = w => { 
 // 지도에서 그림이 겹치지 않게 조금 옮겨 그리는 곳
 const MPD = { 그림방: [18, -41], 소방서: [31, -23], 병원: [47, -31], 화산: [-51, -17], '공룡 마을': [-41, 16], 놀이터: [-19, 9], 블럭쌓기: [-8.5, -3], 세차장: [17, 4], '우주 로켓': [36, -3], 공사장: [-46, 34], 텃밭: [-33, 43], 대장간: [-20, 53], '배 타는 곳': [-1, 67], '밤톨이네 집': [-36, -5], '첨벙이네 집': [-55, 5], mimi: [-14, -101], '두부네 집': [-13, -119], '길쭉이네 집': [20, -121], '오리 연못': [-9, -88.5], 운동장: [21, -92] };
 // 마을마다 보이는 범위 [왼쪽, 위, 너비, 높이]
-const MPV = { main: [-71, -69, 142, 146], rain: [-32, -153, 78, 78], sun: [95, -27, 78, 78] };
+const MPV = { main: [-71, -69, 142, 146], rain: [-32, -153, 78, 78], sun: [94, -42, 108, 108] };
 const mpTown = (x, z) => onSun(x, z) ? 'sun' : z < -72 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 4 ? 'rain' : 'main';
 const mpRoad = (d, c = '#f6e6c3', w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`, mpIsle = (x, z, r) => `<circle cx="${x}" cy="${z}" r="${r + 3}" fill="#fff" opacity=".45"/><circle cx="${x}" cy="${z}" r="${r}" fill="#ffe2a3"/><circle cx="${x}" cy="${z}" r="${r - 5}" fill="#8edb72"/>`;
 const MPG = { // 땅과 길 그림
   main: () => mpRoad('M7 -82V-58', '#cf8f50', 6) + mpRoad('M-1 60V79', '#cf8f50', 4) + mpIsle(0, 0, 66) + '<ellipse cx="-44" cy="6" rx="14" ry="19" fill="#c9e08a"/><path d="M39 -21h10v46h-10z" fill="#5d6078"/><path d="M44 -18V22" stroke="#fff" stroke-width=".6" stroke-dasharray="3 2.500"/>' + mpRoad('M-7 -18V-34M17.500 -18V-34M-26 -34.400H24M7 -34V-62M-14 -18V-16M9 -18V-16M28 -18V-16M0 18V39M20 18V39M-11 38.800H37M14 39V53L-9 55V39M-26 24H-34V8') + '<rect x="-27" y="-14" width="54" height="32" rx="9" fill="none" stroke="#5d6078" stroke-width="6"/><rect x="-27" y="-14" width="54" height="32" rx="9" fill="none" stroke="#fff4c4" stroke-width=".5" stroke-dasharray="2 2"/><circle cx="0" cy="2" r="8.500" fill="#f6e6c3"/><circle cx="0" cy="2" r="3.600" fill="#e9edf8"/><circle cx="0" cy="2" r="2.700" fill="#54c8ef"/>',
   rain: () => mpRoad('M7 -90V-70', '#cf8f50', 6) + mpIsle(N2.x, N2.z, N2.r) + mpRoad('M7 -84V-121M-12 -98.600H7M7 -101.400H26') + '<rect x="15" y="-96.500" width="12" height="9" fill="#e9c48a"/><circle cx="-9" cy="-88.500" r="4" fill="#54c8ef"/><circle cx="7" cy="-106" r="5" fill="#f6e6c3"/><circle cx="7" cy="-106" r="3" fill="#ffd7a8"/>',
-  sun: () => mpIsle(N3.x, N3.z, N3.r) + mpRoad('M134 3V36M112 3.900H156M113 25H155') + '<circle cx="134" cy="14.500" r="6.400" fill="#f6e6c3"/><circle cx="134" cy="14.500" r="4.900" fill="#ffe08a"/>'
+  sun: () => mpIsle(N3.x, N3.z, N3.r) + '<circle cx="188" cy="13" r="12.500" fill="#ffe9b5"/><circle cx="191" cy="11" r="5.200" fill="#43c4ea"/><rect x="165.500" y="31.300" width="13" height="9.400" rx="1.500" fill="#c99560"/>' + mpRoad('M134 3V36M112 3.900H182M113 25H164M121.500 3.900V25M164 3.900V44H174M176 -3V3.900') + '<circle cx="134" cy="14.500" r="6.400" fill="#f6e6c3"/><circle cx="134" cy="14.500" r="4.900" fill="#ffe08a"/>'
 };
 
 /* ---------- 친구와 내가 있는 자리 ---------- */
@@ -68,7 +68,7 @@ $('pbody').addEventListener('click', e => {
 
 /* ---------- 길 찾기: 한 칸이 1인 모눈 위에서 막힌 곳을 피해 가장 짧은 길을 찾고, 곧게 편다 ---------- */
 function mapPath(x0, z0, x1, z1, car) {
-  const sun = mpLand(x0, z0) === 'sun', X0 = sun ? 97 : -68, Z0 = sun ? -25 : -151, w = sun ? 75 : 137, h = sun ? 75 : 231, no = new Uint8Array(w * h), R1 = car ? 59 : 66, R2 = car ? N2.r - 4 : N2.r - 1.5, R3 = car ? N3.r - 2 : N3.r - 1.5, B = car ? 1.2 : 2.2, m = car ? 2 : .8;
+  const sun = mpLand(x0, z0) === 'sun', X0 = sun ? N3.x - N3.r - 1 : -68, Z0 = sun ? N3.z - N3.r - 1 : -151, w = sun ? N3.r * 2 + 3 : 137, h = sun ? N3.r * 2 + 3 : 231, no = new Uint8Array(w * h), R1 = car ? 59 : 66, R2 = car ? N2.r - 4 : N2.r - 1.5, R3 = car ? N3.r - 2 : N3.r - 1.5, B = car ? 1.2 : 2.2, m = car ? 2 : .8;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = X0 + i, z = Z0 + j; if (!(sun ? Math.hypot(x - N3.x, z - N3.z) < R3 : Math.hypot(x, z) < R1 || Math.hypot(x - N2.x, z - N2.z) < R2 || (Math.abs(x - N2.x) <= B && z < -50 && z > -90) || (!car && Math.abs(x - PIER.x) <= 1 && z > 60 && z < PIER.z1 - 1))) no[j * w + i] = 1 }
   for (const o of V.obs) { const a = (o.r || o.w) + m, b = (o.r || o.d) + m; for (let j = Math.max(0, Math.ceil(o.z - b - Z0)); j <= Math.min(h - 1, o.z + b - Z0); j++) for (let i = Math.max(0, Math.ceil(o.x - a - X0)); i <= Math.min(w - 1, o.x + a - X0); i++) if (!o.r || Math.hypot(X0 + i - o.x, Z0 + j - o.z) < a) no[j * w + i] = 1 }
   const at = (x, z) => clamp(Math.round(z - Z0), 0, h - 1) * w + clamp(Math.round(x - X0), 0, w - 1), far = (c, x, z) => Math.hypot(X0 + c % w - x, Z0 + (c / w | 0) - z);
