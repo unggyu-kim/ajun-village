@@ -6,24 +6,24 @@ const feetM = p => { const g = grp(p); for (const s of [-1, 1]) { add(g, capsule
 
 /* ---------- 미끄럼틀: 한 칸씩 콕콕 눌러 올라가고, 꼭대기에서 마을을 내려다본 다음 슈웅 ---------- */
 function openSlide() {
-  const X = -16, m = { home: [X, 11, '미끄럼틀 또 타자!'], eye: [X, 1.5, 1.6, X, 2.2, 4, 64] }; let phase = 'up', n = 0, y = 1.5, t = 0, v = 0, k = 0, rides = 0, idle = 0, feet = null; const N = 5, info = () => $('mini-info').textContent = phase === 'up' ? `올라가기 ${n} / ${N}` : '미끄럼틀';
-  const hint = () => { showHow([[X, y + .5, 3.6]], 3); say('콕콕 눌러서 한 칸씩 올라가자!') };
-  m.start = () => { place(X, 1.6, 0); kid.g.visible = false; feet = feetM(V.sc); feet.visible = false; info(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => V.sc.remove(feet);
+  const [X, D] = [SQ.yard[0] - 2, SQ.yard[1] - 6], m = { home: [X, D + 11, '미끄럼틀 또 타자!'], eye: [X, 1.5, D + 1.6, X, 2.2, D + 4, 64] }; let phase = 'up', n = 0, y = 1.5, t = 0, v = 0, k = 0, rides = 0, idle = 0, feet = null; const N = 5, info = () => $('mini-info').textContent = phase === 'up' ? `올라가기 ${n} / ${N}` : '미끄럼틀';
+  const hint = () => { showHow([[X, y + .5, D + 3.6]], 3); say('콕콕 눌러서 한 칸씩 올라가자!') };
+  m.start = () => { place(X, D + 1.6, 0); kid.g.visible = false; feet = feetM(V.sc); feet.visible = false; info(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => V.sc.remove(feet);
   m.down = () => {
     if (m.busy()) return; idle = 0; if (phase === 'up') { n++; info(); tone(300 + n * 70, 380 + n * 80, 0, .13, 'triangle', .2); noise(0, .06, 500, .18); if (n <= N) say(['하나!', '둘!', '셋!', '넷!', '다섯!'][n - 1]); if (n === N) { phase = 'top'; t = 0; info() } }
     else if (phase === 'top' && t > 1.2) { phase = 'go'; k = 0; v = .12; t = 0; hideHow(); say('출발! 슈우웅!'); tone(420, 1100, 0, .7); feet.visible = true }
   };
   m.step = dt => {
-    t += dt; if (phase === 'up' || (phase === 'top' && t < 1)) { y = lerp(y, 1.5 + n * .5, Math.min(1, dt * 6)); const q = clamp(n / N, 0, 1), sway = Math.sin(y * 9) * .05; m.eye = [X + sway, y, lerp(1.6, 2.5, q), X + sway, y + lerp(.5, -.1, q), 5.5, 64]; if ((idle += dt) > 7 && phase === 'up') { idle = 0; hint() } }
-    else if (phase === 'top') { if (!m.seen) { m.seen = 1; talk('우와, 높다! 마을이 다 보인다!'); setTimeout(() => MINI === m && phase === 'top' && (say('준비됐으면 콕 눌러! 슈웅 내려가자!'), showHow([[X, 2.2, 6.5]], 3)), 2600) } const a = Math.sin((t - 1) * .7) * .5; m.eye = [X, 4, 5.3, X + Math.sin(a) * 8, 2.6, 5.3 + Math.cos(a) * 8, 66] }
-    else if (phase === 'go') { v += dt * (k < .92 ? 1.15 : -1); k = Math.min(1, k + v * dt); const z = lerp(4.9, 10.6, k), h = k < .86 ? lerp(2.55, .28, k / .86) : .28; m.eye = [X, h + 1.05, z - .5, X, h + .2 + k * .55, z + 3.2, 66 + Math.min(26, v * 24)]; feet.position.set(X, h + .25, z + .1); feet.rotation.x = k < .86 ? .5 : 0; if (Math.random() < dt * 14) noise(0, .2, 900 + v * 900, .07, 1500); if (k >= 1) { feet.visible = false; rides++; burst(V.sc, X, .4, 11, ['#e6c27c', '#fff3d6'], 20, 4); m.party({ text: '슈웅! 진짜 빠르다!', stars: 3, at: [X, 11.4], then: () => { phase = 'up'; n = 0; y = 1.5; k = v = 0; m.seen = 0; m.eye = [X, 1.5, 1.6, X, 2.2, 4, 64]; info(); idle = 4 } }) } }
+    t += dt; if (phase === 'up' || (phase === 'top' && t < 1)) { y = lerp(y, 1.5 + n * .5, Math.min(1, dt * 6)); const q = clamp(n / N, 0, 1), sway = Math.sin(y * 9) * .05; m.eye = [X + sway, y, D + lerp(1.6, 2.5, q), X + sway, y + lerp(.5, -.1, q), D + 5.5, 64]; if ((idle += dt) > 7 && phase === 'up') { idle = 0; hint() } }
+    else if (phase === 'top') { if (!m.seen) { m.seen = 1; talk('우와, 높다! 마을이 다 보인다!'); setTimeout(() => MINI === m && phase === 'top' && (say('준비됐으면 콕 눌러! 슈웅 내려가자!'), showHow([[X, 2.2, D + 6.5]], 3)), 2600) } const a = Math.sin((t - 1) * .7) * .5; m.eye = [X, 4, D + 5.3, X + Math.sin(a) * 8, 2.6, D + 5.3 + Math.cos(a) * 8, 66] }
+    else if (phase === 'go') { v += dt * (k < .92 ? 1.15 : -1); k = Math.min(1, k + v * dt); const z = D + lerp(4.9, 10.6, k), h = k < .86 ? lerp(2.55, .28, k / .86) : .28; m.eye = [X, h + 1.05, z - .5, X, h + .2 + k * .55, z + 3.2, 66 + Math.min(26, v * 24)]; feet.position.set(X, h + .25, z + .1); feet.rotation.x = k < .86 ? .5 : 0; if (Math.random() < dt * 14) noise(0, .2, 900 + v * 900, .07, 1500); if (k >= 1) { feet.visible = false; rides++; burst(V.sc, X, .4, D + 11, ['#e6c27c', '#fff3d6'], 20, 4); m.party({ text: '슈웅! 진짜 빠르다!', stars: 3, at: [X, D + 11.4], then: () => { phase = 'up'; n = 0; y = 1.5; k = v = 0; m.seen = 0; m.eye = [X, 1.5, D + 1.6, X, 2.2, D + 4, 64]; info(); idle = 4 } }) } }
   };
   eyeMini(m);
 }
 
 /* ---------- 그네: 앞으로 갈 때 누르면 더 높이. 하늘에 뜬 별을 발로 딴다 ---------- */
 function openSwing() {
-  const X = -12.1, Y = 3.8, Z = 5, L = 2.8, s = V.swings[0], m = { home: [-11.3, 7.9, '그네 또 타자!'], eye: [X, 2, Z, X, 2, Z + 6, 66] }, got = [], ST = [.5, .78, 1.02]; let a = .25, w = 0, t = 0, idle = 0, pushes = 0, feet, star = [], done = 0; s.held = 1;
+  const X = SQ.yard[0] + 1.9, Y = 3.8, Z = SQ.yard[1] - 1, L = 2.8, s = V.swings[0], m = { home: [X + .8, Z + 2.9, '그네 또 타자!'], eye: [X, 2, Z, X, 2, Z + 6, 66] }, got = [], ST = [.5, .78, 1.02]; let a = .25, w = 0, t = 0, idle = 0, pushes = 0, feet, star = [], done = 0; s.held = 1;
   const lay = () => { star.forEach(q => V.sc.remove(q)); star = ST.map((r, i) => { const g = add(V.sc, starGeo(.34, .14), glow('#ffd93b', .5), X, Y - Math.cos(r) * (L + .1) + .1, Z + Math.sin(r) * (L + .1) + 1, { flat: 1 }); return g }); got.length = 0; done = 0; $('mini-info').textContent = `별 따기 0 / 3` };
   const hint = () => { showHow([[X, 2.1, Z + 4]], 2); say('앞으로 갈 때 콕 눌러 봐! 더 높이 올라가!') };
   m.start = () => { kid.g.visible = false; feet = feetM(s); feet.position.set(0, -2.66, .05); lay(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => { s.held = 0; s.remove(feet); star.forEach(q => V.sc.remove(q)) };
@@ -31,7 +31,7 @@ function openSwing() {
   m.step = dt => {
     t += dt; const n = Math.ceil(dt / .012); for (let i = 0; i < n; i++) { w += -Math.sin(a) * 3.6 * dt / n; w *= 1 - .06 * dt / n; a += w * dt / n } if (Math.abs(a) > 1.25) { a = Math.sign(a) * 1.25; w *= .5 } s.rotation.x = a; // a가 음수면 앞(+z)으로 나간 것
     const f = -a, ex = Math.sin(f) * (L - 1.25), ey = Y - Math.cos(f) * (L - 1.25), q = f * .75; m.eye = [X, ey, Z + ex, X, ey + Math.sin(q) * 5 - .5, Z + ex + Math.cos(q) * 5, 70]; feet.rotation.x = clamp(w * .25, -.5, .6); m.cut = 1;
-    star.forEach((g, i) => { if (got[i]) return; g.rotation.y = t * 2 + i; if (f > ST[i] - .06 && i === got.filter(Boolean).length) { got[i] = 1; g.visible = false; snd.star(); burst(V.sc, g.position.x, g.position.y, g.position.z, ['#ffd93b', '#fff3b8'], 18, 4); const k = got.filter(Boolean).length; $('mini-info').textContent = `별 따기 ${k} / 3`; say(['하나!', '둘!', '셋!'][k - 1]); if (k === 3) { done = 1; setTimeout(() => MINI === m && m.party({ text: '하늘까지 날았다! 별을 다 땄다!', at: [-11.3, 8.2], then: () => { a = .25; w = 0; lay() } }), 1500) } } });
+    star.forEach((g, i) => { if (got[i]) return; g.rotation.y = t * 2 + i; if (f > ST[i] - .06 && i === got.filter(Boolean).length) { got[i] = 1; g.visible = false; snd.star(); burst(V.sc, g.position.x, g.position.y, g.position.z, ['#ffd93b', '#fff3b8'], 18, 4); const k = got.filter(Boolean).length; $('mini-info').textContent = `별 따기 ${k} / 3`; say(['하나!', '둘!', '셋!'][k - 1]); if (k === 3) { done = 1; setTimeout(() => MINI === m && m.party({ text: '하늘까지 날았다! 별을 다 땄다!', at: [X + .8, Z + 3.2], then: () => { a = .25; w = 0; lay() } }), 1500) } } });
     if ((idle += dt) > 7 && !done) { idle = 0; hint() }
   };
   eyeMini(m);
