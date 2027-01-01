@@ -182,7 +182,7 @@ function pine(p, x, z, s = 1) { const g = grp(p, x, 0, z); g.scale.setScalar(s);
 function palm(p, x, z, s = 1) { const g = grp(p, x, 0, z); g.scale.setScalar(s); g.rotation.y = rnd(0, 6); add(g, G('ptr', () => tube([[0, 0, 0], [.15, 1.5, 0], [.6, 3, 0], [1.1, 4.2, 0]], [.32, .24, .2, .16], 16, 10)), '#b98154'); for (let i = 0; i < 7; i++) { const l = grp(g, 1.1, 4.2, 0); l.rotation.y = i * .9; add(l, G('plf', () => tube([[0, 0, 0], [.8, .35, 0], [1.6, .1, 0], [2.2, -.7, 0]], [.1, .34, .26, .02], 12, 8)), i % 2 ? '#3fae67' : '#5cc979', 0, 0, 0, { s: [1, .7, 1] }) } for (const a of [0, 2, 4]) add(g, ball(.2), '#7a4a2c', 1.1 + Math.cos(a) * .25, 4, Math.sin(a) * .25) }
 
 /* ---------- 가구 ---------- */
-const FCOL = ['#ff7a59', '#58a6ff', '#ffc52e', '#5ccf76', '#b98af0', '#ff9cc6', '#ffffff', '#a5673f'];
+const FCOL = ['#ff7a59', '#58a6ff', '#ffc52e', '#5ccf76', '#b98af0', '#ff9cc6', '#ffffff', '#a5673f', /* 여기부터는 색을 고를 때만 쓰는 색. 차례를 바꾸지 않는다 */ '#e8392c', '#ff9f3f', '#ffe36b', '#2f9e6e', '#8fe3c8', '#9ad8ff', '#3558c8', '#7d4fd0', '#ff6fae', '#ffd3e2', '#fff1d6', '#4a4f63'];
 const wood = '#c98f5e', wood2 = '#a5673f';
 const FURN = {
   bed: ['침대', 1.7, (g, c) => { add(g, rbox(2.4, .5, 4, .15), wood, 0, .4); add(g, rbox(2.5, 1.9, .3, .15), wood, 0, .95, -2); add(g, rbox(2.5, 1.1, .3, .15), wood, 0, .55, 2); add(g, rbox(2.2, .4, 3.7, .18), W, 0, .8); add(g, rbox(2.3, .3, 2.5, .14), c, 0, .97, .6); add(g, rbox(2.3, .32, .4, .14), W, 0, 1, -.55); add(g, rbox(1.4, .32, .75, .15), '#ffe9a8', 0, 1.1, -1.4) }],
@@ -210,6 +210,14 @@ const FURN = {
   balloon: ['풍선', .5, (g, c) => { [[-.3, 3, 0, c], [.3, 3.3, .1, '#ffd93b'], [0, 3.8, -.1, '#58a6ff']].forEach(([x, y, z, q]) => { add(g, ball(.42), mat(q, { roughness: .25 }), x, y, z, { s: [1, 1.18, 1] }); add(g, cyl(.012, .012, y - .4, 6), W, x * .5, y / 2, z * .5, { r: [0, 0, -x / y] }) }); add(g, rbox(.35, .3, .35, .1), '#ff5a48', 0, .15) }],
   tent: ['놀이 텐트', 1.5, (g, c) => { add(g, G('tent', () => new T.CylinderGeometry(.08, 1.6, 3.2, 6, 1, true, .55, 5.18)), mat(c, { side: 2, flatShading: true }), 0, 1.6); add(g, G('tent2', () => new T.CylinderGeometry(.085, .5, .85, 6)), W, 0, 2.8); add(g, cyl(1.3, 1.3, .1), '#ffe9a8', 0, .06); add(g, ball(.14), '#ffd93b', 0, 3.3) }]
 };
-function makeFurn(t, c) { const g = grp(); FURN[t][2](g, c); return g }
-share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN });
+// 색을 쓰지 않고 그린 가구(사과 의자, 반짝이 트리...)인지. 이런 가구는 제 색이 기본이고, FCOL의 여덟째부터 뒤의 색을 고르면 가장 큰 색만 물들인다
+const OWNC = {}, ownCol = t => OWNC[t] ??= !FURN[t][4] && !/\bc\b/.test(FURN[t][2].toString().replace(/^[^>]*>/, '')), TINT = new Map();
+function makeFurn(t, c) { const g = grp(); FURN[t][2](g, c); if (ownCol(t) && FCOL.indexOf(c) > 7) dye(g, c); return g }
+function dye(g, c) {
+  const v = new T.Vector3(), A = {}, a = {}, b = {}, H = new T.Color(c).getHSL({}); g.updateMatrixWorld(true);
+  g.traverse(m => { if (!m.isMesh || m.material.map) return; m.geometry.computeBoundingBox(); m.geometry.boundingBox.getSize(v).applyMatrix3(new T.Matrix3().setFromMatrix4(m.matrixWorld)); const k = m.material.color.getHexString(); m.material.color.getHSL(a); if (a.l < .93 && a.l > .06) A[k] = (A[k] || 0) + (Math.abs(v.x * v.y) + Math.abs(v.y * v.z) + Math.abs(v.x * v.z)) * (a.s < .15 ? .3 : 1) });
+  const top = Object.keys(A).sort((p, q) => A[q] - A[p])[0]; if (!top) return; new T.Color('#' + top).getHSL(a);
+  g.traverse(m => { if (!m.isMesh || m.material.map) return; const k = m.material.uuid + c; let q = TINT.get(k); if (!q) { m.material.color.getHSL(b); const d = Math.abs(b.h - a.h), same = m.material.color.getHexString() === top || (b.l < .93 && a.s > .15 && b.s > .15 && Math.min(d, 1 - d) < .07); if (!same) q = m.material; else { q = m.material.clone(); q.color.setHSL(H.h, H.s, Math.min(.97, Math.max(.05, H.l + (b.l - a.l) * .8))); if (q.emissiveIntensity > 0 && q.emissive.getHex()) q.emissive.copy(q.color) } TINT.set(k, q) } m.material = q });
+}
+share({ W, K, topTex, starPath, TOPS, PANTS, SHOES, HAIR, HATS, ACCS, WEAR0, topMats, LOOKS, prism, FCOL, wood, wood2, FURN, ownCol });
 })();

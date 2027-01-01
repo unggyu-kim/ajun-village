@@ -63,7 +63,7 @@ function ntShake(t) {
   t.sh = 1; P.h = Math.atan2(t.x - P.x, t.z - P.z); kid.pose = 'work'; snd.step(); for (const d of [0, .18, .36]) noise(d, .16, 2600, .14, 1500);
   burst(V.sc, t.x, 3 * t.s, t.z, weather === 'snow' ? ['#fff', '#e6f4ff'] : ['#54c274', '#7bdc90', '#3fae67'], 14, 3); talk('흔들흔들!');
   chain([.75], [.01, () => {
-    kid.pose = 'stand'; const n = t.fr; if (n) { const l = t.m; t.m = []; t.fr = 0; t.grow = rnd(110, 170); l.forEach((g, i) => { g.getWorldPosition(v3); const x = v3.x, y = v3.y, z = v3.z; t.g.remove(g); V.sc.add(g); g.scale.setScalar(1.25); g.position.set(x, y, z); const a = Math.atan2(P.x - t.x, P.z - t.z) + (i - 1) * .85; ntDrop(g, t.f, t.x + Math.sin(a) * rnd(2, 2.7), t.z + Math.cos(a) * rnd(2, 2.7), t) }); t.got = 0; if (Math.random() < .65) { const g = mk(woodM); g.scale.setScalar(1.2); g.position.set(t.x, 2.4 * t.s, t.z); V.sc.add(g); const a = Math.atan2(P.x - t.x, P.z - t.z) + 2.4; ntDrop(g, 'wood', t.x + Math.sin(a) * 2.1, t.z + Math.cos(a) * 2.1) } }
+    kid.pose = 'stand'; const n = t.fr; if (n) { const l = t.m; t.m = []; t.fr = 0; t.grow = rnd(110, 170); l.forEach((g, i) => { g.getWorldPosition(v3); const x = v3.x, y = v3.y, z = v3.z; t.g.remove(g); V.sc.add(g); g.scale.setScalar(1.25); g.position.set(x, y, z); const a = Math.atan2(P.x - t.x, P.z - t.z) + (i - 1) * .85; ntDrop(g, t.f, t.x + Math.sin(a) * rnd(2, 2.7), t.z + Math.cos(a) * rnd(2, 2.7), t) }); t.got = 0; if (Math.random() < .65) { const g = mk(woodM); g.scale.setScalar(1.2); g.position.set(t.x, 2.4 * t.s, t.z); V.sc.add(g); const a = Math.atan2(P.x - t.x, P.z - t.z) + 2.4; ntDrop(g, 'wood', t.x + Math.sin(a) * 2.1, t.z + Math.cos(a) * 2.1) } if (Math.random() < .75) { const g = mk(leafM); g.scale.setScalar(1.2); g.position.set(t.x, 2.6 * t.s, t.z); V.sc.add(g); const a = Math.atan2(P.x - t.x, P.z - t.z) - 2.2; ntDrop(g, 'leaf', t.x + Math.sin(a) * 2.1, t.z + Math.cos(a) * 2.1) } }
     const q = Math.random(), a = Math.atan2(P.x - t.x, P.z - t.z) + pick([-1, 1]) * 1.5, x = t.x + Math.sin(a) * 2.2, z = t.z + Math.cos(a) * 2.2;
     if (q < (n ? .34 : .16) || (n && !BUGS.some((b, i) => b[1] === 'tree' && S.nt.bug[i]) && q < .7)) { const l = BUGS.map((b, i) => i).filter(i => BUGS[i][1] === 'tree'); ntPut(ntPickOf(l), x, z, 3 * t.s); setTimeout(() => talk('나무에서 곤충이 떨어졌어! 살금살금 가 보자!'), 500) }
     else if (n && q > .88) { const g = mk(giftM); g.scale.setScalar(.34); g.position.set(t.x, 3 * t.s, t.z); V.sc.add(g); ntDrop(g, 'gift', x, z); setTimeout(() => talk('우와, 선물 상자도 떨어졌어!'), 500) }
@@ -73,7 +73,7 @@ function ntShake(t) {
 function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 120 }) }
 function ntTake(d) {
   V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(5); return talk('선물이다! 별 다섯 개!') }
-  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk('나뭇가지를 주웠다!'); const n = ++d.t.got; if (n < 3) return say(NUMK[n] + '!'); stars(2); cheer(); talk('세 개를 다 주웠어! 별 두 개!');
+  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk(d.k === 'leaf' ? '나뭇잎을 주웠다!' : '나뭇가지를 주웠다!'); const n = ++d.t.got; if (n < 3) return say(NUMK[n] + '!'); stars(2); cheer(); talk('세 개를 다 주웠어! 별 두 개!');
 }
 
 /* ---------- 곤충 잡기 ---------- */
@@ -124,7 +124,7 @@ function ntDig(s) {
   if (!NT.spots.includes(s)) return; const { x, z } = s.a; P.h = Math.atan2(x - P.x, z - P.z); ntShovel(); kid.pose = 'work'; talk('영차, 영차! 파 보자!'); for (const t of [0, .4, .8, 1.2]) noise(t, .16, 900, .2);
   chain([1.6, () => { if (Math.random() < .3) burst(V.sc, x, .4, z, ['#c99b62', '#8a6238'], 3, 4) }], [.01, () => {
     NT.sv.visible = false; kid.pose = 'stand'; S.nt.dug.push(s.i); const l = FOSSILS.map((_, i) => i), nw = l.filter(i => !S.nt.fos[i]), i = pick(nw.length ? nw : l), n = S.nt.fos[i] || 0; S.nt.fos[i] = n + 1; if (!n) S.nt.nw.push('f' + i); ntSave(); did('fos'); ntSpots();
-    snd.yay(); cheer(2.4); burst(V.sc, x, 1.4, z, ['#ffd93b', '#fff3b8', '#c99b62'], 30, 7); stars(n ? 2 : 5); ntCard(ntFosPic(i), FOSSILS[i][0], n ? `${n + 1}개째!` : '새 화석!', n ? 2 : 5); say(`${FOSSILS[i][0]}! 화석을 찾았다!`);
+    snd.yay(); cheer(2.4); burst(V.sc, x, 1.4, z, ['#ffd93b', '#fff3b8', '#c99b62'], 30, 7); stars(n ? 2 : 5); ntCard(ntFosPic(i), FOSSILS[i][0], n ? `${n + 1}개째!` : '새 화석!', n ? 2 : 5); if (Math.random() < .7) { gGet('gem'); setTimeout(() => talk('반짝이는 보석도 나왔다!'), n ? 2600 : 7000) } say(`${FOSSILS[i][0]}! 화석을 찾았다!`);
     if (!n) (i < 5 ? S.nt.ar ? 0 : [0, 1, 2, 3, 4].every(q => S.nt.fos[q]) && (S.nt.ar = 1, ntSave(), setTimeout(() => { stars(20); snd.yay(); talk('티라노 뼈를 다 모았어! 박물관에 가 보자! 별 스무 개!') }, 3000), 1) : 0) || ntTell();
   }]);
 }
