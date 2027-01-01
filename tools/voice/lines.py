@@ -161,7 +161,7 @@ add(*[f'{x}!' for x in ('내 가구','의자','식탁','침대','불','깔개','
 # 잠수(dive.js)
 add(*[f'{g[0]}! 캤다!' for g in D['GITO']],*[y for t in D['TREN'] for y in (f'{t}!',f'{t}! 옛날 보물을 찾았다!',f'{t}! 또 찾았네!')])
 # 과학관(sci.js, think.js)
-add(*D['SCI'])
+add(*D['SCI'],*[f'{n} {m}개 중에서 {i}개' for n,m in (('물에 퐁당',5),('색 섞기',5),('로봇',5),('자석 놀이',4),('미로 찾기',3)) for i in range(1,m+1)])
 # 가족 심부름
 for n in [*NN[:7],'가족']: add(f'{iga(n)} 부탁이 있대!',f'{n}한테 가져다주자!',f'{n}한테 가자!')
 for x in D['ERI']:
