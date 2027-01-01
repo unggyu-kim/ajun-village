@@ -2,7 +2,7 @@
 let oRot = -.35; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ storeys, outShow, outHide, outList, outTap });
-const OROOF = ['', '#ff5a48', '#3f7df0', '#5ccf76', '#9a63e0', '#ff86b5', '#ffb01f', '#8a5a3c', '#2f3a6b'], OWALL = ['', '#ffffff', '#fff0b8', '#cfe6ff', '#ffd9e4', '#d6f3cf', '#e6dcff', '#ffd1b8', '#d9a877'], ODOOR = ['', '#ff5a48', '#3f7df0', '#3fae67', '#9a63e0', '#ff86b5', '#ffb01f', '#8a5a3c', '#2f3a6b'];
+const OROOF = ['', '#ff5a48', '#3f7df0', '#5ccf76', '#9a63e0', '#ff86b5', '#ffb01f', '#8a5a3c', '#2f3a6b'], OWALL = ['', '#ffffff', '#fff0b8', '#cfe6ff', '#ffd9e4', '#d6f3cf', '#e6dcff', '#ffd1b8', '#d9a877'], ODOOR = ['', '#ff5a48', '#3f7df0', '#3fae67', '#9a63e0', '#ff86b5', '#ffb01f', '#8a5a3c', '#2f3a6b', '#e8392c', '#ffe36b', '#8fe3c8', '#9ad8ff', '#ffd3e2', '#fff1d6', '#ffffff', '#4a4f63'];
 const post = g => add(g, cyl(.09, .11, 1.3, 10), '#a5673f', 0, .65);
 const OMAIL = [null, g => { post(g); add(g, rbox(.75, .6, 1, .22), '#ff5a48', 0, 1.5); add(g, rbox(.5, .08, .05, .02), W, 0, 1.55, .51, { flat: 1 }); add(g, rbox(.06, .45, .2, .02), '#ffd93b', .42, 1.8, -.1) },
   g => { post(g); add(g, ball(.5, 22), '#5ccf76', 0, 1.6, 0, { s: [1, .85, 1.1] }); for (const s of [-1, 1]) { add(g, ball(.17, 14), W, s * .24, 2, .2); add(g, ball(.08, 10), K, s * .24, 2.03, .34, { flat: 1 }) } add(g, rbox(.62, .09, .1, .03), '#2f6b45', 0, 1.5, .5, { flat: 1 }); for (let i = 0; i < 3; i++) add(g, cyl(.01, .12, .25, 6), '#ffd93b', 0, 2.1 - i * .14, -.15 - i * .2, { r: [-.5, 0, 0] }) },
