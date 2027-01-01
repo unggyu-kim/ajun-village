@@ -16,7 +16,9 @@
 :root{color-scheme:only light}@media(prefers-color-scheme:dark){:root{color-scheme:only light}}
 #gate{position:absolute;left:0;top:0;transform-origin:0 0;border:0;padding:0 0 9%;display:grid;place-items:end center;background:#1b204059;font:clamp(26px,5vmax,44px) Jua,"Malgun Gothic",sans-serif;color:#2f3550}#gate[hidden]{display:none}#gate b{font-weight:400;background:#ffc52e;border:5px solid #fff;border-radius:99px;padding:16px 50px;box-shadow:0 8px 0 #0002,0 14px 26px #0003;animation:gate 1s infinite alternate ease-in-out}@keyframes gate{to{transform:scale(1.07)}}
 #top{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;font:20px/1.35 Jua,"Malgun Gothic",sans-serif;color:#2f3550;word-break:keep-all}#top[hidden],#top [hidden]{display:none}#top button{pointer-events:auto;font:inherit;color:inherit;border:0;background:#fffdf6;border-radius:99px;min-height:46px;padding:4px 20px;margin:0 8px 8px 0;box-shadow:0 5px 0 #0002,0 8px 18px #2f355033}#top p{margin:0;background:#fffdf6;border-radius:22px;padding:12px 18px;width:min(300px,31%);box-shadow:0 8px 18px #2f355033;font-size:17px}
-html,body{margin:0;width:100%;height:var(--full,100%);position:fixed;inset:0;overflow:hidden;background:#8fd6f5;touch-action:none}body{position:relative}
+html,body{margin:0;width:100%;height:100%;position:fixed;inset:0;overflow:hidden;background:#8fd6f5;touch-action:none}body{position:relative}
+/* 아이폰 홈 화면 앱: iOS 26부터 세로로 들면 화면을 카메라 부분만큼 짧게 열고, 그 밖은 아무것도 그려 주지 않는다(WebKit 301108). 문서가 그만큼 더 길면 iOS가 화면을 끝까지 늘려 준다. position:fixed나 overflow:hidden이 있으면 길이가 전해지지 않는다 */
+html.app,html.app body{position:relative;inset:auto;height:auto;min-height:100%;min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));overflow:visible;overscroll-behavior:none}
 iframe{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0}
 #safe{position:absolute;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 </style></head><body><i id="safe"></i><button id="gate" hidden><b>눌러서 시작하기</b></button><div id="top" hidden><button id="b-full">전체화면</button><button id="b-inst" hidden>앱으로 설치</button><p id="why" role="status" hidden></p></div>
@@ -25,13 +27,13 @@ iframe{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 
 // 게임은 자기 화면이 가로인 줄 알고 돌아가고, 손가락 자리는 브라우저가 알아서 맞춰 준다. 글자를 넣을 때만 자판과 방향이 맞게 잠깐 세운다
 const box = document.createElement('iframe'), safe = document.getElementById('safe'), root = document.documentElement;
 const TEXT = e => !!e?.matches?.('textarea,input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])');
+if (navigator.standalone) root.classList.add('app');
 const DROID = /Android/.test(navigator.userAgent), [gate, tools, bFull, bInst, why] = ['gate', 'top', 'b-full', 'b-inst', 'why'].map(i => document.getElementById(i));
 const TURN = window.TURN = {
   on: false, typing: 0,
   fit() {
-    const P = Math.max(screen.width, screen.height), Q = Math.min(screen.width, screen.height), W = innerWidth; let H = innerHeight; const [w, h] = W > H ? [P, Q] : [Q, P];
-    // 아이폰 홈 화면 앱은 높이를 카메라 부분만큼 짧게 알려줄 때가 있어, 실제 화면 높이로 맞춘다
-    if (navigator.standalone && W === w && h - H > 0 && h - H <= 100) { H = h; root.style.setProperty('--full', h + 'px') } else root.style.removeProperty('--full');
+    const Q = Math.min(screen.width, screen.height), W = innerWidth, H = innerHeight;
+    // 높이는 늘 innerHeight를 믿는다. 그보다 길게 잡으면 넘친 만큼 단추가 잘린다. 아이폰 앱이 화면을 늘리면 resize가 와서 다시 맞춘다
     // 태블릿에서 창을 나눠 좁게 쓰는 것은 세로로 든 것이 아니다
     const held = H > W && (Q < 600 || !/^land/.test(screen.orientation?.type || '')); TURN.on = held && !TURN.typing && matchMedia('(pointer:coarse)').matches;
     const on = TURN.on; for (const { style: s } of [box, gate, tools]) { s.width = (on ? H : W) + 'px'; s.height = (on ? W : H) + 'px'; s.transform = on ? `translateX(${W}px) rotate(90deg)` : 'none' }
@@ -56,7 +58,7 @@ const TURN = window.TURN = {
 let gone = 0; setInterval(() => { if (!TURN.typing) return; if (TEXT(box.contentDocument?.activeElement)) return void (gone = 0); if (++gone > 2) { gone = TURN.typing = 0; scrollTo(0, 0); TURN.fit() } }, 200);
 const later = () => { TURN.fit(); setTimeout(TURN.fit, 350); setTimeout(TURN.fit, 1200) }; for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, later); screen.orientation?.addEventListener?.('change', later);
 document.addEventListener('gesturestart', e => e.preventDefault());
-box.title = '아준이네 마을'; box.allow = 'camera; microphone; autoplay; fullscreen; web-share; clipboard-write; clipboard-read'; box.src = './' + location.search + location.hash; document.body.prepend(box); TURN.fit();
+box.title = '아준이네 마을'; box.allow = 'camera; microphone; autoplay; fullscreen; web-share; clipboard-write; clipboard-read'; box.src = './' + location.search + location.hash; document.body.prepend(box); later(); setTimeout(TURN.fit, 3000);
 // 안드로이드는 손으로 한 번 눌러야 전체화면이 되므로, 로그인 화면보다 먼저 누르게 한다. 홈 화면 앱으로 이미 꽉 차 있으면 나오지 않는다
 if (DROID) {
   gate.hidden = TURN.whole();
