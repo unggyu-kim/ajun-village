@@ -3,7 +3,7 @@ import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!".split('|'))
 skipped=[]
-for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town next school joy yard fun dino errand menu open parent coop bed nature grow".split():
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town next school joy yard fun dino errand menu open parent coop bed nature grow animal".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -48,6 +48,11 @@ for f in D['FISH']: add(f'{f}, 또 만났네!',f'{f}! 새 물고기를 잡았다
 for b in D['BUGN']: add(f'{b}!',f'{b}, 또 잡았네!',f'{b}! 새 곤충을 잡았다!')
 for b in D['FOSN']: add(f'{b}!',f'{b}! 화석을 찾았다!')
 add(*[f+'!' for f in D['FISH']])
+for a in D['ANIMN']:
+    add(f'안녕! 나는 {a}!',f'{a} 집에 놀러 가자!',f'{a} 인형')
+    for g,o,w in D['GITO']: add(f'안녕! 나는 {a}! {o} 갖고 싶어!')
+for g,o,w in D['GITO']: add(f'{o} 갖고 싶어! {w}',f'{o} 줘서 고마워!',f'이건 내 선물이야! {g}!')
+add(*D['EVL']); add(*[f'{g} 두 개를 받았어! 별 다섯 개!' for g in D['EVI']])
 for g in D['GSEEDN']: add(f'{g}! 다 자랐다!',f'{g}! 잘 키웠다! 별 세 개!')
 for c in D['CRAFTN']: add(f'{c}! 완성! 별 다섯 개!')
 for g,w in D['GITN']: add(f'{g} 더 있어야 해! {w}')
