@@ -131,6 +131,19 @@ async function main() {
       for (let j = 0; j < 12 && await g.page.evaluate(() => { const d = NT.drops.find(d => d.a); if (d && !busy) d.a.run(); return !!NT.drops.length }); j++) await g.run(1300) }
     const r = await g.page.evaluate(f => [S.nt.it[f], TT.fr, NT.bugs.filter(b => !bugIn(b.i, townAt(b.x, b.z)) && !(Math.hypot(b.x - TT.x, b.z - TT.z) < 8 && bugIn(b.i, townAt(TT.x, TT.z)))).map(b => BUGS[b.i][0])], f); if (r[0] !== 2 || r[1] !== 0) throw Error(`재료를 얻지 못함: ${f} ${r}`); if (r[2].length) throw Error('다른 마을 곤충이 나옴: ' + r[2]); await back(g);
   }]);
+  // 재료 안내: 모든 재료에 어디서 나는지가 적혀 있고, 적힌 마을에 정말 갈 자리가 있고, 모자란 재료를 누르면 데려다준다
+  jobs.push(['where:all', async g => {
+    const miss = await g.page.evaluate(() => Object.keys(GIT).filter(k => !FROM[k] || !whereOf(k).length)); if (miss.length) throw Error('어디서 나는지 적지 않은 재료(where.js의 FROM): ' + miss);
+    for (const t of ['main', 'rain', 'sun', 'dino', 'park', 'candy']) {
+      await g.page.evaluate(t => goTown(t), t); await g.run(3400); const bad = await g.page.evaluate(t => Object.keys(GIT).filter(k => whereOf(k).some(s => s.t === t && !['boat', 'dive'].includes(s.w) && (q => !q || townAt(...q) !== t)(whereAt(s)))), t); if (bad.length) throw Error(`${t}: 갈 자리가 없는 재료 ${bad}`) }
+    await back(g);
+  }]);
+  jobs.push(['where:go', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(() => { S.nt.it = {}; const c = GCRAFT.find(c => c[0][0] === 'f' && c[1].lemon); craftAsk(c[0].slice(2)); const b = $('pbody').querySelector('[data-gwhere=lemon]'); if (!b.querySelector('.tw')) return '마을 그림이 없음'; b.click(); if (!$('pbody').querySelector('[data-wh]')) return '안내가 나오지 않음'; $('pbody').querySelector('[data-whb]').click(); if (!$('pbody').querySelector('[data-gwhere=lemon]')) return '뒤로 가지 않음'; $('pbody').querySelector('[data-gwhere=lemon]').click(); $('pbody').querySelector('[data-wh]').click(); return '' }); if (r) throw Error(r);
+    await g.run(4200); const q = await g.page.evaluate(() => { const a = NT.go; return [wdTown(), a && [...WOOD, ...V.trees].find(t => t.x === a[0] && t.z === a[1])?.f, $('chip').hidden] }); if (q[0] !== 'sun' || q[1] !== 'lemon' || q[2]) throw Error('데려다주지 않음 ' + q);
+    await g.page.evaluate(() => place(NT.go[0] + 2, NT.go[1] + 2, 0)); await g.run(600); if (await g.page.evaluate(() => !!NT.go)) throw Error('도착해도 화살표가 끝나지 않음'); await back(g);
+  }]);
   // 그림자를 눌러 재료를 보고 뚝딱 만들어 놓기, 색 고르기, 별가게에서 사기
   jobs.push(['make:craft', async g => {
     await g.page.evaluate(() => enterHouse()); await g.run(2000);

@@ -1,7 +1,7 @@
 // 용사 놀이: 편지로 받는 장비, 대장간과 장비, 배 타고 가는 몬스터 섬과 전투 모드
 let enterMon; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ heroGive, gainXp, lvShow, heroBack, monInit });
+share({ heroGive, goMon, gainXp, lvShow, heroBack, monInit });
 Object.assign(IC, {
   sword: '<path d="M40 5l-3 11-18 18-6-6L31 10z" fill="#dfe6f7" stroke="#8b93b8" stroke-width="2"/><path d="M10 25l13 13" stroke="#ffb01f" stroke-width="5"/><path d="M14 34l-7 7" stroke="#a5673f" stroke-width="6"/>',
   shield: '<path d="M24 4l17 6q1 24-17 34Q6 34 7 10z" fill="#3f9df5" stroke="#fff" stroke-width="2.500"/><path d="M24 11l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd93b"/>',

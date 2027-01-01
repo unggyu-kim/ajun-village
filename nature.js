@@ -245,9 +245,9 @@ function ntStep(dt) {
 }
 // 할 일에서 고른 놀이까지 화살표로 알려 준다. 안내하는 동안에는 위에 놀이 이름과 X가 떠서 언제든 그만둘 수 있다
 const ntOn = () => !!(NT.go || NT.find);
-function ntLead(k, go) { NT.k = k; NT.go = go || null; NT.find = go ? 0 : 60; NT.lim = 180; NT.aim = null; opMark(k); ntChip() } // go가 없으면 가까운 곤충을 따라간다(60초). 있으면 도착하거나 3분이 지나면 끝난다
+function ntLead(k, go, chip) { NT.k = k; NT.chip = chip || null; NT.go = go || null; NT.find = go ? 0 : 60; NT.lim = 180; NT.aim = null; opMark(k); ntChip() } // go가 없으면 가까운 곤충을 따라간다(60초). 있으면 도착하거나 3분이 지나면 끝난다
 function ntStop() { if (!ntOn()) return; NT.go = NT.aim = null; NT.find = 0; if (!M.cur) $('chip').hidden = true }
-function ntChip() { const c = $('chip'); c.querySelector('img')?.remove(); $('chiptext').textContent = BIG[NT.k][0]; $('chiptext').insertAdjacentHTML('beforebegin', `<img alt="" src="${thumb('B' + NT.k, BIG[NT.k][2])}">`); c.hidden = mode !== 'town' }
+function ntChip() { const c = $('chip'); c.querySelector('img')?.remove(); $('chiptext').textContent = NT.chip?.[0] || BIG[NT.k][0]; $('chiptext').insertAdjacentHTML('beforebegin', `<img alt="" src="${NT.chip?.[1] || thumb('B' + NT.k, BIG[NT.k][2])}">`); c.hidden = mode !== 'town' }
 function ntGuide(dt) { // playStep 끝에서 불린다
   if (!ntOn()) return; if (M.cur || onPu()) return ntStop();
   if (NT.go) return atSea() || near(...NT.go, 4) || (NT.lim -= dt) <= 0 ? ntStop() : (q => target(q && { ...q, kind: 1 }))(erVia({ x: NT.go[0], z: NT.go[1] }));
@@ -256,5 +256,5 @@ function ntGuide(dt) { // playStep 끝에서 불린다
   const far = q => Math.hypot(q.x - P.x, q.z - P.z), b = NT.bugs.reduce((a, q) => !a || far(q) < far(a) ? q : a, null); if (!NT.bugs.includes(NT.aim) || (b !== NT.aim && far(b) < far(NT.aim) * .5 - 1)) NT.aim = b;
   if (NT.aim) target({ x: NT.aim.x, z: NT.aim.z }); else NT.t = Math.min(NT.t, .2)
 }
-share({ ntSave, ntRoad, bugIn, HANGAT, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
+share({ ntCrack, ntSave, ntRoad, bugIn, HANGAT, NT, BUGS, ntPic, FOSSILS, ntFosPic, NTFRUIT, ntClear, ntOn });
 })();

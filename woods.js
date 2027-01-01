@@ -18,6 +18,8 @@ const KIND = {
 KIND.palm = { f: 'coco', n: '야자나무', at: [] };
 // 그 마을의 나무: 세 그루 가운데 두 그루는 그 마을에만 있는 나무, 한 그루는 과일나무
 const TPOOL = { rain: ['rbow', 'rbow', 'pear'], sun: ['lemon', 'lemon', 'orange'], park: ['popcorn', 'popcorn', 'peach'], candy: ['gum', 'gum', 'apple'], dino: ['amber'] };
+// 그 열매가 나는 마을. 아직 지어지지 않은 마을도 알 수 있다
+const treeTowns = f => Object.keys(TOWNS).filter(t => f === 'coco' ? t === 'main' || t === 'sun' : f === 'cone' ? t === 'main' : TPOOL[t] ? TPOOL[t].some(k => (KIND[k]?.f || k) === f) : NTKIND5.includes(f));
 function woodGeo(k) { return G('wd' + k, () => weld(KIND[k].geo())) }
 const swell = (g, c, r, y = 0, o = {}) => add(g, ball(r, 14), c, 0, y, 0, o);
 /* ---------- 마을마다 나는 재료 ---------- */
@@ -66,11 +68,11 @@ function wdTown() { return mode !== 'town' || boatRide() || onPu() || atSea() ? 
 
 /* ---------- 마을마다 무엇이 있을까: 그림으로 보고 바로 놀러 간다 ---------- */
 const WHAT = [['main', 'apple', 'tree'], ['rain', 'rbow'], ['sun', 'lemon'], ['dino', 'amber'], ['park', 'popcorn'], ['candy', 'gum']];
-const treePic = k => thumb('wdt' + k, () => { const g = grp(), q = k === 'tree' ? tree(g, 0, 0) : add(g, woodGeo(k), leafMat); const f = k === 'tree' ? 'apple' : KIND[k].f; for (const p of k === 'tree' ? HANGAT[0] : KIND[k].at) { const m = mk(FR(f)[1]); m.scale.setScalar(1.6); m.position.set(...p); g.add(m) } return q && g });
+const treePic = k => k === 'tree' ? treePic('apple') : thumb('wdt' + k, () => { const g = grp(), old = !KIND[k] || k === 'coco', q = old ? k === 'coco' ? palm(g, 0, 0) : (k === 'cone' ? pine : tree)(g, 0, 0) : add(g, woodGeo(k), leafMat); const f = KIND[k]?.f || k; for (const p of k === 'coco' ? [[.5, 2.9, .5], [-.45, 2.9, .6]] : KIND[k]?.at || HANGAT[k === 'cone' ? 1 : 0]) { const m = mk(FR(f)[1]); m.scale.setScalar(1.6); m.position.set(...p); g.add(m) } return q && g });
 function openWoods() {
   opMark('woods'); panel('어느 마을에 갈까?', `<div class="cards wds">${WHAT.map(([t, f, tr]) => `<button data-wd="${t}" style="background:${TOWNS[t].c}"><i><img alt="" src="${treePic(tr || f)}"><img alt="" src="${gItPic(f)}"></i><b>${TOWNS[t].name}</b><i class="wb">${BUGS.map((b, i) => [b, i]).filter(([b]) => b[6] === t || (t === 'main' && !b[6])).sort((a, b) => !!S.nt.bug[a[1]] - !!S.nt.bug[b[1]]).slice(0, 3).map(([, i]) => `<img alt="" src="${ntPic(i)}" class="${S.nt.bug[i] ? '' : 'no'}">`).join('')}</i></button>`).join('')}</div>`, 'miss'); say('마을마다 나무랑 곤충이 달라! 어느 마을에 갈까?');
 }
-$('pbody').addEventListener('click', e => { const d = e.target.closest('[data-wd],[data-gtrip]')?.dataset, k = d?.wd || d?.gtrip; if (!k) return; snd.tap(); closePanel(true); if (edit) endEdit(); if (wdTown() === k) return talk('여기야! 나무를 흔들고 곤충도 찾아보자!'); goTown(k) });
+$('pbody').addEventListener('click', e => { const d = e.target.closest('[data-wd]')?.dataset, k = d?.wd; if (!k) return; snd.tap(); closePanel(true); if (edit) endEdit(); if (wdTown() === k) return talk('여기야! 나무를 흔들고 곤충도 찾아보자!'); goTown(k) });
 BIG.woods = ['마을마다 재료 찾기', '#dff5d8', () => mk(g => { const a = add(g, woodGeo('rbow'), leafMat, -1.9, 0, 0), b = add(g, woodGeo('gum'), leafMat, 1.9, 0, 0); return a && b }), () => openWoods()];
-share({ WMAT, WOOD, WSLOT: SLOT, woodHang: t => t.g && hangOn(t) });
+share({ treePic, treeTowns, WMAT, WOOD, WSLOT: SLOT, woodHang: t => t.g && hangOn(t) });
 })();
