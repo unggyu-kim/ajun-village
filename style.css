@@ -439,3 +439,6 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 @keyframes nwin{from{transform:scale(.8)}60%{transform:scale(1.05)}}@keyframes nwnow{50%{transform:scale(1.05) translateY(-4px)}}@keyframes nwtap{45%,60%{transform:translate(-14%,-16%) scale(.86)}}@keyframes nwpush{0%{transform:translateX(-90%)}20%{transform:translateX(-90%) scale(.88)}80%,100%{transform:translateX(40%) scale(.88)}}
 @media(max-height:500px){.nwdots i{width:30px;height:30px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.nwpic>*,.nwhand.tap,.nwhand.push,.nwbtn .now{animation:none}}
+/* 마을마다 재료 찾기(woods.js) */
+.craft .trip{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}.craft .trip button{border-radius:26px;padding:8px 18px;display:flex;align-items:center;gap:10px;font-size:24px;box-shadow:0 0 0 6px var(--sun)}.craft .trip img{width:84px;height:84px;object-fit:contain}
+.wds i{display:flex;justify-content:center;align-items:center}.wds i img{width:auto;max-width:70%;height:clamp(60px,15vh,130px);min-width:0;object-fit:contain}.wds i img+img{height:clamp(30px,7vh,56px);margin-left:-10px}.wds .wb img,.wds .wb img+img{height:clamp(30px,7vh,54px)}.wds .wb .no{filter:brightness(.25) opacity(.45)}

@@ -234,7 +234,7 @@ function openFloat() {
 function parkInit() {
   const sc = V.sc, r = PKC.r, g = grp(sc, X, 0, Z); add(g, cyl(r, r + 3, 1.6, 70), '#ffe2a3', 0, -.95); add(g, cyl(r - 4, r - 3, .5, 70), V.ground[0].material, 0, -.25); for (const q of [r + 2.6, r + 5]) add(g, new T.RingGeometry(q, q + .7, 70), mat('#ffffff', { transparent: true, opacity: .6 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 });
   { const m = new T.Mesh(new T.CircleGeometry(r - 4, 60), V.white.material); m.position.set(X, -Z, .01); m.receiveShadow = true; V.white.add(m) } SEA.isles.push({ i: SEA.isles.length, name: '놀이공원', x: X, z: Z, r, calm: 1, col: '#ffe1ef', marks: [], chest: { visible: false }, g, mk: () => grp() });
-  const tr = (l) => () => { const g = grp(sc); for (const [x, z, s, k] of l) { (k ? pine : tree)(g, X + x, Z + z, s, '#62cf7d'); pkObs(x, z, { r: .8 }) } bake([g]) };
+  const tr = (l) => () => makeTrees(l.map(([x, z, s, k]) => [X + x, Z + z, s, k]));
   townLazy('park', [() => { // 길, 문, 표 사는 곳
     const q = grp(sc, X, 0, Z), p = (x, z, w, d, c = '#ffe9c9', y = .03) => add(q, rbox(w, .06, d, .03, 2), c, x, y, z, { flat: 1 }); p(0, 32, 5, 14); p(0, 37.5, 15, 7); add(q, cyl(9.8, 9.8, .05, 50), '#ffe9c9', 0, .02, 13, { flat: 1 }); p(0, 13.5, 24.6, 23.2, '#ffe9c9', .018); p(0, -8, 4, 24); p(0, -20.6, 12, 4); p(-12, -3.4, 24, 3.2); p(-20, 20.4, 16, 3); p(-29, 17.5, 3, 7); p(18, 19, 16, 3); for (let i = 0; i < 9; i++) add(q, cyl(.5, .5, .03, 20), CY[i % 5], 0, .08, 36 - i * 1.3, { flat: 1 });
     for (let i = 0; i < 46; i++) { const a = i / 46 * 6.2832; add(q, cyl(.28, .28, .03, 14), CY[i % 5], Math.cos(a) * 7.4, .07, 13 + Math.sin(a) * 7.4, { flat: 1 }) } // 가운데 길의 알록달록 점

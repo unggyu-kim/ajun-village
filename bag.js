@@ -10,7 +10,7 @@ Object.assign(IC, {
   museum: '<path d="M4 17L24 5l20 12z" fill="#ffc52e"/><path d="M8 19h6v17H8zM21 19h6v17h-6zM34 19h6v17h-6z" fill="#fff3d6" stroke="#d9b27c" stroke-width="2"/><path d="M4 37h40v6H4z" fill="#d9b27c"/>'
 });
 // 그대로 먹을 수 있는 것
-const RAW = new Set(['apple', 'banana', 'berry', 'carrot', 'tomato', 'milk', 'cheese', 'rice', 'orange', 'peach', 'pear', 'cherry']);
+const RAW = new Set(['apple', 'banana', 'berry', 'carrot', 'tomato', 'milk', 'cheese', 'rice', 'orange', 'peach', 'pear', 'cherry', 'lemon', 'coco', 'popcorn', 'gum', 'rbow']);
 const walkable = () => !busy && !P.ride && ['town', 'home'].includes(mode);
 const home = f => () => { if (!atMine() || !H.p) return hpHome(f); f() };
 const goBook = () => openBook(), make = () => openCraft(), cook = k => home(() => openCook(0, k));
