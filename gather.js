@@ -1,6 +1,6 @@
-// 나무 흔들기 게이지와 줍기: 화면을 좌우로 문지르거나 단추를 톡톡 누르면 게이지가 차고, 다 차면 열매가 떨어진다. 떨어진 것은 눌러야 줍는다
+// 나무 흔들기 게이지: 화면을 좌우로 문지르거나 단추를 톡톡 누르면 게이지가 차고, 다 차면 열매가 떨어진다. 떨어진 것은 지나가면 주워진다
 (() => {
-share({ shStart, shTap, shMove, shStop, layOut, layOff });
+share({ shStart, shTap, shMove, shStop });
 /* 흔드는 중인 나무는 SH.t. 게이지를 다 채우면 nature.js의 ntShake(t)가 열매를 떨어뜨린다.
    NEED: 몇 번 눌러야 다 차는지. 멈추면 HOLD초 뒤부터 1초에 DOWN만큼 내려간다. 오래 걸리면 조금씩 세져서 누구나 끝까지 할 수 있다 */
 const SH = { t: null }, NEED = 12, HOLD = .6, DOWN = .17, RUB = .11;
@@ -32,16 +32,5 @@ function shStep(dt) {
 }
 $('now').addEventListener('pointerdown', e => { if (SH.t) { e.preventDefault(); e.stopImmediatePropagation(); shTap() } }, true);
 
-/* ---------- 땅에 떨어진 것 줍기 ----------
-   o = { g 모양, x, z }. layOut(o, 이름, 주운 다음 할 일)을 부르면 누를 수 있게 된다. 걷는 길은 막지 않고, 손가락이 조금 빗나가도 잡힌다 */
-const LAY = new Set(); let layT = 0;
-function layStep(dt) { if ((layT -= dt) > 0) return; layT = 1.6; for (const o of LAY) if (Math.hypot(o.x - P.x, o.z - P.z) < 9) jelly(o.g, 1.6) } // 가까이 있으면 말랑말랑 움직여서 눌러 보고 싶게 한다
-function layOut(o, name, got) { o.a = V.act(o.g, name, o.x, o.z, .9, () => take(o, got), 1); o.a.v = '줍기'; o.a.calm = 1; o.a.small = 2; o.a.wide = 1.7; o.a.first = 1; LAY.add(o) }
-function layOff(o) { LAY.delete(o); if (!o.a) return; for (const [l, v] of [[V.acts, o.a], [V.picks, o.g]]) { const i = l.indexOf(v); if (i >= 0) l.splice(i, 1) } o.a = null }
-function take(o, got) {
-  if (busy || !o.a) return; layOff(o); P.h = Math.atan2(o.x - P.x, o.z - P.z); kid.pose = 'pick'; snd.tap(); const g = o.g, s = g.scale.x, a = new T.Vector3(), b = new T.Vector3();
-  chain([.38], [.5, k => { if (k < .02 || !a.y) { a.copy(g.position); a.y = Math.max(.05, a.y) } if (k > .25 && kid.pose === 'pick') kid.pose = 'stand'; b.set(P.x - Math.sin(P.h) * .35, 1.35, P.z - Math.cos(P.h) * .35); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(k * 3.14) * 1.1; g.scale.setScalar(s * (1 - k * k * .75)) }],
-    [.01, () => { kid.pose = 'stand'; V.sc.remove(g); jelly($('b-bag')); burst(V.sc, P.x, 1.6, P.z, ['#ffd93b', '#fff3b8'], 10, 4); got() }]);
-}
-share({ SH, shInit: () => V.steps.push(shStep, layStep) });
+share({ SH, shInit: () => V.steps.push(shStep) });
 })();

@@ -40,10 +40,11 @@ function pluck(f) {
 }
 
 /* ---------- 꽃병 ---------- */
-// 꽃병의 종류 정보 v = [입구 높이, 입구 반지름, 꽂을 수 있는 수]. 꽃이 많을수록 바깥으로 기운다
+// 꽃병의 종류 정보 v = [입구 높이, 입구 반지름, 꽂을 수 있는 수]. 꽃은 글자 차례(꽂은 순서)대로 놓는다
 function vaseFill(g, d, v) {
   g.userData.fl?.removeFromParent(); const q = g.userData.fl = grp(g), l = [...(d || '')].filter(k => FLW[k]).slice(0, v[2]), n = l.length, [y, r] = v;
-  l.forEach((k, i) => { const one = n === 1, a = i * 2.4 + .5, R = one ? 0 : Math.sqrt((i + .6) / n), s = grp(q, Math.cos(a) * r * R * .75, y - .42, Math.sin(a) * r * R * .75), m = flM(k); s.rotation.set(Math.sin(a) * R * (Math.sin(a) > 0 ? .45 : .15), 0, -Math.cos(a) * R * .5); m.scale.setScalar(.95 - R * .12); m.rotation.y = Math.sin(a * 1.7) * .5; s.add(m); s.userData.slot = i + 1 }); return q;
+  const wide = Math.min(.95, .3 * (n - 1)); // 꽂은 순서대로 왼쪽부터 부채처럼 편다. 하나면 한가운데에 똑바로 선다
+  l.forEach((k, i) => { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0, z = n > 3 ? i % 2 ? -1 : 1 : 0, s = grp(q, u * r * .6, y - .42, z * r * .25), m = flM(k); s.rotation.set(z * .1, 0, -u * wide); m.scale.setScalar(n > 5 ? .86 : n > 3 ? .9 : .95); if (k === 'b') m.position.x = -.1; s.add(m); s.userData.slot = i + 1 }); return q;
 }
 function vaseBack(o) { const v = prop(o.t).v; if (!v || !o.d) return; for (const k of o.d) flowerGet(k); o.d = '' } // 꽃병을 치우면 꽃은 가방으로 돌아간다
 let vaseM = null;

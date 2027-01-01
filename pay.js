@@ -223,5 +223,5 @@ function payInit() {
 const mpGac = s => ['뽑기 기계', GACHA[s][0], GACHA[s][1] + 2.4, GACHA[s][1], () => thumb('mpgac' + s, () => gachaM(GACHA[s][2]).g)], mpRock = k => [ROCK[k][5], ROCK[k][0], ROCK[k][1] + 2.5, ROCK[k][1], () => thumb('mprock' + k, () => ROCK[k][2]().g)], mpCart = k => ['간식 수레', CARTS[k][0], CARTS[k][1] + 2.5, CARTS[k][1], () => snackPic('heart')];
 MPL.rain.push(['별나무', TX, TZ + 3.9, TZ, () => thumb('mptree', () => starTree(10))], mpGac('r')); MPL.sun.push(mpGac('s'), mpRock('s'), mpCart('s')); MPL.dino.push(mpGac('m'), mpRock('r')); MPL.candy.push(mpCart('c'));
 MPL.park.push(['불꽃놀이', FX, FZ + 2.7, FZ, () => thumb('firew', () => mk(rocketsM))], mpRock('m'));
-share({ FIG, openGacha, rideRock, openFire, openTree, SNACK, payLines: () => [...Object.values(FIG).flat().flatMap(([n]) => [n + '!', `반짝반짝 황금 ${n}!`]), ...Object.values(ROCK).map(r => r[5] + '!'), ...Object.values(SNACK).flatMap(s => [s[0] + '!', s[4]]), ...GSAY.flatMap(s => s.match(/[^!]+!/g).map(q => q.trim()))] });
+share({ FIG, figPic, capPic: () => capM('#ff5a80').g, openGacha, rideRock, openFire, openTree, SNACK, payLines: () => [...Object.values(FIG).flat().flatMap(([n]) => [n + '!', `반짝반짝 황금 ${n}!`]), ...Object.values(ROCK).map(r => r[5] + '!'), ...Object.values(SNACK).flatMap(s => [s[0] + '!', s[4]]), ...GSAY.flatMap(s => s.match(/[^!]+!/g).map(q => q.trim()))] });
 })();
