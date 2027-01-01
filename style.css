@@ -334,3 +334,5 @@ body #panel.par{background:#6f78c4;z-index:70}.ptset{margin:auto;display:grid;ga
 #cs-list span{max-width:96px}@media(max-height:500px) and (orientation:landscape){#cs-list span{max-width:72px}}
 /* 햇살마을 놀이: 지금 눌러 볼 단추는 살짝 통통 뛴다 */
 @keyframes snwant{50%{transform:scale(1.1)}}#minibar .want{animation:snwant .9s ease-in-out infinite;box-shadow:0 0 0 5px #5ccf76}
+
+#mubag{display:flex;gap:12px;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;border-left:4px dotted #c9d3ea;padding:6px 8px 6px 14px;margin:-6px 0;max-width:min(46vw,640px);scrollbar-width:none}#minibar #mubag button{flex:none;background:#fff3c4;touch-action:pan-x;align-self:center}#minibar #mubag img{display:block}@media(max-height:500px){#mubag{gap:8px;padding-left:10px}}@media(orientation:portrait){#mubag{max-width:88vw;border-left:0;padding-left:6px}}
