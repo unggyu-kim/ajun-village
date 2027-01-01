@@ -35,7 +35,7 @@ function eyeMini(m, tune) {
   };
   /* 축하: 화면이 밖으로 나와서 기뻐하는 아이를 보여 주고, 끝나면 then()으로 다시 논다.
      at 아이가 설 자리, a 아이가 보는 쪽(0이면 +z), stars는 한 번 들어왔을 때 처음 한 번만 준다 */
-  m.party = ({ text, stars: n = 5, at, a = 0, then, tick }) => { hideHow(); gauge(); pt = { t: 0, at, a, then, tick }; scene().add(kid.g); kid.g.scale.setScalar(1); kid.g.position.set(at[0], 0, at[1]); kid.g.visible = true; kid.pose = 'cheer'; kid.feel('joy', 4); snd.yay(); const first = !m.paid; m.paid = 1; if (first) stars(n); talk(text + (first ? ` 별 ${['', '한', '두', '세', '네', '다섯'][n]} 개!` : '')); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(V.sc, at[0] + rnd(-2.5, 2.5), rnd(2.5, 4), at[1] + rnd(-1, 1), undefined, 20, 5, 6), i * 600); m.cut = 1 };
+  m.party = ({ text, stars: n = 2, at, a = 0, then, tick }) => { hideHow(); gauge(); pt = { t: 0, at, a, then, tick }; scene().add(kid.g); kid.g.scale.setScalar(1); kid.g.position.set(at[0], 0, at[1]); kid.g.visible = true; kid.pose = 'cheer'; kid.feel('joy', 4); snd.yay(); const first = !m.paid; m.paid = 1; if (first) stars(n); talk(text + (first ? ` 별 ${['', '한', '두', '세', '네', '다섯'][n]} 개!` : '')); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(V.sc, at[0] + rnd(-2.5, 2.5), rnd(2.5, 4), at[1] + rnd(-1, 1), undefined, 20, 5, 6), i * 600); m.cut = 1 };
   m.busy = () => !!pt; m.stop = () => { hideHow(); gauge(); kid.g.visible = true; kid.g.rotation.set(0, 0, 0); end?.() }; openMini(m);
 }
 // 손가락이 가리키는 땅의 자리. y는 그 땅의 높이

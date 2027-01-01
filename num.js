@@ -25,8 +25,8 @@ openNum = function (auto) { // auto: 학교 시간(bell.js). 고르지 않고 �
   m.pick = k => { if (busy || kind) return; snd.tap(); kind = k; q = up = 0; kid.pose = 'stand'; next() };
   const next = () => { clear(); if (q >= 5) return finish(); q++; miss = 0; idle = 0; info(`${NUMG[kind][0]} ${q} / 5`); lv = fitLv(stQ('num')); ({ count: qCount, add: qAdd, sub: qSub, ten: qTen, mul: qMul })[kind]() };
   const fitLv = v => kind === 'count' ? Math.min(v, 2) : kind === 'ten' ? 6 : kind === 'mul' ? 7 : clamp(v, 3, 5); // 고른 놀이에 맞는 단계로
-  const finish = () => { stars(5); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6), i * 300); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 다섯 개!' : '다섯 문제를 다 풀었어! 별 다섯 개!'); later(3.6, menu) };
-  const right = t => { on = 0; if (stEnd('num', last, miss, lv)) up = 1; stars(1); snd.star(); kid.pose = 'cheer'; burst(sc, 0, 4, 1, undefined, 34, 7, 6); talk(t); later(2.6, () => { kid.pose = 'stand'; next() }) };
+  const finish = () => { stars(3); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6), i * 300); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 세 개!' : '다섯 문제를 다 풀었어! 별 세 개!'); later(3.6, menu) };
+  const right = t => { on = 0; if (stEnd('num', last, miss, lv)) up = 1; snd.star(); kid.pose = 'cheer'; burst(sc, 0, 4, 1, undefined, 34, 7, 6); talk(t); later(2.6, () => { kid.pose = 'stand'; next() }) };
   const pickNum = (lo, hi) => { let n, i = 0; do n = lo + Math.floor(Math.random() * (hi - lo + 1)); while (n === was && ++i < 9 && hi > lo); was = n; return n };
 
   // 1. 말한 수만큼 공룡을 버스에 태우기

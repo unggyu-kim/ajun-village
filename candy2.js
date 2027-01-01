@@ -2,8 +2,8 @@
 (() => {
 const X = CDC.x, Z = CDC.z, W = '#ffffff', CHO = '#5a3119', COO = '#e3aa62', TAU = Math.PI * 2, UP = new T.Vector3(0, 1, 0), q3 = new T.Vector3(), q4 = new T.Vector3();
 Object.assign(IC, { cream: '<path d="M10 8h28L27 34h-6z" fill="#8fd0ff"/><path d="M21 34h6l-3 8z" fill="#5a6bd8"/><path d="M8 6h32v6H8z" fill="#fff"/><circle cx="24" cy="20" r="5" fill="#fff"/>', turn: '<path d="M10 26a14 8 0 1 0 4-7" fill="none" stroke="#5a6bd8" stroke-width="5" stroke-linecap="round"/><path d="M8 10l3 12 11-4z" fill="#5a6bd8"/>' });
-// 오늘 처음이면 별 다섯 개, 그다음부터는 두 개
-function win(k) { const c = S.candy; if (c.d !== today()) { c.d = today(); c.day = [] } const f = !c.day.includes(k); if (f) c.day.push(k); cdSave(); stars(f ? 5 : 2); snd.yay(); return f ? ' 별 다섯 개!' : ' 별 두 개!' }
+// 오늘 처음이면 별 두 개, 그다음부터는 두 개
+function win(k) { const c = S.candy; if (c.d !== today()) { c.d = today(); c.day = [] } const f = !c.day.includes(k); if (f) c.day.push(k); cdSave(); stars(f ? 2 : 1); snd.yay(); return f ? ' 별 두 개!' : ' 별 한 개!' }
 function stageM(k, cam, lum) { const s = CITY.find(q => q.k === k), m = cameFrom({ sc: new T.Scene(), cam, lum: lum || [2.4, 1.8, [4, 14, 12], 13] }, X + s.go[0], Z + s.go[1], '또 놀러 와!'); m.home = [X + s.go[0], Z + s.go[1], '또 놀러 와!']; m.tune = 'candy'; return m }
 const meadow = sc => { sc.background = V.sky.sun; add(sc, new T.PlaneGeometry(160, 90), '#a8e6bd', 0, -.02, -12, { r: [-1.57, 0, 0], flat: 1 }); const q = grp(sc); for (const [x, z, i] of [[-9, -8, 1], [9.5, -8, 0], [-14, -12, 2], [15, -13, 1], [3.5, -15, 2], [-4, -15, 0]]) ctreeM(grp(q, x, 0, z), i); bake([q]) };
 const near2 = (a, b, r) => { q3.copy(a).project(cam); q4.copy(b).project(cam); return Math.hypot((q3.x - q4.x) * cam.aspect, q3.y - q4.y) < r }, at2 = p => { q3.copy(p).project(cam); return [q3.x, q3.y] };

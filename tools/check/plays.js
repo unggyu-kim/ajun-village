@@ -50,7 +50,7 @@ async function main() {
   for (const k of L.big) jobs.push(['big:' + k, async g => { await began(g, k => BIG[k][3](), k); await poke(g, 26) }]);
   for (const k of L.miss.filter(k => k !== 'coop')) jobs.push(['miss:' + k, async g => { // 끝까지 해 본다
     const was = await g.page.evaluate(k => { if (k === 'errand') { ER.q = { k: 'apple', n: 2, who: 3 }; MISS.errand.set = 1 } const s = S.stars; startMission(k); return s }, k); await g.run(1200); if (!await g.page.evaluate(() => M.cur)) throw Error('미션이 시작되지 않음'); if (k === 'errand') return poke(g, 20);
-    for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
+    for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 3) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
   jobs.push(['museum:walk', async g => { // 박물관: 진짜 손가락으로 걷고, 전시품을 눌러 크게 보고, 확대하고, 들고 가서 놓는다
     const size = g.page.viewportSize(); await g.page.setViewportSize({ width: 874, height: 402 });
@@ -100,7 +100,7 @@ async function main() {
   cls('late', async (g, see) => { await g.page.evaluate(() => { enterHouse('aunt') }); await g.run(2500); await g.page.evaluate(() => { place(...inHome(-3, 1), 0); BIG.pizza[3](); S.cls.u = 1799 }); await g.run(60000); if (await g.page.evaluate(() => document.body.classList.contains('cls'))) throw Error('하던 놀이를 끊음'); await see(true, 90, '2분이 지나도 학교에 가지 않음'); await g.page.reload(); await g.boot(); await g.begin(); await see(true, 20, '다시 켜면 학교를 건너뜀'); await g.page.evaluate(() => { $('b-clpar').click(); const [a, b] = document.querySelector('.gp .note').textContent.match(/\d+/g); $('ptq').value = a * b; document.querySelector('[data-pt=ans]').click() }); await see(false, 4, '부모님이 끝내지 못함') });
   cls('adult', async g => { await g.page.evaluate(() => { S.cls.u = 1799 }); await g.run(9000); if (await g.page.evaluate(() => S.cls.u) !== 1799) throw Error('어른의 시간을 셈') }, { start: 3 });
   jobs.push(['kin:age', async g => { // 캐릭터를 만들 때 어른인지 아이인지 먼저 고르고, 예전 기록의 이모는 어른, 하유나는 아이로 읽는다
-    const r = await g.page.evaluate(() => { const c = q => { const b = document.querySelector(`[data-ed="${q}"]`); if (!b) throw Error(q + ' 단추가 없음'); b.click() }, rd = o => isBig(readTown({ kaaaaaaa1: { o: 'x', h: '', t: 1, d: JSON.stringify(o) } }).kaaaaaaa1.z), o = []; for (const a of ['old', 'kid']) { openEdit(); o.push(!document.querySelector('.editor')); c('age:' + a); ED.nm = '검사'; c('ok'); c('make'); const id = MY.at(-1); o.push(oldOf(id)); openEdit(id); c('tab:age'); c('age:' + (a === 'old' ? 'kid' : 'old')); c('ok'); c('make'); o.push(oldOf(id)) } closePanel(true); return [...o, rd({ nm: '이모', z: 'b' }), rd({ nm: '하유나', z: 'd' }), rd({ nm: '하유나', z: 'd', g: 1 }), rd({ nm: '지우', z: 'b' })].join() });
+    const r = await g.page.evaluate(() => { const c = q => { const b = document.querySelector(`[data-ed="${q}"]`); if (!b) throw Error(q + ' 단추가 없음'); b.click() }, rd = o => isBig(readTown({ kaaaaaaa1: { o: 'x', h: '', t: 1, d: JSON.stringify(o) } }).kaaaaaaa1.z), o = [], made = []; for (const a of ['old', 'kid']) { openEdit(); o.push(!document.querySelector('.editor')); c('age:' + a); ED.nm = '검사'; c('ok'); c('make'); const id = MY.at(-1); o.push(oldOf(id)); openEdit(id); c('tab:age'); c('age:' + (a === 'old' ? 'kid' : 'old')); c('ok'); c('make'); o.push(oldOf(id)); made.push(id) } closePanel(true); for (const id of made) { MY = MY.filter(k => k !== id); delete TOWN[id]; chPush(id) } resSync(); /* 만든 어른이 남으면 다음 검사에서 회사에 나온다 */ return [...o, rd({ nm: '이모', z: 'b' }), rd({ nm: '하유나', z: 'd' }), rd({ nm: '하유나', z: 'd', g: 1 }), rd({ nm: '지우', z: 'b' })].join() });
     if (r !== 'true,true,false,true,false,true,true,false,true,false') throw Error('어른과 아이가 다르게 정해짐: ' + r);
   }]);
   jobs.push(['lunch:dad', async g => { // 아빠가 접속해 있어도 도시락은 아빠가 받고, 내가 아빠면 다른 사람이 받는다
@@ -391,8 +391,20 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const at = i => g.page.evaluate(i => { const v = new THREE.Vector3((i % 6 - 2.5) * 1.62, .2, ((i / 6 | 0) - 1.5) * 1.62).project(cam), r = gl.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] }, i), m = g.page.mouse;
     await m.move(...await at(1)); await m.down(); for (const i of [2, 3, 4, 10, 16, 15, 14, 13, 7, 1]) await m.move(...await at(i), { steps: 4 }); await m.up(); await g.run(4500); const s0 = await g.page.evaluate(() => S.stars);
     let c = 0; for (let i = 0; i < 500 && !c; i++) { await g.run(150); c = await g.page.evaluate(s0 => { const q = MINI.peek(); if (q.goal && q.gap === 0 && q.v > 0) MINI.lev(0); else if (q.goal && q.gap > 0 && q.v === 0) MINI.lev(.5); return +(S.stars > s0) }, s0) }
-    await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 5) throw Error(`기차 손님 셋을 태우고 별 다섯 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
+    await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 2) throw Error(`기차 손님 셋을 태우고 별 두 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
     if (!await g.page.evaluate(() => H.data().items.find(i => i[0] === 'trainset')?.[8])) throw Error('기찻길이 집 기록에 남지 않음');
+  }]);
+
+  // 하나씩 열기: 다음 세 곳에만 리본이 있고, 막힌 곳은 열리지 않고, 별을 모으면 가까이 갔을 때 리본이 풀린다. 미션 중이면 막지 않는다. 예전 순서로 열려 있던 놀이는 닫히지 않는다
+  jobs.push(['open:ribbon', async () => {
+    const g = await fresh({ save: { 'tt-opn': JSON.stringify({ n: 21, s: 21, l: ['pizza'], all: 0, t: 1 }), 'tt-stars': '5' } }); try {
+      const old = await g.page.evaluate(() => [S.opn.v, ...['museum', 'kinder', 'pizza', 'farm', 'school'].map(opOn)].join()); if (old !== '2,true,true,true,false,false') throw Error('예전에 열린 놀이가 다름: ' + old);
+      await g.page.evaluate(() => { S.opn = { v: 2, n: 0, s: 0, l: [], all: 0, t: 1 }; place(33, 40) }); await g.run(1500);
+      const a = await g.page.evaluate(() => { const r = [RB.next.join()]; RB.at.kinder.run(); r.push($('panel').className, MINI ? 1 : 0); closePanel(true); RB.at.doc.run(); r.push($('panel').hidden, MINI ? 1 : 0); return r.join() }); if (a !== 'kinder,museum,craft,rb,0,true,0') throw Error('리본: ' + a);
+      const n = await g.page.evaluate(() => { const c = S.opn.n; stars(ONEED20()); return S.opn.n - c; function ONEED20() { return OPENS.find(q => q[0] === 'kinder')[1] } }); await g.run(2500);
+      const b = await g.page.evaluate(() => [RB.next.join(), RB.pop.join(), opOn('kinder'), opOn('museum')].join('|')); if (b !== 'museum,craft,doc||true|false' || n !== 20) throw Error('리본이 풀리지 않음: ' + b + ' ' + n);
+      await g.page.evaluate(() => { startMission('fire'); RB.at.museum.run() }); await g.run(1500); if (await g.page.evaluate(() => $('panel').className === 'rb' && !$('panel').hidden)) throw Error('미션 중에 막음'); if (g.bad.length) throw Error(g.bad.join(' '));
+    } finally { await g.close() }
   }]);
 
   // 미끄럼틀과 그네를 타는 동안 아이의 머리부터 발까지 화면 안에 보이고, 얼굴이 카메라를 보고, 앞을 가리는 것이 없다(옆으로 든 휴대폰 크기)

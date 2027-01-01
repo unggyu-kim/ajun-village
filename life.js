@@ -167,7 +167,7 @@ function lfLeave(A) { lfFood0(A); A.pose('stand'); const ev = A.ev; A.ev = null;
 function lfStop() {
   const ev = LF.ev; if (!ev) return; LF.ev = null; lfFreeMe(ev); lfClean(ev); if (ev.meal) ev.meal.parent?.remove(ev.meal); ev.H.sc.remove(ev.g); for (const o of ev.turn) o.g.rotation.y = o.r; for (const o of ev.hid) if (ev.H.all.includes(o)) o.g.visible = o.fl === ev.H.fl;
   for (const A of ev.as) { lfFood0(A); A.ev = null; A.hold = 0; A.pose('stand'); if (A.sp?.sit && A.in) [A.x, A.z] = [A.x, A.z + .9]; if (A.guest && !A.f?.join) { if (A.an) A.g.parent?.remove(A.g); else A.g.visible = false } A.guest = A.bye = 0; A.w = rnd(2, 8); A.g.position.y = 0; if (A.f) { A.f.ih = null; A.f.met = 1; A.f.quiet = 8 } }
-  if (ev.song && song === ev.song) stopSong(); lfBar(''); if (ev.k === 'party' && ev.won && ev.came && !ev.paid) stars(5); hud();
+  if (ev.song && song === ev.song) stopSong(); lfBar(''); if (ev.k === 'party' && ev.won && ev.came && !ev.paid) stars(2); hud();
 }
 const lfBox = document.createElement('div'); lfBox.id = 'lfbar'; lfBox.className = 'bar'; lfBox.hidden = true; $('palbar').before(lfBox);
 function lfBar(i, n) { lfBox.hidden = !i; lfBox.innerHTML = i ? `<button aria-label="${n}">${ico(i)}</button>` : '' }
@@ -334,7 +334,7 @@ function hpStep(ev, dt) {
 function hpDance(ev) {
   lfGo(ev, 'dance'); lfFreeMe(ev); ev.meal.visible = false; if (ev.desk) ev.desk.visible = false; ev.won = 1; if (!ev.from) did('hparty'); if (!song) { ev.song = 'joy'; playSong('joy') } ev.spot = ['#ff5a80', '#ffd93b', '#58a6ff', '#5ccf76', '#b98af0'].map((c, i) => add(ev.g, cyl(.9, .9, .02, 30), mat(c, { transparent: true, opacity: .5, emissive: c, emissiveIntensity: .5 }), 0, .07 + i * .01, 0, { flat: 1 })); for (const s of ev.spot) s.castShadow = false; if (ev.join) cheer(4); talk('신나는 음악이다! 같이 춤추자!');
 }
-function hpBye(ev) { lfGo(ev, 'bye'); ev.paid = 1; if (ev.song && song === ev.song) stopSong(); for (const s of ev.spot) s.visible = false; if (ev.came) { stars(5); snd.yay(); if (!busy) cheer(3) } const g = ev.as.filter(A => A.guest); g.forEach((A, i) => { A.wt = -i * .4; A.bye = 1 }); if (!ev.came) return; if (g[0]) { const w = lfWho(g[0]); chat(w, '재미있었어! 또 초대해 줘!', { next: () => { chatOff(); talk('정말 신나는 파티였어! 별 다섯 개!') } }) } else talk('정말 신나는 파티였어! 별 다섯 개!') }
+function hpBye(ev) { lfGo(ev, 'bye'); ev.paid = 1; if (ev.song && song === ev.song) stopSong(); for (const s of ev.spot) s.visible = false; if (ev.came) { stars(2); snd.yay(); if (!busy) cheer(3) } const g = ev.as.filter(A => A.guest); g.forEach((A, i) => { A.wt = -i * .4; A.bye = 1 }); if (!ev.came) return; if (g[0]) { const w = lfWho(g[0]); chat(w, '재미있었어! 또 초대해 줘!', { next: () => { chatOff(); talk('정말 신나는 파티였어! 별 두 개!') } }) } else talk('정말 신나는 파티였어! 별 두 개!') }
 
 /* ---------- 누르는 곳들 ---------- */
 const hpPic = () => mk(g => { hpCake(g); for (const s of [-1, 1]) { add(g, ball(.42, 20), s > 0 ? '#58a6ff' : '#ffd93b', s * 1.35, 2.2, -.2, { s: [1, 1.18, 1] }); add(g, cyl(.03, .03, 1.7, 5), '#8b93b8', s * 1.35, .95, -.2) } });

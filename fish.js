@@ -94,13 +94,13 @@ const fishMk = s => s.odd != null ? FODD[s.odd][1]() : FISH[s.k][2]();
 gotFish = function () { // 다 당겼다: 물 위로 튀어 올라 손에 들어온다. 기록은 바로 남긴다
   const f = SEA.f, s = f.s, odd = s.odd != null; $('now').hidden = $('fgauge').hidden = true; $('now').classList.remove('pull', 'hit'); FI.hold = 0; splash(s.x, s.z, 40, 10); splash(s.x, s.z, 20, 7); snd.water(); tone(300, 1300, 0, .45, 'sine', .14);
   const m = f.m = grp(V.sc), g = fishMk(s), b = new T.Box3().setFromObject(g), c = b.getSize(new T.Vector3()); g.position.sub(b.getCenter(new T.Vector3())); m.add(g); f.sc = fishLen(s.cm) * .82 / Math.max(c.x, c.y); m.scale.setScalar(f.sc); f.mh = c.y * f.sc / 2; f.fx = s.x; f.fz = s.z; s.g.visible = false; fishPh('show');
-  const q = odd ? S.sea.odd ??= {} : S.sea.fish, i = odd ? s.odd : s.k; f.n = q[i] || 0; q[i] = f.n + 1; if (!odd) { S.sea.cm ??= {}; f.best = f.n > 0 && s.cm > (S.sea.cm[i] || 0); if (s.cm > (S.sea.cm[i] || 0)) S.sea.cm[i] = s.cm } f.st = odd ? 1 : f.n ? f.best ? 2 : 1 : 3; seaSave(); if (!odd) did('fish'); stars(f.st); f.pearl = Math.random() < .22; if (f.pearl) { gGet('pearl'); setTimeout(() => talk('진주도 나왔다! 반짝반짝!'), 5200) }
+  const q = odd ? S.sea.odd ??= {} : S.sea.fish, i = odd ? s.odd : s.k; f.n = q[i] || 0; q[i] = f.n + 1; if (!odd) { S.sea.cm ??= {}; f.best = f.n > 0 && s.cm > (S.sea.cm[i] || 0); if (s.cm > (S.sea.cm[i] || 0)) S.sea.cm[i] = s.cm } f.st = odd ? 0 : f.n ? f.best ? 1 : 0 : 2; seaSave(); if (!odd) did('fish'); f.st ? stars(f.st) : starBit(); f.pearl = Math.random() < .22; if (f.pearl) { gGet('pearl'); setTimeout(() => talk('진주도 나왔다! 반짝반짝!'), 5200) }
 };
 function fishShow() { // 번쩍 들었을 때의 이름표
   const f = SEA.f, s = f.s, odd = s.odd != null, name = odd ? FODD[s.odd][0] : FISH[s.k][0], c = $('catch'); snd.yay(); FI.a.copy(f.m.position); burst(V.sc, FI.a.x, FI.a.y, FI.a.z, undefined, 30, 6);
-  c.innerHTML = `<b>${name}</b>${odd ? '' : `<em>${s.cm}cm</em>`}<span>${odd ? '이건 뭐지?' : f.best ? '제일 큰 기록!' : f.n ? `${f.n + 1}마리째!` : '새 물고기!'} ${ico('star')}${f.st}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct);
+  c.innerHTML = `<b>${name}</b>${odd ? '' : `<em>${s.cm}cm</em>`}<span>${odd ? '이건 뭐지?' : f.best ? '제일 큰 기록!' : f.n ? `${f.n + 1}마리째!` : '새 물고기!'} ${f.st ? ico('star') + f.st : ''}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct);
   say(odd ? `${name}! 물고기가 아니네!` : f.best ? '우와! 지금까지 잡은 것 중에 제일 커!' : f.n ? `${name}, 또 만났네!` : `${name}! 새 물고기를 잡았다!`);
-  if (!S.sea.all2 && FISH.every((_, i) => S.sea.fish[i])) { S.sea.all2 = 1; seaSave(); setTimeout(() => { stars(20); snd.yay(); talk('물고기 도감을 다 채웠어! 별 스무 개!') }, 3600) }
+  if (!S.sea.all2 && FISH.every((_, i) => S.sea.fish[i])) { S.sea.all2 = 1; seaSave(); setTimeout(() => { stars(5); snd.yay(); talk('물고기 도감을 다 채웠어! 별 다섯 개!') }, 3600) }
 }
 function fishStep(dt) {
   for (const r of FI.rings) if (r.m.visible) { r.t += dt; const k = r.t / 1.1; if (k >= 1) r.m.visible = false; else { r.m.scale.setScalar(.2 + k * r.s); r.m.material.opacity = (1 - k) * .8 } }

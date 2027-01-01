@@ -87,7 +87,7 @@ openHop = function () {
   };
   const splash = () => {
     ph = 'sea'; m.sz = k.z - 2.5; snd.water(); noise(0, .9, 900, .3, 300); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(sc, k.x + rnd(-1, 1), SEAY + .5, k.z + rnd(-1, 1), ['#8fe3ff', '#cdeeff', '#fff'], 30, 10 - i * 1.5), i * 90); kid.feel('joy', 4);
-    setTimeout(() => { if (MINI !== m || ph !== 'sea') return; const first = !S.park.day.includes('hop'), n = first ? 5 : 2; if (first) { S.park.day.push('hop'); save('park', S.park) } snd.yay(); stars(n); talk(first ? '풍덩! 끝까지 해냈다! 별 다섯 개!' : '풍덩! 또 해냈다! 별 두 개!'); pkStamp('hop') }, 900);
+    setTimeout(() => { if (MINI !== m || ph !== 'sea') return; const first = !S.park.day.includes('hop'), n = first ? 3 : 1; if (first) { S.park.day.push('hop'); save('park', S.park) } snd.yay(); stars(n); talk(first ? '풍덩! 끝까지 해냈다! 별 세 개!' : '풍덩! 또 해냈다! 별 한 개!'); pkStamp('hop') }, 900);
     setTimeout(() => { if (MINI !== m || ph !== 'sea') return; $('minibar').innerHTML = `<button data-hop="1" class="ok want" aria-label="한 번 더">${ico('again')}</button>`; $('minibar').hidden = false }, 4200);
   };
   m.peek = () => ({ ph, far, on: on?.i, back0, x: k.x, y: k.y, z: k.z, u, got, next: PL[Math.min(back0 + 1, 16)] }); openMini(m);
