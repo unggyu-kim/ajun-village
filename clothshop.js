@@ -1,5 +1,5 @@
 // 옷가게: 걸려 있는 옷을 눌러 입어 보고 별로 산다. 산 옷은 옷장에 걸리고, 지금 입은 옷은 그대로다
-/* 글과 숫자를 몰라도 되게, 값은 별 그림으로 줄 세운다. 가진 별만큼 노랗게 차고 모자란 만큼 빈 별로 남는다 */
+/* 값은 별 하나와 숫자(별 ×15)로 보여 준다. 모자라면 흐리게, 살 수 있으면 노랗게 보인다 */
 (() => {
 share({ openCloth, csPics });
 Object.assign(IC, {
@@ -8,7 +8,6 @@ Object.assign(IC, {
 });
 const CS = { on: 0, tab: 'top', k: null, face: 0, base: null, clerk: null, q: [] }, CTAB = { top: ['윗옷', 'bear'], pants: ['바지', 'pinksk'], shoes: ['신발', 'duckboot'], hat: ['모자', 'frogh'], acc: ['소품', 'butter'] };
 document.body.insertAdjacentHTML('beforeend', `<div id="cshop"><div id="cs-tabs"></div><div id="cs-list"></div><div id="cs-pay"><button id="cs-x" aria-label="밖으로 나가기">${ico('out')}</button><div id="cs-cost"></div><button id="cs-buy" aria-label="별로 사기">${ico('shopbag')}</button></div></div><div id="cs-stars">${ico('star')}<b></b></div>`);
-const csStars = (n, full = S.stars) => { let h = ''; for (let i = 0; i < n; i++) h += `<i class="${i < full ? 'f' : ''}">${ico('star')}</i>`; return h };
 
 /* ---------- 가게 안 ---------- */
 function makeShopRoom() {
@@ -43,8 +42,8 @@ function csTab(t) {
   CS.tab = t; CS.q = []; csEye.disconnect(); $('cs-tabs').innerHTML = Object.keys(CTAB).map(k => `<button data-ct="${k}" aria-label="${CTAB[k][0]}" aria-pressed="${k === t}"><img alt="" src="${clothPic(k, CTAB[k][1])}"></button>`).join('');
   $('cs-list').innerHTML = Object.keys(CL[t]).filter(k => CPRICE[t + ':' + k]).map(k => `<button data-c="${k}" aria-label="${CL[t][k][0]}"><img alt=""><span></span></button>`).join(''); $('cs-list').scrollTop = 0; csMarks(); for (const b of $('cs-list').children) csEye.observe(b);
 }
-function csMarks() { for (const b of $('cs-list').children) { const id = CS.tab + ':' + b.dataset.c, got = has(id); b.className = got ? 'got' : ''; b.setAttribute('aria-pressed', CS.k === id); const h = got ? ico('check') : csStars(CPRICE[id]), s = b.lastElementChild; if (s.dataset.h !== (got ? 'g' : S.stars)) { s.dataset.h = got ? 'g' : S.stars; s.innerHTML = h } } $('cs-stars').lastElementChild.textContent = S.stars }
-function csPay() { const id = CS.k, n = CPRICE[id], got = id && has(id); $('cs-cost').innerHTML = !id ? `<em>${ico('hanger')}</em>` : got ? `<em>${ico('check')}</em>` : csStars(n); $('cs-buy').className = !id || got ? 'none' : S.stars >= n ? 'can' : 'far' }
+function csMarks() { for (const b of $('cs-list').children) { const id = CS.tab + ':' + b.dataset.c, got = has(id); b.className = got ? 'got' : ''; b.setAttribute('aria-pressed', CS.k === id); const h = got ? ico('check') : starTag(CPRICE[id]), s = b.lastElementChild; if (s.dataset.h !== (got ? 'g' : S.stars)) { s.dataset.h = got ? 'g' : S.stars; s.innerHTML = h } } $('cs-stars').lastElementChild.textContent = S.stars }
+function csPay() { const id = CS.k, n = CPRICE[id], got = id && has(id); $('cs-cost').innerHTML = !id ? `<em>${ico('hanger')}</em>` : got ? `<em>${ico('check')}</em>` : starTag(n); $('cs-buy').className = !id || got ? 'none' : S.stars >= n ? 'can' : 'far' }
 $('cs-tabs').onclick = e => { const t = e.target.closest('[data-ct]')?.dataset.ct; if (!t) return; snd.tap(); say(CTAB[t][0]); csTab(t) };
 $('cs-list').onclick = e => {
   const b = e.target.closest('[data-c]'); if (!b || CS.out) return; const k = b.dataset.c, t = CS.tab, id = t + ':' + k, n = CL[t][k][0]; CS.k = id; snd.star(); const w = { ...S.wear, [t]: k };
@@ -53,7 +52,7 @@ $('cs-list').onclick = e => {
 $('cs-x').onclick = closeCloth;
 $('cs-buy').onclick = () => {
   const id = CS.k, n = CPRICE[id]; if (CS.out) return; if (!id) { snd.tap(); return say('마음에 드는 옷을 골라 봐!') } if (has(id)) { snd.tap(); return say('벌써 샀어!') }
-  if (S.stars < n) { snd.no(); return say(`별이 ${n - S.stars}개 더 있어야 해! 미션을 해 보자!`) }
+  if (S.stars < n) { snd.no(); return say('별이 더 있어야 해! 미션을 해 보자!') }
   stars(-n); S.own.push(id); save('own', S.own); CS.got = 1; snd.yay(); spinV = 16; CS.face = 0; kid.pose = CS.clerk.pose = 'cheer'; setTimeout(() => { if (CS.on) { kid.pose = 'stand'; CS.clerk.pose = 'wave' } }, 2200); for (let i = 0; i < 3; i++) setTimeout(() => CS.on && burst(stage, rnd(-1, 1), rnd(2, 3.4), .6, undefined, 24, 6), i * 260); csMarks(); csPay(); const [t, k] = id.split(':'); talk(CL[t][k][0] + '! 샀다! 옷장에 있어!');
 };
 share({ CS });

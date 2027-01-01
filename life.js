@@ -35,7 +35,7 @@ const LFU = { // 침대, 의자, 깔개, 불, 인형은 아래에서 종류(prop
   aquarium: { p: 'wave', d: [5, 8], w: 2, go: (A, o) => hop(o) }, teddy: { p: 'cheer', d: [4, 6], w: 1 }, radio: { p: 'cheer', d: [6, 9], w: 2, go: (A, o) => { o.sing = 5 } }, drum: { p: 'work', d: [4, 6], w: 1, beat: [.5, (A, o) => hop(o)] },
   dinotoy: { p: 'cheer', d: [4, 7], w: 1, go: (A, o) => hop(o) }, robottoy: { p: 'cheer', d: [4, 7], w: 1, go: (A, o) => { o.m.userData.robot.dance = 4 } }, xmas: { p: 'cheer', d: [4, 7], w: 1, go: (A, o) => hop(o) }, castle: { p: 'wave', d: [4, 7], w: 1, go: (A, o) => hop(o) }
 };
-const LFK = { bed: p => ({ s: p.lie, p: 'sleep', d: [40, 70], w: 0 }), seat: p => ({ s: p.s, p: 'sit', d: p.s.length > 1 ? [14, 26] : [9, 16], w: p.s.length > 1 ? 4 : 2 }), rug: p => ({ s: p.s, p: 'sit', d: [9, 16], w: 1 }), light: () => ({ p: 'work', d: [2.5, 3.5], w: 1, go: (A, o) => { hop(o); propLight(o) } }), toy: () => ({ p: 'cheer', d: [4, 6], w: 1, go: (A, o) => hop(o) }), tree: () => ({ p: 'cheer', d: [4, 7], w: 1, go: (A, o) => hop(o) }), book: () => ({ p: 'work', d: [7, 11], w: 2 }), window: () => ({ p: 'wave', d: [4, 7], w: 1 }) };
+const LFK = { bed: p => ({ s: p.lie, p: 'sleep', d: [40, 70], w: 0 }), seat: p => ({ s: p.s, p: 'sit', d: p.s.length > 1 ? [14, 26] : [9, 16], w: p.s.length > 1 ? 4 : 2 }), rug: p => ({ s: p.s, p: 'sit', d: [9, 16], w: 1 }), light: () => ({ p: 'work', d: [2.5, 3.5], w: 1, go: (A, o) => { hop(o); propLight(o) } }), toy: () => ({ p: 'cheer', d: [4, 6], w: 1, go: (A, o) => hop(o) }), tree: () => ({ p: 'cheer', d: [4, 7], w: 1, go: (A, o) => hop(o) }), book: () => ({ p: 'work', d: [7, 11], w: 2 }), window: () => ({ p: 'wave', d: [4, 7], w: 1 }), deco: () => ({ p: 'wave', d: [4, 6], w: 1, go: (A, o) => hop(o) }), water: () => ({ p: 'cheer', d: [4, 7], w: 1, beat: [.9, (A, o) => puff(o, ['#8fd6ff', '#cdeeff', '#fff'], 0, 1.3, 0, 5)] }), music: () => ({ p: 'cheer', d: [6, 9], w: 2, go: (A, o) => hop(o) }) };
 for (const t of Object.keys(FURN)) { const p = prop(t), f = LFK[p.k]; if (f && !LFU[t] && !p.own && !FURN[t][3]) LFU[t] = f(p) }
 const lfSeat = (o, s) => { const k = SIZE[o.s]; return [o.x + (s[0] * Math.cos(o.r) + s[2] * Math.sin(o.r)) * k, o.y + s[1] * k, o.z + (-s[0] * Math.sin(o.r) + s[2] * Math.cos(o.r)) * k] };
 const lfAll = () => Object.values(FR).map(f => f.lf).filter(Boolean), lfTaken = (o, i) => lfAll().some(A => A.u?.o === o && (i == null || A.u.i === i));
@@ -89,17 +89,18 @@ function lfDoor(o, dt) {
   const g = o.dg; if (!g) return; g.k = clamp(g.k + (o.open > 0 ? dt : -dt) * 2.4, 0, 1); g.d.rotation.y = g.k * g.k * (3 - 2 * g.k) * 1.95; if (!g.k && !(o.open > 0)) { o.m.remove(g); o.dg = null }
 }
 
-/* ---------- 재료: 마트에서 산 것, 텃밭과 나무에서 얻은 것, 내가 잡은 고등어 ---------- */
+/* ---------- 재료: 마트에서 산 것, 텃밭과 나무에서 얻은 것, 내가 잡은 물고기와 건진 미역 ---------- */
 const fishUse = i => i ? 'sea' + i : 'sea', fishLeft = i => Math.max(0, (S.sea.fish[i] || 0) - (S.food[fishUse(i)] || 0)); // 잡은 물고기 가운데 아직 요리에 쓰지 않은 수
 // S.food.sea: 잡은 고등어 가운데 요리에 쓴 수. 물고기 도감의 수는 줄지 않는다
-const LFG = { berry: '텃밭에서 키운 딸기야!', carrot: '텃밭에서 키운 당근이야!', apple: '나무에서 딴 사과야!', fish: '내가 잡은 고등어야!' };
-const lfWild = k => k === 'fish' ? fishLeft(0) : LFG[k] ? S.nt.it[k] || 0 : 0, lfStock = k => (S.food[k] || 0) + lfWild(k);
-function lfSpend(k) { if (S.food[k] > 0) S.food[k]--; else if (k === 'fish') { if (lfWild(k)) S.food.sea = (S.food.sea || 0) + 1 } else if (lfWild(k)) { S.nt.it[k]--; ntSave() } }
+const LFG = { berry: '텃밭에서 키운 딸기야!', carrot: '텃밭에서 키운 당근이야!', apple: '나무에서 딴 사과야!', fish: '내가 잡은 고등어야!', crab: '내가 잡은 꽃게야!', octo: '내가 잡은 문어야!', squid: '내가 잡은 오징어야!', eel: '내가 잡은 뱀장어야!', weed: '바다에서 건진 미역이야!' };
+const SEAF = { fish: 0, ...CATCH }; // 미역만 낚시 도감의 엉뚱한 것에서 센다
+const lfWild = k => k === 'weed' ? Math.max(0, (S.sea.odd?.[1] || 0) - (S.food.seaw || 0)) : k in SEAF ? fishLeft(SEAF[k]) : LFG[k] ? S.nt.it[k] || 0 : 0, lfStock = k => (S.food[k] || 0) + lfWild(k);
+function lfSpend(k) { if (S.food[k] > 0) S.food[k]--; else if (k in SEAF) { const u = k === 'weed' ? 'seaw' : fishUse(SEAF[k]); if (lfWild(k)) S.food[u] = (S.food[u] || 0) + 1 } else if (lfWild(k)) { S.nt.it[k]--; ntSave() } }
 /* 요리 첫 단계: 냉장고를 열고 그림과 같은 재료를 꺼낸다 */
 let lfc = null;
 function lfFridge(r, next) {
   const ks = RECIPE[r][1], l = Object.keys(FOOD).filter(k => lfStock(k)); lfc = { r, next, got: {} };
-  panel('냉장고', `<div class="shelf">${l.map(k => `<button data-fg="${k}" aria-label="${FOOD[k][0]}"><img alt="" src="${foodPic(k)}">${!S.food[k] ? `<i class="wild">${ico(k === 'fish' ? 'fishy' : 'leafy')}</i>` : ''}</button>`).join('')}</div><div class="martrow"><div id="list"><img class="dish" alt="${RECIPE[r][0]}" src="${dishPic(r)}">${ks.map(k => `<div data-need="${k}"><img alt="${FOOD[k][0]}" src="${foodPic(k)}"><span><i></i></span></div>`).join('')}</div></div>`, 'mart fridge'); snd.door(); say('냉장고에서 재료를 꺼내자!');
+  panel('냉장고', `<div class="shelf">${l.map(k => `<button data-fg="${k}" aria-label="${FOOD[k][0]}"><img alt="" src="${foodPic(k)}">${!S.food[k] ? `<i class="wild">${ico(k in SEAF ? 'fishy' : 'leafy')}</i>` : ''}</button>`).join('')}</div><div class="martrow"><div id="list"><img class="dish" alt="${RECIPE[r][0]}" src="${dishPic(r)}">${ks.map(k => `<div data-need="${k}"><img alt="${FOOD[k][0]}" src="${foodPic(k)}"><span><i></i></span></div>`).join('')}</div></div>`, 'mart fridge'); snd.door(); say('냉장고에서 재료를 꺼내자!');
 }
 Object.assign(IC, { leafy: '<path d="M8 40Q4 12 40 8 44 42 14 40" fill="#5ccf76"/><path d="M8 42Q18 26 32 17" fill="none" stroke="#2f9e50" stroke-width="3.500"/>', fishy: '<path d="M4 24q14-17 29-3l10-8v22l-10-8Q18 41 4 24z" fill="#58a6ff"/><circle cx="14" cy="22" r="2.600" fill="#2f3550"/>' });
 function lfTake(b) {
@@ -121,18 +122,20 @@ function hpCenter(n) { // 파티는 사람이 많으니 모두 둘러설 수 있
 }
 function lfSpots(c, n) { // 둘레에 설 자리. 카메라를 가리지 않게 옆과 뒤부터 채운다
   const l = [], ok = (x, z) => { const q = inHome(x, z, .7, .9, .8); return Math.hypot(q[0] - x, q[1] - z) < .05 && lfFree(c.x, c.z, x, z) && H.items.every(t => t === c.o || t.hang || t.on || !t.rad || Math.hypot(t.x - x, t.z - z) > t.rad * .72 + .4) && l.every(s => Math.hypot(s.x - x, s.z - z) > gap) }; let gap = 1.75;
-  if (c.o) for (const o of H.items) if (prop(o.t).k === 'seat' && !prop(o.t).own) for (const s of prop(o.t).s) { const [x, y, z] = lfSeat(o, s); if (Math.hypot(x - c.x, z - c.z) < c.r + 1.9 && lfFree(c.x, c.z, x, z)) l.push({ x, y, z, h: o.r, sit: 1, o }) }
+  if (c.o) for (const o of H.items) if (prop(o.t).k === 'seat' && !prop(o.t).own) for (const s of prop(o.t).s) { const one = prop(o.t).s.length === 1, h = one ? Math.atan2(c.x - o.x, c.z - o.z) : o.r, [x, y, z] = lfSeat({ ...o, r: h }, s); if (Math.hypot(x - c.x, z - c.z) < c.r + 1.9 && lfFree(c.x, c.z, x, z)) l.push({ x, y, z, h, sit: 1, one, o }) } // 혼자 앉는 의자는 먹는 동안 식탁 쪽으로 돌려 둔다
   const chairs = l.length; for (gap of [1.75, 1.3]) for (const [r, hi] of [[c.r + .8, 1], [c.r + 2.2, 1], [c.r + .9, 0], [c.r + 3.6, 1], [c.r + 2.3, 0], [c.r + 5, 1], [c.r + 6.5, 1]]) for (const a of [1.57, -1.57, 2.2, -2.2, 2.85, -2.85, 1.05, -1.05, 1.9, -1.9, 2.5, -2.5]) { const q = hi ? a : a * .5, x = c.x + Math.sin(q) * r, z = c.z + Math.cos(q) * r; if (l.length < n + chairs && ok(x, z)) l.push({ x, z, y: 0, h: Math.atan2(c.x - x, c.z - z) }) }
   return l;
 }
 const lfMat = g => { add(g, cyl(2.5, 2.5, .05, 40), '#ff8f7a', 0, .03, 0, { flat: 1 }); add(g, cyl(2.15, 2.15, .06, 40), '#fff3dc', 0, .035, 0, { flat: 1 }); for (let i = 0; i < 12; i++) add(g, cyl(.16, .16, .07, 14), '#ff8f7a', Math.cos(i * .5236) * 1.85, .04, Math.sin(i * .5236) * 1.85, { flat: 1 }) };
+// 같이 먹을 사람: 이 집 사람과 같이 다니는 사람. 일하러 나간 사람(f.work)은 빠진다
+const lfFolk = () => Object.values(FR).filter(f => !f.on && !f.racing && !f.work && (f.join || (H.who || 'home') === f.house));
 function lfBegin(k, more = [], at) {
-  lfStop(); if (pal) closePal(2); gstOut(); GST.next = now + 240; const c = at || lfCenter(), ev = LF.ev = { k, H, fl: H.fl, c, st: '', t: 0, as: [], g: grp(H.sc, c.x, 0, c.z), hid: [] }; if (c.party) { const t = ev.desk = grp(ev.g); add(t, cyl(1.5, 1.5, .14, 40), W, 0, 1.08); add(t, cyl(1.53, 1.4, .5, 40), '#ff9cc6', 0, .84); add(t, cyl(.24, .5, .8, 20), '#d99a5b', 0, .35) } else if (!c.o) lfMat(ev.g); else { lfKick(c.o); ev.hid = H.items.filter(o => o.on === c.o); for (const o of ev.hid) o.g.visible = false }
-  const mine = Object.values(FR).filter(f => !f.on && !f.racing && (f.join || (H.who || 'home') === f.house)).sort((a, b) => !!b.join - !!a.join).slice(0, 9), stair = H.items.find(o => o.t === (H.fl ? 'stairdn' : 'stairs'));
+  lfStop(); LF.ck = null; if (pal) closePal(2); gstOut(); GST.next = now + 240; const c = at || lfCenter(), ev = LF.ev = { k, H, fl: H.fl, c, st: '', t: 0, as: [], g: grp(H.sc, c.x, 0, c.z), hid: [], turn: [] }; if (c.party) { const t = ev.desk = grp(ev.g); add(t, cyl(1.5, 1.5, .14, 40), W, 0, 1.08); add(t, cyl(1.53, 1.4, .5, 40), '#ff9cc6', 0, .84); add(t, cyl(.24, .5, .8, 20), '#d99a5b', 0, .35) } else if (!c.o) lfMat(ev.g); else { lfKick(c.o); ev.hid = H.items.filter(o => o.on === c.o); for (const o of ev.hid) o.g.visible = false }
+  const mine = lfFolk().sort((a, b) => !!b.join - !!a.join).slice(0, 9), stair = H.items.find(o => o.t === (H.fl ? 'stairdn' : 'stairs'));
   for (const f of mine) { const A = lfAct(f), seen = f.k.g.visible && f.k.g.parent === H.sc; lfEnd(A); A.ev = ev; if (!seen) { [A.x, A.z] = stair ? back(stair) : inHome(c.x + 5, c.z + 3); A.fl = H.fl; H.sc.add(f.k.g) } ev.as.push(A) }
   for (const A of more) { A.ev = ev; A.guest = 1; ev.as.push(A) }
-  const s = lfSpots(c, ev.as.length + 1), me = s.find(q => !q.sit) || { x: P.x, z: P.z, y: 0, h: Math.atan2(c.x - P.x, c.z - P.z) }, rest = s.filter(q => q !== me); ev.me = me; for (const t of rest) if (t.o) lfKick(t.o);
-  for (const A of [...ev.as].sort((a, b) => !!a.guest - !!b.guest)) { let bi = 0; A.in = 0; A.wt = 0; A.pose('stand'); if (!A.guest) rest.forEach((q, i) => { if (Math.hypot(q.x - A.x, q.z - A.z) < Math.hypot(rest[bi].x - A.x, rest[bi].z - A.z)) bi = i }); A.sp = rest.splice(bi, 1)[0] || { ...inHome(c.x + rnd(-5, 5), c.z + rnd(1, 3)).reduce((o, v, i) => ({ ...o, [i ? 'z' : 'x']: v }), {}), y: 0, h: 0 } }
+  const s = lfSpots(c, ev.as.length + 1), near = (a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z), me = (k === 'meal' && s.filter(q => q.sit).sort(near)[0]) || s.find(q => !q.sit) || { x: P.x, z: P.z, y: 0, h: Math.atan2(c.x - P.x, c.z - P.z) }, rest = s.filter(q => q !== me); ev.me = me; for (const t of s) if (t.o) { lfKick(t.o); if (t.one) { ev.turn.push(t.o); t.o.g.rotation.y = t.h } }
+  for (const A of [...ev.as].sort((a, b) => !!a.guest - !!b.guest)) { let bi = 0; A.in = 0; A.wt = 0; A.pose('stand'); const far = q => Math.hypot(q.x - A.x, q.z - A.z) + (k === 'meal' && !q.sit ? 30 : 0); if (!A.guest) rest.forEach((q, i) => { if (far(q) < far(rest[bi])) bi = i }); A.sp = rest.splice(bi, 1)[0] || { ...inHome(c.x + rnd(-5, 5), c.z + rnd(1, 3)).reduce((o, v, i) => ({ ...o, [i ? 'z' : 'x']: v }), {}), y: 0, h: 0 } }
   if (k === 'meal') for (const d of PUPS) if (d.k?.g.visible && d.k.g.parent === H.sc) { [d.hx, d.hz] = inHome(c.x + rnd(-3, 3), c.z + c.r + 1.6, 1, 2, .8); d.ht = 0; d.rest = 0 }
   hud(); return ev;
 }
@@ -140,10 +143,10 @@ const lfGo = (ev, st) => { ev.st = st; ev.t = 0; ev.n = 0 };
 // 나는 저절로 내 자리로 걸어간다. 그동안은 다른 것을 누를 수 없다
 function lfLead(ev) {
   P.tx = null; P.act = null; P.ev = 0; kid.pose = 'stand'; const s = ev.me, b = anim(200, () => {
-    if (LF.ev !== ev) return; if (!P.ev) { const q = { x: P.x, z: P.z, h: P.h }, d = Math.hypot(s.x - P.x, s.z - P.z); if (d > .2 && ev.lt < 6) { ev.lt += lastDt; stepTo(q, ...gapWay(P.x, P.z, s.x, s.z), 4.6, lastDt); P.x = q.x; P.z = q.z; P.h = q.h } else { P.x = s.x; P.z = s.z; P.ev = 1; kid.pose = 'wave' } } else { P.h += angle(s.h - P.h) * Math.min(1, lastDt * 8); kid.pose = { blown: ev.t < .7 ? 'work' : 'cheer', eat: 'work', yum: 'cheer' }[ev.st] || 'wave' } kid.g.rotation.y = P.h
+    if (LF.ev !== ev) return; if (!P.ev) { const q = { x: P.x, z: P.z, h: P.h }, d = Math.hypot(s.x - P.x, s.z - P.z); if (d > .2 && ev.lt < 6) { ev.lt += lastDt; stepTo(q, ...gapWay(P.x, P.z, s.x, s.z), 4.6, lastDt); P.x = q.x; P.z = q.z; P.h = q.h } else { P.x = s.x; P.z = s.z; P.ev = 1; P.y = s.sit ? s.y : 0; kid.pose = s.sit ? 'sit' : 'wave' } } else { P.h += angle(s.h - P.h) * Math.min(1, lastDt * 8); kid.pose = s.sit && ev.st !== 'yum' ? 'sit' : { blown: ev.t < .7 ? 'work' : 'cheer', eat: 'work', yum: 'cheer' }[ev.st] || 'wave' } kid.g.rotation.y = P.h
   }); ev.lt = 0; ev.busy = busy; return b;
 }
-function lfFreeMe(ev) { if (ev.busy && busy === ev.busy) busy = null; ev.busy = null; if (kid.pose !== 'stand') kid.pose = 'stand' }
+function lfFreeMe(ev) { if (ev.busy && busy === ev.busy) busy = null; ev.busy = null; if (kid.pose !== 'stand') kid.pose = 'stand'; if (ev.me?.sit && P.ev) { P.y = 0; if (mode === 'home' && H === ev.H) { [P.x, P.z] = inHome(ev.me.x + (ev.me.x < ev.c.x ? -.9 : .9), ev.me.z + .9, .8, 1, 1); P.h = 0 } } }
 function lfEvAct(A, dt) { // 모임에 온 사람 한 명
   const ev = A.ev, s = A.sp, c = ev.c; let sp = 0, y = 0; A.wt += dt;
   if (A.hold > 0) { A.hold -= dt; A.g.visible = false; A.wt = 0; if (A.hold > 0) return; A.g.visible = true; snd.door(); burst(H.sc, A.x, 1.6, A.z, ['#ffd93b', '#fff'], 10, 3) }
@@ -156,7 +159,7 @@ function lfEvAct(A, dt) { // 모임에 온 사람 한 명
 function lfLeave(A) { lfFood0(A); A.pose('stand'); const ev = A.ev; A.ev = null; A.guest = A.bye = 0; A.hold = 0; ev.as = ev.as.filter(q => q !== A); if (A.an) { A.g.parent?.remove(A.g) } else A.g.visible = false }
 // 모임을 마친다. 집을 나가거나 층을 옮겨도 여기로 온다
 function lfStop() {
-  const ev = LF.ev; if (!ev) return; LF.ev = null; lfFreeMe(ev); if (ev.meal) ev.meal.parent?.remove(ev.meal); ev.H.sc.remove(ev.g); for (const o of ev.hid) if (ev.H.all.includes(o)) o.g.visible = o.fl === ev.H.fl;
+  const ev = LF.ev; if (!ev) return; LF.ev = null; lfFreeMe(ev); if (ev.meal) ev.meal.parent?.remove(ev.meal); ev.H.sc.remove(ev.g); for (const o of ev.turn) o.g.rotation.y = o.r; for (const o of ev.hid) if (ev.H.all.includes(o)) o.g.visible = o.fl === ev.H.fl;
   for (const A of ev.as) { lfFood0(A); A.ev = null; A.hold = 0; A.pose('stand'); if (A.sp?.sit && A.in) [A.x, A.z] = [A.x, A.z + .9]; if (A.guest && !A.f?.join) { if (A.an) A.g.parent?.remove(A.g); else A.g.visible = false } A.guest = A.bye = 0; A.w = rnd(2, 8); A.g.position.y = 0; if (A.f) { A.f.ih = null; A.f.met = 1; A.f.quiet = 8 } }
   if (ev.song && song === ev.song) stopSong(); lfBar(''); if (ev.k === 'party' && ev.won && !ev.paid) stars(5); hud();
 }
@@ -165,12 +168,12 @@ function lfBar(i, n) { lfBox.hidden = !i; lfBox.innerHTML = i ? `<button aria-la
 lfBox.onclick = e => { const ev = LF.ev; if (!ev || !e.target.closest('button')) return; if (ev.st === 'candle') hpBlow(ev); else if (ev.st === 'dance') { snd.star(); cheer(2.4); burst(H.sc, P.x, 2.8, P.z, undefined, 22, 6); for (const A of ev.as) if (A.an) A.pose('cheer') } };
 const lfParty = (ev, n = 1) => { for (let i = 0; i < n; i++) setTimeout(() => LF.ev === ev && burst(H.sc, ev.c.x + rnd(-4, 4), rnd(3.4, 5), ev.c.z + rnd(-1, 1.5), undefined, 26, 6, 6), i * 280) };
 // 모두 한 접시씩 들고 먹는다
-function lfEat(ev, make, s) { lfGo(ev, 'eat'); for (const A of ev.as) if (A.in) lfFood(A, make, s); const g = ev.mine = grp(kid.b, 0, 1.3, .9); make(g); g.scale.setScalar(s); kid.pose = 'work'; for (const t of [500, 1700, 2900, 4100]) setTimeout(() => LF.ev === ev && snd.bite(), t) }
+function lfEat(ev, make, s) { lfGo(ev, 'eat'); for (const A of ev.as) if (A.in) lfFood(A, make, s); const g = ev.mine = grp(kid.b, 0, 1.3, .9); make(g); g.scale.setScalar(s); kid.pose = ev.me.sit ? 'sit' : 'work'; for (const t of [500, 1700, 2900, 4100]) setTimeout(() => LF.ev === ev && snd.bite(), t) }
 function lfEating(ev, s) { const k = Math.max(.12, 1 - ev.t / 5); for (const A of ev.as) A.food?.scale.setScalar(s * k); ev.mine?.scale.setScalar(s * k); if (ev.t < 5) return false; for (const A of ev.as) lfFood0(A); ev.mine?.parent?.remove(ev.mine); ev.mine = null; return true }
 const lfReady = (ev, max) => P.ev && (ev.as.every(A => A.in) || ev.t > max);
 function lfTick(dt) { // friendStep이 매 순간 한 번 부른다
   if (mode === 'home') for (const o of H.items) if (o.open > 0 || o.dg) lfDoor(o, dt);
-  const ev = LF.ev; if (!ev) return; if (mode !== 'home' || H !== ev.H || H.fl !== ev.fl || edit || (ev.c.o && !H.items.includes(ev.c.o)) || (ev.busy && busy !== ev.busy)) { ev.mine?.parent?.remove(ev.mine); return lfStop() }
+  if (!LF.ev) lfCall(dt); const ev = LF.ev; if (!ev) return; if (mode !== 'home' || H !== ev.H || H.fl !== ev.fl || edit || (ev.c.o && !H.items.includes(ev.c.o)) || (ev.busy && busy !== ev.busy)) { ev.mine?.parent?.remove(ev.mine); return lfStop() }
   ev.t += dt; for (const A of ev.as) if (A.an) lfEvAct(A, dt); (ev.k === 'party' ? hpStep : mealStep)(ev, dt);
 }
 function lfCam(tall) { // 모인 자리를 모두 보이게 잡는다. 춤추는 동안 멀리 걸어가면 평소처럼 나를 따라온다
@@ -179,12 +182,29 @@ function lfCam(tall) { // 모인 자리를 모두 보이게 잡는다. 춤추는
 }
 
 /* ---------- 만든 요리를 가족과 같이 먹기 ---------- */
-function lfMeal(r) {
-  const ev = lfBegin('meal'); ev.r = r; ev.meal = grp(H.sc, ev.c.x, ev.c.y, ev.c.z); RECIPE[r][3](ev.meal); const s = .85 * ev.c.r / 1.4; ev.meal.scale.setScalar(s); ev.ms = s; lfGo(ev, 'come'); lfLead(ev); talk(ev.as.length ? '밥 먹자! 모두 모여라!' : '잘 먹겠습니다!');
+// 간식 접시. 식탁이나 냉장고에서 간식을 먹을 때도 모두 부른다
+const lfSnack = g => { plate(g); [['apple', -.5, -.25], ['berry', .45, -.35], ['banana', .05, .5], ['orange', -.6, .5]].forEach(([k, x, z]) => { const q = grp(g, x, .15, z); if (FOOD[k]) { q.scale.setScalar(.5); FOOD[k][1](q) } else { q.position.y = .42; GIT[k][1](q) } }) };
+// r: 요리 이름(없으면 간식), by: 저녁밥처럼 스스로 밥을 차려 준 사람
+function lfMeal(r, by) {
+  const no = mealNo(); if (r && no) { S.food.meal = no; save('food', S.food) } // 내가 차린 밥도 그 끼니로 친다
+  const ev = lfBegin('meal'); ev.mk = r ? RECIPE[r][3] : lfSnack; ev.by = by; ev.meal = grp(H.sc, ev.c.x, ev.c.y, ev.c.z); ev.mk(ev.meal); const s = .85 * ev.c.r / 1.4; ev.meal.scale.setScalar(s); ev.ms = s; lfGo(ev, 'come'); lfLead(ev); talk(!ev.as.length ? '잘 먹겠습니다!' : r ? '밥 먹자! 모두 모여라!' : '간식 먹자! 모두 모여라!');
+}
+/* ---------- 밥때가 되면 어른이 밥을 차리고 부른다 ----------
+   진짜 시계로 아침, 점심, 저녁에 한 번씩. 집에 들어와서 조금 지나면 시작하고, 재료는 줄지 않는다 */
+const MEALT = [[7, 10], [11.5, 14], [17, 20]], mealNo = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60, i = MEALT.findIndex(([a, b]) => h >= a && h < b); return i < 0 ? 0 : (d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate()) * 10 + i };
+const lfIdle = () => started && mode === 'home' && H.p && !busy && !edit && !selfie && !M.cur && !CHAT.on && !CALL && !pal && $('panel').hidden && $('draw').hidden;
+function lfCall(dt) {
+  const c = LF.ck; if (mode !== 'home' || edit || (c && (c.H !== H || c.fl !== H.fl))) { LF.ck = null; LF.mt = 0; return } const no = mealNo();
+  if (!c) { if (!no || S.food.meal === no || !lfIdle()) { LF.mt = 0; return } if ((LF.mt = (LF.mt || 0) + dt) < 8) return; LF.mt = 0;
+    const A = lfFolk().filter(f => f.old && !f.join && f.k.g.visible && f.k.g.parent === H.sc).map(lfAct).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0], o = H.items.find(q => q.t === 'stove'); if (!A) return;
+    LF.ck = { A, H, fl: H.fl, no, t: 0 }; lfEnd(A, 99); if (o) { if (lfTaken(o)) lfKick(o); A.u = { o, i: 0, H, to: back(o), st: 0, t: 0, n: 0, b: 0, d: 7 }; A.last = o } return talk('맛있는 냄새가 나! 누가 밥을 하고 있나 봐!') }
+  const A = c.A; c.t += dt; if (!lfFolk().includes(A.f)) { LF.ck = null; return } if (A.u && c.t < 22) return; if (c.say || !lfIdle()) return; const mv = c.x !== P.x || c.z !== P.z; c.x = P.x; c.z = P.z; c.still = mv ? 0 : (c.still || 0) + dt; if (c.still < .6 && c.t < 30) return;
+  c.say = 1; const go = () => { if (LF.ck !== c) return; LF.ck = null; if (mode !== 'home' || H !== c.H || H.fl !== c.fl || edit || LF.ev || busy || !$('panel').hidden) return; lfMeal(pick(['noodle', 'fish', 'meat', 'eel', 'weed', 'octo']), A) };
+  chat(lfWho(A), '밥 다 됐어! 같이 먹자!', { next: () => { chatOff(); go() } });
 }
 function mealStep(ev, dt) {
-  if (ev.st === 'come') { if (Math.random() < dt * 5) burst(H.sc, ev.c.x, ev.c.y + .9, ev.c.z, ['#fff'], 1, .8, .5); if (ev.t > 1.6 && lfReady(ev, 9)) { if (ev.as.length) talk('잘 먹겠습니다!'); lfEat(ev, RECIPE[ev.r][3], .32) } }
-  else if (ev.st === 'eat') { ev.meal.scale.setScalar(ev.ms * Math.max(.3, 1 - ev.t / 6)); if (lfEating(ev, .32)) { lfGo(ev, 'yum'); ev.meal.visible = false; kid.pose = 'cheer'; snd.star(); for (const A of ev.as) burst(H.sc, A.x, 2.9, A.z, ['#ff5a80', '#ff9cc6'], 8, 3.5); const A = ev.as.find(a => a.f && !a.f.join) || ev.as[0]; if (A) chat(lfWho(A), '정말 맛있다! 고마워!'); else talk('냠냠냠! 정말 맛있다!') } }
+  if (ev.st === 'come') { if (Math.random() < dt * 5) burst(H.sc, ev.c.x, ev.c.y + .9, ev.c.z, ['#fff'], 1, .8, .5); if (ev.t > 1.6 && lfReady(ev, 9)) { if (ev.as.length) talk('잘 먹겠습니다!'); lfEat(ev, ev.mk, .32) } }
+  else if (ev.st === 'eat') { ev.meal.scale.setScalar(ev.ms * Math.max(.3, 1 - ev.t / 6)); if (lfEating(ev, .32)) { lfGo(ev, 'yum'); ev.meal.visible = false; kid.pose = 'cheer'; snd.star(); for (const A of ev.as) burst(H.sc, A.x, 2.9, A.z, ['#ff5a80', '#ff9cc6'], 8, 3.5); const by = ev.as.includes(ev.by) && ev.by, A = by || ev.as.find(a => a.f && !a.f.join) || ev.as[0]; if (A) chat(lfWho(A), by ? '맛있게 먹었니? 또 해 줄게!' : '정말 맛있다! 고마워!'); else talk('냠냠냠! 정말 맛있다!') } }
   else if (ev.st === 'yum' && ev.t > 3) lfStop();
 }
 eatDish = (e0 => r => { if (mode !== 'home' || !H.p || busy || edit) return e0(r); closePanel(true); lfMeal(r) })(eatDish);
@@ -230,7 +250,7 @@ const hpPic = () => mk(g => { hpCake(g); for (const s of [-1, 1]) { add(g, ball(
 BIG.hparty = ['우리 집 파티', '#e6d8fb', hpPic, () => hpOpen()];
 DEED.hparty = { t: [1, 4, 10], s: n => `우리 집 파티를 ${n} 번 열었구나!`, m: '우리 집 파티를 또 많이 열었구나!', h: '우리 집에서 파티를 열면 편지가 와!', p: () => thumb('Bhparty', hpPic), c: '#e6d8fb' };
 {
-  const cook = ['요리하기', '#ffd9d2', () => dishPic('fish'), () => openCook()], snack = o => ['간식 먹기', '#fff0b3', () => thumb('lfsnack', () => mk(FOOD.apple[1])), () => { if (o.t === 'fridge') o.open = 2.4; eat() }], party = ['파티 열기', '#e6d8fb', () => thumb('Bhparty', hpPic), () => hpOpen()], put = l => l.map(([n, c, p, f]) => [n, c, p(), f]);
+  const cook = ['요리하기', '#ffd9d2', () => dishPic('fish'), () => openCook()], snack = o => ['간식 먹기', '#fff0b3', () => thumb('lfsnack', () => mk(FOOD.apple[1])), () => { if (o.t === 'fridge') o.open = 2.4; lfFolk().length && !LF.ev ? lfMeal() : eat() }], party = ['파티 열기', '#e6d8fb', () => thumb('Bhparty', hpPic), () => hpOpen()], put = l => l.map(([n, c, p, f]) => [n, c, p(), f]);
   HOMEACT.fridge = o => { o.open = 3; funPick('냉장고', '냉장고에서 무엇을 할까?', put([cook, ...(atMine() ? [lunchCard()] : []), snack(o)])) };
   const eatAt = o => funPick('식탁', '식탁에서 무엇을 할까?', put([cook, snack(o), ...(atMine() ? [party] : [])]));
   for (const t of Object.keys(FURN)) if (prop(t).k === 'table') { HOMEACT[t] = eatAt; HVERB[t] = [FURN[t][0], '밥 먹기'] }
@@ -240,5 +260,5 @@ DEED.hparty = { t: [1, 4, 10], s: n => `우리 집 파티를 ${n} 번 열었구�
   const b = document.createElement('button'); b.id = 'b-party'; b.hidden = true; b.innerHTML = ico('party'); b.setAttribute('aria-label', '파티 열기'); b.onclick = () => { if (!busy) { snd.tap(); hpOpen() } }; $('b-deco').before(b);
   hud = (h0 => () => { h0(); b.hidden = !atMine() || !H.p || !!LF.ev; if (LF.ev) $('b-deco').hidden = true })(hud);
 }
-share({ lfStock, lfSpend, LFG, LFU, fishLeft });
+share({ LFU, fishLeft, lfStock, lfSpend, LFG });
 })();

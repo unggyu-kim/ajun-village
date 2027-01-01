@@ -107,7 +107,7 @@ function friendStep(dt) {
   if (tag && mode !== 'town') tag = null; if (tag && !P.ride) target({ x: tag.f.px, z: tag.f.pz, kind: 1 });
   if (pal && !busy) { const d = Math.hypot(P.x - pal.px, P.z - pal.pz); if (P.ride || !ok || d > 5.4 || !pal.k.g.visible) closePal(1) }
   // 가끔 친구가 먼저 놀자고 달려온다
-  if (free && mode === 'town' && !atSea() && !P.ride && !M.cur && !pal && !N.bar && !tag && $('phone').hidden && (evT -= dt) < 0) { evT = rnd(70, 110); const l = Object.values(FR).filter(f => !f.join && !f.away && !RC), f = l.length && pick(l); if (f && Math.hypot(f.px - P.x, f.pz - P.z) > 6) { if (Math.hypot(f.px - P.x, f.pz - P.z) > 22) { f.px = P.x + 13; f.pz = P.z + 9 } f.come = 1; talk(`${f.name}! 같이 놀자!`) } }
+  if (free && mode === 'town' && !atSea() && !P.ride && !M.cur && !pal && !N.bar && !tag && $('phone').hidden && (evT -= dt) < 0) { evT = rnd(70, 110); const l = Object.values(FR).filter(f => !f.join && !f.away && !f.work && !wkGo(f) && !RC), f = l.length && pick(l); if (f && Math.hypot(f.px - P.x, f.pz - P.z) > 6) { if (Math.hypot(f.px - P.x, f.pz - P.z) > 22) { f.px = P.x + 13; f.pz = P.z + 9 } f.come = 1; talk(`${f.name}! 같이 놀자!`) } }
 }
 function tapPal() { // 마을 사람과 접속한 친구(타고 있는 탈것까지) 가운데 손가락에 가장 먼저 닿은 사람
   const sc = scene(), l = Object.values(FR).filter(f => f.k.g.visible && f.k.g.parent === sc).map(f => f.k.g); for (const k in N.R) { const r = N.R[k]; if (r.g.visible) l.push(r.ro?.g || r.g) }

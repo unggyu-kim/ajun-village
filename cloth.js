@@ -3,7 +3,9 @@
    옷 하나: [값(별 1~10개), 이름, ...모양]. 글을 몰라도 별을 세어 살 수 있게 값은 열 개를 넘기지 않는다 */
 (() => {
 const CPRICE = {}, CL = { top: TOPS, pants: PANTS, shoes: SHOES, hat: HATS, acc: ACCS };
-const sells = (slot, o) => { for (const k in o) { const [n, ...v] = o[k]; CL[slot][k] = v; CPRICE[slot + ':' + k] = n } };
+// 아래에 적은 2~10은 얼마나 멋진 옷인지이고, 값은 여기서 정한다: 2 → 10개, 4 → 20개, 6 → 30개, 8 → 45개, 10 → 70개
+const clothCost = n => Math.round((n * n * .6 + 8) / 5) * 5;
+const sells = (slot, o) => { for (const k in o) { const [n, ...v] = o[k]; CL[slot][k] = v; CPRICE[slot + ':' + k] = clothCost(n) } };
 const pearl = (c, m = .45, r = .3) => mat(c, { metalness: m, roughness: r }), RX = Math.PI / 2, RB7 = ['#ff5a48', '#ff9a3d', '#ffd93b', '#5ccf76', '#58a6ff', '#9a63e0'];
 
 /* ---------- 천에 그리는 그림. 천은 512x256이고 앞가슴 가운데가 (128, 118), 등 가운데가 (384, 118) ---------- */
