@@ -93,7 +93,7 @@ const partyCake = () => { const g = sheetM('berry'); g.add(creamM('#ffffff')); f
 const HBD = [[4, .75], [4, .25], [5, 1], [4, 1], [7, 1], [6, 2], [4, .75], [4, .25], [5, 1], [4, 1], [8, 1], [7, 2], [4, .75], [4, .25], [11, 1], [9, 1], [7, 1], [6, 1], [5, 2], [10, .75], [10, .25], [9, 1], [7, 1], [8, 1], [7, 2.5]]; // 생일 축하 노래(저작권이 끝난 곡)의 계이름과 길이
 let partyM = null;
 openParty = function () {
-  const m = cameFrom({ sc: new T.Scene(), cam: a => [0, a > 1 ? 5 : 5.6, clamp(5.6 / .325 / a, 12, 34), 0, a > 1 ? 2.5 : 2.2, 0], lum: [2.4, 1.6, [4, 12, 11], 10] }, 26, -101.8, '파티 또 하자!'), sc = m.sc; funRoom(sc, '#ffe7c9', ['#ffc9d6', 'check'], '#fff3e0'); m.home = [26, -101.8, '파티 또 하자!'];
+  const m = cameFrom({ sc: new T.Scene(), cam: a => [0, a > 1 ? 5 : 5.6, clamp(5.6 / .325 / a, 12, 34) + (a > 1.8 ? 1.2 : 0), 0, a > 1.8 ? 1.5 : a > 1 ? 2.5 : 2.2, 0], lum: [2.4, 1.6, [4, 12, 11], 10] }, 26, -101.8, '파티 또 하자!'), sc = m.sc; funRoom(sc, '#ffe7c9', ['#ffc9d6', 'check'], '#fff3e0'); m.home = [26, -101.8, '파티 또 하자!'];
   ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0', '#ff86b5', '#ff5a48', '#ffb01f', '#5ccf76'].forEach((c, i) => add(sc, new T.CircleGeometry(.55, 3), c, (i - 4) * 1.35, 6.5 - Math.sin(i / 8 * 3.14) * .5, -4.3, { r: [0, 0, -1.57], flat: 1 }));
   add(sc, cyl(2.9, 2.9, .22, 50), W, 0, 1.05); add(sc, cyl(2.95, 2.7, .7, 50), '#ff9cc6', 0, .75); add(sc, cyl(.5, .8, .9, 24), '#d99a5b', 0, .3); add(sc, cyl(2.15, 2, .1, 50), '#dfe4f5', 0, 1.2);
   const guests = [...DOGS.map(d => makeDog(d)), makeRex()], cake = grp(sc, 0, 1.25, 0); guests.forEach((q, i) => { q.g.scale.setScalar(i < 3 ? 1.75 : .8); q.g.position.set([3.5, 4.8, 3.9, -4.4][i], 0, [1.4, -.2, -1.8, -2.4][i]); q.g.rotation.y = [-.6, -.7, -.5, .5][i]; sc.add(q.g) });

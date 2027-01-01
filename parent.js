@@ -9,7 +9,7 @@ function ptTick() {
   if (!document.hidden && !ptParent()) tmPlay(dt); const left = tmLeft(); $('dusk').style.opacity = clamp((180 - left) / 180, 0, 1) * .5; if (left > 0) ptLate = 0; if (left > 180) { ptSaid = 9; return }
   EV.t = Math.max(EV.t, 60); // 끝나기 직전에는 새 일이 갑자기 생기지 않는다
   if (left > 60) return;
-  if (mode === 'town' && !busy && !RC && !$('wipe').classList.contains('on')) { WX.hold = nowS() + 60000; if (weather !== 'night') wxFade('night') } if (left > 0) { if (ptSaid > 1 && !saying.length) { ptSaid = 1; talk('해가 지고 있어! 이제 곧 잘 시간이야!') } return }
+  if (mode === 'town' && !busy && !RC && !$('wipe').classList.contains('on')) { WX.hold = nowS() + 60000; if (weather !== 'night' && !makingMan()) wxFade('night') } if (left > 0) { if (ptSaid > 1 && !saying.length) { ptSaid = 1; talk('해가 지고 있어! 이제 곧 잘 시간이야!') } return }
   // 하던 놀이는 2분까지 마저 하게 두고, 그다음에는 끝낸다
   if (ptParent() || ptLate++ < 120 && (busy || $('wipe').classList.contains('on') || edit || M.cur || RC || CALL || !['town', 'home'].includes(mode) || !['panel', 'draw', 'piano', 'phone'].every(i => $(i).hidden))) return; ptFinish();
 }

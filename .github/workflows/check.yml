@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [names, plays, saves, speed, server, together, turn]
+        what: [names, plays, cover 1/3, cover 2/3, cover 3/3, saves, speed, server, together, turn]
     defaults:
       run:
         working-directory: tools/check
@@ -30,7 +30,7 @@ jobs:
       - if: matrix.what != 'names'
         run: npx playwright install --with-deps chromium
       - if: matrix.what != 'server'
-        run: node ${{ matrix.what }}.js
+        run: set -- ${{ matrix.what }}; node $1.js $2
       - if: matrix.what == 'server'
         run: |
           mkdir -p /tmp/fb && sed 's/__PASSWORD__/1234/g' ../../database.rules.json > /tmp/fb/rules.json

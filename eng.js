@@ -24,7 +24,7 @@ openCoco = function () {
   let its = [], goal = [], want = [], line = '', en = 0, put = '', mine0 = 0, hint = '', first = 1, glowT = 0; const E = (t, f) => { en = 1; line = t; talk(t); co.do(f || 'ask', 1.8) }, KO = t => { en = 0; talk(t) };
   m.says = () => en ? co : null;
   const item = (key, name, ko, g, size = 1.5) => ({ key, name, ko, g: grp(sc), o: g, size, mid: size / 2 });
-  const lay = l => { const n = l.length, w = Math.min(2.5, 12 / n); l.forEach((q, i) => { q.g.add(fitG2(q.o, q.size)); q.x = (i - (n - 1) / 2) * w; q.y = .08; q.z = 2.5; q.g.position.set(q.x, 4 + i * .3, 2.5); sc.add(q.g) }); its = l };
+  const lay = l => { const n = l.length, w = Math.min(2.5, 9.2 / n); l.forEach((q, i) => { q.g.add(fitG2(q.o, q.size)); q.x = (i - (n - 1) / 2) * w; q.y = .08; q.z = 2.5; q.g.position.set(q.x, 4 + i * .3, 2.5); sc.add(q.g) }); its = l };
   const clear = () => { for (const q of [...its, ...goal]) sc.remove(q.g); its = []; goal = [] };
   const L = lesson(m, 'pal', '코코의 부탁', lv => {
     clear(); put = ''; hint = ''; L.bar(); L.show(); bk.visible = lv < 6; kid.g.position.x = lv < 6 ? -4 : -5.6; tb.visible = bx.visible = lv === 6; const W1 = k => item(k, EDU[k][1], EDU[k][0], wordM(k)), others = (l, k, n) => shuf(l.filter(x => !k.includes(x))).slice(0, n); let s = '';
