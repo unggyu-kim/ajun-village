@@ -34,7 +34,7 @@ function hangHit(r, now) {
   let b = null; const q = new T.Vector3(), P0 = new T.Plane(); for (const f of facesOf(H, H.fl)) { if (f.w && !stands(H, f)) continue; const n = side(f.w) ? new T.Vector3(f.w === 'l' ? 1 : -1, 0, 0) : new T.Vector3(0, 0, 1); if (r.direction.dot(n) > -.05) continue; P0.set(n, side(f.w) ? -n.x * f.at : -f.at); if (!r.intersectPlane(P0, q)) continue; const v = side(f.w) ? q.z : q.x, d = q.distanceTo(r.origin), ok = v >= f.s && v <= f.e && q.y > 0 && q.y < TOP; if (ok ? !b || !b.ok || d < b.d : now && !b?.ok && f.w === now.w && Math.abs(f.at - now.at) < .1 && f.s === now.s) b = { f, v, y: q.y, d, ok } } return b;
 }
 const wallAt = (h, w, at, v) => h.wallG[h.fl].children.find(g => g.userData.v === side(w) && Math.abs((side(w) ? g.position.x : g.position.z) - at) < .5 && Math.abs((side(w) ? g.position.z : g.position.x) - v) <= g.userData.half + .05), stands = (h, f) => (wallAt(h, f.w, f.at, (f.s + f.e) / 2) || wallAt(h, f.w, f.at, f.s + 1))?.scale.y > .7;
-// 벽이 낮아져 있는 동안에는 걸린 것도 숨는다(walls.js의 wallStep이 부른다)
-function hangShow(h) { for (const o of h.items) if (o.w) o.g.visible = !((wallAt(h, o.w, plane(o), along(o))?.scale.y ?? 1) < .7) }
+// 벽이 낮아져 있는 동안이나 카메라가 뒷벽 너머로 돌아간 동안에는 걸린 것도 숨는다(walls.js의 wallStep이 부른다)
+function hangShow(h) { const back = cam.position.z > WALLZ; for (const o of h.items) if (o.hang && !o.w) o.g.visible = back; else if (o.w) o.g.visible = !((wallAt(h, o.w, plane(o), along(o))?.scale.y ?? 1) < .7) }
 share({ hangStr, facesOf, faceAt, hangAlong: along, hangSide: side });
 })();

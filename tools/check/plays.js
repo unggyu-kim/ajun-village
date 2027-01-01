@@ -97,6 +97,36 @@ async function main() {
       const n = H.L.st.reduce((n, i) => n + i[3], 0); H.L.wl[0] = ''; H.build(); hangOff(); out.push(w(), H.L.st.reduce((n, i) => n + i[3], 0) - n); endEdit(); return out.join();
     }); if (!/^(lrh),true,true,true,r,2$/.test(r)) throw Error('옆벽에 걸기가 다르게 움직임 ' + r); await g.run(1000);
   }]);
+  // 집 돌리기: 어느 쪽에서 봐도 조이스틱은 화면 방향대로 가고, 가구는 손가락을 따라온다. 카메라 쪽 바깥벽은 낮아지고, 들어올 때는 앞에서 본다
+  jobs.push(['deco:turn', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(async () => {
+      const wait = n => new Promise(ok => setTimeout(ok, n)), ev = (t, x, y) => gl.dispatchEvent(new PointerEvent(t, { pointerId: 11, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true })), out = [], near = (a, b) => Math.abs(a - b) < .25;
+      const L = H.data(); L.p = [[0, 2, 2, 0], [0, 0, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['teddy', 0, 3, 0, 7]]; H.open(L); out.push(!$('b-tl').hidden && HV.a === 0);
+      for (let i = 0; i < 8; i++) { place(-3, 7, 0); viewTurn(i * Math.PI / 4, 1); await wait(900); ev('pointerdown', 300, 400); ev('pointermove', 360, 400); await wait(200); const a = HV.a, x = P.x + 3, z = P.z - 7; ev('pointerup', 360, 400); out.push(x * Math.cos(a) - z * Math.sin(a) > .3 && near(x * Math.sin(a) + z * Math.cos(a), 0)) }
+      viewTurn(Math.PI / 2, 1); await wait(1500); const lows = () => H.wallG[0].children.filter(g => g.userData.dir).map(g => (g.position.x > 0) + ':' + (g.scale.y < .5)).sort().join(); out.push(lows() === 'false:false,true:true'); viewTurn(Math.PI, 1); await wait(600); out.push(H.trim[0].every(t => t.g.visible === !!t.f));
+      startEdit(); for (let i = 0; i < 8; i++) { const o = H.items[0], at = () => { const v = o.g.position.clone(); v.y += .9; v.project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }; viewTurn(i * Math.PI / 4, 1); o.x = 0; o.z = 3; H.settle(); pickItem(o); await wait(900); const q = at(); ev('pointerdown', ...q); for (let k = 1; k < 7; k++) { ev('pointermove', q[0] + k * 10, q[1]); await wait(50) } ev('pointerup', q[0] + 60, q[1]); const e = at(); out.push(Math.abs(e[0] - q[0] - 60) < 14 && Math.abs(e[1] - q[1]) < 10) }
+      endEdit(); H.L.wl = ['', '']; viewTurn(0, 1); return out.join();
+    }); if (r !== Array(19).fill(true).join()) throw Error('집 돌리기가 다르게 움직임 ' + r); await g.run(1000);
+  }]);
+  // 손으로 세운 벽에 걸기: 뒷벽에 걸린 것을 끌어서 안쪽 벽에 놓으면 거기 걸린다
+  jobs.push(['deco:wall', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(async () => {
+      const wait = n => new Promise(ok => setTimeout(ok, n)), ev = (t, x, y) => gl.dispatchEvent(new PointerEvent(t, { pointerId: 11, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true })), px = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight] };
+      const L = H.data(), a = wallArr(''); a[6 * WZ] = a[6 * WZ + 1] = 1; L.p = [[0, 1, 1, 0], [0, 0, 0, 0]]; L.wl = [wallStr(a), '']; L.ow = ['', '']; L.items = [['wallclock', 0, 3.4, 0, 0]]; H.open(L, 1); place(0, 2, 0); startEdit(); deco('hang'); await wait(2500);
+      const o = H.items[0]; pickItem(o); const q = px(o.x, o.y, o.z), e = px(2.8, 3.2, -1.5); ev('pointerdown', ...q); for (let k = 1; k < 9; k++) { ev('pointermove', lerp(q[0], e[0], k / 8), lerp(q[1], e[1], k / 8)); await wait(60) } ev('pointerup', ...e); const out = [o.w === 'r' && Math.abs(o.x - 2.81) < .1, /^r/.test(H.data().items[0][8])]; endEdit(); H.L.wl = ['', '']; return out.join();
+    }); if (r !== 'true,true') throw Error('세운 벽에 걸리지 않음 ' + r); await g.run(1000);
+  }]);
+  // 계단: 옆으로 샜다가 돌아오지 않는다. 오르는 동안 높이가 줄지 않고, 첫 칸을 지나쳐 나가지 않는다
+  jobs.push(['deco:stairs', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { const L = H.data(); L.p = [[2, 2, 0, 0], [1, 1, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['stairs', -4, 1, 0, 2], ['stairdn', -4, 0, 0, 2, 1, 1]]; H.open(L) });
+    for (const [fl, x, z] of [[0, -4, 2.9], [0, -7.2, 1], [1, -6.5, 0], [1, -4, 2]]) {
+      await g.page.evaluate(([f, x, z]) => { H.go(f); place(x, z, 0) }, [fl, x, z]); await g.run(400); await g.page.evaluate(() => { if ($('b-go').hidden) throw Error('계단 단추가 없음'); $('b-go').click() }); let min = 9, y = 0, slip = 0;
+      for (let k = 0; k < 18; k++) { const p = await g.page.evaluate(f => H.fl === f ? [P.x, Math.abs(P.y)] : null, fl); if (!p) break; min = Math.min(min, p[0]); if (p[1] < y - .2) slip = 1; y = p[1]; await g.run(100) } await g.run(3000);
+      const at = await g.page.evaluate(() => H.fl); if (at === fl || slip || min < Math.min(x, -5.9) - .1) throw Error(`계단을 곧게 오르지 못함 ${[fl, x, z, at, slip, min]}`);
+    }
+  }]);
   jobs.push(['deco', async g => { await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => startEdit()); await g.run(1000); if (!await g.page.evaluate(() => !!edit)) throw Error('꾸미기가 열리지 않음'); for (let i = 0; i < 9; i++) { await g.page.evaluate(i => $('decotabs').children[i].click(), i); await g.run(300); await poke(g, 8, 200) } }]);
   const chunk = (l, n) => l.reduce((a, x, i) => (i % n ? a.at(-1).push(x) : a.push([x]), a), []);
   for (const l of chunk(L.acts, 8)) jobs.push(['acts:' + l.join('·'), async (g, sub) => { for (const k of l) { await g.page.evaluate(k => { const a = V.acts.find(a => a.name === k); if (!a) return; place(a.x, a.z); a.run() }, k); await g.run(1500); await poke(g, 3); if (!await home(g)) throw Error(k + '에서 마을로 돌아오지 못함'); sub(k) } }]);

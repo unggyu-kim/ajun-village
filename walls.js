@@ -86,16 +86,19 @@ function buildWalls(h, fl) { // h는 집(H). 다시 그려도 낮춰 둔 벽은 
   a.forEach((v, k) => v && edgeOn(p, k) && put(k, v, ...edgeXZ(k), k < WV));
   // 바깥벽: b번 줄(x = 9b)의 한쪽에만 방이 있는 칸. 이어진 벽은 한 장으로, 창문이 있는 칸은 따로. 옆방보다 튀어나온 곳은 가리면 낮아져야 해서 칸마다 나눈다
   const o = h.ow[fl] = outArr(h.L.ow[fl]); for (let b = 0; b < 5; b++) {
-    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
+    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, dir: A > B ? 1 : -1, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
     for (let r = lo; r < hi;) { if (o[b * WZ + r]) { out(3, r++, 1); continue } let n = 1; while (!lo && r + n < hi && !o[b * WZ + r + n]) n++; out(1, r, n); r += n }
   }
 }
 // 나를 가리는 벽은 낮추고, 지나가면 다시 세운다. 꾸밀 때는 모두 낮춘다
 function wallStep(h, dt) {
-  const C = cam.position; for (const g of h.wallG[h.fl].children) {
-    if (g.userData.tall && !(edit && decoTab === 'hang') && g.scale.y === 1) continue; const { v, kind, tall } = g.userData, { x, z } = g.position; let low = false;
-    if (edit) low = decoTab === 'hang' ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1); else if (!tall) {
-      low = z > P.z + (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s, t = v ? (x - px) / (C.x - px) : (z - P.z) / (C.z - P.z); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(P.z, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
+  const C = cam.position, a = homeYaw(), sn = Math.sin(a), cs = Math.cos(a), hangs = edit && decoTab === 'hang', turned = Math.abs(yawNear(a)) > .05 || (hangs && hangSlant()); // turned: 집을 돌려서 보는 중
+  for (const t of h.trim?.[h.fl] || []) t.g.visible = t.f ? C.z < t.z - .3 : C.z > t.z + .3;
+  for (const g of h.wallG[h.fl].children) {
+    const out = turned && g.userData.dir && (C.x - g.position.x) * g.userData.dir > .5; // 바깥벽은 카메라가 그 벽 밖으로 나가면 낮춘다
+    if (g.userData.tall && !hangs && !out && g.scale.y === 1) continue; const { v, kind, tall } = g.userData, { x, z } = g.position; let low = false;
+    if (edit) low = out || (hangs ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1)); else if (tall) low = out; else {
+      low = out || (x - P.x) * sn + (z - P.z) * cs > (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s * cs, pz = P.z - s * sn, t = v ? (x - px) / (C.x - px) : (z - pz) / (C.z - pz); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(pz, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
     }
     g.userData.low = low; const q = low ? (!edit && HV.p < -.1 ? .06 : WLOW) : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
   }
@@ -127,7 +130,7 @@ function edgeNear(x, z, max, ok) { let b = -1, bd = max; for (let k = 0; k < WNU
 // 누른 곳의 벽: { k } 안쪽 벽, { o } 바깥벽의 칸, { item } 뒷벽에 걸린 창문, { back: [x, 높이] } 뒷벽
 const isWin = o => o.hang && ['window', 'roundwin'].includes(o.t);
 function wallHit(max) {
-  ray.setFromCamera(ptr, cam); const p = H.p[H.fl], h = ray.intersectObjects([...H.wallG[H.fl].children, ...H.items.filter(isWin).map(o => o.g)], true)[0]; let q = h?.object; while (q && q.userData.w == null && !q.userData.item) q = q.parent;
+  ray.setFromCamera(ptr, cam); const p = H.p[H.fl], h = ray.intersectObjects([...H.wallG[H.fl].children, ...H.items.filter(o => isWin(o) && o.g.visible).map(o => o.g)], true)[0]; let q = h?.object; while (q && q.userData.w == null && !q.userData.item) q = q.parent;
   if (q?.userData.item) return { item: q.userData.item }; const w = q?.userData.w, outer = (b, z) => { const r = clamp(Math.floor((z - RZ0) / TD), 0, WZ - 1); return outOn(p, b, r) ? { o: b * WZ + r } : null }; if (Number.isInteger(w)) return { k: w }; if (w) return outer(+w[1], h.point.z) || {};
   const g = floorAt(); if (!g) return {}; if (g[1] < RZ0) { const u = ray.ray.intersectPlane(wallPlane, v3); return u && u.y < WALLH && p[Math.floor((u.x - RX0) / RW)] ? { back: [u.x, clamp(u.y, 2.4, 4.5)] } : {} }
   const k = edgeNear(...g, max, k => H.wl[H.fl][k] > 0), [X, Z] = k < 0 ? [] : edgeXZ(k), dk = k < 0 ? max : k < WV ? Math.abs(g[0] - X) : Math.abs(g[1] - Z); let b = -1, bd = dk; for (let i = 0; i < 5; i++) { const d = Math.abs(g[0] - RX0 - RW * i); if (d < bd && outer(i, g[1])) { bd = d; b = i } }
