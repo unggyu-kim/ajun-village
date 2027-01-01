@@ -1,7 +1,7 @@
 // 말하기: 미리 만들어 둔 AI 목소리(say/*.mp3)를 틀어 준다. 대사 목록은 say-list.js, 만드는 방법은 tools/voice/README.md
 let saying = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ sayLv, sayPlan, sayCan, sayFile, sayReady, hush, sayYield, say, sayWarm, sayNo, sayAt });
+share({ sayNote, sayLv, sayPlan, sayCan, sayFile, sayReady, hush, sayYield, say, sayWarm, sayNo, sayAt });
 const sayKey = t => { let h = 2166136261; for (const c of new TextEncoder().encode(t)) h = Math.imul(h ^ c, 16777619) >>> 0; return h.toString(36).padStart(7, '0') };
 const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0;
 const topic = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는'); // 받침에 맞춰 은/는
@@ -34,20 +34,35 @@ function sayLoad(k) {
 }
 /* 읽는 순서. 새로 나온 말이 하던 말을 끊는 것이 보통이고, o로 바꾼다
    must: 친구가 말하고 있어도 읽는다(눌러서 듣는 글, 미션). keep: 하던 말이 끝나면 읽고, 다 읽을 때까지 다른 말이 끊지 못한다(미션)
-   raw: 사람이 쓴 글이라 기기 목소리로 그대로 읽는다
+   raw: 사람이 쓴 글이라 기기 목소리로 그대로 읽는다. 가운데 글씨로는 나오지 않는다
+   see: 가운데에 보일 글을 읽는 말과 다르게(''이면 보이지 않는다). on: 같은 글이 이미 적힌 것. 가운데 글씨 대신 읽는 동안 그것이 커진다
    soft: 다른 말이 있으면 읽지 않는다. done(ok): 다 읽었으면 1, 끊겼거나 읽지 못했으면 0
    친구가 말하는 중이면 버리지 않고 기다렸다가, 4초가 지나도 조용해지지 않으면 읽는다 */
 let cur = null, line = [], tickT = 0, sayCnt = 0, sayT = -1e9, pressT = -1e9;
 addEventListener('click', e => { if (e.target.closest?.('button')) pressT = performance.now() }, true); // 단추를 누르면 하던 말을 바로 끊어도 된다
 function sayNo() { return sayCnt } function sayAt() { return sayT }
-function end(ok) { const c = cur; cur = null; if (!c) return; clearTimeout(c.t1); c.o.done?.(ok) }
+function end(ok) { const c = cur; cur = null; if (!c) return; clearTimeout(c.t1); c.el?.classList.remove('saying'); if (c.cap) capEnd(); c.o.done?.(ok) }
+/* ---------- 가운데 글씨(#toast) ----------
+   게임이 말하는 동안 그 말이 화면 가운데에 크게 나오고, 말이 끝나면 사라진다. 소리를 꺼도 읽을 만큼 나온다. 누르는 것을 막지 않는다
+   같은 글이 이미 보이면(대화창, 놀이 제목, 큰 숫자) 또 띄우지 않는다. 말이 바로 이어지면 꺼졌다 켜지지 않고 글만 바뀐다 */
+let capAt = -1e9, noteAt = -1e9;
+const capRead = t => 900 + t.length * 65, flat = s => s.toLowerCase().replace(/[^가-힣ㄱ-ㅣa-z0-9]/g, ''), seen = e => e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+function capOn(t) { const b = $('toast'); clearTimeout(toastT); if (b.textContent !== t) { b.textContent = t; b.classList.toggle('long', t.length > 34) } b.classList.add('on'); capAt = performance.now(); const c = flat($('chiptext').textContent); $('chip').classList.toggle('told', c.length > 3 && flat(t).includes(c)); if (mode === 'mini') b.style.setProperty('--cl', Math.round(Math.min($('mini-info').getBoundingClientRect().right, innerWidth * .5) + 12) + 'px') } // 미션 글은 가운데에서 읽는 동안 위의 빨간 글을 잠깐 감춘다
+function capOff() { $('toast').classList.remove('on'); $('chip').classList.remove('told') }
+function capEnd() { clearTimeout(toastT); toastT = setTimeout(capOff, Math.max(650, capRead($('toast').textContent) - (performance.now() - capAt))) }
+function capDup(t) { if (seen($('count')) || seen($('clgo'))) return true; const l = t.split(/[!?.]+/).map(flat).filter(Boolean); return ['mini-info', 'now', 'numq', ...(CHAT.on ? ['chat'] : [])].some(i => { const e = $(i), s = seen(e) && flat(i === 'chat' ? CHAT.s.join('') : e.textContent); return s && l.every(q => q.length > 3 ? s.includes(q) : s === q) }) }
+function sayNote(t) { if (cur?.o.keep && cur.cap) return; capOn(mine(t)); noteAt = capAt; if (cur) cur.cap = 1; else toastT = setTimeout(capOff, Math.max(2600, capRead(t))) } // 소리 없이 글만. 바로 이어서 하는 말은 이 글을 그대로 두고 나온다
+function capSay(t, o) { // 말이 시작될 때
+  if (seen(o.on)) { cur.el = o.on; o.on.classList.add('saying'); return } if (performance.now() - noteAt < 80) { clearTimeout(toastT); cur.cap = 1; return }
+  const s = o.raw ? '' : o.see ?? t; if (s && !capDup(s)) { capOn(s); cur.cap = 1 } else if ($('toast').classList.contains('on')) capEnd();
+}
 function stop() { sayId++; for (const s of saying) try { s.stop() } catch { } saying = []; try { speechSynthesis.cancel() } catch { } end(0) }
-function hush() { const l = line; line = []; stop(); for (const q of l) q.o.done?.(0) }
+function hush() { const l = line; line = []; if (cur?.cap) capOff(); stop(); for (const q of l) q.o.done?.(0) }
 // 친구가 말하기 시작하면 자리를 비켜 주고, 조용해지면 처음부터 다시 읽는다. 두 번은 비키지 않는다
-function sayYield() { if (!cur || cur.o.must) return; const { t, o } = cur; cur.o = {}; stop(); if (o.soft) return o.done?.(0); line.unshift({ t, o: { ...o, must: 1 }, at: performance.now(), yield: 1 }); tick() }
-const friendOn = o => !o.must && !mustHear() && voiceBusy(1500);
+function sayYield() { if (!soundOn || !cur || cur.o.must) return; const { t, o } = cur; cur.o = {}; stop(); if (o.soft) return o.done?.(0); line.unshift({ t, o: { ...o, must: 1 }, at: performance.now(), yield: 1 }); tick() }
+const friendOn = o => soundOn && !o.must && !mustHear() && voiceBusy(1500);
 function tick() {
-  clearTimeout(tickT); const n = performance.now(); if (!soundOn) return hush(); line = line.filter(q => q.o.keep || n - q.at < 9000 || void q.o.done?.(0)); const q = line[0]; if (!q) return;
+  clearTimeout(tickT); const n = performance.now(); line = line.filter(q => q.o.keep || n - q.at < 9000 || void q.o.done?.(0)); const q = line[0]; if (!q) return;
   if (!cur && (n - q.at > 4000 || !(q.yield ? voiceBusy(1500) && !mustHear() : friendOn(q.o)))) { line.shift(); start(q.t, q.o) } if (line.length) tickT = setTimeout(tick, 150);
 }
 // 지금 나오는 목소리의 크기(0~1). 말하는 얼굴의 입이 이 크기만큼 벌어진다. 기계 음성은 크기를 알 수 없어서 일정하게 움직인다
@@ -61,13 +76,14 @@ function robotSay(t, id) {
   if (cur) cur.t1 = setTimeout(fin, t.length * 260 + 2500);
 }
 function say(t, o = {}) {
-  sayCnt++; sayT = performance.now(); if (!soundOn) return void o.done?.(0); if (o.soft && (cur || line.length || friendOn(o))) return void o.done?.(0);
+  sayCnt++; sayT = performance.now(); if (!soundOn) { o.done?.(0); o = { ...o, done: null } } if (o.soft && (cur || line.length || friendOn(o))) return void o.done?.(0);
   const press = sayT - pressT < 400; if (press) { const l = line; line = []; for (const q of l) q.o.done?.(0) }
-  if ((cur && !press && (cur.o.keep || o.keep)) || (line.some(q => q.o.keep) && !press) || friendOn(o)) { const off = line.filter(q => o.keep || !q.o.keep); line = line.filter(q => !off.includes(q)); for (const q of off) q.o.done?.(0); line.push({ t, o, at: sayT }); return tick() }
+  if ((cur && !press && (cur.o.keep || o.keep)) || (line.some(q => q.o.keep) && !press) || friendOn(o)) { const off = line.filter(q => o.keep || !q.o.keep); line = line.filter(q => !off.includes(q)); for (const q of off) q.o.done?.(0); line.push({ t, o, at: sayT }); if (!cur && !o.raw && !o.on && (o.see ?? t) && !capDup(o.see ?? mine(t))) { capOn(o.see ?? mine(t)); toastT = setTimeout(capOff, capRead(t)) } return tick() } // 친구 말이 끝나기를 기다리는 동안에도 글은 바로 보인다
   start(t, o);
 }
 function start(t, o) {
-  stop(); if (!o.raw) t = mine(t); cur = { t, o }; const id = sayId, t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = o.raw ? null : planOf(t); if (!l) { if (!o.raw) console.warn('목소리 없음:', t); return robotSay(t, id) } // raw: 사람이 쓴 글(msg.js). 바꾸지 않고 기기 목소리로 읽는다
+  stop(); if (!o.raw) t = mine(t); cur = { t, o }; capSay(t, o); const id = sayId; if (!soundOn) return void (cur.t1 = setTimeout(() => { if (id === sayId) end(1) }, capRead(t))); // 소리를 껐을 때는 읽을 만큼 글만 보인다
+  const t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = o.raw ? null : planOf(t); if (!l) { if (!o.raw) console.warn('목소리 없음:', t); return robotSay(t, id) } // raw: 사람이 쓴 글(msg.js). 바꾸지 않고 기기 목소리로 읽는다
   cur.t1 = setTimeout(() => { if (id === sayId) { sayId++; end(0) } }, max + 500);
   Promise.all(l.map(sayLoad)).then(bs => {
     if (id !== sayId) return; if (!soundOn || Date.now() - t0 > max) return end(0); // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
