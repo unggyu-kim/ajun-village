@@ -1,7 +1,7 @@
 // 집 안에서 크게 보기, 작게 보기, 기울이기: 두 손가락을 벌리고 오므리면 커지고 작아지고, 함께 위아래로 밀면 기울어진다. 꾸미는 동안의 확대는 deco.js가 맡는다
 let hvG = null, eTilt = 0; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ hvReset, homeView, hvDown, editView });
+share({ hvReset, homeView, hvDown });
 Object.assign(IC, {
   vback: '<path d="M6 25L24 8l18 17v17H6z" fill="#fff3d6" stroke="#ffc52e" stroke-width="3"/><path d="M15 31a9 9 0 1 0 3-8" fill="none" stroke="#5a6bd8" stroke-width="4.500" stroke-linecap="round"/><path d="M12 19l8 1-4 8z" fill="#5a6bd8"/>',
   tilt: '<path d="M7 31l10-9h24l-8 9z" fill="#ffc52e"/><path d="M7 31h26v5H7z" fill="#e0a860"/><path d="M12 15a20 20 0 0 1 22-6" fill="none" stroke="#5a6bd8" stroke-width="4.500" stroke-linecap="round"/><path d="M32 3l9 9-12 3z" fill="#5a6bd8"/>'
@@ -47,7 +47,5 @@ setMode = (f => m => { f(m); hvReset(); if (m === 'home' && navigator.maxTouchPo
 const ETILT = [0, 1.25, .3];  // 0은 원래 각
 $('e-tilt').onclick = () => { snd.tap(); eTilt = (eTilt + 1) % 3; say(['원래대로!', '위에서 보기!', '옆에서 보기!'][eTilt]) };
 const ePitch = () => decoTab === 'hang' || decoTab === 'out' ? 0 : ETILT[eTilt];
-function editView() { const p = ePitch(); if (!p) return; const v = v3.subVectors(want, look), D = v.length(); want.set(look.x, look.y + Math.sin(p) * D, look.z + Math.cos(p) * D) }
-const ePan = () => { const p = ePitch(); return p ? .86 / Math.sin(p) : 1.3 }; // 손가락을 위아래로 밀 때 바닥이 손을 따라오는 빠르기
-share({ HV, ePan });
+share({ HV, ePitch });
 })();
