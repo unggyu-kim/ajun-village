@@ -94,7 +94,7 @@ const groundAt = p => { ray.setFromCamera(p, cam); return ray.ray.intersectPlane
 const find = (list, key) => { ray.setFromCamera(v2, cam); const h = ray.intersectObjects(list, true)[0]; let o = h?.object; while (o && !o.userData[key]) o = o.parent; return o?.userData[key] };
 let drag = null, pid = null; const ptr = new T.Vector2();
 gl.addEventListener('pointerdown', e => {
-  if (edit) return decoDown(e); if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
+  if (edit) return decoDown(e); if (hvDown(e)) return; if (!started || pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid) } catch { } ptr.copy(xy(e));
   if (onStage()) { if (mode === 'stage') drag = { x: e.clientX }; if (mode === 'bus') busTap(); if (mode === 'mini') { drag = { mini: 1 }; if (!$('fight').hidden) JOY.start(e); MINI.down?.() } return } $('skies').hidden = true; if (busy) return; if (!edit && SEA.f) return fishTap();
   if (P.ride?.kind !== 'guest') { if (!AUTO) { P.act = null; P.tx = null; P.way = null } JOY.start(e) } else tapAt();
 });
@@ -157,13 +157,13 @@ function camera(k) {
   else if (mode === 'town' && NT.sky) { want.set(P.x, 2.3, P.z + 11 * tall); look.set(P.x, 5.6, P.z - 8); k *= .6 }
   else if (selfie && !P.ride) { want.set(P.x + .5, P.y + 2.1, P.z + 4.4); look.set(P.x, P.y + 1.5, P.z) }
   else if (mode === 'home' && edit) decoCam(tall);
-  else if (mode === 'home' && lfCam(tall)) k *= .7;
-  else if (mode === 'home') { const b = H.box?.[H.fl] || { x0: -18, x1: 18, z1: 4.4 }, m = cam.aspect < 1 ? 2 : 5, mid = (b.x0 + b.x1) / 2; camX = b.x1 - b.x0 > m * 2 ? clamp(P.x, b.x0 + m, b.x1 - m) : mid; if ((H.deep?.[H.fl] || 1) > 1 || H.wide?.[H.fl]) { const z = clamp(P.z, -1, b.z1 - 3); want.set(camX, 10.5 * tall, z + 16.5 * tall); look.set(camX, 1.3, z - .8) } else { want.set(camX, 5.2, 17.2 * tall); look.set(camX, 2.25, -.8) } } // 앞으로 넓힌 집은 조금 위에서 내려다본다
+  else if (mode === 'home' && lfCam(tall)) { homeView(0); k *= hvG ? 2 : .7 }
+  else if (mode === 'home') { const b = H.box?.[H.fl] || { x0: -18, x1: 18, z1: 4.4 }, m = cam.aspect < 1 ? 2 : 5, mid = (b.x0 + b.x1) / 2; camX = b.x1 - b.x0 > m * 2 ? clamp(P.x, b.x0 + m, b.x1 - m) : mid; if ((H.deep?.[H.fl] || 1) > 1 || H.wide?.[H.fl]) { const z = clamp(P.z, -1, b.z1 - 3); want.set(camX, 10.5 * tall, z + 16.5 * tall); look.set(camX, 1.3, z - .8) } else { want.set(camX, 5.2, 17.2 * tall); look.set(camX, 2.25, -.8) } homeView(1); if (hvG) k *= 2.5 } // 앞으로 넓힌 집은 조금 위에서 내려다본다
   else if (SEA.f) { fishCam(tall); k *= .8 }
   else if (chatCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
   else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + 1.4, P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
-  camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
+  k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); cam.lookAt(camAt);
 }
 let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알려 주므로 매 순간 실제 크기를 확인한다
 function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);

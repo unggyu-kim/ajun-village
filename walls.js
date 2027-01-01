@@ -90,7 +90,7 @@ function wallStep(h, dt) {
     if (edit) low = !(decoTab === 'build' && kind > 1); else {
       low = z > P.z + (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s, t = v ? (x - px) / (C.x - px) : (z - P.z) / (C.z - P.z); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(P.z, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
     }
-    g.userData.low = low; const q = low ? WLOW : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
+    g.userData.low = low; const q = low ? (!edit && HV.p < -.1 ? .06 : WLOW) : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
   }
 }
 
