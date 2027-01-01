@@ -49,7 +49,7 @@ function wkOut(f) { if (inside(f)) f.away = 0; f.work = ''; f.back = 1; f.rest =
 function wkGoal(f) {
   const j = wkOn(f); if (j) return f.node === j ? null : j; if (f.back && WALK[f.house] && f.node !== f.house) return f.house; f.back = 0;
   if (f.old && f.basket && WALK[f.house] && f.node !== f.house) return f.house; // 장을 봤으면 집으로
-  if (wkHomer(f) && !f.basket && Math.random() < .22 && Math.abs(WALK[f.node][0]) < 40) return 's3'; return null;
+  if (wkHomer(f) && !f.basket && f.node !== 's3' && Math.random() < .22 && Math.abs(WALK[f.node][0]) < 40) return 's3'; return null;
 }
 const wkGo = f => !f.work && (f.back || (f.jo && !f.join)); // 출퇴근하는 길에는 내 앞에서 멈춰 서지 않는다
 const wkHomer = f => f.id === 3 || relOf(f.id)?.[1] === '엄마' ? !wkOf(f.id) : false; // 집안일을 하고 장을 보러 다니는 사람
