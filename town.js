@@ -1,4 +1,4 @@
-// 마을에 사는 사람들: 직접 만든 캐릭터, 가족 관계, 빈집을 자기 집으로 만들기. 만든 사람이 놀고 있지 않은 캐릭터는 스스로 돌아다닌다
+// 마을에 사는 사람들: 직접 만든 캐릭터, 가족 관계, 빈집을 자기 집으로 만들기. 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터는 스스로 돌아다닌다
 /* 집 여섯 채. 다섯 채는 햇살마을에, mimi는 무지개마을에 있다. 처음에는 모두 빈집이고, 살 사람이 정해지면 문패가 바뀐다. home: 이사 오면 놓이는 가구 */
 const HOUSES = {
   haechan: { name: '파란 지붕 집', x: 114, z: 18, wall: '#cfe6ff', roof: '#3f7df0', door: '#ff5a48', home: { w: [6, 5, 0, 2], f: [6, 7, 1, 0], items: [['bath', -15.4, -2.2, 0, 1], ['toilet', -12.2, -2.5, 0, 0], ['sink', -10.2, -2.9, 0, 1], ['bed', -7, -1.4, 0, 0], ['desk', -3.8, -2.8, 0, 1], ['shelf', -1.5, -2.9, 0, 2], ['cartoy', -4.4, 1, .6, 0], ['cartoy', -2.4, 1.6, -.5, 2], ['rug', 4.6, .5, 0, 1], ['tv', 2, -2.9, 0, 1], ['sofa', 6, -2.5, 0, 0], ['robottoy', 7.7, 1.2, -.4, 2], ['stove', 11.4, -2.8, 0, 1], ['fridge', 14.9, -2.7, 0, 0], ['table', 14.6, .4, 0, 2], ['plant', 17, -2.9, 0, 1]] } },
@@ -70,17 +70,22 @@ function claim(k) { const c = TOWN[N.me], was = liveIn(k).length; c.h = k; if (!
 
 /* ---------- 돌아다니는 사람들: 지금 아무도 그 사람으로 놀고 있지 않은 캐릭터 ---------- */
 let palBub = null; const lastAt = {}, played = n => n != null && ((N.me ?? 0) === n || Object.values(N.R).some(r => r.d.n === n));
+// 처음부터 있는 일곱 명은 누군가 쓰는 캐릭터만 나온다: 이 계정의 캐릭터, 다른 계정이 첫 화면에 둔 캐릭터(CARDS), 방금까지 같이 놀던 캐릭터
+const METB = new Set(), LASTW = raw('lastw', {}), isB = n => Number.isInteger(n) && n >= 0 && n < 7, baseIn = n => (ACCT && shown(n)) || METB.has(n) || Object.values(CARDS).some(c => c.b.includes(n));
+const bigOf = n => typeof n === 'string' ? SIZES[TOWN[n].z][1] : { 3: 1.16, 4: 1.2, 5: 1.14, 6: 1.08 }[n] || 1, oldOf = n => typeof n === 'string' ? bigOf(n) > 1.1 : n > 2;
+function metB(d) { if (!isB(d.n)) return; METB.add(d.n); if (/^\d+(\.\d+){5}$/.test(d.w) && LASTW[d.n] !== d.w) { LASTW[d.n] = d.w; rawSave('lastw', LASTW) } } // 나간 사람이 입고 있던 옷 그대로 돌아다닌다
+const npcWear = n => isB(n) && LASTW[n] && !load(n ? 'wear' + n : 'wear', null) ? wearOf(LASTW[n]) : wearFor(n);
 function resBody(f) {
-  const c = TOWN[f.id], q = f.k = makeKid(f.wear, f.id); q.free = bake([q.b, q.head, ...q.legs, ...q.arms, ...q.eyes]); q.t = rnd(0, 9); q.umb = grp(); V.sc.add(q.g); q.g.userData.pal = f.id; q.g.visible = false; f.tag = nameTag(c.nm); f.tag.position.y = 3.05 * Math.max(1, SIZES[c.z][1]); q.g.add(f.tag);
+  const q = f.k = makeKid(f.wear, f.id); q.free = bake([q.b, q.head, ...q.legs, ...q.arms, ...q.eyes]); q.t = rnd(0, 9); q.umb = grp(); V.sc.add(q.g); q.g.userData.pal = String(f.id); q.g.visible = false; f.tag = nameTag(whoIs(f.id)); f.tag.position.y = 3.05 * Math.max(1, bigOf(f.id)); q.g.add(f.tag);
   const hit = add(q.g, ball(1.15, 8), W, 0, 1.3, 0); hit.visible = false; f.bub = grp(q.g, 0, 3.75, 0); const t = palBub ??= canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(8, 6, 112, 92, 34) : c.rect(8, 6, 112, 92); c.fill(); c.beginPath(); c.moveTo(48, 94); c.lineTo(64, 122); c.lineTo(80, 94); c.fill(); c.fillStyle = '#ff5a80'; c.beginPath(); c.moveTo(64, 82); c.bezierCurveTo(16, 52, 40, 18, 64, 40); c.bezierCurveTo(88, 18, 112, 52, 64, 82); c.fill() }); const s = new T.Sprite(new T.SpriteMaterial({ map: t })); s.scale.setScalar(1.3); f.bub.add(s); f.bub.visible = false;
 }
 function resDrop(id) { const f = FR[id]; if (!f) return; if (pal === f) closePal(); if (tag?.f === f) tag = null; delete FR[id]; f.k.g.parent?.remove(f.k.g); f.k.free(); f.tag.material.map.dispose(); f.tag.material.dispose() }
 function resSync() {
-  if (!V?.hs) return; const l = Object.keys(TOWN).filter(k => !played(k)).sort((a, b) => TOWN[b].t - TOWN[a].t).slice(0, 18); for (const k in FR) if (!l.includes(k)) resDrop(k);
+  if (!V?.hs) return; const l = [...[0, 1, 2, 3, 4, 5, 6].filter(baseIn), ...Object.keys(TOWN).sort((a, b) => TOWN[b].t - TOWN[a].t)].filter(k => !played(k)).slice(0, 40); for (const k in FR) if (!l.includes(FR[k].id)) resDrop(k);
   for (const id of l) {
-    const c = TOWN[id], w = wearFor(id), sig = lookSig(id) + c.nm + wearCode(w), old = FR[id]; if (old && old.sig === sig) { old.house = c.h; old.old = SIZES[c.z][1] > 1.1; continue }
-    const f = { id, sig, name: c.nm, call: callOf(id), wear: w, house: c.h, old: SIZES[c.z][1] > 1.1, t: 0, quiet: 0, h: 0, say: [] }; if (old) { for (const p of ['px', 'pz', 'wx', 'wz', 'h', 'join', 'met', 'quiet']) f[p] = old[p]; resDrop(id) }
-    else { const p = lastAt[id] || WALK[c.h && started ? c.h : pick(['ps', 'pw', 'pe', 'pn', 'c1', 'c2', 'd1', 'm0', 'kg'])]; [f.px, f.pz] = p; delete lastAt[id] } resBody(f); FR[id] = f; f.say = resSay(f);
+    const w = npcWear(id), sig = lookSig(id) + whoIs(id) + wearCode(w), old = FR[id], house = homeOf(id); if (old && old.sig === sig) { old.house = house; old.old = oldOf(id); continue }
+    const f = { id, sig, name: nmOf({ n: id }), call: callOf(id).replace('아준', '아\u2060준'), wear: w, house, old: oldOf(id), t: 0, quiet: 0, h: 0, say: [] }; if (old) { for (const p of ['px', 'pz', 'wx', 'wz', 'h', 'join', 'met', 'quiet']) f[p] = old[p]; resDrop(id) }
+    else { const p = lastAt[id] || WALK[house && started ? house : pick(['ps', 'pw', 'pe', 'pn', 'c1', 'c2', 'd1', 'm0', 'kg'])]; [f.px, f.pz] = p; delete lastAt[id] } resBody(f); FR[id] = f; f.say = resSay(f);
   }
 }
 // 나와의 관계에 맞춰 인사한다

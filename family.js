@@ -85,8 +85,8 @@ function strollHome(f, dt) { // 집 안에서는 방 사이를 왔다 갔다
 function inRoom(f, r) { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + r) { f.x = o.x + dx / d * (q + r); f.z = o.z + dz / d * (q + r) } } [f.x, f.z] = inHome(f.x, f.z, 1, 2.4, 1) }
 const seat0 = (f, i) => { f.x = [6.6, 2.4, 8, 1, 7.4, 3.2][i % 6]; f.z = [1.4, 2.4, 2.8, .8, .4, 3.2][i % 6]; f.h = 0; f.hx = null; f.rest = rnd(1, 4) };
 let inside = null;
-// 강아지가 따라갈 사람: 아준이네 집에 사는 사람. 마을에 사는 사람, 나, 친구 순서로 찾는다
-function leader() { const f = Object.values(FR).find(q => q.house === 'home' && !q.away && q.k.g.visible && !q.on && q.k.g.parent === V.sc); if (f) return { x: f.px, z: f.pz }; if (homeOf(N.me ?? 0) === 'home') return P; const r = Object.values(N.R).find(q => homeOf(q.d.n) === 'home' && q.d.m === 0); return r ? { x: r.px, z: r.pz } : null }
+// 강아지가 따라갈 사람: 아준이네 집에 사는 사람. 나, 마을을 돌아다니는 사람, 친구 순서로 찾는다
+function leader() { if (homeOf(N.me ?? 0) === 'home') return P; const f = Object.values(FR).find(q => q.house === 'home' && !q.away && q.k.g.visible && !q.on && q.k.g.parent === V.sc); if (f) return { x: f.px, z: f.pz }; const r = Object.values(N.R).find(q => homeOf(q.d.n) === 'home' && q.d.m === 0); return r ? { x: r.px, z: r.pz } : null }
 function dogTown(f, dt) {
   const pu = onPu() && !P.ride; if (onPu(f.x, f.z) && !pu) { if (Math.hypot(P.x - f.x, P.z - f.z) < 40) return 0; f.x = -14 + f.i; f.z = -19.2 } if (pu && !onPu(f.x, f.z)) { const a = P.h + (f.i - 1) * .7; f.x = P.x + Math.sin(a) * 2.6; f.z = P.z + Math.cos(a) * 2.6 } // 꽃동산 섬에서 내가 떠나면 강아지들은 마을로 돌아와 있다
   f.fan = Math.max(0, f.fan - dt); let L = pu ? P : f.fan && !atSea() && P.y < 2 ? P : leader(); if (L === P && !pu && (atSea() || P.y > 2)) L = null; if ((f.rest -= dt) < 0) { f.rest = rnd(1.5, 4.5); const a = rnd(0, 6.283), r = rnd(1.3, 2.6) + f.i * .3; f.ox = Math.sin(a) * r; f.oz = Math.cos(a) * r }
