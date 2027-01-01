@@ -10,6 +10,7 @@ Object.assign(IC, {
    새 버전을 올릴 때마다 맨 위에 [버전, 날짜, [[그림, 글], ...]]를 더한다. 지난 소식은 지우지 않고 쌓아 둔다.
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
+  ['1.84.0', '2027-01-01', [[() => thumb('Blab', BIG.lab[2]), '햇살마을에 과학관이 생겼어! 진짜 실험을 해 보자!'], [() => thumb('Bpal', BIG.pal[2]), '영어로 말하는 코알라 코코가 캠핑카를 타고 왔어!'], [() => thumb('Broad', BIG.road[2]), '신호등을 보고 손 들고 길을 건너 보자!'], [() => thumb('Bbin', BIG.bin[2]), '쓰레기를 나눠서 버리면 새 물건이 돼!'], [() => thumb('Bclock', BIG.clock[2]), '시계 바늘을 돌리면 해도 뜨고 달도 떠!'], [() => thumb('Bheart', BIG.heart[2]), '친구 마음을 알아맞히고 꼭 안아 주자!'], ['play:flower', '마을에 핀 꽃을 따서 우리 집 꽃병에 꽂을 수 있어!'], ['furn:trainset', '장난감 기차가 생겼어! 기찻길을 그리고 칙칙폭폭 달려 보자!'], ['furn:catchair', '고양이 의자, 공룡 의자, 로켓 의자가 생겼어!'], ['grid', '뚝딱에서 만들 것을 한꺼번에 다 볼 수 있어!'], ['furn:bed', '이불이랑 침대 색을 따로 바꿀 수 있어!'], ['tile1', '바닥이 아주 많이 생겼어! 우주도 있고 용암도 있어!'], ['wdoor', '방 문도 예쁜 색으로 칠할 수 있어!'], ['house', '이모네 집이 햇살마을로 이사했어! 은우랑 놀자!']]],
   ['1.83.0', '2027-01-01', [[() => faceOf('rex'), '공룡 마을에서 커다란 티라노를 탈 수 있어! 쿵쿵쿵, 크아앙!']]],
   ['1.80.0', '2027-01-01', [[() => hwPic('나비'), '글자 블록을 붙이면 낱말이 살아나! 나비를 만들어 봐!'], [() => thumb('msign', MISS.sign.make), '마을 간판에서 글자를 찾아봐!'], [() => thumb('Bkeeper', BIG.keeper[2]), '가게 주인이 되어 보자! 손님이 기다려!'], [() => thumb('Bslice', BIG.slice[2]), '케이크를 쓱 잘라서 친구들이랑 똑같이 나눠 먹자!'], ['spade', '다 자란 나무를 삽으로 뽑고 새 나무를 심을 수 있어!'], [() => wkPic('office'), '도시락을 들고 회사에 가면 진짜 아빠가 꼭 안아 줘!'], ['phone', '휴대폰을 세워서 들어도 이제 화면이 꽉 차!']]],
   ['1.79.1', '2027-01-01', [[() => TOWNS.park.pic(), '범퍼카에서 친구 차랑도 콩콩 부딪칠 수 있어!'], ['town', '롤러코스터가 한 바퀴 돌 때 진짜 탄 것처럼 보여!'], ['news', '놀이공원이랑 모래성, 바닷속 마을은 어떻게 노는지 게시판이 알려 줘!']]],
@@ -63,7 +64,20 @@ const NEWS = [
    그림과 가는 곳은 같은 말로 적는다: 'play:dive'(BIG), 'miss:errand'(MISS), 'place:옷가게'(map.js의 MPL), 'town:rain'(TOWNS). 그림은 IC 이름, 'furn:rocketbed'(FURN), 함수도 된다. 가는 곳은 'home', 'map', 'bag', 'mail', 'at:x,z'(마을의 아무 자리)도 된다
    손짓은 'tap'(콕 누르기), 'push'(누르고 밀기). 적지 않아도 된다 */
 const HOW = {
+  '영어로 말하는 코알라 코코가 캠핑카를 타고 왔어!': ['영어 친구 코코', [['place:코코네 캠핑카', '무지개마을에 있는 코코한테 가 봐!'], ['ear', '코코가 영어로 말하면 잘 들어 봐!'], ['play:pal', '코코가 달라고 한 것을 끌어다 줘!', 'push']], 'play:pal'],
+  '신호등을 보고 손 들고 길을 건너 보자!': ['안전하게 길 건너기', [['zebra', '먼저 노란 단추를 누르고 기다려!', 'tap'], ['play:road', '초록불이 켜지면 왼쪽, 오른쪽을 봐!', 'push'], ['handup', '손 들고 건너기를 꾹 누르면 건너가!', 'tap']], 'play:road'],
+  '쓰레기를 나눠서 버리면 새 물건이 돼!': ['분리수거 놀이', [['hand', '라벨은 쓱쓱 떼고 상자는 콕콕 눌러서 접어!', 'tap'], ['play:bin', '그림이 같은 통에 끌어다 넣어!', 'push']], 'play:bin'],
+  '시계 바늘을 돌리면 해도 뜨고 달도 떠!': ['하루 시계 놀이', [['play:clock', '바늘을 손가락으로 빙글빙글 돌려 봐!', 'push'], ['clock', '시간이 맞으면 밥도 먹고 잠도 자!']], 'play:clock'],
+  '친구 마음을 알아맞히고 꼭 안아 주자!': ['친구 마음 놀이', [['play:heart', '친구 얼굴을 보고 마음을 골라!', 'tap'], ['heart', '눈물도 닦아 주고 꼭 안아 줘!', 'push']], 'play:heart'],
+  '햇살마을에 과학관이 생겼어! 진짜 실험을 해 보자!': ['과학관', [['tmap', '지도에서 햇살마을 과학관을 눌러!', 'tap'], ['play:float', '물건을 꾹 누르고 물 위로 옮겨서 놓아!', 'push'], ['play:mix', '물감 통을 들고 큰 컵 위로 가면 물감이 주르륵 나와!', 'push'], ['play:bot', '화살표를 차례로 누르고 출발을 눌러!', 'tap']], 'play:lab'],
   '공룡 마을에서 커다란 티라노를 탈 수 있어! 쿵쿵쿵, 크아앙!': ['티라노 타기', [[() => faceOf('rex'), '공룡 마을에서 티라노한테 가서 콕 눌러!', 'tap'], ['run', '화면을 누르고 밀면 쿵쿵쿵 걸어가!', 'push'], ['roar', '단추를 누르면 크게 으르렁해!', 'tap']], 'at:-41,15'],
+  '이모네 집이 햇살마을로 이사했어! 은우랑 놀자!': ['이모네 집 이사', [['place:aunt', '이모네 집 앞으로 가서 문으로 들어가!'], ['hand', '은우를 토닥토닥 해 줘!', 'tap']], 'place:aunt'],
+  '마을에 핀 꽃을 따서 우리 집 꽃병에 꽂을 수 있어!': ['꽃 따서 꽂기', [['play:flower', '길가에 핀 꽃에 가까이 가서 꽃 따기를 눌러!', 'tap'], ['furn:vase', '우리 집 꽃병에 가서 꽃 꽂기를 눌러!', 'tap'], ['hand', '꽃을 끌어서 꽃병에 쏙 꽂아 봐!', 'push']], 'play:flower'],
+  '장난감 기차가 생겼어! 기찻길을 그리고 칙칙폭폭 달려 보자!': ['장난감 기차', [['place:별가게', '별가게에서 장난감 기차를 사서 집에 놓아!', 'tap'], ['hand', '손가락으로 쭉 그으면 기찻길이 생겨!', 'push'], ['furn:trainset', '손잡이를 올리면 달리고 내리면 멈춰! 역에서 친구를 태워 줘!', 'push']], 'play:rail'],
+  '고양이 의자, 공룡 의자, 로켓 의자가 생겼어!': ['새 의자 열 가지', [['furn:dinochair', '뚝딱에서 만들고 싶은 의자를 골라!', 'tap'], ['hammer', '망치를 콕콕 누르면 완성!', 'tap']], 'play:craft'],
+  '이불이랑 침대 색을 따로 바꿀 수 있어!': ['침대 색칠하기', [['home1', '집에서 꾸미기를 누르고 침대를 콕 눌러!', 'tap'], ['color', '이불이랑 침대 중에 하나를 고르고 색을 눌러 봐!', 'tap']], 'home'],
+  '바닥이 아주 많이 생겼어! 우주도 있고 용암도 있어!': ['새 바닥', [['home1', '집에서 꾸미기를 누르고 바닥을 골라!', 'tap'], ['tile1', '마음에 드는 바닥을 고르고 손가락으로 쓱쓱 칠해 봐!', 'push']], 'home'],
+  '방 문도 예쁜 색으로 칠할 수 있어!': ['문 색칠하기', [['home1', '집에서 꾸미기를 누르고 벽 세우기를 눌러!', 'tap'], ['wdoor', '문을 누르고 색을 고른 다음 벽을 눌러 봐!', 'tap']], 'home'],
   '글자 블록을 붙이면 낱말이 살아나! 나비를 만들어 봐!': ['한글 블록', [['play:hangul', '블록을 누르고 밀어서 빈칸에 쏙 넣어!', 'push'], [() => hwPic('나비'), '낱말이 완성되면 진짜로 움직여!']], 'play:hangul'],
   '마을 간판에서 글자를 찾아봐!': ['간판 글자 찾기', [['run', '화살표를 따라 간판 앞으로 가!', 'push'], ['miss:sign', '간판을 누르면 글자가 톡 튀어나와!', 'tap']], 'miss:sign'],
   '가게 주인이 되어 보자! 손님이 기다려!': ['가게 주인', [['play:keeper', '손님이 달라는 만큼 바구니에 담아!', 'push'], ['hand', '다 담았으면 초록 단추를 눌러!', 'tap']], 'play:keeper'],
@@ -112,7 +126,7 @@ const HOW = {
   '가족 심부름을 할 수 있어!': ['가족 심부름', [['miss:errand', '가족이 무엇을 사 올지 그림으로 말해 줘!'], ['basket', '가게에서 바구니에 담아서 가져다주자!', 'tap']], 'miss:errand'],
   '내가 키운 공룡이 공룡 마을에 살아!': ['내 공룡 돌보기', [['place:공룡 마을', '공룡 마을에서 내 공룡 옆으로 가!'], ['feed', '돌보기를 누르고 밥도 주고 목욕도 시켜!', 'tap']], 'place:공룡 마을']
 };
-const nwSpot = n => { for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
+const nwSpot = n => { if (n === 'aunt') n = Object.keys(HOUSES).find(babyIn) || n; /* 이모네가 지금 사는 집 */ for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
 const nwSrc = p => { if (typeof p === 'function') return p(); const [k, v] = p.split(':'); return !v ? '' : k === 'play' ? thumb('B' + v, BIG[v][2]) : k === 'miss' ? thumb('m' + v, MISS[v].make) : k === 'furn' ? thumb('f' + v, () => makeFurn(v, FCOL[firstCol(v)])) : k === 'town' ? TOWNS[v].pic() : nwSpotPic(nwSpot(v)) };
 const nwPic = p => { const s = nwSrc(p); return s ? `<img alt="" src="${s}">` : ico(IC[p] ? p : 'star') }, nwDay = d => { const [, m, q] = d.split('-'); return `${+m}월 ${+q}일` }, unread = () => raw('newsv') !== NEWS[0][0];
 const nwTitle = t => HOW[t]?.[0] || t;
@@ -140,7 +154,7 @@ function newsGo(s) {
   const [k, v] = s.split(':'), wait = f => { closePanel(true); f() }; if (k !== 'map' && k !== 'bag' && noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!');
   if (k === 'miss') return startMission(v); if (k === 'map') return wait(openMap); if (k === 'bag' || k === 'mail') return wait(() => $('b-' + k).click()); if (k === 'town') return wait(() => goTown(v));
   if (k === 'home') return wait(() => { if (mode === 'town') { ashore(); enterHouse(myHouse()) } }); if (k === 'at') { const [x, z] = v.split(',').map(Number); return wait(() => autoGo({ x, z })) }
-  if (k === 'place') { const l = nwSpot(v); return wait(() => autoGo({ x: l[1], z: l[2], face: l[3], pic: nwSpotPic(l), name: HOUSES[v] ? houseName(v) : v })) }
+  if (k === 'place') { const l = nwSpot(v); return wait(() => autoGo({ x: l[1], z: l[2], face: l[3], pic: nwSpotPic(l), name: HOUSES[l[0]] ? houseName(l[0]) : v })) }
   wait(() => { ashore(); if (mode === 'home') { exitHouse(); setTimeout(BIG[v][3], 1100) } else BIG[v][3]() });
 }
 $('pbody').addEventListener('click', e => {

@@ -39,5 +39,5 @@ function visitInit() {
   likePut(); storeys();
   V.steps.push(() => { for (const g of [V.home, ...Object.values(V.hs)]) for (const q of g.userData.spin || []) q.rotation.z += .03 });
 }
-share({ NBK, hearts, GST });
+share({ likes, NBK, hearts, GST });
 })();
