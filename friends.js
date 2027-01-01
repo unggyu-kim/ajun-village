@@ -41,25 +41,63 @@ function tagStep() {
   if (left <= 0) { TGO = null; c.textContent = '시작!'; c.hidden = false; tone(880, 880, 0, .5, 'square', .08); setTimeout(() => { if (!TGO && !RC) c.hidden = true }, 700); return g.go() }
   const s = Math.ceil(left / 1000); if (s <= 3 && s !== g.shown) { g.shown = s; c.hidden = false; c.textContent = s; tone(440, 440, 0, .25, 'square', .08); say(['', '하나', '둘', '셋'][s]) }
 }
+/* ---------- 여럿이 같이 다녀도 서로 겹치지 않게 ---------- */
+// 같이 다니는 사람들은 내 뒤에 줄지어 선다. TR은 줄에 매인 것처럼 나를 끌려 오는 점이라, 제자리에서 돌기만 하면 줄이 움직이지 않는다
+const TR = { x: 0, z: 0, ux: 0, uz: -1, sc: null }, girth = id => .76 * Math.max(1, bigOf(id)), partyOf = () => Object.values(FR).filter(f => f.join && !f.on && !f.racing && tag?.f !== f);
+function trail() { const dx = TR.x - P.x, dz = TR.z - P.z, d = Math.hypot(dx, dz); if (d > 6) return lineUp(-Math.sin(P.h), -Math.cos(P.h)); if (d > .4) { TR.ux = dx / d; TR.uz = dz / d } if (d > 2) { TR.x = P.x + TR.ux * 2; TR.z = P.z + TR.uz * 2 } }
+function lineUp(ux, uz) { TR.ux = ux; TR.uz = uz; TR.x = P.x + ux * 2; TR.z = P.z + uz * 2 }
+function lineSpot(i, n) { // 밖에서는 지그재그로, 카메라가 낮은 집 안에서는 앞뒤로 가려지지 않게 옆으로 한 줄로
+  if (mode === 'home') { if (Math.abs(TR.ux) > .35) TR.sx = Math.sign(TR.ux); return { x: P.x + (TR.sx || -1) * (1.9 + i * 1.75), z: P.z } }
+  const s = n < 2 ? 0 : i % 2 ? 1.15 : -1.15, b = 1.9 + i * .95; return { x: P.x + TR.ux * b + TR.uz * s, z: P.z + TR.uz * b - TR.ux * s }
+}
+// 장소를 옮긴 다음: 벽이나 건물에 걸리지 않는 쪽을 골라 모두 내 곁에 세운다
+function gather() {
+  TR.sc = scene(); const l = partyOf(), ok = s => { if (mode === 'town') { const i = (atSea() || onSun()) && isleAt(P.x, P.z, 1); return openAt(s.x, s.z) && (i ? Math.hypot(s.x - i.x, s.z - i.z) < i.r - 1 : !atSea() || (Math.abs(s.x - PIER.x) < 1.8 && s.z < PIER.z1 - 1)) } const q = inHome(s.x, s.z, 1, 1.2, 1); return Math.hypot(q[0] - s.x, q[1] - s.z) < .3 }; let best = -1, to = 0;
+  for (const a of [0, .8, -.8, 1.57, -1.57, 2.4, -2.4, 3.14]) { lineUp(-Math.sin(P.h + a), -Math.cos(P.h + a)); const c = l.filter((f, i) => ok(lineSpot(i, l.length))).length; if (c > best) { best = c; to = a } if (c === l.length) break }
+  lineUp(-Math.sin(P.h + to), -Math.cos(P.h + to)); l.forEach((f, i) => { const s = lineSpot(i, l.length); if (mode === 'home') [s.x, s.z] = inHome(s.x, s.z, 1, 1.2, 1); f.px = s.x; f.pz = s.z; f.still = 0; f.jam = 0 });
+}
+// 지금 이 장면에 서 있는 사람들. mine이 참이면 나와 같이 다니는 사람까지 넣는다
+function bodies(self, mine) {
+  const sc = scene(), l = []; if (mine && !P.ride && kid.g.parent === sc) l.push({ x: P.x, z: P.z, r: girth(N.me ?? 0) });
+  for (const k in FR) { const f = FR[k]; if (f !== self && !f.on && (mine || !f.join) && f.k.g.visible && f.k.g.parent === sc) l.push({ x: f.px, z: f.pz, r: girth(f.id) }) }
+  for (const k in N.R) { const r = N.R[k]; if (r.g.visible && !r.att && !r.ro && r.py < 1 && r.g.parent === sc) l.push({ x: r.px, z: r.pz, r: girth(r.d.n) }) } return l;
+}
+// 겹친 만큼 비켜선다. 정면으로 부딪치면 옆으로 조금 돌아 나온다
+function apart(p, r, l, max = 99) { for (const o of l) { let dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); const q = r + o.r; if (d >= q) continue; if (d < .01) { dx = .01; dz = 0; d = .01 } const m = Math.min(max, q - d); p.x += (dx + dz * .3) / d * m; p.z += (dz - dx * .3) / d * m } return p }
+// 탈것에 n명이 더 탈 때의 자리: 혼자면 가운데, 둘이면 나란히, 더 많으면 그 위로 목말을 탄다
+function seatsOf(o, n) {
+  const [x, y, z] = seatOf(o), w = 1 / o.g.scale.x, art = o.kind === 'art', boat = o.kind === 'boat', l = []; if (n < 2 && !art) return [boat ? [x, y, z] : [x, y, Math.min(z, o.seat[2] - 1.45 * w)]];
+  for (let i = 0; i < n; i++) { const t = i >> 1, one = i === n - 1 && n % 2 && !art; l.push(boat && i === 2 && n === 3 ? [0, y, z + 1.7] : [one ? 0 : (i % 2 ? 1 : -1) * (art ? 1.6 : .84) * w, y + t * 2.1 * w, art ? z : boat ? z + .1 : Math.min(z, o.seat[2] - 1.45 * w)]) } return l;
+}
+function seatStep() { // 다른 기기에서 온 사람과 내 친구들을 한 줄로 세어서 자리를 나눈다
+  const m = new Map(), put = (o, g, k) => { if (!o) return; if (!m.has(o)) m.set(o, []); m.get(o).push([k, g]) }, host = P.ride?.kind === 'guest' ? N.R[P.ride.from]?.ro : P.ride;
+  for (const k in N.R) { const r = N.R[k]; if (r.att && !r.ro && r.g.visible) put(r.att, r.g, '0' + k) } if (P.ride?.kind === 'guest') put(host, kid.g, '0' + N.uid); for (const k in FR) if (FR[k].on) put(host, FR[k].k.g, '1' + k);
+  for (const [o, l] of m) { l.sort((a, b) => a[0] < b[0] ? -1 : 1); const s = seatsOf(o, l.length); l.forEach((q, i) => q[1].position.set(...s[i])) }
+}
 function friendStep(dt) {
   tagStep();
   const ok = mode === 'town' || mode === 'home', free = started && !busy && !edit; let best = null, bd = 9;
+  let off = ok && TR.sc !== scene(); if (ok) for (const k in FR) { const f = FR[k]; if (f.on && (P.ride !== f.on || !f.join)) { f.on = null; f.k.pose = 'stand'; f.k.g.scale.setScalar(1); f.px = P.x + 1.6; f.pz = P.z + 1.2; V.sc.add(f.k.g); off = 1 } } if (off) gather(); if (ok) trail(); const party = partyOf();
   for (const k in FR) {
     const f = FR[k], g = f.k.g, sc = scene(); f.quiet = Math.max(0, f.quiet - dt); f.away = Math.max(0, (f.away || 0) - dt); f.pt = Math.max(0, (f.pt || 0) - dt); if (!f.pt && f.k.pose !== 'sit' && f.k.pose !== 'stand') f.k.pose = 'stand';
     if (!ok) { continue }
     // 같이 차에 타기
-    if (f.join && P.ride && f.on !== P.ride) { f.on = P.ride; (P.ride.b || P.ride.g.children[0]).add(g); const i = Object.values(FR).filter(q => q !== f && q.on === P.ride).length, s = P.ride.kind === 'boat' ? [i ? .5 : 0, 1.42, 1.5] : seatOf(P.ride); g.position.set(s[0] + (i ? .1 : 0), s[1] + i * .1, s[2] - i * .75); g.rotation.set(0, 0, 0); g.scale.setScalar(1 / P.ride.g.scale.x); f.k.pose = 'sit'; f.bub.visible = false }
-    if (f.on && (P.ride !== f.on || !f.join)) { f.on = null; f.k.pose = 'stand'; g.scale.setScalar(1); f.px = P.x + 1.6; f.pz = P.z + 1.2; V.sc.add(g) }
+    if (f.join && P.ride && f.on !== P.ride) { f.on = P.ride; (P.ride.b || P.ride.g.children[0]).add(g); g.rotation.set(0, 0, 0); g.scale.setScalar(1 / P.ride.g.scale.x); f.k.pose = 'sit'; f.bub.visible = false }
     if (f.on) { f.k.step(dt, 0); continue }
-    const here = !f.racing && ((mode === 'town' && !f.away) || f.join || (!H.fl && (H.who || 'home') === f.house)); g.visible = here; if (!here) continue; if (g.parent !== sc) { sc.add(g); if (mode === 'home') { const i = Object.values(FR).filter(q => q.house === f.house).indexOf(f); f.px = f.join ? P.x + 1.8 : [6.6, 2.4, 8, 1, 7.4, 3.2][i % 6]; f.pz = f.join ? P.z : [1.4, 2.4, 2.8, .8, .4, 3.2][i % 6]; f.ih = null; if (!f.join) f.met = 0 } else if (f.join) { f.px = P.x + 1.8; f.pz = P.z + .8 } else if (f.wx != null) { f.px = f.wx; f.pz = f.wz } }
+    const here = !f.racing && ((mode === 'town' && !f.away) || f.join || (!H.fl && (H.who || 'home') === f.house)); g.visible = here; if (!here) continue; if (g.parent !== sc) { sc.add(g); if (f.join) { f.ih = null } else if (mode === 'home') { const i = Object.values(FR).filter(q => q.house === f.house).indexOf(f); f.px = [6.6, 2.4, 8, 1, 7.4, 3.2][i % 6]; f.pz = [1.4, 2.4, 2.8, .8, .4, 3.2][i % 6]; f.ih = null; f.met = 0 } else if (f.wx != null) { f.px = f.wx; f.pz = f.wz } }
     const dx = P.x - f.px, dz = P.z - f.pz, d = Math.hypot(dx, dz); let tx = null, tz, sp = 0, v = 3, inn = false; const run = tag?.f === f;
     if (run && TGO) { const k = TGO.k || 0; f.px = lerp(tag.x0, tag.x, k); f.pz = lerp(tag.z0, tag.z, k); sp = k < 1 ? 6 : 0 }
     else if (run) { tag.t += dt; if (tag.c <= 0 && d < 1.7 && !P.ride) { snd.star(); tag.t = 99 } const a = Math.atan2(f.pz, f.px) , q = f.t; if (d < 6.5) { tx = f.px - dx / d * 6; tz = f.pz - dz / d * 6; if (Math.hypot(tx, tz - 2) > 17 || Math.abs(tz - 2) > 12) { tx = f.px + -dz / d * 7 * (f.side ??= pick([-1, 1])); tz = f.pz + dx / d * 7 * f.side; if (Math.hypot(tx, tz - 2) > 17) { tx = f.px * .5; tz = f.pz * .5 } } v = 5.4 } if (tag.t > 30) { const won = tag.t >= 99; tag = null; f.side = null; together(f, 'cheer', 2.6); if (won) { stars(2); snd.yay(); burst(V.sc, f.px, 3, f.pz, undefined, 40, 7); talk('잡았다! 별 두 개! 아준이 정말 빠르다!') } else chat(byPal(f), '헥헥, 재밌었다! 또 하자!') } }
     else if (f.come && mode === 'town') { tx = P.x; tz = P.z; v = 6; if (d < 2.6 || P.ride) { f.come = 0; if (!P.ride) { f.met = 0; f.quiet = 0 } } }
-    else if (f.join) { if (d > 2.4) { tx = P.x; tz = P.z; v = clamp(d * 2.4, 3, 9) } if (d > 26) { f.px = P.x - 2.5; f.pz = P.z + 1.5 } }
+    else if (f.join) { // 내 뒤의 자기 자리로 걸어간다. 도착하면 내가 조금 멀어질 때까지 그대로 서 있는다
+      const i = Math.max(0, party.indexOf(f)), s = apart(lineSpot(i, party.length), girth(f.id), bodies(f)); if (mode === 'town') outOf(s, .6); else [s.x, s.z] = inHome(s.x, s.z, 1, 1.2, 1); if (d > 26) { f.px = s.x; f.pz = s.z } const e = Math.hypot(s.x - f.px, s.z - f.pz);
+      f.wait = Math.max(0, (f.wait || 0) - dt); if (e < .3) f.still = 1; if (f.still && d > 3.1 + i * (mode === 'home' ? 1.75 : .95)) f.still = 0; if (!f.still && !f.wait) { tx = s.x; tz = s.z; v = clamp(e * 2.4, 3, 9) }
+    }
     else if (f.stay > 0) f.stay -= dt; else if (mode === 'town' && d > 3.6 && pal !== f) { const w = palWalk(f, dt); if (w) { [tx, tz] = w; v = f.old ? 1.6 : 2.6 } } else if (mode === 'home' && d > 3 && pal !== f) { inn = true; const o = f.ih ??= { h: f.h, v: f.old ? 1.4 : 2, rest: rnd(.5, 4) }; o.x = f.px; o.z = f.pz; sp = strollHome(o, dt); inRoom(o, .4); f.px = o.x; f.pz = o.z; f.h = o.h } // 집 안에서도 방 사이를 걸어 다닌다
-    if (tx !== null) { const ex = tx - f.px, ez = tz - f.pz, e = Math.hypot(ex, ez); if (e > .25) { sp = Math.min(v, e * 4); f.h += angle(Math.atan2(ex, ez) - f.h) * Math.min(1, dt * 9); f.px += ex / e * sp * dt; f.pz += ez / e * sp * dt } } else if (!inn) f.h += angle(Math.atan2(dx, dz) - f.h) * Math.min(1, dt * 7);
+    const bx = f.px, bz = f.pz; if (tx !== null) { const ex = tx - f.px, ez = tz - f.pz, e = Math.hypot(ex, ez); if (e > .25) { sp = Math.min(v, e * 4); f.h += angle(Math.atan2(ex, ez) - f.h) * Math.min(1, dt * 9); f.px += ex / e * sp * dt; f.pz += ez / e * sp * dt } } else if (!inn) f.h += angle(Math.atan2(dx, dz) - f.h) * Math.min(1, dt * 7);
+    if (f.join && !run) { const p = apart({ x: f.px, z: f.pz }, girth(f.id), bodies(f, 1), dt * 9); f.px = p.x; f.pz = p.z }
     if (mode === 'town') for (const o of V.obs) { const ox = f.px - o.x, oz = f.pz - o.z; if (o.r) { const e = Math.hypot(ox, oz) || .01, r = o.r + .5; if (e < r) { f.px = o.x + ox / e * r; f.pz = o.z + oz / e * r } } else { const a = o.w + .5 - Math.abs(ox), b = o.d + .5 - Math.abs(oz); if (a > 0 && b > 0) a < b ? f.px += Math.sign(ox) * a : f.pz += Math.sign(oz) * b } } else [f.px, f.pz] = inHome(f.px, f.pz, 1, 1.2, 1);
+    if (f.join && !run) { const w = Math.hypot(f.px - bx, f.pz - bz) / Math.max(dt, .001); if (tx !== null && w < sp * .35) { if ((f.jam = (f.jam || 0) + dt) > .5) { f.jam = 0; f.wait = 1.5; f.still = 1 } } else f.jam = 0; sp = Math.min(9, w) } // 길이 막히면 제자리걸음을 하지 않고 선다
     if (mode === 'town') { f.wx = f.px; f.wz = f.pz } g.visible = mode !== 'town' || d < 60; if (!g.visible) continue; g.position.set(f.px, 0, f.pz); g.rotation.y = f.h; f.k.step(dt, sp > .4 ? sp : 0); f.tag.visible = started && !edit && !selfie && d < 8 && !P.ride; f.bub.visible = !pal && !run && !f.join && d < 9; f.bub.position.y = f.tag.position.y + 1 + Math.sin(now * 4) * .1;
     if (!run && !P.ride && !f.quiet && !selfie && !f.join && d < 3.6 && d < bd) { bd = d; best = f }
   }
