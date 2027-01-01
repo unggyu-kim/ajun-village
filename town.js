@@ -116,7 +116,7 @@ function homeFam(me, e) {
   const aj = all.some(n => AJ.includes(n)), ids = [...all.filter(n => TOWN[n]), ...Object.keys(BH).filter(c => !AJ.includes(BH[c].b) && all.includes(nd(BH[c].b, c)))], hs = {}; for (const c of ids) { const h = resOf(c).h; if (c !== e?.id && h) hs[h] = (hs[h] || 0) + 1 }
   return { ids, aj, hs, a5: all.some(n => n === 5 || T[n]?.nm === '이모'), fix: ids.filter(c => c !== e?.id && !isMine(c) && HOUSES[resOf(c).h]).map(c => resOf(c).h)[0] };
 }
-/* 이모네 집은 무지개마을에 새로 지은 AUNT0이다(1.84.3). 1.84.0이 햇살마을로 옮긴 것을 바로잡는다. AUNT0은 이모네 식구만 고를 수 있다.
+/* 이모네 집은 무지개마을에 새로 지은 AUNT0이다(1.87.0). 1.84.0이 햇살마을로 옮긴 것을 바로잡는다. AUNT0은 이모네 식구만 고를 수 있다.
    서버 기록은 이모의 계정만 고칠 수 있어서, AUNTAT 전에 햇살마을로 적힌 이모네 기록을 어느 기기에서든 AUNT0으로 읽는다(auntView).
    진짜 기록은 이모의 기기가 켜질 때 고친다(auntWrite). AUNTAT 뒤에 이모가 스스로 고른 집은 그대로 따른다. 이모는 babyIn(baby.js)과 같게 찾는다 */
 const AUNT0 = 'aunt2', AUNTAT = Date.UTC(2027, 0, 1, 18), SUNH = ['aunt', 'north1', 'north2', 'haechan', 'juwoo'];
