@@ -82,23 +82,24 @@ function makeWall(k, len, c = 0) { // 금을 따라 누운 벽 하나. 바닥이
 }
 function buildWalls(h, fl) { // h는 집(H). 다시 그려도 낮춰 둔 벽은 낮춘 그대로 둔다
   const p = h.L.p[fl], a = h.wl[fl] = wallArr(h.L.wl[fl]), R = h.wallG[fl], was = new Map(R.children.map(g => [g.userData.edge + ':' + g.userData.kind, g.scale.y])); R.clear(); h.segs[fl] = wallSegs(p, a); const dc = doorArr(h.L.dc?.[fl]); h.wide[fl] = a.some((v, k) => v && k >= WV && edgeOn(p, k));
-  const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW, dc[k]); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
+  const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW, dc[k]); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k, half: (v ? TD : TW) / 2 }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
   a.forEach((v, k) => v && edgeOn(p, k) && put(k, v, ...edgeXZ(k), k < WV));
   // 바깥벽: b번 줄(x = 9b)의 한쪽에만 방이 있는 칸. 이어진 벽은 한 장으로, 창문이 있는 칸은 따로. 옆방보다 튀어나온 곳은 가리면 낮아져야 해서 칸마다 나눈다
   const o = h.ow[fl] = outArr(h.L.ow[fl]); for (let b = 0; b < 5; b++) {
-    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
+    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
     for (let r = lo; r < hi;) { if (o[b * WZ + r]) { out(3, r++, 1); continue } let n = 1; while (!lo && r + n < hi && !o[b * WZ + r + n]) n++; out(1, r, n); r += n }
   }
 }
 // 나를 가리는 벽은 낮추고, 지나가면 다시 세운다. 꾸밀 때는 모두 낮춘다
 function wallStep(h, dt) {
   const C = cam.position; for (const g of h.wallG[h.fl].children) {
-    if (g.userData.tall) continue; const { v, kind } = g.userData, { x, z } = g.position; let low = false;
-    if (edit) low = !(decoTab === 'build' && kind > 1); else {
+    if (g.userData.tall && !(edit && decoTab === 'hang') && g.scale.y === 1) continue; const { v, kind, tall } = g.userData, { x, z } = g.position; let low = false;
+    if (edit) low = decoTab === 'hang' ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1); else if (!tall) {
       low = z > P.z + (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s, t = v ? (x - px) / (C.x - px) : (z - P.z) / (C.z - P.z); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(P.z, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
     }
     g.userData.low = low; const q = low ? (!edit && HV.p < -.1 ? .06 : WLOW) : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
   }
+  hangShow(h);
 }
 
 /* ---------- 손가락으로 긋기 ---------- */
@@ -151,11 +152,11 @@ function wallMove() {
 function wallDraw() { const a = [...WS.base]; WS.n = 0; for (const k of WS.path) if (k >= 0 && !a[k] && edgeOn(H.p[H.fl], k)) { a[k] = 1; WS.n++ } wallSet(a); tone(420 + WS.path.length * 30, 520 + WS.path.length * 30, 0, .08, 'triangle', .15) }
 function wallUp(ok) {
   const s = WS; WS = null; if (!s) return; if (!ok) return s.n ? H.open(JSON.parse(s.was), 1) : undefined; if (WT === 1 && !s.path.length) { const k = edgeNear(...s.at, 1.5, k => !s.base[k]); if (k >= 0) { WS = s; s.path = [k]; wallDraw(); WS = null } }
-  if (!s.n) return; HIST.push(s.was); if (HIST.length > 40) HIST.shift(); undoShow(); H.save(); if (WT === 1) { snd.star(); say('벽!') }
+  if (!s.n) return; hangOff(); HIST.push(s.was); if (HIST.length > 40) HIST.shift(); undoShow(); H.save(); if (WT === 1) { snd.star(); say('벽!') }
 }
 function wallGrid(g, lines) { // 벽을 세울 수 있는 금을 바닥에 점선처럼 보여 준다
   const p = H.p[H.fl], l = [], dots = new Set(); for (let k = 0; k < WNUM; k++) if (edgeOn(p, k)) { const [x, z] = edgeXZ(k), v = k < WV, d = v ? TD / 2 : TW / 2; l.push(x - (v ? 0 : d), .1, z - (v ? d : 0), x + (v ? 0 : d), .1, z + (v ? d : 0)); for (const s of [-1, 1]) dots.add((x + (v ? 0 : s * d)).toFixed(1) + ',' + (z + (v ? s * d : 0)).toFixed(1)) }
   const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(l, 3)); g.add(new T.LineSegments(b, G('wgl', () => new T.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .75 })))); if (lines) return; const m = new T.InstancedMesh(G('wgd', () => new T.CylinderGeometry(.2, .2, .06, 16)), G('wgm', () => new T.MeshBasicMaterial({ color: '#ff8a3d' })), dots.size); let i = 0; for (const q of dots) { const [x, z] = q.split(','); m.setMatrixAt(i++, new T.Matrix4().makeTranslation(+x, .12, +z)) } g.add(m);
 }
-share({ WNX, tileOn, wallStr, wallArr, wallRead, wallFree, floorRead, floorArr, floorList, FHINT, wallList, WHINT });
+share({ WNX, WZ, WV, TW, TD, outArr, tileOn, wallStr, wallArr, wallRead, wallFree, floorRead, floorArr, floorList, FHINT, wallList, WHINT });
 })();
