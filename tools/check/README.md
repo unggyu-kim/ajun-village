@@ -8,6 +8,7 @@ node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버�
 node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node speed.js      # 1분. 곳마다 얼마나 무거운지
+node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
 ```
@@ -110,3 +111,9 @@ if (stEnd('sci', it.이름, 틀린수, lv)) up = 1;                    // 문제
 - 손가락 자리: `groundHit(y)`는 그 높이의 땅 `[x, z]`, `onScreen(x, y, z)`와 `fingerAt()`은 화면 자리(돌리기, 밀어서 차기). 화면을 확 바꿀 때는 `m.cut = 1`.
 - 본보기: ride.js(미끄럼틀, 그네, 로봇 춤, 축구), sights.js(오리, 시계, 꽃밭, 풍차, 등대, 화산).
 - 모래(sand.js)는 칸마다 높이를 가진다. `dig`, `heap`, `pat`, `stamp`로 바꾸고 `settle`이 흘러내리게 한다.
+
+### 한글 블록, 가게 주인, 케이크 나누기
+
+- hangul.js: 낱말은 `HW`에 한 줄 더하면 그림, 칸, 움직임이 저절로 생긴다(된소리와 겹모음은 아직 안 됨). 간판 찾기에 나오는 곳은 `HS`.
+- keeper.js: 파는 것은 `KG`, 손님은 `GUEST`. 과목은 `num`이라 숫자 공부와 단계를 함께 쓴다. slice.js의 과목은 `share`.
+- 이름과 수가 끼는 대사는 파일 끝의 `hgLines`, `kpLines`, `slLines`에 적는다(enum.js가 읽어 목소리를 만든다).
