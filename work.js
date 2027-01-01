@@ -166,9 +166,11 @@ const JOBS = {
 
 /* ---------- 일터에 들어가기 ---------- */
 // 일하는 사람 한 명. 사람이 없을 때는 로봇 친구가 지킨다
+// 접속해 있는 사람이면 지금 입은 옷 그대로
+const wkWear = id => { const r = Object.values(N.R).find(r => r.d.n === id); return r ? wearOf(r.d.w) : npcWear(id) };
 function wkMan(id, k) {
   if (id === null || id === undefined) { const o = makeRobot('#8fd0ff'); o.g.scale.setScalar(.92); const arms = o.arms; return { id: null, n: '로봇 친구', g: o.g, o, sp: 0, joy: 0, step(dt) { if (this.joy > 0) this.joy -= dt; o.step(dt, this.sp); this.y = this.joy > 0 ? Math.abs(Math.sin(now * 8)) * .35 : 0; if (this.busy && !this.sp) arms.forEach((a, i) => a.rotation.x = -1 + Math.sin(now * 9 + i * 2) * .25) }, mood() { this.joy = 2 } } }
-  const q = makeKid(npcWear(id), id); if (k === 'bread' || k === 'pizza') { chefHat(q); wkApron(q, '#ff7a59') } if (k === 'hosp' || k === 'vet') wkApron(q, '#9be0c4'); return { id, n: whoIs(id), g: q.g, o: q, sp: 0, y: 0, step(dt) { q.pose = this.pose || (this.busy && !this.sp ? 'work' : 'stand'); q.step(dt, this.sp) }, mood(m, t) { q.feel(m, t); } };
+  const q = makeKid(wkWear(id), id); if (k === 'bread' || k === 'pizza') { chefHat(q); wkApron(q, '#ff7a59') } if (k === 'hosp' || k === 'vet') wkApron(q, '#9be0c4'); return { id, n: whoIs(id), g: q.g, o: q, sp: 0, y: 0, step(dt) { q.pose = this.pose || (this.busy && !this.sp ? 'work' : 'stand'); q.step(dt, this.sp) }, mood(m, t) { q.feel(m, t); } };
 }
 const WHI = { stamp: '도장 찍는 일을 도와줄래?', sort: '편지 나누는 일을 도와줄래?', bake: '굽는 일을 도와줄래?', cure: '아픈 친구를 같이 도와줄래?', film: '사진 찍는 일을 도와줄래?' };
 function wkOpen(k, o = {}) {
@@ -184,5 +186,5 @@ function wkOpen(k, o = {}) {
   m.stop = () => { m.pack?.parent?.remove(m.pack); o.off?.() }; m.peek = () => ({ n, say9 }); snOpen(m);
 }
 openWork = function (k) { wkOpen(k) };
-share({ WK, wkBusy, wkGo });
+share({ WK, wkBusy, wkGo, wkWear });
 })();

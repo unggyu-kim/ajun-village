@@ -442,3 +442,7 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 /* 마을마다 재료 찾기(woods.js) */
 .craft .trip{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}.craft .trip button{border-radius:26px;padding:8px 18px;display:flex;align-items:center;gap:10px;font-size:24px;box-shadow:0 0 0 6px var(--sun)}.craft .trip img{width:84px;height:84px;object-fit:contain}
 .wds i{display:flex;justify-content:center;align-items:center}.wds i img{width:auto;max-width:70%;height:clamp(60px,15vh,130px);min-width:0;object-fit:contain}.wds i img+img{height:clamp(30px,7vh,56px);margin-left:-10px}.wds .wb img,.wds .wb img+img{height:clamp(30px,7vh,54px)}.wds .wb .no{filter:brightness(.25) opacity(.45)}
+#numq .hgs{font-size:.62em;line-height:1.5}
+#minibar.side{left:calc(12px + env(safe-area-inset-left));translate:none;transform:none}
+#numq .kpi{height:1.05em;width:1.05em;object-fit:contain;margin:.05em 0}
+@media(min-height:501px){#minibar.rows{display:grid;grid-template-columns:repeat(5,auto)}}
