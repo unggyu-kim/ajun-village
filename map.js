@@ -1,0 +1,102 @@
+// 마을 지도: 그림으로 그린 지도에 건물, 나, 지금 접속한 친구를 보여 준다. 지도에서 건물, 친구, 빈 땅을 누르면 거기까지 스스로 걸어간다
+Object.assign(IC, { tmap: '<path d="M4 13l13-5 14 5 13-5v29l-13 5-14-5-13 5z" fill="#a9e08f"/><path d="M17 8v29l14 5V13z" fill="#8fd0f5"/><path d="M5 33q9-9 16-5t12 0 11-6" fill="none" stroke="#fff6df" stroke-width="4"/><path d="M26 31q-10-12-10-18a10 10 0 0 1 20 0q0 6-10 18z" fill="#ff5a48"/><circle cx="26" cy="13" r="4.200" fill="#fff"/>' });
+
+/* ---------- 지도에 나오는 곳: [이름, x, z(문 앞), 건물 가운데 z, 그림] ---------- */
+const mpHouse = (k, o) => () => thumb('mp' + k, () => makeHouse({ name: k, w: 8, ...o }));
+const MPL = {
+  main: [
+    ['박물관', -6, -46.6, -52, () => thumb('mpmus', () => makeMuseum())], ['별가게', -24, -34.6, -40, mpHouse('별가게', { wall: '#fff3c4', roof: '#7a5be0', door: '#ffb01f', kind: 'flat' })], ['그림방', 21, -34.6, -40, mpHouse('그림방', { wall: '#d3f1ff', roof: '#ffb01f', door: '#2f9e6e' })],
+    ['home', -14, -18.6, -24, () => housePic('home')], ['옷가게', 9, -18.6, -24, mpHouse('옷가게', { wall: '#ffd1e3', roof: '#ff86b5', door: '#ff7a59', kind: 'flat' })], ['소방서', 28, -19.4, -25, mpHouse('소방서', { wall: '#ffdccb', roof: '#e8392c', garage: 1, kind: 'flat', w: 9 })], ['병원', 42, -25.6, -31, mpHouse('병원', { wall: '#ffffff', roof: '#58b8f5', door: '#5ccf76', kind: 'flat' })],
+    ['화산', -40, -9.5, -20, () => thumb('mpvol', () => mk(g => { add(g, cyl(2.4, 9.5, 11, 30), '#b5694c', 0, 5.4); add(g, cyl(2.42, 3.6, 1.6, 30), '#8f4c38', 0, 10.2); add(g, ball(2.3, 20), glow('#ff7a2e', .7), 0, 11, 0, { s: [1, .5, 1] }); add(g, capsule(.6, 4), glow('#ff7a2e', .6), 2.6, 8.4, 2.6, { r: [-.5, 0, .5] }) }))], ['공룡 마을', -36.5, 9, 9, () => faceOf('rex')],
+    ['놀이터', -8.6, 11.4, 6, () => thumb('mpslide', () => mk(g => { for (const x of [-.9, .9]) for (const z of [-2.2, -.4]) add(g, cyl(.14, .14, 5), '#3f7df0', x, 2.5, z); add(g, rbox(2.2, .2, 2.2, .08), '#ffd93b', 0, 2.4, -1.3); add(g, cyl(.05, 2, 1.5, 4), '#ff5a48', 0, 5.6, -1.3, { r: [0, Math.PI / 4, 0] }); add(g, rbox(1.3, .14, 4.6, .07), '#ff7a59', 0, 1.3, 1.6, { r: [.53, 0, 0] }); for (const s of [-1, 1]) add(g, rbox(.16, .45, 4.6, .07), '#ffb01f', s * .65, 1.45, 1.6, { r: [.53, 0, 0] }) }))], ['블럭쌓기', -11, .4, -2, () => thumb('mpstk', stackToy)], ['세차장', 17, 5.4, 1, () => thumb('mpwash', washArch)], ['우주 로켓', 35.4, -3.4, -7.6, () => thumb('mpfly', BIG.fly[2])], ['비행기', 44, 21, 17, () => thumb('bp', () => makePlane().g)],
+    ['공사장', -39.6, 41.4, 35, () => thumb('mpdig', BIG.dig[2])], ['텃밭', GF.x, GF.z + 5, GF.z, () => thumb('mpfarm', BIG.farm[2])], ['마트', -11, 37.4, 32, mpHouse('마트', { wall: '#d9f7d0', roof: '#ff8a3d', door: '#e8392c' })], ['공작소', 11, 37.4, 32, mpHouse('공작소', { wall: '#dfe4f5', roof: '#ff5a48', door: '#ffc52e', kind: 'flat' })], ['유치원', 33, 37.4, 32, () => STOPS.kinder[4]()],
+    ['대장간', -18, 53.9, 48.5, mpHouse('대장간', { wall: '#efe3cf', roof: '#5b6180', door: '#ff8a2e' })], ['배 타는 곳', PIER.x, 77, 74, () => thumb('boat', () => makeBoat().g)]
+  ],
+  rain: [['학교', 7, -121.4, -128, () => STOPS.school[4]()], ['빵집', 26, -101.4, -107, mpHouse('빵집', { wall: '#ffe9d2', roof: '#c9773f', door: '#ff7a59' })], ['mimi', -12, -98.4, -104], ['오리 연못', -3.6, -88.5, -88.5, () => thumb('mpduck', () => mk(g => { add(g, cyl(1.5, 1.5, .1, 30), '#54c8ef'); duckM(g) }))], ['운동장', 15.6, -95.4, -92, () => thumb('mpball', () => mk(g => { add(g, ball(1, 24), W); for (const [x, y, z] of [[0, 0, 1], [.85, .3, .4], [-.85, .3, .4], [0, .95, .25], [.6, -.7, .4], [-.6, -.7, .4]]) add(g, ball(.3, 12), '#2f3550', x * .78, y * .78, z * .78) }))]],
+  sun: [...['aunt', 'north1', 'north2', 'haechan', 'juwoo'].map(k => [k, HOUSES[k].x, HOUSES[k].z + 5.4, HOUSES[k].z]), ['해바라기 꽃밭', 134, 18.4, 14.5, () => thumb('mpsun', () => mk(g => GSEED.sun[3](g)))]]
+};
+for (const k of NBK) { const [x, z] = ANIM[k][2];(z < -72 ? MPL.rain : MPL.main).push([ANIM[k][0] + '네 집', x - 2, z + 2, z, () => animPic(k)]) }
+const animPic = k => thumb('mpan' + k, () => makeAnim(k).g, [1.5, 2.6]);
+const mpName = k => k === 'home' || HOUSES[k] ? houseName(k) : k, euro = w => { const c = (w.charCodeAt(w.length - 1) - 44032) % 28; return w + (c > 0 && c !== 8 ? '으로' : '로') };
+// 지도에서 그림이 겹치지 않게 조금 옮겨 그리는 곳
+const MPD = { 그림방: [18, -41], 소방서: [31, -23], 병원: [47, -31], 화산: [-51, -17], '공룡 마을': [-41, 16], 놀이터: [-19, 9], 블럭쌓기: [-8.5, -3], 세차장: [17, 4], '우주 로켓': [36, -3], 공사장: [-46, 34], 텃밭: [-33, 43], 대장간: [-20, 53], '배 타는 곳': [-1, 67], '밤톨이네 집': [-36, -5], '첨벙이네 집': [-55, 5], mimi: [-14, -101], '두부네 집': [-13, -119], '길쭉이네 집': [20, -121], '오리 연못': [-9, -88.5], 운동장: [21, -92] };
+// 마을마다 보이는 범위 [왼쪽, 위, 너비, 높이]
+const MPV = { main: [-71, -69, 142, 146], rain: [-32, -153, 78, 78], sun: [95, -27, 78, 78] };
+const mpTown = (x, z) => onSun(x, z) ? 'sun' : z < -72 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 4 ? 'rain' : 'main';
+const mpRoad = (d, c = '#f6e6c3', w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`, mpIsle = (x, z, r) => `<circle cx="${x}" cy="${z}" r="${r + 3}" fill="#fff" opacity=".45"/><circle cx="${x}" cy="${z}" r="${r}" fill="#ffe2a3"/><circle cx="${x}" cy="${z}" r="${r - 5}" fill="#8edb72"/>`;
+const MPG = { // 땅과 길 그림
+  main: () => mpRoad('M7 -82V-58', '#cf8f50', 6) + mpRoad('M-1 60V79', '#cf8f50', 4) + mpIsle(0, 0, 66) + '<ellipse cx="-44" cy="6" rx="14" ry="19" fill="#c9e08a"/><path d="M39 -21h10v46h-10z" fill="#5d6078"/><path d="M44 -18V22" stroke="#fff" stroke-width=".6" stroke-dasharray="3 2.500"/>' + mpRoad('M-7 -18V-34M17.500 -18V-34M-26 -34.400H24M7 -34V-62M-14 -18V-16M9 -18V-16M28 -18V-16M0 18V39M20 18V39M-11 38.800H37M14 39V53L-9 55V39M-26 24H-34V8') + '<rect x="-27" y="-14" width="54" height="32" rx="9" fill="none" stroke="#5d6078" stroke-width="6"/><rect x="-27" y="-14" width="54" height="32" rx="9" fill="none" stroke="#fff4c4" stroke-width=".5" stroke-dasharray="2 2"/><circle cx="0" cy="2" r="8.500" fill="#f6e6c3"/><circle cx="0" cy="2" r="3.600" fill="#e9edf8"/><circle cx="0" cy="2" r="2.700" fill="#54c8ef"/>',
+  rain: () => mpRoad('M7 -90V-70', '#cf8f50', 6) + mpIsle(N2.x, N2.z, N2.r) + mpRoad('M7 -84V-121M-12 -98.600H7M7 -101.400H26') + '<rect x="15" y="-96.500" width="12" height="9" fill="#e9c48a"/><circle cx="-9" cy="-88.500" r="4" fill="#54c8ef"/><circle cx="7" cy="-106" r="5" fill="#f6e6c3"/><circle cx="7" cy="-106" r="3" fill="#ffd7a8"/>',
+  sun: () => mpIsle(N3.x, N3.z, N3.r) + mpRoad('M134 3V36M112 3.900H156M113 25H155') + '<circle cx="134" cy="14.500" r="6.400" fill="#f6e6c3"/><circle cx="134" cy="14.500" r="4.900" fill="#ffe08a"/>'
+};
+
+/* ---------- 친구와 내가 있는 자리 ---------- */
+// 집 안에 있으면 그 집 자리. 놀이 안에 들어가 있으면 마지막으로 마을에 있던 자리(net.js가 lt에 적어 둔다)
+const MPM = { 1: 'home', 2: 'haechan', 3: 'juwoo', 6: 'aunt', 7: 'mimi', 8: 'north1', 9: 'north2' };
+function palAt(r) { const d = r.d, m = d.m % 20, h = MPM[m], n = ANIM[NBK[m - 10]]; return m === 0 ? [d.x, d.z] : h === 'home' ? [-14, -18.6] : h ? [HOUSES[h].x, HOUSES[h].z + 5.4] : n ? [n[2][0] - 2, n[2][1] + 2] : r.lt || [1, -18.3] }
+const mpMe = () => mode === 'home' ? lastTown : [P.x, P.z];
+// 걸어서 이어진 땅: land(아준이네 마을, 다리, 무지개마을, 선착장), sun(햇살마을). 바다와 다른 섬은 null
+const mpLand = (x, z) => onSun(x, z) ? 'sun' : Math.hypot(x, z) < 68.5 || nextGround(x, z) || (Math.abs(x - PIER.x) < 3 && z > 0 && z < PIER.z1 + 1) ? 'land' : null;
+const palFar = r => r.d.m % 20 === 0 && ((r.d.y || 0) > 3 || r.d.r === 12 || !mpLand(r.d.x, r.d.z));
+
+/* ---------- 지도 화면 ---------- */
+const MP = { k: 'main', t: 0 };
+function openMap(k) {
+  if (busy || edit) return; if (RC || TGO || N.tag || tag) return talk('지금은 할 일을 하는 중이야!'); MP.k = k || mpTown(...mpMe()); const v = MPV[MP.k];
+  panel('마을 지도', `<div class="tmap"><div class="mtabs">${['main', 'rain', 'sun'].map(t => `<button data-mt="${t}" aria-label="${TOWNS[t].name}" aria-pressed="${t === MP.k}" style="background:${TOWNS[t].c}"><img alt="" src="${TOWNS[t].pic()}"><b>${TOWNS[t].name}</b><span></span></button>`).join('')}</div><div class="mbox" data-mbox="1"><svg viewBox="${v.join(' ')}" preserveAspectRatio="none" aria-hidden="true">${MPG[MP.k]()}</svg>${MPL[MP.k].map(([n, x0, , z0], i) => { const [x, z] = MPD[n] || [x0, z0]; return `<button class="mpl" data-mp="${i}" aria-label="${mpName(n)}" style="left:${(x - v[0]) / v[2] * 100}%;top:${(z - v[1]) / v[3] * 100}%"><img alt=""><b>${mpName(n)}</b></button>` }).join('')}<div class="mpins"></div></div></div>`, 'mapp');
+  clearInterval(MP.t); MP.t = setInterval(mapPins, 250); mapPins(); mapPics(0); if (!k) say('어디로 갈까?');
+}
+// 건물 그림은 한 번에 만들면 멈칫하므로 두 장씩 만든다
+function mapPics(i) { const box = $('pbody').querySelector('.mbox'); if (!box) return; const l = MPL[MP.k], q = [...box.querySelectorAll('.mpl img')]; for (let n = 0; n < 2 && i < l.length; n++, i++) q[i].src = (l[i][4] || (() => housePic(l[i][0])))(); if (i < l.length) requestAnimationFrame(() => box.isConnected && mapPics(i)) }
+function mapPins() {
+  const box = $('pbody').querySelector('.mpins'); if (!box || $('panel').hidden) return clearInterval(MP.t); const v = MPV[MP.k], seen = new Set(), pals = Object.values(N.R), spots = {};
+  const pin = (id, x, z, face, name, cls) => {
+    seen.add(id); let e = [...box.children].find(q => q.dataset.id === id); if (!e) { e = document.createElement(id === 'me' ? 'div' : 'button'); e.dataset.id = id; if (id !== 'me') e.dataset.mpal = id; e.innerHTML = '<img alt=""><b></b>'; box.append(e) } const img = e.firstChild, n = e.lastChild; e.className = 'mpin ' + cls; if (img.src !== face) img.src = face; if (n.textContent !== name) n.textContent = name; e.setAttribute('aria-label', name);
+    const s = `${Math.round(x / 7)},${Math.round(z / 7)}`, i = spots[s] = (spots[s] ?? -1) + 1; e.style.left = clamp((x - v[0]) / v[2] * 100, 3, 97) + '%'; e.style.top = clamp((z - v[1]) / v[3] * 100, 15, 99) + '%'; e.style.setProperty('--n', i) // 한곳에 모여 있으면 옆으로 나란히
+  };
+  const [x, z] = mpMe(); if (mpTown(x, z) === MP.k) pin('me', x, z, myFace(), '나', 'me'); for (const r of pals) { const [x, z] = palAt(r); if (mpTown(x, z) === MP.k) pin(r.id, x, z, remoteFace(r), nmOf(r.d), r.d.m % 20 === 0 ? '' : 'in') }
+  for (const e of [...box.children]) if (!seen.has(e.dataset.id)) e.remove();
+  for (const b of $('pbody').querySelectorAll('[data-mt]')) { const t = b.dataset.mt, l = [...(mpTown(x, z) === t ? [myFace()] : []), ...pals.filter(r => mpTown(...palAt(r)) === t).slice(0, 4).map(remoteFace)], h = l.map(s => `<img class="twpal" alt="" src="${s}">`).join(''), q = b.lastElementChild; if (q.dataset.n !== l.join('')) { q.dataset.n = l.join(''); q.innerHTML = h } }
+}
+$('b-tmap').onclick = () => { snd.tap(); openMap() };
+$('pbody').addEventListener('click', e => {
+  const d = e.target.closest('[data-mt],[data-mp],[data-mpal],[data-mbox]')?.dataset; if (!d) return; snd.tap(); if (d.mt) return d.mt !== MP.k && (openMap(d.mt), say(TOWNS[d.mt].name + '!'));
+  if (d.mp) { const [n, x, z, cz, pic] = MPL[MP.k][d.mp]; closePanel(true); return autoGo({ x, z, face: cz, pic: (pic || (() => housePic(n)))(), name: mpName(n) }) }
+  if (d.mpal) { const r = N.R[d.mpal]; if (!r) return; if (palFar(r)) return talk('친구가 바다나 하늘에 있어! 조금 기다려 보자!'); closePanel(true); const [x, z] = palAt(r); return autoGo({ x, z, pal: r.id, pic: remoteFace(r), name: nmOf(r.d) }) }
+  const b = e.target.closest('.mbox').getBoundingClientRect(), q = [e.clientX, e.clientY], v = MPV[MP.k]; let x = v[0] + (q[0] - b.left) / b.width * v[2], z = v[1] + (q[1] - b.top) / b.height * v[3]; const c = { main: { x: 0, z: 0, r: 67 }, rain: N2, sun: N3 }[MP.k], k = Math.hypot(x - c.x, z - c.z); if (k > c.r - 4) { x = c.x + (x - c.x) / k * (c.r - 4); z = c.z + (z - c.z) / k * (c.r - 4) } closePanel(true); autoGo({ x, z });
+});
+
+/* ---------- 길 찾기: 한 칸이 1인 모눈 위에서 막힌 곳을 피해 가장 짧은 길을 찾고, 곧게 편다 ---------- */
+function mapPath(x0, z0, x1, z1, car) {
+  const sun = mpLand(x0, z0) === 'sun', X0 = sun ? 97 : -68, Z0 = sun ? -25 : -151, w = sun ? 75 : 137, h = sun ? 75 : 231, no = new Uint8Array(w * h), R1 = car ? 59 : 66, R2 = car ? N2.r - 4 : N2.r - 1.5, R3 = car ? N3.r - 2 : N3.r - 1.5, B = car ? 1.2 : 2.2, m = car ? 2 : .8;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = X0 + i, z = Z0 + j; if (!(sun ? Math.hypot(x - N3.x, z - N3.z) < R3 : Math.hypot(x, z) < R1 || Math.hypot(x - N2.x, z - N2.z) < R2 || (Math.abs(x - N2.x) <= B && z < -50 && z > -90) || (!car && Math.abs(x - PIER.x) <= 1 && z > 60 && z < PIER.z1 - 1))) no[j * w + i] = 1 }
+  for (const o of V.obs) { const a = (o.r || o.w) + m, b = (o.r || o.d) + m; for (let j = Math.max(0, Math.ceil(o.z - b - Z0)); j <= Math.min(h - 1, o.z + b - Z0); j++) for (let i = Math.max(0, Math.ceil(o.x - a - X0)); i <= Math.min(w - 1, o.x + a - X0); i++) if (!o.r || Math.hypot(X0 + i - o.x, Z0 + j - o.z) < a) no[j * w + i] = 1 }
+  const at = (x, z) => clamp(Math.round(z - Z0), 0, h - 1) * w + clamp(Math.round(x - X0), 0, w - 1), far = (c, x, z) => Math.hypot(X0 + c % w - x, Z0 + (c / w | 0) - z);
+  let s = at(x0, z0); if (no[s]) { let b = -1, bd = 9; for (let j = -8; j < 9; j++) for (let i = -8; i < 9; i++) { const c = at(x0 + i, z0 + j), d = far(c, x0, z0); if (!no[c] && d < bd) { bd = d; b = c } } if (b < 0) return null; s = b }
+  const g = new Float32Array(w * h).fill(1e9), from = new Int32Array(w * h).fill(-1), H = [], put = (c, f) => { let i = H.push([f, c]) - 1; while (i) { const p = i - 1 >> 1; if (H[p][0] <= f) break; H[i] = H[p]; i = p } H[i] = [f, c] }, take = () => { const t = H[0], l = H.pop(); if (H.length) { let i = 0; for (;;) { let k = i * 2 + 1; if (k >= H.length) break; if (k + 1 < H.length && H[k + 1][0] < H[k][0]) k++; if (H[k][0] >= l[0]) break; H[i] = H[k]; i = k } H[i] = l } return t[1] };
+  g[s] = 0; put(s, far(s, x1, z1)); let best = s, bd = far(s, x1, z1); const end = at(x1, z1), done = new Uint8Array(w * h);
+  while (H.length) { const c = take(); if (done[c]) continue; done[c] = 1; const d = far(c, x1, z1); if (d < bd) { bd = d; best = c } if (c === end) break; const ci = c % w, cj = c / w | 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = ci + i, b = cj + j; if ((!i && !j) || a < 0 || b < 0 || a >= w || b >= h) continue; const q = b * w + a; if (no[q] || done[q] || (i && j && (no[cj * w + a] || no[b * w + ci]))) continue; const f = g[c] + (i && j ? 1.414 : 1); if (f < g[q]) { g[q] = f; from[q] = c; put(q, f + far(q, x1, z1)) } } }
+  if (bd > (car ? 9 : 6)) return null; const l = []; for (let c = best; c >= 0; c = from[c]) l.unshift([X0 + c % w, Z0 + (c / w | 0)]); if (bd < .8) l[l.length - 1] = [x1, z1];
+  const see = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2.5); for (let i = 1; i < n; i++) if (no[at(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n))]) return false; return true }, r = []; let i = 0; while (i < l.length - 1) { let j = Math.min(l.length - 1, i + 60); while (j > i + 1 && !see(l[i], l[j])) j--; r.push(l[j]); i = j } return r.length ? r : [l[0]];
+}
+
+/* ---------- 스스로 걸어가기 ---------- */
+let AUTO = null; // { x, z: 갈 곳, face: 도착해서 바라볼 z, pal: 친구 기기, pic, name, n: 길을 찾을 때의 막힌 것 수, t, tries }
+function autoGo(a) {
+  const no = () => { talk('지금은 할 일을 하는 중이야!') }; if (busy || RC || TGO || N.tag || tag || CO?.held) return no(); if (P.ride && (P.y > .3 || P.ride.kind === 'plane')) return talk('먼저 땅에 내려 보자!'); const to = mpLand(a.x, a.z), here = mpLand(...mpMe()), t = mpTown(a.x, a.z);
+  const start = () => { if (mode !== 'town' || busy) return; AUTO = { t: 0, tries: 0, ...a }; if (!autoPath()) return void (AUTO = null); autoChip(); talk(a.pal ? a.name + '한테 가자!' : a.name ? euro(a.name) + ' 가자!' : '저기로 가자!') };
+  clearTimeout(autoT); autoStop(); if (!to) return; if (to !== here || boatRide()) { if (noTrip()) return no(); goTown(t); return void autoLater(start) } // 걸어서 이어지지 않은 마을은 놀러가기로 간 다음 걸어간다
+  if (mode === 'home') { exitHouse(); return void autoLater(start) } if (P.ride?.kind === 'guest') return void dismount(start); start();
+}
+let autoT = 0; const autoLater = f => { autoT = setTimeout(f, 900) };
+function autoPath() { const l = mapPath(P.x, P.z, AUTO.x, AUTO.z, !!P.ride); if (!l) return false; const e = l.at(-1); AUTO.n = V.obs.length; AUTO.ex = P.gx = e[0]; AUTO.ez = P.gz = e[1]; P.act = null; P.way = l; [P.tx, P.tz] = l[0]; P.stuck = 0; showMark(...e); return true }
+function autoStop() { if (!AUTO) return; AUTO = null; P.tx = null; P.way = null; V.mark.visible = false; $('autochip').hidden = true }
+function autoChip() { const c = $('autochip'); c.querySelector('img').src = AUTO.pic || myFace(); c.hidden = false }
+$('auto-x').onclick = () => { snd.tap(); autoStop() };
+function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈춘다
+  const a = AUTO; if (!a) return; if (mode !== 'town' || JOY.on || busy || RC || TGO || N.tag || P.act || P.gx !== a.ex || P.gz !== a.ez || (P.ride && P.y > .3) || boatRide()) { const keep = P.act || (P.tx !== null && P.gx !== a.ex), q = [P.tx, P.tz, P.way]; autoStop(); if (keep || JOY.on) [P.tx, P.tz, P.way] = q; return }
+  a.t += dt; if (V.mark.visible) V.mark.t = Math.min(V.mark.t, 4); const r = a.pal && N.R[a.pal]; if (a.pal) { if (!r || palFar(r)) return autoStop(); const [x, z] = palAt(r); if (r.d.m % 20 === 0 && Math.hypot(x - P.x, z - P.z) < (P.ride ? 6 : 3)) return autoDone(x, z); if (a.t > 1.5 && Math.hypot(x - a.x, z - a.z) > 3) { a.t = 0; a.x = x; a.z = z; if (mpLand(x, z) !== mpLand(P.x, P.z) || !autoPath()) return autoStop() } }
+  if (V.obs.length !== a.n && a.t > .5) { a.t = 0; if (!autoPath()) return autoStop() } // 다가가면서 마을이 지어지면 길을 다시 찾는다
+  if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face); if (++a.tries > 4 || !autoPath()) autoStop() }
+}
+function autoDone(x, z) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }
