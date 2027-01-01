@@ -1,7 +1,7 @@
 // 블럭쌓기: 좌우로 움직이는 것을 콕 눌러 떨어뜨려 쌓는다. 가운데가 맞으면 별, 한쪽으로 치우치면 흔들리다가 와르르. 서른 개까지
 let openStack; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ stackInit });
+share({ stackTown });
 S.stack = load('stack', {}); // 종류마다 가장 높이 쌓은 수
 const STMAX = 30, STN = n => n <= 10 ? NK[n] : ['', '열', '스물', '서른'][n / 10 | 0] + (n % 10 ? NK[n % 10] : ''), STC = n => n === 20 ? '스무' : n <= 10 ? NC[n] : ['', '열', '스물', '서른'][n / 10 | 0] + (n % 10 ? NC[n % 10] : '');
 const STCOL = ['#ff5a48', '#ffb01f', '#5ccf76', '#3f9df5', '#b98af0', '#ff86b5'];
@@ -14,8 +14,8 @@ const STK = {
 };
 BIG.stack = ['블럭쌓기', '#ffe1de', () => stackToy(), () => openStack()];
 const stackToy = () => { const g = grp(); [0, .3, -.2, .15].forEach((x, i) => { const b = STK.block[4](i); b.position.set(x, i * 1.25, 0); g.add(b) }); return g };
-const STAT = [-11, -2.6]; // 놀이터 안
-function stackInit() { const g = grp(V.sc, STAT[0], 0, STAT[1]); add(g, cyl(1.7, 1.8, .16, 32), '#3f9df5', 0, .08); const b = stackToy(); b.scale.setScalar(.62); b.position.y = .16; b.rotation.y = .25; g.add(b); V.obs.push({ x: STAT[0], z: STAT[1], r: 1.6 }); V.act(g, '블럭쌓기', STAT[0], STAT[1] + 3, 1.2, () => openStack(), 4.6) }
+const STAT = [-170, -127]; // 과자 도시 서쪽
+function stackTown() { const g = grp(V.sc, STAT[0], 0, STAT[1]); add(g, cyl(1.7, 1.8, .16, 32), '#3f9df5', 0, .08); const b = stackToy(); b.scale.setScalar(.62); b.position.y = .16; b.rotation.y = .25; g.add(b); V.obs.push({ x: STAT[0], z: STAT[1], r: 1.6 }); V.act(g, '블럭쌓기', STAT[0], STAT[1] + 3, 1.2, () => openStack(), 4.6) }
 
 let stackM = null;
 openStack = function () {
@@ -70,5 +70,5 @@ openStack = function () {
 $('minibar').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.stk; if (k && stackM && MINI === stackM) stackM.pick(k) });
 // 다른 손가락이 화면에 닿아 있어도 누를 수 있게
 gl.addEventListener('pointerdown', e => { if (stackM && MINI === stackM && pid !== null && e.pointerId !== pid) stackM.down() });
-share({ STN, STC, stackToy });
+share({ STAT, STN, STC, stackToy });
 })();
