@@ -17,7 +17,9 @@ add(*[x+'!' for x in D['NK'][1:13]],*D['NK'][1:11],'일','이','삼','사','오'
 json.dump(L,open('static.json','w'),ensure_ascii=False)
 N=[n for n,_ in D['NAMES']]+['친구']; NN=[n.replace('아준','아\u2060준') for n in N]
 for s in D['STOPS']: add(f'이번 정류장은 {s}입니다. 빨간 벨을 눌러 봐!',f'{s}에 도착했다!',f'{s}에 도착했다! 문을 누르면 들어갈 수 있어!')
-for n in D['HOUSES']+['친구 집']: # 직접 지은 이름이 든 말은 이름을 빼거나 '친구'로 바꿔 읽는다(say.js의 noName)
+OWNH=['해찬이네 집','주우네 집','엄마네 집','아빠네 집','이모네 집','미미네 집','아준이네 새집'] # 처음부터 있던 캐릭터가 이사 간 집
+add(*[f'{n}으로 가자!' for n in OWNH])
+for n in D['HOUSES']+OWNH+['친구 집']: # 직접 지은 이름이 든 말은 이름을 빼거나 '친구'로 바꿔 읽는다(say.js의 noName)
     add(f'{n}에 놀러 왔다!',f'이번 정류장은 {n}입니다. 빨간 벨을 눌러 봐!',f'{n}에 도착했다!',f'{n}에 도착했다! 문을 누르면 들어갈 수 있어!')
 yap=lambda w:w+('이야' if (ord(w[-1])-44032)%28 else '야')
 for r in D['RELS']: add(f'안녕! {yap(r)}!',f'안녕! 나는 네 {yap(r)}!',f'우리 {r} 왔구나!')

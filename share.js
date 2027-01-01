@@ -8,7 +8,7 @@ const fhStr = (L, ht) => { const q = readRoom(JSON.stringify(L)); if (q && !ht) 
 function fhBest() { let r = null; if (ACCT) for (const c of kin().sort()) { const q = FHS[fhKey(c)]; if (q && fhNew(q, r)) r = q } return r }
 function fhSeed() {
   let r = null; const put = (L, dad) => { L = L && readRoom(L); if (!L) return; const n = L.p.flat().reduce((a, b) => a + b, 0), t = n + (dad ? n > 4 ? 100.5 : .5 : 0); if (!r || t > r.t) r = { t, L } };
-  put(raw('home')); for (const k of lsKeys('@')) { const c = k.match(/^@([^:]+):home$/)?.[1]; if (c && !HOUSES[homeOf(/^\d$/.test(c) ? +c : c)]) put(raw(k), c === '4') } return r;
+  put(raw('home')); for (const k of lsKeys('@')) { const c = k.match(/^@([^:]+):home$/)?.[1]; if (c && (/^\d$/.test(c) || !HOUSES[homeOf(c)])) put(raw(k), c === '4') } return r;
 }
 function homeLoad() { const L = ACCT ? (fhBest() || fhSeed())?.L || LAYOUT0 : load('home', null) || raw('home') || LAYOUT0; fhBase = L; return L }
 function homeSave(L) {
