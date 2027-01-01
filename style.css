@@ -439,7 +439,6 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 @keyframes nwin{from{transform:scale(.8)}60%{transform:scale(1.05)}}@keyframes nwnow{50%{transform:scale(1.05) translateY(-4px)}}@keyframes nwtap{45%,60%{transform:translate(-14%,-16%) scale(.86)}}@keyframes nwpush{0%{transform:translateX(-90%)}20%{transform:translateX(-90%) scale(.88)}80%,100%{transform:translateX(40%) scale(.88)}}
 @media(max-height:500px){.nwdots i{width:30px;height:30px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.nwpic>*,.nwhand.tap,.nwhand.push,.nwbtn .now{animation:none}}
-<<<<<<< HEAD
 /* 생활 놀이(daily.js), 영어 친구(eng.js) */
 #numq .dyar{width:.85em;height:.85em;margin:.14em .1em;display:block}#numq .dyh{display:flex;align-items:center;gap:8px}#numq .dyh img{height:clamp(54px,11.5vh,92px);width:auto;display:block}#minibar .dyw{width:clamp(96px,18vh,150px)}@media(orientation:portrait){#minibar .dyw{width:27vw;max-width:130px}}@media(max-height:500px) and (orientation:landscape){#minibar .dyw{width:92px}#numq .dyh img{height:46px}}
 /* 과학관(sci.js, think.js): 로봇에게 줄 화살표 */
@@ -447,8 +446,6 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 #minibar .bar1{width:clamp(66px,13vh,112px);padding:5px;line-height:0}#minibar button.ok[data-lab=go]{width:clamp(80px,15vh,128px);padding:6px}#minibar button.ok[data-lab=go] svg{height:clamp(34px,8vh,62px)}#minibar button.ok[data-lab=again]{width:clamp(80px,15vh,128px)}
 @media(max-height:500px) and (orientation:landscape){#numq .bsl{width:44px;border-radius:13px}#minibar .bar1{width:62px}}
 #numq:has(.bsl){left:auto;right:calc(14px + var(--sr,0px));translate:none}
-=======
->>>>>>> origin/main
 #numq .hgs{font-size:.62em;line-height:1.5}
 #minibar.side{left:calc(12px + env(safe-area-inset-left));translate:none;transform:none}
 #numq .kpi{height:1.05em;width:1.05em;object-fit:contain;margin:.05em 0}
