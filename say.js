@@ -23,13 +23,13 @@ function sayLoad(k) {
   sayBuf.set(k, p); if (sayBuf.size > 60) sayBuf.delete(sayBuf.keys().next().value); return p;
 }
 function hush() { sayId++; for (const s of saying) try { s.stop() } catch { } saying = []; try { speechSynthesis.cancel() } catch { } }
-function robotSay(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall()) u.volume = .5; speechSynthesis.speak(u) } catch { } }
+function robotSay(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .95; u.pitch = 1.25; if (inCall() && !mustHear()) u.volume = .5; speechSynthesis.speak(u) } catch { } }
 function say(t) {
-  if (!soundOn || voiceBusy(3000)) return; // 누가 말하는 중이면 글자로만 보여 준다
+  const wait = () => !mustHear() && voiceBusy(3000); if (!soundOn || wait()) return; // 마을에서 누가 말하는 중이면 글자로만 보여 준다
   hush(); t = mine(t); const id = sayId, t0 = Date.now(), l = sayPlan(t) || sayPlan(noName(t)); if (!l) { console.warn('목소리 없음:', t); return robotSay(t) }
   Promise.all(l.map(sayLoad)).then(bs => {
-    if (id !== sayId || !soundOn || voiceBusy(3000) || Date.now() - t0 > 3000) return; // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
-    const c = ac(), g = c.createGain(); g.gain.value = inCall() ? .5 : 1; g.connect(c.destination); let at = c.currentTime + .02;
+    if (id !== sayId || !soundOn || wait() || Date.now() - t0 > 3000) return; // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
+    const c = ac(), g = c.createGain(); g.gain.value = inCall() && !mustHear() ? .5 : 1; g.connect(c.destination); let at = c.currentTime + .02;
     saying = bs.map(b => { const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(at); at += b.duration + .06; return s }); saying.at(-1).onended = () => { if (id === sayId) saying = [] };
   }).catch(() => { if (id === sayId && Date.now() - t0 < 3000) robotSay(t) });
 }
