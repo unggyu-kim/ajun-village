@@ -19,8 +19,11 @@ for (const [f, F] of OLD) for (const who of ['guest', 'account']) T[`${f} ${who}
 };
 const [, F] = OLD[OLD.length - 1];
 T['캐릭터마다 따로'] = async o => {
-  const g = await o({ save: F.account, guest: false }); const go = async (c, n) => { await g.page.evaluate(c => { choose(c) }, c); for (let i = 0; i < 40; i++) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 15)) } await g.boot(); const s = await wait(g, () => started && [N.me, S.stars]); must(s[0] === c && s[1] === n, `${c}의 별이 ${n}이 아님: ${s}`) };
+  const g = await o({ save: { ...F.account, 'tt-@0:park': '{"ref":1}' }, guest: false }); const go = async (c, n) => { await g.page.evaluate(c => { choose(c) }, c); for (let i = 0; i < 40; i++) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 15)) } await g.boot(); const s = await wait(g, () => started && [N.me, S.stars]); must(s[0] === c && s[1] === n, `${c}의 별이 ${n}이 아님: ${s}`) };
   await go(4, 41); await go('kabc1234', 12); await go(0, 357); same(F.account, await dump(g), '캐릭터를 바꾼 다음'); return g;
+};
+T['회전목마 값은 한 번만 돌려줌'] = async o => { // 본 마을 회전목마를 산 기록이면 별 40개를 한 번(park.js)
+  const g = await o({ save: F.guest }), n = +F.guest['tt-stars'], has = F.guest['tt-own'].includes('t-car'); must(has, '회전목마를 산 기록이 아님'); await g.run(14000); const a = await g.page.evaluate(() => S.stars); must(a === n + 40, `돌려받은 별: ${n} -> ${a}`); await again(g); await g.run(14000); const b = await g.page.evaluate(() => S.stars); must(b === a, `두 번 돌려줌: ${a} -> ${b}`); return g;
 };
 for (const who of ['guest', 'account']) T[`백업과 되돌리기 ${who}`] = async o => {
   const g = await o({ save: F[who], guest: who === 'guest' }), p = who === 'guest' ? 'tt-' : 'tt-@0:'; await g.run(7000); const l = await wait(g, baks).then(l => l.length ? l : wait(g, baks)); must(l.length === 1, '백업 수: ' + l.length); for (const k in F[who]) must(l[0].d[k] === F[who][k], '백업이 원래 기록과 다름: ' + k);
