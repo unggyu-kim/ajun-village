@@ -123,7 +123,7 @@ function sureEdit() {
 function finishEdit() {
   const e = ED, nm = e.nm, fresh = !e.id, id = e.id || 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), x => (x % 36).toString(36)).join(''), was = fresh ? '' : TOWN[id]?.h;
   TOWN[id] = { o: ACCT?.g || N.uid || '', h: e.h, t: Date.now(), nm, s: e.s, z: e.z, k: e.k, w: wearCode(e.wr), to: e.to, as: e.to === null ? null : e.as }; if (!MY.includes(id)) MY.push(id);
-  if (HOUSES[e.h] && e.h !== was && liveIn(e.h).length === 1) { HL[e.h] = { by: id, L: JSON.parse(JSON.stringify(HOUSES[e.h].home)) }; HPEND[e.h] = id; rawSave('hl', HL); rawSave('hlp', HPEND); if (homes[e.h] && H !== homes[e.h]) delete homes[e.h] }
+  if (HOUSES[e.h] && e.h !== was && liveIn(e.h).length === 1) { HL[e.h] = { by: id, L: firstRoom(e.h) }; HPEND[e.h] = id; rawSave('hl', HL); rawSave('hlp', HPEND); if (homes[e.h] && H !== homes[e.h]) delete homes[e.h] }
   save('wear' + id, e.wr); if (N.me === id) { S.wear = { ...e.wr }; kid.who(id); kid.wear(S.wear) } ED = null; chPush(id); snd.yay(); townSeen(); hud(); openSee(id); say(fresh ? '새 캐릭터 완성!' : '예쁘게 바뀌었다!');
 }
 $('pbody').addEventListener('click', e => {
