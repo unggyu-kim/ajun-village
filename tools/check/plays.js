@@ -98,7 +98,8 @@ async function main() {
     }
   }]);
   jobs.push(['put:park', async g => { // 매표소와 한 덩어리로 묶인 놀이공원 길에도 놓이지 않는다
-    const r = await g.page.evaluate(() => { const t = TWN.park; while (t.todo.length) t.todo.shift()(); return [[-178, 0], [-178, -12], [-190, -3.4], [-178, 5]].map(([x, z]) => PUT.why('lamppost', 1, x, z, 0)) }); if (r.some(q => q !== 'road')) throw Error('놀이공원 길에 놓임: ' + r);
+    await g.page.evaluate(() => place(-178, 40, 0)); await g.run(300); await g.page.evaluate(() => place(8, 46, 0)); await g.run(300); // 갔다가 멀어져서 꺼진 다음 다시 간다
+    const r = await g.page.evaluate(() => { PUT.why('lamppost', 1, 8, 43, 0); place(-178, 40, 0); return [[-178, 0], [-178, -12], [-190, -3.4], [-178, 5]].map(([x, z]) => PUT.why('lamppost', 1, x, z, 0)) }); if (r.some(q => q !== 'road')) throw Error('놀이공원 길에 놓임: ' + r);
   }]);
   jobs.push(['make:meal', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
