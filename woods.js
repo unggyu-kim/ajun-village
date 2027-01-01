@@ -45,7 +45,9 @@ function woodAdd(x, z, s = 1, t = 0, i = 0) {
 const NTKIND5 = ['apple', 'orange', 'peach', 'pear', 'cherry'];
 // 본 마을에 이미 선 나무를 그 마을 나무로 바꾼다(공룡 마을)
 function woodSwap(t, k) { t.g.parent.remove(t.g); t.g = grp(V.sc, t.x, 0, t.z); t.g.scale.setScalar(t.s); add(t.g, woodGeo(k), leafMat); t.k = 0; t.f = KIND[k].f; t.at = KIND[k].at; t.n = KIND[k].n; t.kind = k }
-const hangOn = t => { for (const m of t.m) m.parent?.remove(m); t.m = t.at.slice(0, t.fr).map(p => { const g = fruitM(t.f); g.position.set(...p); g.scale.setScalar(1.15 / t.s); g.to = 1.15 / t.s; t.g.add(g); return g }) };
+// 나무에 달린 열매는 한 그루치를 한 덩어리로 굽는다(가까운 나무 열 그루가 열 번에 그려진다)
+function fruits(t) { const k = t.kind + t.fr; if (!FM[k]) { const g = mk(g => { for (const p of t.at.slice(0, t.fr)) { const q = grp(g, ...p); q.scale.setScalar(1.15); FR(t.f)[1](q) } }); bake([g]); g.traverse(o => o.castShadow = false); FM[k] = g } return FM[k].clone() }
+const hangOn = t => { for (const m of t.m) m.parent?.remove(m); t.m = []; if (t.fr && t.at.length) { const g = fruits(t); t.g.add(g); t.m = [g] } };
 function slotFor(t) {
   let s = SLOT.find(q => !q.t); if (!s) { s = { g: grp(V.sc) }; const hit = add(s.g, cyl(1.5, 1.1, 4, 8), new T.MeshBasicMaterial({ visible: false }), 0, 2, 0, { flat: 1 }); hit.castShadow = hit.receiveShadow = false; s.a = V.act(s.g, '', 0, 0, 1.9, () => s.t && ntShake(s.t), 4); s.a.v = '흔들기'; s.a.calm = 1; s.a.rest = () => !!s.t && s.t.fr > 0; s.g.userData.still3 = 1; SLOT.push(s) }
   s.t = t; t.g = s.g; s.g.visible = true; s.g.position.set(t.x, 0, t.z); s.g.scale.setScalar(t.s); s.g.rotation.z = 0; s.a.name = t.n; s.a.x = t.x; s.a.z = t.z; s.a.still = undefined; hangOn(t);
@@ -70,5 +72,5 @@ function openWoods() {
 }
 $('pbody').addEventListener('click', e => { const d = e.target.closest('[data-wd],[data-gtrip]')?.dataset, k = d?.wd || d?.gtrip; if (!k) return; snd.tap(); closePanel(true); if (edit) endEdit(); if (wdTown() === k) return talk('여기야! 나무를 흔들고 곤충도 찾아보자!'); goTown(k) });
 BIG.woods = ['마을마다 재료 찾기', '#dff5d8', () => mk(g => { const a = add(g, woodGeo('rbow'), leafMat, -1.9, 0, 0), b = add(g, woodGeo('gum'), leafMat, 1.9, 0, 0); return a && b }), () => openWoods()];
-share({ WMAT, WOOD, WSLOT: SLOT });
+share({ WMAT, WOOD, WSLOT: SLOT, woodHang: t => t.g && hangOn(t) });
 })();
