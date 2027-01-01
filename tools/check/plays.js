@@ -50,7 +50,7 @@ async function main() {
   for (const k of L.big) jobs.push(['big:' + k, async g => { await began(g, k => BIG[k][3](), k); await poke(g, 26) }]);
   for (const k of L.miss.filter(k => k !== 'coop')) jobs.push(['miss:' + k, async g => { // 끝까지 해 본다
     const was = await g.page.evaluate(k => { if (k === 'errand') { ER.q = { k: 'apple', n: 2, who: 3 }; MISS.errand.set = 1 } const s = S.stars; startMission(k); return s }, k); await g.run(1200); if (!await g.page.evaluate(() => M.cur)) throw Error('미션이 시작되지 않음'); if (k === 'errand') return poke(g, 20);
-    for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 10) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
+    for (let i = 0; i < (({ lunch: 140, raid: 260 })[k] || 70); i++) { if (!await g.page.evaluate(() => CHK.step())) break; await g.run(700) } const r = await g.page.evaluate(() => [M.cur, M.i, S.stars]); if (r[0]) throw Error('미션이 끝나지 않음: ' + r); if (r[2] < was + 3) throw Error(`별을 받지 못함: ${was} -> ${r[2]}`);
   }]);
   // 길 안내(guide.js): 강아지나 파랑새만 따라가면 도착하고, 건물이나 바다로 가지 않고, 끝나면 하던 대로 돌아간다
   const follow = async (g, from, to, car) => {
@@ -275,8 +275,20 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const at = i => g.page.evaluate(i => { const v = new THREE.Vector3((i % 6 - 2.5) * 1.62, .2, ((i / 6 | 0) - 1.5) * 1.62).project(cam), r = gl.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] }, i), m = g.page.mouse;
     await m.move(...await at(1)); await m.down(); for (const i of [2, 3, 4, 10, 16, 15, 14, 13, 7, 1]) await m.move(...await at(i), { steps: 4 }); await m.up(); await g.run(4500); const s0 = await g.page.evaluate(() => S.stars);
     let c = 0; for (let i = 0; i < 500 && !c; i++) { await g.run(150); c = await g.page.evaluate(s0 => { const q = MINI.peek(); if (q.goal && q.gap === 0 && q.v > 0) MINI.lev(0); else if (q.goal && q.gap > 0 && q.v === 0) MINI.lev(.5); return +(S.stars > s0) }, s0) }
-    await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 5) throw Error(`기차 손님 셋을 태우고 별 다섯 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
+    await g.run(2500); const s1 = await g.page.evaluate(() => S.stars); if (s1 !== s0 + 2) throw Error(`기차 손님 셋을 태우고 별 두 개를 받지 못함 ${s0} ${s1}`); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500);
     if (!await g.page.evaluate(() => H.data().items.find(i => i[0] === 'trainset')?.[8])) throw Error('기찻길이 집 기록에 남지 않음');
+  }]);
+
+  // 하나씩 열기: 다음 세 곳에만 리본이 있고, 막힌 곳은 열리지 않고, 별을 모으면 가까이 갔을 때 리본이 풀린다. 미션 중이면 막지 않는다. 예전 순서로 열려 있던 놀이는 닫히지 않는다
+  jobs.push(['open:ribbon', async () => {
+    const g = await fresh({ save: { 'tt-opn': JSON.stringify({ n: 21, s: 21, l: ['pizza'], all: 0, t: 1 }), 'tt-stars': '5' } }); try {
+      const old = await g.page.evaluate(() => [S.opn.v, ...['museum', 'kinder', 'pizza', 'farm', 'school'].map(opOn)].join()); if (old !== '2,true,true,true,false,false') throw Error('예전에 열린 놀이가 다름: ' + old);
+      await g.page.evaluate(() => { S.opn = { v: 2, n: 0, s: 0, l: [], all: 0, t: 1 }; place(33, 40) }); await g.run(1500);
+      const a = await g.page.evaluate(() => { const r = [RB.next.join()]; RB.at.kinder.run(); r.push($('panel').className, MINI ? 1 : 0); closePanel(true); RB.at.doc.run(); r.push($('panel').hidden, MINI ? 1 : 0); return r.join() }); if (a !== 'kinder,museum,craft,rb,0,true,0') throw Error('리본: ' + a);
+      const n = await g.page.evaluate(() => { const c = S.opn.n; stars(ONEED20()); return S.opn.n - c; function ONEED20() { return OPENS.find(q => q[0] === 'kinder')[1] } }); await g.run(2500);
+      const b = await g.page.evaluate(() => [RB.next.join(), RB.pop.join(), opOn('kinder'), opOn('museum')].join('|')); if (b !== 'museum,craft,doc||true|false' || n !== 20) throw Error('리본이 풀리지 않음: ' + b + ' ' + n);
+      await g.page.evaluate(() => { startMission('fire'); RB.at.museum.run() }); await g.run(1500); if (await g.page.evaluate(() => $('panel').className === 'rb' && !$('panel').hidden)) throw Error('미션 중에 막음'); if (g.bad.length) throw Error(g.bad.join(' '));
+    } finally { await g.close() }
   }]);
 
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다

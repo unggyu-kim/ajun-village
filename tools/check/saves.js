@@ -15,7 +15,7 @@ async function back(g, kind) { await g.page.evaluate(() => ptPanel()); await pre
 const T = {};
 for (const [f, F] of OLD) for (const who of ['guest', 'account']) T[`${f} ${who} 열기`] = async o => {
   const g = await o({ save: F[who], guest: who === 'guest' }); await g.run(5000); same(F[who], await dump(g), '연 다음'); const p = who === 'guest' ? 'tt-' : 'tt-@0:', n = JSON.parse(F[who][p + 'stars']);
-  must(await g.page.evaluate(() => S.stars) === n, '별 수가 다름'); await g.page.evaluate(() => { stars(3); did('fish'); enterHouse() }); await g.run(2500); await g.page.evaluate(() => { startEdit(); $('deco-ok').click() }); await g.run(1500); await again(g); await g.begin(); same(F[who], await dump(g), '놀고 다시 연 다음'); must(await g.page.evaluate(() => S.stars) === n + 3, '새로 받은 별이 남지 않음'); return g;
+  must(await g.page.evaluate(() => S.stars) === n, '별 수가 다름'); await g.page.evaluate(() => { stars(1); did('fish'); enterHouse() }); await g.run(2500); await g.page.evaluate(() => { startEdit(); $('deco-ok').click() }); await g.run(1500); await again(g); await g.begin(); same(F[who], await dump(g), '놀고 다시 연 다음'); must(await g.page.evaluate(() => S.stars) === n + 1, '새로 받은 별이 남지 않음'); return g;
 };
 const [, F] = OLD[OLD.length - 1];
 T['캐릭터마다 따로'] = async o => {
@@ -43,6 +43,14 @@ T['과자 도시는 온 가족이 갖다준 것을 더함'] = async o => { // ca
   const g = await o({ save: {} }); await g.run(1500);
   const q = await g.page.evaluate(() => { const k = Object.keys(PH[0].need)[0], rec = (o, n) => ({ o, h: '', d: JSON.stringify({ c: { [k]: n } }), t: 1 }), got = () => cdAt().got[k]; S.candy.c = { [k]: 1 }; S.candy.id = 'kc0000000001'; cdIn({}); const a = got(); cdIn({ kc0000000002: rec('남', 2) }); const b = got(); cdIn({ kc0000000002: rec('남', 2), kc0000000001: rec('남2', 1) }); const c = got(); cdIn({ kc0000000002: { o: 'x', d: '{깨짐' } }); return [a, b, c, got(), Object.keys(readTown({ kc0000000002: rec('남', 2) })).length, S.candy.id !== 'kc0000000001'] });
   must(JSON.stringify(q) === '[1,3,3,0,0,true]', '합이 다름: ' + JSON.stringify(q)); await again(g); return g;
+};
+T['처음부터 다시 하기와 되돌리기'] = async o => { // reset.js: 한 캐릭터만 비우고, 집과 다른 캐릭터와 그림은 그대로. 백업에서 되돌리면 모두 돌아온다
+  const g = await o({ save: { ...F.account, 'tt-@0:park': '{"ref":1}', 'tt-@0:art': '["x"]', 'tt-@0:opn': '{"n":900,"l":["pizza"],"all":1,"t":0}' }, guest: false }), A = F.account; await g.run(7000); const d0 = await dump(g);
+  await g.page.evaluate(() => { ptPanel(); document.querySelector('[data-rs=list]').click(); document.querySelector('[data-rs=see][data-n="0"]').click() }); must(await g.page.evaluate(() => S.stars) === 357, '묻기만 했는데 바뀜');
+  const nav = g.page.waitForNavigation({ timeout: 60000 }); let on = 1; nav.then(() => on = 0, () => on = 0); await press(g, '[data-rs=go]'); while (on) { await g.run(300).catch(() => { }); await new Promise(ok => setTimeout(ok, 20)) } await g.boot(); await g.begin();
+  const d = await dump(g); must(await g.page.evaluate(() => [S.stars, S.hero.lv, S.own.length, opAll(), OPENS.filter(q => opOn(q[0])).length].join()) === '0,1,0,false,4', '비워지지 않음: ' + await g.page.evaluate(() => [S.stars, S.hero.lv, S.own.length, opAll()].join()));
+  for (const k in A) if (/tt-@(?!0:)/.test(k) && /stars|hero|own/.test(k)) must(d[k] === A[k], '다른 캐릭터가 바뀜: ' + k); must(d['tt-@0:art'] === '["x"]', '그림이 없어짐'); must(JSON.stringify(JSON.parse(d['tt-home']).items) === JSON.stringify(JSON.parse(d0['tt-home']).items) && d['tt-fhs'] === d0['tt-fhs'], '집이 바뀜'); must(JSON.parse(d['tt-sync'])[0].d > 0, '계정에 올릴 차례가 아님');
+  const l = await g.page.evaluate(baks); must(l.some(b => b.re && b.d['tt-@0:stars'] === '357'), '바로 전 백업이 없음'); await back(g, 'ch|0'); const e = await dump(g); must(e['tt-@0:stars'] === '357' && e['tt-@0:hero'] === d0['tt-@0:hero'], '되돌려지지 않음'); must(JSON.parse(e['tt-@0:rst']) > JSON.parse(d['tt-@0:rst']), '되돌린 기록이 다른 기기에서 지게 됨'); return g;
 };
 T['처음 온 아이'] = async o => { const g = await o({ save: {} }); await g.run(8000); must(await g.page.evaluate(() => S.stars) === 0, '별이 0이 아님'); must(!(await g.page.evaluate(baks)).length, '기록이 없는데 백업함'); return g };
 

@@ -13,7 +13,7 @@ function openJet(x, z, s, at) {
   m.down = () => { if (phase !== 'play') return; idle = 0; const j = jetAt(); if (j >= 0) return pop(j); down = true; tone(90, 130, 0, .3, 'sine', .2) };
   m.move = () => { if (phase !== 'play' || down) return; const j = jetAt(); if (j >= 0 && up[j] < .55) pop(j) };
   const boom = () => { phase = 'boom'; t = 0; wow = 0; down = false; gauge(); snd.yay(); noise(0, 2.6, 900, .3, 300); talk('우와아! 하늘까지 올라갔다!'); bow.visible = true; lensDrops(14) };
-  const dance = () => { phase = 'dance'; t = 0; kid.g.visible = true; kid.pose = 'cheer'; kid.feel('joy', 4); if (!paid) { paid = 1; stars(5); snd.star(); talk('비처럼 쏟아진다! 시원하다! 별 다섯 개!') } else talk('비처럼 쏟아진다! 시원하다!') };
+  const dance = () => { phase = 'dance'; t = 0; kid.g.visible = true; kid.pose = 'cheer'; kid.feel('joy', 4); if (!paid) { paid = 1; stars(2); snd.star(); talk('비처럼 쏟아진다! 시원하다! 별 두 개!') } else talk('비처럼 쏟아진다! 시원하다!') };
   m.step = dt => {
     dt = Math.min(dt, .05); t += dt; if (down && pid === null) { down = false; if (p < .35 && told < 2) { told++; say('더 오래 꾹 눌러 봐!') } }
     for (let j = 0; j < 8; j++) { up[j] = Math.max(0, up[j] - dt * .9); const w = phase === 'boom' || phase === 'dance' ? 5.5 + Math.sin(t * 5 + j * .8) * 1.6 : 1.1 + p * 2.2 + up[j] * 4.2; s.h[j] = lerp(s.h[j], w, Math.min(1, dt * (w > s.h[j] ? 9 : 2.5))) }

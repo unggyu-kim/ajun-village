@@ -35,7 +35,7 @@ function flowerGet(k) { if (!FLW[k]) return; S.nt.fl[k] = flN(k) + 1; ntSave() }
 function pluck(f) {
   if (f.held || busy) return; f.held = 1; opMark('flower'); P.h = Math.atan2(f.x - P.x, f.z - P.z); kid.pose = 'work'; snd.tap(); noise(0, .12, 1800, .1);
   chain([.8, e => { f.m.rotation.z = Math.sin(e * 24) * .25; f.m.scale.y = 1.25 + e * .25 }], [.01, () => {
-    const k = f.k, n = FLW[k][0]; burst(V.sc, f.x, .5, f.z, ['#5ccf76', '#a5673f', '#fff'], 12, 3); gone(f); flowerGet(k); const h = grp(kid.b, .36, .95, .5), m = flM(k); m.scale.setScalar(.8); m.position.y = -.25; h.add(m); kid.pose = 'stand'; cheer(1.4); snd.star(); stars(1); setTimeout(() => h.removeFromParent(), 2600);
+    const k = f.k, n = FLW[k][0]; burst(V.sc, f.x, .5, f.z, ['#5ccf76', '#a5673f', '#fff'], 12, 3); gone(f); flowerGet(k); const h = grp(kid.b, .36, .95, .5), m = flM(k); m.scale.setScalar(.8); m.position.y = -.25; h.add(m); kid.pose = 'stand'; cheer(1.4); snd.star(); starBit(); setTimeout(() => h.removeFromParent(), 2600);
     talk(got++ % 3 ? `${n}! 예쁜 꽃을 땄다!` : '예쁜 꽃을 땄다! 집에 있는 꽃병에 꽂아 보자!') }]);
 }
 

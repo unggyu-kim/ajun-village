@@ -20,10 +20,10 @@ function labGame(k, o) {
   m.info = () => $('mini-info').textContent = `${o.name} ${Math.max(1, m.n)} / ${m.N}`;
   m.score = () => { if (stEnd(k, m.it, m.miss, m.lv)) up = 1 };
   m.next = () => { run.clear(); m.sc.remove(m.set); m.set = grp(m.sc); m.bars(); if (m.n >= m.N) return m.end(); m.n++; m.miss = 0; m.it = null; m.on = 1; m.lv = stQ(k); m.info(); kid.pose = 'stand'; m.round(m.lv) };
-  m.good = t => { stars(1); snd.star(); kid.pose = 'cheer'; kid.feel('joy', 2.4); talk(t) };
+  m.good = t => { snd.star(); kid.pose = 'cheer'; kid.feel('joy', 2.4); talk(t) };
   m.win = (t, wait = 3) => { if (!m.on) return; m.on = 0; hideHow(); m.score(); m.good(t); run.wait(wait, m.next) };
   m.oops = t => { m.miss++; snd.no(); kid.feel('hmm', 1.6); talk(t) };
-  m.end = () => { m.on = 0; stars(5); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) run.wait(.1 + i * .3, () => burst(m.sc, rnd(-5, 5), rnd(3, 5.5), 1, undefined, 26, 7, 6)); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 다섯 개!' : '정말 잘했어! 별 다섯 개!'); run.wait(3.6, () => { m.over = 1; kid.pose = 'wave'; m.bars(labBar([['again', '', ico('turn'), 'ok']])); talk('또 해 볼까?') }) };
+  m.end = () => { m.on = 0; stars(3); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) run.wait(.1 + i * .3, () => burst(m.sc, rnd(-5, 5), rnd(3, 5.5), 1, undefined, 26, 7, 6)); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 세 개!' : '정말 잘했어! 별 세 개!'); run.wait(3.6, () => { m.over = 1; kid.pose = 'wave'; m.bars(labBar([['again', '', ico('turn'), 'ok']])); talk('또 해 볼까?') }) };
   m.start = () => { kid.wear({ ...S.wear, ...(o.wear || { top: 'doctor', acc: 'glasses', hat: 'none' }) }); m.sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, 0, 0); m.place?.(); m.next() };
   m.stop = () => { run.clear(); m.bars(); $('minibar').classList.remove('many'); m.quit?.() };
   m.pick = q => { if (q === 'again' && m.over) { m.over = 0; up = 0; m.n = 0; snd.tap(); return m.next() } if (m.on) m.tap?.(q) };
@@ -281,7 +281,7 @@ const openSeed = () => {
   const done1 = text => {
     lock = 1; cur && drop(); m.it = WN[ph]; if (ph !== 'dig' && ph !== 'cover' || m.lv > 2) m.score(); m.miss = 0; step++; snd.star(); kid.act('clap'); m.run.wait(.9, () => { if (step >= N3()) return finish(); if (m.lv > 2) { cloud.visible = false; talk(text); m.run.wait(1.8, startNeed); return } lock = 0; ph = plan[step]; talk(`${text} ${m.lv === 1 ? ASK[ph] : FREE[ph]}`); nextGlow() });
   };
-  const finish = () => { goal = 1; lock = 1; snd.yay(); m.run.wait(1.4, () => { m.on = 0; m.n = m.N; stars(2); kid.pose = 'cheer'; burst(sc, 0, 3.6, 1.2, undefined, 30, 6); talk(`우와! ${ga(SEEDS[kind][0])} 활짝 자랐다!`); m.run.wait(4, m.next) }) };
+  const finish = () => { goal = 1; lock = 1; snd.yay(); m.run.wait(1.4, () => { m.on = 0; m.n = m.N; starBit(); kid.pose = 'cheer'; burst(sc, 0, 3.6, 1.2, undefined, 30, 6); talk(`우와! ${ga(SEEDS[kind][0])} 활짝 자랐다!`); m.run.wait(4, m.next) }) };
   const over = () => { const p = cur.g.position; return Math.abs(p.x) < 2.3 && p.y < 5.2 };
   const drop = () => { const o = cur; if (!o) return; cur = null; const q = o.g.position.clone(), r = o.g.rotation.z; m.run.go(.4, k => { o.g.position.set(lerp(q.x, o.x, k), lerp(q.y, o.y, k), 1); o.g.rotation.z = r * (1 - k) }) };
   const wrong = () => { if (cur.bad || lock) return; cur.bad = 1; m.oops({ dig: '땅을 먼저 파야 해!', seed: '씨앗을 먼저 넣어야 해!', cover: '흙을 먼저 덮어 주자!', water: '지금은 물이 필요해!', sun: '지금은 해님이 필요해!', bug: '무당벌레가 진딧물을 잘 먹어!', weed: '잡초는 손으로 쑥 뽑아 주자!' }[ph]); m.miss = Math.min(2, m.miss); nextGlow() };

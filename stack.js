@@ -45,13 +45,13 @@ openStack = function () {
     if (Math.abs(d) > w() / 2) { slips++; toss(o, Math.sign(d), Math.abs(d) > w() ? 0 : 2.6); if (!o.vx) o.vy = -9; snd.no(); talk(slips > 1 ? '괜찮아! 천천히 다시 해 보자!' : '아이쿠! 미끄러졌다!'); return fresh(.9) }
     slips = 0; did('stack'); // 자리는 고쳐 주지 않는다. 떨어진 그대로(o.x) 쌓인다
     const hit = n > 1 && Math.abs(d) < near(); o.sq = 1; L.push(o); kid.bounce(.07); count(n); tone(150, 70, 0, .18, 'square', .12); noise(0, .12, 600, .22); tone(380 + n * 18, 420 + n * 22, .04, .16, 'triangle', .12); const [r, s] = lean(); tilt = r; shake = Math.max(.25, r);
-    if (r > 1) return fall(s); if (hit) { stars(1); snd.star(); cheer(1); burst(sc, o.x, o.y + .3, 1.4, ['#ffd93b', '#fff', '#5ccf76'], 16, 4) }
-    if (n === STMAX) return win(); if (n % 10 === 0) { snd.yay(); stars(5); cheer(2); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(sc, rnd(-4, 4), top() + rnd(0, 3), 0, undefined, 26, 6, 6), i * 250); talk(`${STN(n)}! 우와, 정말 높다! 별 다섯 개!`); return fresh(2.6) }
+    if (r > 1) return fall(s); if (hit) { starBit(); snd.star(); cheer(1); burst(sc, o.x, o.y + .3, 1.4, ['#ffd93b', '#fff', '#5ccf76'], 16, 4) }
+    if (n === STMAX) return win(); if (n % 10 === 0) { snd.yay(); stars(1); cheer(2); for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(sc, rnd(-4, 4), top() + rnd(0, 3), 0, undefined, 26, 6, 6), i * 250); talk(`${STN(n)}! 우와, 정말 높다! 별 한 개!`); return fresh(2.6) }
     if (r > .7 && warned < n - 3) { warned = n; kid.feel('wow', 2); talk(`${STN(n)}! 흔들흔들! 조심조심!`) } else if (hit && Math.abs(d) < .15) talk(`${STN(n)}! 딱 맞았다!`); else say(STN(n) + '!'); fresh(.55);
   };
   const best = n => { const up = n > (S.stack[kind] || 0); if (up) { S.stack[kind] = n; save('stack', S.stack) } info(); return up };
   const fall = s => { const n = L.length - 1; count(n); const had = S.stack[kind], up = best(n); L.forEach((o, i) => toss(o, s, .5 + i * .22 + rnd(0, .8))); L = []; phase = 'again'; t = 2.2; m.show = 1; snd.no(); for (let i = 0; i < 6; i++) { noise(i * .13, .16, 500 + i * 60, .28); tone(200 - i * 14, 80, i * .13, .14, 'square', .08) } kid.pose = 'stand'; talk(`와르르! ${STC(n)} 개 쌓았어!` + (up && had ? ' 새 기록이야!' : '')) };
-  const win = () => { best(STMAX); phase = 'again'; t = 6; m.show = 1; stars(10); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 10; i++) setTimeout(() => MINI === m && burst(sc, rnd(-5, 5), top() + rnd(-3, 3), 0, undefined, 30, 7, 6), i * 350); talk('서른! 달까지 닿았어! 최고야! 별 열 개!') };
+  const win = () => { best(STMAX); phase = 'again'; t = 6; m.show = 1; stars(4); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 10; i++) setTimeout(() => MINI === m && burst(sc, rnd(-5, 5), top() + rnd(-3, 3), 0, undefined, 30, 7, 6), i * 350); talk('서른! 달까지 닿았어! 최고야! 별 네 개!') };
   m.step = dt => {
     dt = Math.min(dt, .05); t -= dt; if (phase === 'wait' && t <= 0) hang(); if (phase === 'again' && t <= 0 && m.show) { m.show = 0; cards(kind); kid.pose = 'wave'; talk('또 쌓아 볼까?') }
     const T0 = top(), my = T0 + 2.6; view = lerp(view, phase === 'again' && !L.length ? 3.2 : Math.max(3.2, T0 + 1), Math.min(1, dt * (phase === 'again' ? 1.6 : 3)));

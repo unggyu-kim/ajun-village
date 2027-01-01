@@ -11,7 +11,7 @@ const BOSS = [['jelly', 2, '#58c8f0', '젤리 대장'], ['mush', 2, '#9a63e0', '
 // 새벽 4시가 지나야 다음 날로 치고, 절반은 하루를 더 쉰다
 function rest1() { const d = new Date(Date.now() - 144e5); d.setHours(4, 0, 0, 0); d.setDate(d.getDate() + (Math.random() < .5 ? 1 : 2)); S.raid.t = +d; soon = 0; raidSave() }
 const atHome = () => Math.hypot(P.x, P.z) < 62 && P.z > -48;
-function raidDue() { return !S.raid.off && Date.now() >= S.raid.t && (soon || play > 150) && (opAll() || S.opn.n >= 20) && weather !== 'night' && atHome() }
+function raidDue() { return !S.raid.off && Date.now() >= S.raid.t && (soon || play > 150) && (opAll() || S.opn.n >= 5) && weather !== 'night' && atHome() }
 function raidNow() { S.raid.t = 0; S.raid.off = 0; soon = 1; raidSave(); if (started) EV.t = Math.min(EV.t, 4) } // 부모님 설정에서 부르기
 
 /* ---------- 몬스터 ---------- */

@@ -79,7 +79,7 @@ function dig(is, a) {
   chain([1.3, q => { o.position.y = -q * .55; if (Math.random() < .25) burst(V.sc, is.x + x, .4, is.z + z, ['#e9b96a', '#ffe2a3'], 3, 3.5) }], [.01, () => {
     showAct(a, false); o.position.y = 0; kid.pose = 'stand'; if (k !== is.key) { snd.no(); return talk(pick(JUNK)) }
     is.found = 1; const c = is.chest; c.visible = true; c.position.set(x, 0, z); c.t = 0; c.lid.rotation.x = 0; for (const m of is.marks) showAct(m, false); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => burst(V.sc, is.x + x, 1.8, is.z + z, ['#ffd93b', '#fff3b8', '#ffb01f'], 26, 8), i * 280);
-    const fresh = is.i + 1 === S.sea.open, last = is.i === ISLES.length - 1, first = fresh && !(last && S.sea.done); did('isle'); if (first) { stars(5); if (last) { S.sea.done = 1; seaSave(); talk('해적의 보물이다! 바다 탐험 대성공! 별 다섯 개!') } else { openIsle(is.i + 2); talk(`보물이다! 지도 조각을 찾았어! ${ISLES[is.i + 1][0]}이 열렸어!`) } } else { stars(2); talk('보물이다! 별 두 개!') }
+    const fresh = is.i + 1 === S.sea.open, last = is.i === ISLES.length - 1, first = fresh && !(last && S.sea.done); did('isle'); if (first) { stars(last ? 5 : 2); if (last) { S.sea.done = 1; seaSave(); talk('해적의 보물이다! 바다 탐험 대성공! 별 다섯 개!') } else { openIsle(is.i + 2); talk(`보물이다! 지도 조각을 찾았어! ${ISLES[is.i + 1][0]}이 열렸어!`) } } else { stars(1); talk('보물이다! 별 한 개!') }
   }]);
 }
 
@@ -150,7 +150,7 @@ $('b-map').onclick = () => { snd.tap(); openSea() }; $('b-row').onclick = rowPus
 /* ---------- 돌고래와 고래 ---------- */
 function makeDolphin() { const g = grp(); add(g, G('dol', () => tube([[0, 0, -2.1], [0, .12, -1], [0, .15, .4], [0, 0, 1.5], [0, -.12, 2.2]], [.1, .42, .62, .4, .1], 26, 16)), '#6fa8dc'); add(g, ball(.5, 14), '#f4fbff', 0, -.18, .5, { s: [.85, .7, 1.9] }); add(g, cyl(.02, .42, .75, 4), '#5b93c9', 0, .85, 0, { r: [-.5, .785, 0], s: [.35, 1, 1] }); for (const s of [-1, 1]) { add(g, ball(.42, 10), '#5b93c9', s * .62, -.15, .55, { s: [1, .18, .5], r: [0, s * -.5, s * -.4] }); add(g, ball(.42, 10), '#5b93c9', s * .4, 0, -2.2, { s: [1, .18, .55], r: [0, s * .5, 0] }); add(g, ball(.09, 8), K, s * .36, .14, 1.45) } return g }
 function makeWhale() { const g = grp(); add(g, G('wha', () => tube([[0, .8, -7.5], [0, .3, -4.5], [0, 0, 0], [0, .1, 3.5], [0, .2, 5.2]], [.25, 1.3, 2.7, 2.6, .9], 30, 22)), '#3f6fb5'); add(g, ball(2.35), '#dbeaff', 0, -.8, .7, { s: [.95, .8, 1.5] }); for (const s of [-1, 1]) { add(g, ball(1.5, 14), '#355f9e', s * 2.8, -.6, 1, { s: [1, .16, .5], r: [0, s * -.5, s * -.25] }); add(g, ball(1.5, 14), '#355f9e', s * 1.3, .9, -7.8, { s: [1, .16, .55], r: [0, s * .45, 0] }); add(g, ball(.3, 12), W, s * 2.25, .35, 3.3); add(g, ball(.19, 10), K, s * 2.4, .38, 3.42) } add(g, cyl(.3, .4, .25, 14), '#2f558e', 0, 2.65, 1.5); return g }
-const seaTime = () => N.on ? nowS() / 1000 : now, meet = i => { if (!S.sea['m' + i]) { S.sea['m' + i] = 1; seaSave(); stars(3) } };
+const seaTime = () => N.on ? nowS() / 1000 : now, meet = i => { if (!S.sea['m' + i]) { S.sea['m' + i] = 1; seaSave(); stars(1) } };
 function guests(dt) { // 같은 배에 탄 두 화면에서 같은 때에 나타나도록 시간으로 정한다
   const o = boatRide(), T0 = Math.floor(seaTime() / 17), far = Math.hypot(P.x, P.z) > 92;
   if (o && far && !SEA.f && T0 !== SEA.slot && !SEA.pod?.on && !SEA.whale?.on) { const first = !SEA.slot; SEA.slot = T0; const q = Math.abs(Math.sin(T0 * 12.9898) * 43758.5453) % 1, s = q * 100 % 1 < .5 ? -1 : 1; if (q < .3) callWhale(s); else if (q < .85 || first) callPod(s) }

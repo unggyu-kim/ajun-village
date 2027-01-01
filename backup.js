@@ -3,6 +3,7 @@
    1) 이 기기: 하루에 한 번, 그리고 새 버전으로 바뀔 때 다른 파일이 기록을 건드리기 전에 통째로 베껴 IndexedDB에 둔다(그림과 사진도). 최근 7개와 그보다 오래된 것은 한 주에 하나씩 4개
    2) 구글 계정: 로그인한 기기가 하루에 한 번 save/계정/c 아래 kzzzzz로 시작하는 칸에 올린다. 요일마다 한 칸(d0~d6), 주마다 한 칸(w0~w3). 규칙은 그대로다. 평소 기록을 받을 때는 이 칸을 받지 않는다(acct.js의 acctPull)
    사본 = { t: 시각, v: 버전, g: 계정, d: { 'tt-...': 저장된 글자 그대로 } } */
+let bkSave = null; // 처음부터 다시 하기(reset.js) 바로 전에 부른다
 let bkPull = null; // acct.js가 계정 기록을 다 받은 다음 부른다
 (() => {
 const DAY = 864e5, BKEY = 'kzzzzz', BPART = 28000, dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` };
@@ -13,7 +14,8 @@ const bkWorth = b => Object.keys(b.d).some(k => /(^tt-|:)(stars|home|own|hero)$/
 let idb = null; const bkDb = () => idb ??= new Promise((ok, no) => { const q = indexedDB.open('ajun-backup', 1); q.onupgradeneeded = () => q.result.createObjectStore('b', { keyPath: 't' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) });
 const bkDo = async (m, f) => { const s = (await bkDb()).transaction('b', m).objectStore('b'); return new Promise((ok, no) => { const q = f(s); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) }) };
 async function bkPut(b) {
-  await bkDo('readwrite', s => s.put(b)); const ts = (await bkDo('readonly', s => s.getAllKeys())).sort((x, y) => y - x), week = new Set(), keep = new Set(ts.slice(0, 7));
+  await bkDo('readwrite', s => s.put(b)); const ts = (await bkDo('readonly', s => s.getAllKeys())).sort((x, y) => y - x), week = new Set(), keep = new Set([...ts.slice(0, 7), ...(raw('baks', {}).re || [])]); // re: 처음부터 다시 하기 바로 전의 것 셋은 오래 둔다
+ 
   for (const t of ts.slice(7)) { const w = Math.floor(t / DAY / 7); if (!week.has(w) && week.size < 4) { week.add(w); keep.add(t) } } for (const t of ts) if (!keep.has(t)) await bkDo('readwrite', s => s.delete(t));
 }
 // 읽는 것은 지금 바로(다른 파일이 기록을 고치기 전에), 적는 것은 게임이 열린 다음에 천천히 한다
@@ -30,6 +32,11 @@ async function bkSlot(slot, same) { // 그 칸이 이미 이번 것이면 그대
 bkPull = () => { if (!ACCT || ACCT.stale || Date.now() - upAt < DAY / 4) return; upAt = Date.now(); setTimeout(async () => {
   const t = nowS(), w = Math.floor(t / DAY / 7); try { await bkSlot('d' + new Date(t).getDay(), q => dayOf(q) === dayOf(t)); await bkSlot('w' + w % 4, q => Math.floor(q / DAY / 7) === w); rawSave('baks', { ...raw('baks', {}), up: t }) } catch (e) { upAt = 0; console.warn('sync backup', e?.code || e?.message) }
 }, 9000) };
+// 캐릭터를 처음부터 다시 하기 바로 전의 것. 기기에 못 남기면 false. 계정에도 따로 세 칸(r0~r2)을 돌려 가며 올려 본다
+bkSave = async () => {
+  const b = { ...bkTake(1), re: 1 }, q = raw('baks', {}), n = ((q.rn ?? -1) + 1) % 3; rawSave('baks', { ...q, re: [b.t, ...(q.re || [])].slice(0, 3), rn: n }); try { await bkPut(b) } catch (e) { rawSave('baks', q); console.warn('backup', e?.message); return false }
+  if (ACCT && !ACCT.stale) await Promise.race([netUp().then(() => bkSlot('r' + n, () => false)), new Promise(ok => setTimeout(ok, 8000))]).catch(e => console.warn('sync backup', e?.code || e?.message)); return true;
+};
 async function bkServer() {
   if (!ACCT) return []; await netUp(); const all = (await slow(bkRef().orderByKey().startAt(BKEY).endAt(BKEY + '\uf8ff').once('value'))).val() || {}, by = {};
   for (const k in all) try { const p = JSON.parse(all[k].d), q = by[k.slice(0, -1)] ??= []; if (typeof p.s === 'string') q.push(p) } catch { }
@@ -44,8 +51,9 @@ function bkWho(b) { const l = [...new Set(Object.keys(b.d).map(k => k.match(/^tt
 function bkHome(b) { if (!ACCT) return readRoom(val(b, 'home')); let r = null; for (const q of Object.values(val(b, 'fhs') || {})) { const L = q?.L && readRoom(q.L); if (L && (!r || q.t > r.t)) r = { t: q.t, L } } return r?.L || null }
 const bkPics = b => Object.keys(b.d).filter(k => PICS.some(p => k.endsWith(':' + p) || k === 'tt-' + p));
 function backCh(b, c, s) {
+  const rst = raw(s + 'rst') || 0;
   if (typeof c === 'string' && !TOWN[c]) { const q = { ...bkTown(b)[c] }; q.o = ACCT?.g || N.uid || q.o; if (q.h && q.h !== 'home' && liveIn(q.h).length) q.h = ''; TOWN[c] = q; if (!MY.includes(c)) MY.push(c); PEND[c] = 1; keepTown() }
-  if (typeof c === 'number' && HIDE.includes(c)) { HIDE = HIDE.filter(n => n !== c); rawSave('hide', HIDE); if (ACCT) syncMark('acc') } for (const k of [...SLOTK, ...(!ACCT && s ? ['home'] : [])]) { const v = val(b, s + k); rawSave(s + k, v) } if (ACCT) syncMark(String(c));
+  if (typeof c === 'number' && HIDE.includes(c)) { HIDE = HIDE.filter(n => n !== c); rawSave('hide', HIDE); if (ACCT) syncMark('acc') } for (const k of [...SLOTK, ...(!ACCT && s ? ['home'] : [])]) { const v = val(b, s + k); rawSave(s + k, v) } if (rst || raw(s + 'rst')) rawSave(s + 'rst', Math.max(Math.round(nowS()), rst + 1)); /* 처음부터 다시 한 적이 있으면, 되돌린 기록이 다른 기기에서도 이긴다 */ if (ACCT) syncMark(String(c));
 }
 function backHome(b) {
   const L = bkHome(b); if (L) { if (!ACCT) rawSave('home', L); else { const own = myCard().slice(2); FHS[own] = { t: Math.max(Math.round(nowS()), ...Object.values(FHS).map(q => Math.floor(q.t || 0) + 1)), L }; FHP = 1; rawSave('fhs', FHS); rawSave('fhp', 1) } }
@@ -60,7 +68,7 @@ async function bkBack(kind, c, s) {
 /* ---------- 부모님 설정 화면 ---------- */
 let list = [], cur = null, sure = ''; const when = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const bkPart = (msg = '') => { const k = raw('baks', {}); return `<section><h3>기록 백업</h3><div class="ptrow"><button data-bk="list">백업 보기</button><button data-bk="file">파일로 저장</button><label class="bkf">파일에서 불러오기<input type="file" accept=".json,application/json"></label></div><p role="status">${msg ? msg + '<br>' : ''}별, 선물, 꾸민 집을 하루에 한 번 저절로 베껴 둬요. ${ACCT ? k.up ? `구글 계정에는 ${when(k.up)}에 올렸어요.` : '구글 계정에도 곧 올려요.' : '로그인하면 구글 계정에도 올려요.'}</p></section>` };
-function bkList(msg = '') { cur = null; panel('기록 백업', `<div class="ptset"><section><h3>언제로 되돌릴까요?</h3><p role="status">${msg || '날짜를 누르면 무엇이 있는지 보여요. 아직 아무것도 바뀌지 않아요.'}</p><div class="bkl">${list.map((b, i) => `<button data-bk="see" data-v="${i}">${when(b.t)}<small>${b.undo ? '되돌리기 바로 전' : b.net ? '구글 계정' : '이 기기'}</small></button>`).join('')}</div><div class="ptrow"><button data-bk="par">뒤로</button></div></section></div>`, 'par') }
+function bkList(msg = '') { cur = null; panel('기록 백업', `<div class="ptset"><section><h3>언제로 되돌릴까요?</h3><p role="status">${msg || '날짜를 누르면 무엇이 있는지 보여요. 아직 아무것도 바뀌지 않아요.'}</p><div class="bkl">${list.map((b, i) => `<button data-bk="see" data-v="${i}">${when(b.t)}<small>${b.re ? '처음부터 다시 하기 바로 전' : b.undo ? '되돌리기 바로 전' : b.net ? '구글 계정' : '이 기기'}</small></button>`).join('')}</div><div class="ptrow"><button data-bk="par">뒤로</button></div></section></div>`, 'par') }
 async function bkOpen() { list = []; bkList('찾고 있어요'); const g = ACCT?.g || null, a = await bkDo('readonly', s => s.getAll()).catch(() => []); let er = ''; list = a.filter(b => (b.g || null) === g); try { list.push(...await bkServer()) } catch { er = '구글 계정의 백업은 지금 볼 수 없어요. 인터넷을 확인해 주세요.' } list.sort((x, y) => y.t - x.t); if (ptParent() && !cur) bkList(list.length ? er : er || '아직 백업이 없어요. 내일 다시 보세요.') }
 function bkView(msg = '') {
   const b = cur, tw = bkTown(b), row = (id, pic, name, text) => `<div class="bkr">${pic}<span><b>${name}</b>${text}</span><button data-bk="back" data-v="${id}"${sure === id ? ' class="ok"' : ''}>${sure === id ? '정말 되돌리기' : '되돌리기'}</button></div>`, h = bkHome(b), p = bkPics(b).length;

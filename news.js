@@ -10,6 +10,7 @@ Object.assign(IC, {
    새 버전을 올릴 때마다 맨 위에 [버전, 날짜, [[그림, 글], ...]]를 더한다. 지난 소식은 지우지 않고 쌓아 둔다.
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
+  ['1.95.0', '2027-01-02', [['bow', '리본이 묶인 집은 별을 모으면 열려! 리본이 풀리면 들어가 보자!'], ['star', '별이 더 귀해졌어! 하나씩 차곡차곡 모아 보자!']]],
   ['1.92.0', '2027-01-01', [[() => thumb('ldog', () => { const k = makeDog(DOGS[1]); k.g.rotation.y = .5; return k.g }), '강아지가 앞장서서 길을 알려 줘! 졸졸 따라가 보자!'], [() => thumb('lbird', () => { const k = makeBird(); k.g.rotation.y = .5; return k.g }), '강아지가 없으면 파랑새가 날아와서 길을 알려 줘!']]],
   ['1.91.0', '2027-01-02', [['msg', '엄마 아빠가 글을 쓰면 머리 위에 말풍선이 떠!'], ['heart', '파란 말풍선 단추를 누르고 그림으로 대답해 봐!']]],
   ['1.90.2', '2027-01-01', [[() => dishPic('fish'), '냉장고에서 재료를 다 꺼내면 바로 요리를 시작해!']]],
@@ -185,7 +186,7 @@ function newsGo(s) {
   const [k, v] = s.split(':'), wait = f => { closePanel(true); f() }; if (k !== 'map' && k !== 'bag' && noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!');
   if (k === 'miss') return startMission(v); if (k === 'map') return wait(openMap); if (k === 'bag' || k === 'mail') return wait(() => $('b-' + k).click()); if (k === 'town') return wait(() => goTown(v));
   if (k === 'home') return wait(() => { if (mode === 'town') { ashore(); enterHouse(myHouse()) } }); if (k === 'at') { const [x, z] = v.split(',').map(Number); return wait(() => autoGo({ x, z })) }
-  if (k === 'place') { const l = nwSpot(v); return wait(() => autoGo({ x: l[1], z: l[2], face: l[3], pic: nwSpotPic(l), name: HOUSES[l[0]] ? houseName(l[0]) : v })) }
+  if (k === 'place') { opPass(v); const l = nwSpot(v); return wait(() => autoGo({ x: l[1], z: l[2], face: l[3], pic: nwSpotPic(l), name: HOUSES[l[0]] ? houseName(l[0]) : v })) }
   wait(() => { ashore(); if (mode === 'home') { exitHouse(); setTimeout(BIG[v][3], 1100) } else BIG[v][3]() });
 }
 $('pbody').addEventListener('click', e => {

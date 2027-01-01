@@ -29,7 +29,7 @@ function lesson(m, k, title, ask, n = 5) {
   L.begin = () => { L.q = L.up = L.over = 0; L.bar(); L.show(); L.next() };
   L.right = (name, t, d = 2.8) => { if (!L.on) return; L.on = 0; L.line = ''; if (stEnd(k, name, L.miss, L.lv)) L.up = 1; snd.star(); kid.pose = 'cheer'; if (t) talk(t); L.wait(d, () => { kid.pose = 'stand'; L.next() }) };
   L.oops = t => { L.miss++; L.idle = 0; snd.no(); if (t) talk(t) };
-  L.end = () => { L.over = 1; L.bar(); L.show(); stars(5); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(m.sc, rnd(-5, 5), rnd(3, 5.5), 0, undefined, 26, 7, 6), i * 300); talk(L.up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 다섯 개!' : '정말 잘했어! 별 다섯 개!'); m.fin?.(); L.wait(m.fin ? 6 : 4, () => { kid.pose = 'stand'; L.bar(dyBtn('re', ico('again2'), '#e8fbe9', 'want', '또 하기')); talk('또 해 볼까?') }) };
+  L.end = () => { L.over = 1; L.bar(); L.show(); stars(3); did('study'); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(m.sc, rnd(-5, 5), rnd(3, 5.5), 0, undefined, 26, 7, 6), i * 300); talk(L.up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 세 개!' : '정말 잘했어! 별 세 개!'); m.fin?.(); L.wait(m.fin ? 6 : 4, () => { kid.pose = 'stand'; L.bar(dyBtn('re', ico('again2'), '#e8fbe9', 'want', '또 하기')); talk('또 해 볼까?') }) };
   L.step = dt => { for (const q of [...run]) { q.t += dt; const e = Math.min(1, q.t / q.d); q.tick?.(e * e * (3 - 2 * e)); if (e >= 1) { run.splice(run.indexOf(q), 1); q.f?.() } } if (L.line && L.on && !run.length && pid === null && (L.idle += dt) > 10) L.ask(L.line, L.re) };
   L.busy = () => run.length > 0; m.stop = () => { L.bar(); L.show(); end0?.() }; m.bar = 1; m.L = L; return L;
 }

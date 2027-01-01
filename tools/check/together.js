@@ -29,7 +29,7 @@ const tap = g => g.page.evaluate(() => { const b = $('lfbar').querySelector('but
       await tap(B); await link(two, 1200); a = await see(A); b = await see(B); must(a.st === 'blown' && b.st === 'blown', '친구가 끈 촛불이 두 화면에서 꺼짐', [a.st, b.st]);
       await till(two, A, v => v.st === 'eat', '케이크'); await link(two, 1500); await shot(two, '2-eat'); a = await see(A); b = await see(B); must(a.st === 'eat' && b.st === 'eat' && a.mate[0][3] === 1 && b.mate[0][3] === 1 && a.mate[0][0] === 'work' && b.mate[0][0] === 'work', '서로 케이크를 먹는 모습이 보임', [a, b]);
       await till(two, B, v => v.st === 'dance', '춤'); await link(two, 2500); await shot(two, '3-dance'); await tap(B); await link(two, 600); await till(two, B, v => !v, '파티 끝', 400); await link(two, 1000); must(!await see(A), '두 화면에서 파티가 끝남');
-      const st = [await A.page.evaluate(() => S.stars), await B.page.evaluate(() => S.stars)]; must(st[0] >= sa + 5 && st[1] >= s0 + 5, '둘 다 별 다섯 개', [sa, s0, st]);
+      const st = [await A.page.evaluate(() => S.stars), await B.page.evaluate(() => S.stars)]; must(st[0] >= sa + 2 && st[1] >= s0 + 2, '둘 다 별 두 개', [sa, s0, st]);
       const idle = await B.page.evaluate(() => [!!busy, kid.pose, P.y, $('lfbar').hidden, OUT.s || 0, Object.values(FR).filter(f => f.lf?.ev).length]); must(idle.join() === 'false,stand,0,true,0,0', '끝나고 제자리로', idle);
     },
     async meal() { // 의자에 앉는다

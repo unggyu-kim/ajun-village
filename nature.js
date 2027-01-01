@@ -100,8 +100,8 @@ function ntShake(t) {
 }
 function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 240 }) }
 function ntTake(d) {
-  V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(5); return talk('선물이다! 별 다섯 개!') }
-  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk(d.k === 'leaf' ? '나뭇잎을 주웠다!' : '나뭇가지를 주웠다!'); if ((d.t.got = (d.t.got || 0) + 1) < 2) return say((WMAT[d.k] || NTFRUIT[d.k])[0] + '!'); d.t.got = 0; stars(2); cheer(); talk('다 주웠어! 별 두 개!');
+  V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(2); return talk('선물이다! 별 두 개!') }
+  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); if (!d.t) return talk(d.k === 'leaf' ? '나뭇잎을 주웠다!' : '나뭇가지를 주웠다!'); if ((d.t.got = (d.t.got || 0) + 1) < 2) return say((WMAT[d.k] || NTFRUIT[d.k])[0] + '!'); d.t.got = 0; stars(1); cheer(); talk('다 주웠어! 별 한 개!');
 }
 
 /* ---------- 곤충 잡기 ---------- */
@@ -127,9 +127,9 @@ function ntSwing(b) {
     b.held = 0; b.w = 0; NT.net.visible = false; kid.pose = 'stand'; if (slip) { b.slip = 1; b.dash = 1; const a = P.h + rnd(-.8, .8); const c = ntIsle(townAt(b.x, b.z)), e = (c.r - 9) * .7; b.hx = clamp(b.x + Math.sin(a) * 6, c.x - e, c.x + e); b.hz = clamp(b.z + Math.cos(a) * 6, c.z - e, c.z + e); snd.no(); return talk('앗, 날아갔다! 살금살금 다시 가 보자!') } ntGot(b)
   }]);
 }
-function ntCard(pic, name, sub, n) { chatOff(); const c = $('catch'); c.innerHTML = `<img alt="" src="${pic}"><b>${name}</b><span>${sub} ${ico('star')}${n}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2800) }
+function ntCard(pic, name, sub, n) { chatOff(); const c = $('catch'); c.innerHTML = `<img alt="" src="${pic}"><b>${name}</b><span>${sub} ${n ? ico('star') + n : ''}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2800) }
 function ntGot(b) {
-  const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); did('bug'); ntGone(b); if (NT.find) ntStop(); snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); stars(n ? 1 : 3); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 1 : 3); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 20, '곤충을 모두 모았어! 별 스무 개!') || ntTell()
+  const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); did('bug'); ntGone(b); if (NT.find) ntStop(); snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); n ? starBit() : stars(1); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 0 : 1); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 5, '곤충을 모두 모았어! 별 다섯 개!') || ntTell()
 }
 function ntAll(k, l, got, s, t) { if (S.nt[k] || !l.every((_, i) => got[i])) return 0; S.nt[k] = 1; ntSave(); setTimeout(() => { stars(s); snd.yay(); talk(t) }, 3000); return 1 }
 const ntTell = () => { if (!S.nt.told2) { S.nt.told2 = 1; ntSave(); setTimeout(() => mode === 'town' && talk('박물관에 가면 직접 전시할 수 있어! 다리 가는 길 옆에 있어!'), 3200) } };
@@ -156,8 +156,8 @@ function ntDig(s) {
   if (!NT.spots.includes(s)) return; const { x, z } = s.a; P.h = Math.atan2(x - P.x, z - P.z); ntShovel(); kid.pose = 'work'; talk('영차, 영차! 파 보자!'); for (const t of [0, .4, .8, 1.2]) noise(t, .16, 900, .2);
   chain([1.6, () => { if (Math.random() < .3) burst(V.sc, x, .4, z, ['#c99b62', '#8a6238'], 3, 4) }], [.01, () => {
     NT.sv.visible = false; kid.pose = 'stand'; S.nt.dug.push(s.i); const l = FOSSILS.map((_, i) => i), nw = l.filter(i => !S.nt.fos[i]), i = pick(nw.length ? nw : l), n = S.nt.fos[i] || 0; S.nt.fos[i] = n + 1; if (!n) S.nt.nw.push('f' + i); ntSave(); did('fos'); ntSpots();
-    snd.yay(); cheer(2.4); burst(V.sc, x, 1.4, z, ['#ffd93b', '#fff3b8', '#c99b62'], 30, 7); stars(n ? 2 : 5); ntCard(ntFosPic(i), FOSSILS[i][0], n ? `${n + 1}개째!` : '새 화석!', n ? 2 : 5); if (Math.random() < .7) { gGet('gem'); setTimeout(() => talk('반짝이는 보석도 나왔다!'), n ? 2600 : 7000) } say(`${FOSSILS[i][0]}! 화석을 찾았다!`);
-    if (!n) (i < 5 ? S.nt.ar ? 0 : [0, 1, 2, 3, 4].every(q => S.nt.fos[q]) && (S.nt.ar = 1, ntSave(), setTimeout(() => { stars(20); snd.yay(); talk('티라노 뼈를 다 모았어! 박물관에 가 보자! 별 스무 개!') }, 3000), 1) : 0) || ntTell();
+    snd.yay(); cheer(2.4); burst(V.sc, x, 1.4, z, ['#ffd93b', '#fff3b8', '#c99b62'], 30, 7); stars(n ? 1 : 2); ntCard(ntFosPic(i), FOSSILS[i][0], n ? `${n + 1}개째!` : '새 화석!', n ? 1 : 2); if (Math.random() < .7) { gGet('gem'); setTimeout(() => talk('반짝이는 보석도 나왔다!'), n ? 2600 : 7000) } say(`${FOSSILS[i][0]}! 화석을 찾았다!`);
+    if (!n) (i < 5 ? S.nt.ar ? 0 : [0, 1, 2, 3, 4].every(q => S.nt.fos[q]) && (S.nt.ar = 1, ntSave(), setTimeout(() => { stars(5); snd.yay(); talk('티라노 뼈를 다 모았어! 박물관에 가 보자! 별 다섯 개!') }, 3000), 1) : 0) || ntTell();
   }]);
 }
 
@@ -165,7 +165,7 @@ function ntDig(s) {
 const ntMeteor = (sc, x, y, z, vx, vy, s = 1, life = 1.6) => { const g = grp(sc, x, y, z); add(g, starGeo(.55 * s, .16), glow('#fff3a8', 1), 0, 0, 0, { r: [0, 1.57, 0], flat: 1 }); const t = add(g, G('ntail', () => { const q = new T.CylinderGeometry(.02, .3, 4.6, 10); q.translate(0, 2.3, 0); return q }), new T.MeshBasicMaterial({ color: '#fff0a0', transparent: true, opacity: .55 }), 0, 0, 0, { s, flat: 1 }); t.castShadow = false; t.rotation.z = Math.atan2(vx, -vy); g.v = new T.Vector3(vx, vy, 0); g.g = 0; g.life = life; bits.push(g) };
 function ntWish() {
   if (busy || mode !== 'town' || P.ride) return; $('b-wish').hidden = true; NT.wishT = rnd(45, 80); NT.sky = 1; P.tx = null; P.h = Math.PI; kid.g.rotation.y = P.h; kid.pose = 'lift'; talk('별똥별이다! 소원을 빌어 보자!'); let n = 0;
-  chain([6, k => { if (k * 9 > n) { n++; const s = rnd(.7, 1.3); ntMeteor(V.sc, P.x - rnd(4, 13), rnd(13, 19), P.z - rnd(12, 18), rnd(8, 12), -rnd(5, 8), s, 2.2); tone(1200 + n * 90, 2000, 0, .5, 'sine', .05) } }], [.01, () => { NT.sky = 0; kid.pose = 'stand'; P.h = 0; cheer(); snd.star(); stars(2); burst(V.sc, P.x, 3, P.z, ['#ffe27a', '#fff'], 24, 5); talk('소원이 꼭 이루어질 거야! 별 두 개!') }]);
+  chain([6, k => { if (k * 9 > n) { n++; const s = rnd(.7, 1.3); ntMeteor(V.sc, P.x - rnd(4, 13), rnd(13, 19), P.z - rnd(12, 18), rnd(8, 12), -rnd(5, 8), s, 2.2); tone(1200 + n * 90, 2000, 0, .5, 'sine', .05) } }], [.01, () => { NT.sky = 0; kid.pose = 'stand'; P.h = 0; cheer(); snd.star(); stars(1); burst(V.sc, P.x, 3, P.z, ['#ffe27a', '#fff'], 24, 5); talk('소원이 꼭 이루어질 거야! 별 한 개!') }]);
 }
 { const b = document.createElement('button'); b.id = 'b-wish'; b.hidden = true; b.innerHTML = ico('wish') + '<b>소원 빌기</b>'; b.onclick = () => { snd.tap(); ntWish() }; document.body.append(b) }
 function ntNight(dt) {
