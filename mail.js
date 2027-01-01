@@ -38,7 +38,7 @@ const mailPlays = () => opAll() ? [] : OPENS.filter(([k, n]) => n > (S.opn.s || 
 function mailList() { const l = [], p = mailPlays(); if (p.length) l.push({ play: p }); for (const k in DEED) for (let i = 0; mailNeed(k, i) <= (S.mail.n[k] || 0); i++) if (!S.mail.got[k + i]) l.push({ k, i }); return l }
 
 /* ---------- 우체통: 내가 사는 집 앞. 집 꾸미기에서 우체통을 골랐으면 그 우체통이 그대로 내 우체통이다 ---------- */
-const MB = { g: null, n: 0, wait: 0, sig: '' }, mailHome = () => { const k = myHouse(), h = k ? HOUSES[k] : { x: -14, z: -24 }, o = (k ? HL[k] : mine0)?.L?.o?.[3]; return [h.x + 2.15, h.z + (o ? 4.3 : 4.95), +!o] };
+const MB = { g: null, n: 0, told: 0, wait: 0, sig: '' }, mailHome = () => { const k = myHouse(), h = k ? HOUSES[k] : { x: -14, z: -24 }, o = (k ? HL[k] : mine0)?.L?.o?.[3]; return [h.x + 2.15, h.z + (o ? 4.3 : 4.95), +!o] };
 const envM = () => { const g = grp(); add(g, rbox(1.1, .76, .12, .06), '#fff8ea', 0, 0); for (const s of [-1, 1]) add(g, rbox(.66, .06, .05, .02), '#e2b988', s * .26, .12, .06, { r: [0, 0, s * .6], flat: 1 }); add(g, ball(.13, 14), '#ff5a80', 0, -.06, .07, { s: [1, 1, .5], flat: 1 }); return g };
 function mailInit() {
   const g = MB.g = grp(V.sc), box = MB.box = grp(g); OMAIL[1](box); const top = MB.top = grp(g, 0, 3, 0); top.add(envM()); top.visible = false; MB.ob = { x: 0, z: 0, r: .25 }; V.obs.push(MB.ob);
@@ -49,8 +49,9 @@ function mailPut() { const [x, z, own] = mailHome(), s = [x, z, own].join(); if 
 // 편지가 오면 놀이가 끝나고 한가해졌을 때 한 번만 알린다
 const mailCalm = () => started && ['town', 'home'].includes(mode) && !busy && !edit && !M.cur && !RC && !CO && !TGO && !N.tag && !tag && !CHAT.on && !saying.length && !SEA.f && !GD.sit && !selfie && !document.body.classList.contains('cover') && !$('wipe').classList.contains('on') && ['catch', 'erthx', 'night', 'bye'].every(i => $(i).hidden || i === 'night' && !$(i).classList.contains('on'));
 function mailTick() {
-  const n = mailList().length; if (n <= MB.n) { if (n < MB.n) mailShow(n); MB.wait = 0; return } if (!mailCalm()) return void (MB.wait = 0); if (++MB.wait < 4) return; // 2초쯤 조용할 때
-  MB.wait = 0; mailShow(n); const b = $('b-mail'); b.classList.remove('come'); void b.offsetWidth; b.classList.add('come'); [784, 1047, 1319].forEach((f, i) => tone(f, f, i * .13, .3, 'sine', .13)); talk('편지가 왔어! 우체통에 가 보자!');
+  const n = mailList().length; if (n !== MB.n) mailShow(n); MB.told = Math.min(MB.told, n); // 편지 수는 바로 바꾸고, 말로 알리는 것만 기다린다
+  if (n <= MB.told || !mailCalm()) return void (MB.wait = 0); if (++MB.wait < 4) return; // 2초쯤 조용할 때
+  MB.wait = 0; MB.told = n; const b = $('b-mail'); b.classList.remove('come'); void b.offsetWidth; b.classList.add('come'); [784, 1047, 1319].forEach((f, i) => tone(f, f, i * .13, .3, 'sine', .13)); talk('편지가 왔어! 우체통에 가 보자!');
 }
 function mailShow(n) { MB.n = n; const b = $('b-mail'); b.classList.toggle('new', n > 0); b.innerHTML = ico('mail') + (n ? `<i>${n}</i>` : ''); b.setAttribute('aria-label', n ? `새 편지 ${n}통` : '편지 모음'); if (MB.top) MB.top.visible = n > 0 }
 // 화면의 편지 단추: 새 편지가 있으면 우체통까지 걸어가서 열고, 없으면 편지 모음을 보여 준다
