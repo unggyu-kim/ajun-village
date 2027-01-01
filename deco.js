@@ -22,12 +22,12 @@ const lazyPic = k => `<img alt="" data-lz="${k}"${thumbs['f' + k] ? ` src="${thu
 setInterval(() => { for (let i = 0; i < 4 && PQ.length; i++) { const q = PQ.shift(); if (q.isConnected) q.src = furnPic(q.dataset.lz) } }, 40);
 // 가구 칸: 모아 보는 단추 { 이름, 대표 그림 }
 const SHELF = { mine: ['내 가구', 'toybox'], seat: ['의자', 'chair'], table: ['식탁', 'table'], bed: ['침대', 'bed'], light: ['불', 'lamp'], rug: ['깔개', 'rug'], plant: ['화분', 'plant'], etc: ['살림', 'cubeshelf'], out: ['바깥', 'swing'] };
-const shelfOf = k => { const p = prop(k); return HANG.has(k) ? 'hang' : TOYF(k) ? 'toy' : p.out ? 'out' : p.k in SHELF ? p.k : 'etc' }, SHK = Object.keys(SHELF); let shelf = 'mine';
+const shelfOf = k => { const p = prop(k); return HANG.has(k) ? 'hang' : TOYF(k) ? 'toy' : p.out ? 'out' : p.k in SHELF ? p.k : 'etc' }, SHK = ['mine', 'cook', ...Object.keys(SHELF).slice(1)]; let shelf = 'mine';
 // 아직 없는 가구를 얻는 법: 뚝딱 만들기, 별가게, 편지, 동물 이웃
 const howGet = k => GCRAFT.some(c => c[0] === 'f:' + k) ? 'craft' : SHOP.some(s => s[0] === 'f:' + k) ? 'shop' : /^nb/.test(k) ? 'folk' : 'mail', howPic = k => { const h = howGet(k); return h === 'shop' ? starTag(SHOP.find(s => s[0] === 'f:' + k)[4]) : ico(h === 'craft' ? 'hammer' : h === 'folk' ? 'gift' : 'mail') };
 function furnList(t) {
   const all = Object.keys(FURN).filter(k => !FURN[k][3]), at = k => SHK.indexOf(shelfOf(k)), got = k => !locked('f:' + k); let l = all.filter(k => t === 'item' ? !['toy', 'hang'].includes(shelfOf(k)) : shelfOf(k) === t); if (t === 'item') l = shelf === 'mine' ? l.filter(got).sort((a, b) => at(a) - at(b)) : l.filter(k => shelfOf(k) === shelf);
-  return (t === 'item' ? `<div class="fsh">${SHK.map(k => `<button data-sh="${k}" aria-label="${SHELF[k][0]}" aria-pressed="${k === shelf}"><img alt="" src="${furnPic(SHELF[k][1])}"></button>`).join('')}</div>` : '') + [...l.filter(got), ...l.filter(k => !got(k))].map(k => got(k) ? `<button data-k="${k}" aria-label="${FURN[k][0]}">${lazyPic(k)}<span>${FURN[k][0]}</span></button>` : `<button data-lk="${k}" class="lock" aria-label="${FURN[k][0]}">${lazyPic(k)}<i class="how">${howPic(k)}</i></button>`).join('');
+  return (t === 'item' ? `<div class="fsh">${SHK.map(k => `<button data-sh="${k}" aria-label="${SHELF[k][0]}" aria-pressed="${k === shelf}"><img alt="" src="${furnPic(SHELF[k][1])}"></button>`).join('')}</div>` : '') + (t === 'item' && shelf === 'cook' ? kitSets() : '') + [...l.filter(got), ...l.filter(k => !got(k))].map(k => got(k) ? `<button data-k="${k}" aria-label="${FURN[k][0]}">${lazyPic(k)}<span>${FURN[k][0]}</span></button>` : `<button data-lk="${k}" class="lock" aria-label="${FURN[k][0]}">${lazyPic(k)}<i class="how">${howPic(k)}</i></button>`).join('');
 }
 function lockTap(k) {
   const h = howGet(k); snd.tap(); if (h === 'craft') return craftAsk(k); if (h === 'shop') { openShop(); return askBuy(SHOP.findIndex(s => s[0] === 'f:' + k)) } say(h === 'folk' ? '동물 이웃에게 선물을 주면 받을 수 있어!' : '착한 일을 하면 편지로 선물이 와!');
@@ -56,7 +56,7 @@ function pickItem(o) { sel = o; H.sel.visible = !!o; selRing(); $('itemtools').h
 function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); H.del(o) }
 const carry = o => H.all.filter(q => q.on === o); // 위에 올려 둔 것은 함께 움직인다
 const act0 = f => () => { if (!sel) return; mark0(); f(sel); H.settle(); selRing(); H.save() };
-$('i-turn').onclick = act0(o => { const l = carry(o).map(q => [q, q.x - o.x, q.z - o.z]), a = Math.PI / 4; o.r = (o.r + a) % (Math.PI * 2); for (const [q, x, z] of l) { q.x = o.x + x * Math.cos(a) + z * Math.sin(a); q.z = o.z - x * Math.sin(a) + z * Math.cos(a); q.r = (q.r + a) % (Math.PI * 2) } snd.tap() });
+$('i-turn').onclick = act0(o => { const l = carry(o).map(q => [q, q.x - o.x, q.z - o.z]), a = prop(o.t).fit ? Math.PI / 2 : Math.PI / 4; o.r = (o.r + a) % (Math.PI * 2); for (const [q, x, z] of l) { q.x = o.x + x * Math.cos(a) + z * Math.sin(a); q.z = o.z - x * Math.sin(a) + z * Math.cos(a); q.r = (q.r + a) % (Math.PI * 2) } snd.tap() });
 // 색 고르기: 가구를 고르면 물감이 줄지어 나오고, 누르면 그 색이 된다. 제 색이 있는 가구는 첫 칸이 원래 색이다
 let swOn = true;
 function swShow() {
@@ -64,13 +64,13 @@ function swShow() {
   b.innerHTML = (own ? `<button data-sw="${firstCol(o.t)}" class="own" aria-label="원래 색" aria-pressed="${o.c < 8}"><img alt="" src="${furnPic(o.t)}"></button>` : '') + SWORD.filter(i => !own || i > 7).map(i => `<button data-sw="${i}" aria-label="색" aria-pressed="${o.c === i}" style="--c:${FCOL[i]}"></button>`).join('');
 }
 const SWORD = [8, 0, 9, 2, 10, 3, 11, 12, 13, 1, 14, 4, 15, 16, 5, 17, 6, 18, 7, 19];
-$('swatch').onclick = e => { const i = e.target.closest('[data-sw]')?.dataset.sw; if (i == null || !sel) return; act0(o => { o.c = +i; H.make(o); o.hop = 1; burst(H.sc, o.x, o.y + 1.5, o.z + .4, [FCOL[+i], '#fff'], 14, 3); snd.star() })(); swShow() };
+$('swatch').onclick = e => { const i = e.target.closest('[data-sw]')?.dataset.sw; if (i == null || !sel) return; act0(p => { for (const o of kitMates(p)) { o.c = +i; H.make(o); o.hop = 1; burst(H.sc, o.x, o.y + 1.5, o.z + .4, [FCOL[+i], '#fff'], 14, 3) } snd.star() })(); swShow() };
 $('i-color').onclick = () => { if (!sel) return; swOn = !swOn; snd.tap(); swShow(); if (swOn) say('어떤 색이 좋을까?') };
 $('i-size').onclick = act0(o => { o.s = (o.s + 1) % SIZE.length; H.make(o); tone(...[[700, 500], [500, 620], [320, 480]][o.s], 0, .16, 'triangle', .2); say(['작게!', '보통!', '크게!'][o.s]) });
 $('i-del').onclick = () => { if (!sel) return; mark0(); burst(H.sc, sel.x, sel.y + 1.5, sel.z, ['#fff', '#cfd3df']); stash(sel); pickItem(null); snd.no(); say('창고에 넣었어!'); H.save() };
 $('i-copy').onclick = () => sel && putNew(sel.t, sel.c, sel.s, sel.r, sel.x, sel.hang ? sel.y : sel.z);
 function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z) {
-  if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const [a, b] = H.free(t, x, z), o = H.add([t, a, b, r, c, s, H.fl]); H.settle(); o.hop = 1; snd.star(); pickItem(o); EC.x = lerp(EC.x, a, .7); if (!o.hang) EC.z = lerp(EC.z, b, .7); ecFit(); say(FURN[t][0]); H.save(); return o
+  if (H.items.length >= ITEMMAX) { snd.no(); talk('집이 꽉 찼어! 하나를 치워 볼까?'); return null } mark0(); const fit = kitPut(t, s, x, z), [a, b] = fit || H.free(t, x, z), o = H.add([t, a, b, fit ? fit[2] : r, c, s, H.fl]); H.settle(); o.hop = 1; snd.star(); pickItem(o); EC.x = lerp(EC.x, a, .7); if (!o.hang) EC.z = lerp(EC.z, b, .7); ecFit(); say(FURN[t][0]); H.save(); return o
 }
 
 /* ---------- 아래 판 ---------- */
@@ -87,7 +87,7 @@ function deco(t) {
 }
 $('decotabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (!t) return; snd.tap(); deco(t); say(t === 'room' ? '초록색 더하기를 누르면 방이 생겨!' : t === 'hang' ? '벽에 걸어 보자!' : t === 'wall' ? '방을 누르고 골라 봐!' : t === 'floor' ? FHINT[FM] : t === 'build' ? WHINT[WT] : t === 'toy' ? '장난감!' : t === 'out' ? '집 바깥을 예쁘게 꾸며 보자!' : t === 'store' ? H.L.st.length ? '무엇을 꺼낼까?' : '창고가 비었어!' : '가구!') };
 $('decolist').onclick = e => {
-  const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.bath) return bathGo(+d.bath); if (d.oc != null || d.ov != null) return outTap(d); if (d.wt != null) return wallPick(+d.wt); if (decoTab === 'floor') return floorPick(d); if (d.st != null) { const [k, c, s] = H.L.st[+d.st]; if (putNew(k, c, s)) { const e = H.L.st[+d.st]; --e[3] || H.L.st.splice(+d.st, 1); H.save(); const x = $('decolist').scrollLeft, o = sel; deco('store'); pickItem(o); $('decolist').scrollLeft = x } return } if (d.sh) { shelf = d.sh; snd.tap(); deco('item'); return say(SHELF[shelf][0] + '!') } if (d.lk) return lockTap(d.lk); if (d.k) return putNew(d.k, firstCol(d.k)); if (d.rm === 'wide') return widen(); if (d.rm === 'up') return two() ? toFloor(1 - H.fl) : makeUp();
+  const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.bath) return bathGo(+d.bath); if (d.oc != null || d.ov != null) return outTap(d); if (d.wt != null) return wallPick(+d.wt); if (decoTab === 'floor') return floorPick(d); if (d.st != null) { const [k, c, s] = H.L.st[+d.st]; if (putNew(k, c, s)) { const e = H.L.st[+d.st]; --e[3] || H.L.st.splice(+d.st, 1); H.save(); const x = $('decolist').scrollLeft, o = sel; deco('store'); pickItem(o); $('decolist').scrollLeft = x } return } if (d.sh) { shelf = d.sh; snd.tap(); deco('item'); return say(SHELF[shelf][0] + '!') } if (d.ks) { pickItem(null); const p = kitSet(d.ks); if (p) { [EC.x, EC.z] = p; EC.d = 1.15; ecFit() } return } if (d.lk) return lockTap(d.lk); if (d.k) return putNew(d.k, firstCol(d.k)); if (d.rm === 'wide') return widen(); if (d.rm === 'up') return two() ? toFloor(1 - H.fl) : makeUp();
   mark0(); H.L.w[H.fl * 4 + CELL[0]] = +d.i; H.build(); snd.star(); H.save();
 };
 
@@ -128,7 +128,7 @@ function decoDown(e) {
   const m = decoTab === 'room' ? find(marks.children, 'mark') : null; drag = { pan: [e.clientX, e.clientY], c: [EC.x, EC.z], m };
 }
 function slide() {
-  const o = drag.o, g = spotAt(o); if (!g) return; const x = g[0] + drag.dx, z = g[1] + drag.dz; if (o.hang) { o.x = clampIn(H.p[H.fl], x, 0, .4 + o.rad * .5)[0]; o.y = clamp(z, .8, 5.3) } else { let at = null; if (isSmall(o.t)) for (const q of H.items) { const t = q !== o && TOPH[q.t], k = SIZE[q.s]; if (!t || (at && at[2] > t[0] * k)) continue; upPlane.constant = -(t[0] * k + .06); const h = ray.ray.intersectPlane(upPlane, v3); if (!h) continue; const X = h.x + drag.dx, Z = h.z + drag.dz, a = (X - q.x) * Math.cos(q.r) - (Z - q.z) * Math.sin(q.r), b = (X - q.x) * Math.sin(q.r) + (Z - q.z) * Math.cos(q.r); if (Math.abs(a) < t[1] * k && Math.abs(b) < t[2] * k) at = [X, Z, t[0] * k] } [o.x, o.z] = at || clampIn(H.p[H.fl], x, z, .6, .5 + Math.min(1, o.rad * .5), .8); for (const [q, a, b] of drag.kids) { q.x = o.x + a; q.z = o.z + b } }
+  const o = drag.o, g = spotAt(o); if (!g) return; const x = g[0] + drag.dx, z = g[1] + drag.dz; if (o.hang) { o.x = clampIn(H.p[H.fl], x, 0, .4 + o.rad * .5)[0]; o.y = clamp(z, .8, 5.3) } else { let at = null; if (isSmall(o.t)) for (const q of H.items) { const t = q !== o && TOPH[q.t], k = SIZE[q.s]; if (!t || (at && at[2] > t[0] * k)) continue; upPlane.constant = -(t[0] * k + .06); const h = ray.ray.intersectPlane(upPlane, v3); if (!h) continue; const X = h.x + drag.dx, Z = h.z + drag.dz, a = (X - q.x) * Math.cos(q.r) - (Z - q.z) * Math.sin(q.r), b = (X - q.x) * Math.sin(q.r) + (Z - q.z) * Math.cos(q.r); if (Math.abs(a) < t[1] * k && Math.abs(b) < t[2] * k) at = [X, Z, t[0] * k] } [o.x, o.z] = at || clampIn(H.p[H.fl], x, z, .6, .5 + Math.min(1, o.rad * .5), .8); kitSnap(o, drag.kids); for (const [q, a, b] of drag.kids) { q.x = o.x + a; q.z = o.z + b } }
   H.settle(); selRing();
 }
 function decoMove(e) {
