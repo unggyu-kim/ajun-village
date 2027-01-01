@@ -3,7 +3,7 @@ import re,json,sys,os
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
 UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
-for f in "models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag furn2 roads news".split():
+for f in "models models2 village house bath walls baby main deco draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school study joy yard fun dino errand menu open parent coop bed nature grow animal out visit cloth clothshop map fish sunny mail life view props bag furn2 roads news".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -108,13 +108,27 @@ add('와르르!','새 기록이야!','딱 맞았다!','흔들흔들!','조심조
 for w,_ in D['EDU']: add(w+'!')
 for w in D['HANW']: add(f'{w}! 어떤 글자로 시작할까?',f'{w[0]}! 다시 찾아볼까?',f'맞았어! {w}!')
 for en in D['ENGW']: add(f'{en}! 어느 그림일까?',f'{en}! 다시 찾아볼까?',f'맞았어! {en}!')
-for s in D['SHP']:
-    add(f'{s} 찾아봐!')
-    for c in D['SHC']: add(f'{c} {s} 찾아봐!')
+for s in D['SHP']: add(f'{s} 찾아봐!')
+for s in D['SH1']:
+    for c in D['SHC']: add(f'{c} {s} 찾아봐!',f'큰 {c} {s} 찾아봐!',f'작은 {c} {s} 찾아봐!')
+# 공부 단계가 오르면 나오는 것(school.js, num.js): 새 낱말, 자음과 모음 소리, 합친 글자, 낱말의 글자, 색과 수가 붙은 영어
+for ko,en in D['EDU']: add(f'{ko}! 글자를 찾아봐!',f'{ko}! 다시 찾아볼까?',f'맞았어! {ko}!',f'{en}!',f'맞았어! {en}!',f'다 맞췄다! {ko}!',*[c+'!' for c in ko])
+add(*[c for c in D['CONS']],*[v+'!' for v in D['VOWS']],*[c+'!' for c in D['SYL']],*[f'맞았어! {c}!' for c in D['SYL']],'만나면 무슨 글자가 될까?','글자를 찾아봐!','맞았어!','다시 찾아볼까?')
+for x in D['ENX']: add(x+'!',f'맞았어! {x}!')
+for a in range(1,21): add(*[f'{S[a]} 더하기',f'{S[a]} 빼기',D['NJ'][a],S[a]+'!',D['NK'][a]+'!'])
+for a in range(11,21): add(f'자동차 {C[a]} 대가 있어!',f'사과가 {C[a]} 개 있어!')
+for n in range(1,100): add(D['SINO'][n]+'!')
+add('지금은','블록 열 개가 막대 하나가 됐어!','막대와 블록으로 만들어 봐!','더 놓아 보자!','조금 빼 보자!')
+for n in range(1,100): add(f'지금은 {D["SINO"][n]}!')
+for n in range(1,10): add(f'막대 {C[n]} 개',f'블록 {C[n]} 개!',f'막대 {C[n]} 개!')
+for a in range(2,6):
+    add(f'접시마다 사과가 {C[a]} 개씩 있어!')
+    for b in range(2,7): add(f'맞았어! {S[a]} {S[b]}',f'{S[a]} {S[b]}')
+add('모두 몇 개일까? 다시 골라 봐!')
 add(*D['MOVES'],'다시 찾아볼까?','어떤 글자로 시작할까?','어느 그림일까?','맞았어!')
 # 그림자, 퍼즐, 따라 쓰기, 깜짝 알
 for w in D['ENGK']: add(f'{w}! 다시 찾아볼까?',f'맞았어! {w}!',f'다 맞췄다! {w}!')
-for w in [*D['NUM'][1:10],*D['TRL']]: add(f'{w}! 반짝이는 점을 따라가 봐!',f'{w}! 정말 잘 썼어!')
+for w in D['TRN']: add(f'{w}! 반짝이는 점을 따라가 봐!',f'{w}! 정말 잘 썼어!')
 for w in D['TOYS']: add(f'{w}! 깜짝 선물이 나왔다! 별 세 개!')
 # 시계탑(next.js)
 for h in ('한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'): add(f'지금은 {h} 시야!',f'지금은 {h} 시 반이 넘었어!')
