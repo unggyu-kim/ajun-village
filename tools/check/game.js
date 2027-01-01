@@ -24,9 +24,10 @@ async function open(browser, url, { save = {}, draw = false, route, guest = true
   page.on('dialog', d => { bad.push('대화상자: ' + d.message()); d.dismiss().catch(() => { }) });
   await page.route(u => !String(u).startsWith(url), r => r.abort()); if (route) await route(page);
   // 그리지 않을 때는 처음부터 그리지 않는다(컴퓨터 그래픽 없이 그리면 여는 데만 몇 초씩 걸린다). draw: 'pic'이면 단추에 쓰는 작은 그림만 그린다
+  // 그리지 않다가 사진을 찍을 때만 window.SHOT = 1로 켜고 잠깐 돌리면 화면이 그려진다
   // 'count'면 그래픽 장치에 일을 넘기지만 않고 나머지 계산은 다 한다(speed.js)
   if (draw === 'count') await page.addInitScript(() => { for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) WebGL2RenderingContext.prototype[k] = () => { } });
-  else if (draw !== true) await page.route('**/three.min.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'three.min.js'), 'utf8') + `;{ const W = THREE.WebGLRenderer; THREE.WebGLRenderer = function (o) { const r = new W(o); if (o.canvas || ${!draw}) r.render = () => { }; return r } }` }));
+  else if (draw !== true) await page.route('**/three.min.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'three.min.js'), 'utf8') + `;{ const W = THREE.WebGLRenderer; THREE.WebGLRenderer = function (o) { const r = new W(o); const f = r.render.bind(r); if (o.canvas || ${!draw}) r.render = (...a) => { if (window.SHOT) f(...a) }; return r } }` }));
   if (!real) await page.clock.install({ time: new Date(at) });
   await page.addInitScript(({ save, guest, fresh, real }) => {
     if (fresh && !sessionStorage.getItem('chk')) { sessionStorage.setItem('chk', '1'); for (const k in save) localStorage.setItem(k, save[k]); if (guest) sessionStorage.setItem('guest', '1') }

@@ -14,8 +14,8 @@ const friendsInit = () => { mine0 = H };
 function useHome(k) { mine0.light ??= lights.home; if (!k) H = mine0; else { if (!homes[k]) { homes[k] = houseHome(k); lightUp(homes[k].sc, 'home', 2.5, 1.5, [6, 16, 16], 19); homes[k].light = lights.home; homes[k].who = k } H = homes[k] } if (HOUSES[k]) babyHome(H, k); H.go?.(0); if (k && k === myHouse() && !H.art) H.hang(load('art', null)); mine0.light ??= lights.home; lights.home = H.light }
 /* 사람을 누르면 뜨는 아이콘. 가까이 가기만 해서는 뜨지 않는다 */
 function startTag(f) { if (farOff()) return talk('술래잡기는 마을에서 하자!'); if (mode !== 'town') return talk('술래잡기는 밖에 나가서 하자!'); tag = { f, t: 0, c: 0, x0: f.px, z0: f.pz }; [tag.x, tag.z] = backOff(f.px, f.pz, P.x, P.z, true); tagReady(f.px, f.pz, nowS() + 4600, () => chat(byPal(f), '나 잡아 봐라!')); closePal(3); f.join = 0; chat(byMe(), '술래잡기 하자! 멀리 떨어지고 시작!') }
-const PAL = [['hi', 'hand', '안녕하기'], ['ball', 'ball', '공놀이'], ['tag', 'run', '술래잡기'], ['dance', 'dance', '춤추기'], ['snack', 'snack', '간식 먹기'], ['join', 'join', '같이 다니기']];
-openPal = function (f) { if (pal === f) return; pal = f; closePet(); $('palbar').hidden = false; $('palbar').innerHTML = `<div class="face"><img alt="" src="${palFace(f.id)}"><b>${f.name}</b></div>` + PAL.map(([k, i, n]) => `<button data-pal="${k}" class="${k === 'join' && f.join ? 'did' : ''}">${ico(i)}<span>${k === 'join' && f.join ? '따로 놀기' : n}</span></button>`).join(''); if (!f.met) { f.met = 1; snd.star(); f.k.pose = 'wave'; f.pt = 2; f.hi = 0; f.say = resSay(f); chat(byPal(f), f.say[0]) } };
+const PAL = [['hi', 'hand', '안녕하기'], ['ball', 'ball', '공놀이'], ['tag', 'run', '술래잡기'], ['dance', 'dance', '춤추기'], ['snack', 'snack', '간식 먹기'], ['join', 'join', '같이 다니기'], ['help', 'bag2', '일 돕기']]; // 일 돕기는 일하는 사람에게만(work.js)
+openPal = function (f) { if (pal === f) return; pal = f; closePet(); $('palbar').hidden = false; $('palbar').innerHTML = `<div class="face"><img alt="" src="${palFace(f.id)}"><b>${f.name}</b></div>` + PAL.filter(q => q[0] !== 'help' || f.work).map(([k, i, n]) => `<button data-pal="${k}" class="${k === 'join' && f.join ? 'did' : ''}">${ico(i)}<span>${k === 'join' && f.join ? '따로 놀기' : n}</span></button>`).join(''); if (!f.met) { f.met = 1; snd.star(); f.k.pose = 'wave'; f.pt = 2; f.hi = 0; f.say = resSay(f); chat(byPal(f), f.say[0]) } };
 const palFace = k => faceFor(k, FR[k].wear);
 function closePal(q) { if (pal && q) pal.quiet = q; pal = null; $('palbar').hidden = true }
 const together = (f, pose, t) => { f.k.pose = kid.pose = pose; f.pt = t; clearTimeout(cheer.t); cheer.t = setTimeout(() => { if (kid.pose === pose) kid.pose = 'stand' }, t * 1000) };
@@ -25,7 +25,7 @@ $('palbar').onclick = e => {
   if (k === 'dance') { together(f, 'cheer', 7); chat(byMe(), f.call + ', 같이 춤추자!'); playSong('bell'); setTimeout(() => song === 'bell' && app !== 'music' && stopSong(), 7000); for (let i = 0; i < 5; i++) setTimeout(() => burst(sc, mid()[0], 3, mid()[1], undefined, 14, 5), i * 1300); chain([7]) }
   if (k === 'ball') { const b = add(sc, ball(.34), '#ff9a3d'); add(b, torus(.34, .045), W); chat(byMe(), f.call + ', 받아!'); let n = -1; chain([4.8, q => { const t = q * 6, i = Math.min(5, t | 0), w = t - i, a = i % 2 ? 1 - w : w; if (i !== n) { n = i; snd.tap(); (i % 2 ? f.k : kid).pose = 'work'; (i % 2 ? kid : f.k).pose = 'cheer'; f.pt = 1 } b.position.set(lerp(P.x, f.px, a), 1.5 + Math.sin(w * 3.14) * 1.9, lerp(P.z, f.pz, a) + .3); b.rotation.x += .2 }], [.01, () => { sc.remove(b); together(f, 'cheer', 1.6); snd.yay(); chat(byPal(f), '잘 받는다! 또 하자!') }]) }
   if (k === 'snack') { const gs = [kid, f.k].map(q => { const g = grp(q.b, 0, 1.45, .85); foods[0][1](g); q.pose = 'work'; return g }); f.pt = 3; chat(byPal(f), '같이 먹으니까 더 맛있다!'); setTimeout(snd.bite, 500); chain([2, q => gs.forEach(g => g.scale.setScalar(1 - q * .85))], [.01, () => { gs.forEach(g => g.parent.remove(g)); together(f, 'cheer', 1.6); burst(sc, mid()[0], 3, mid()[1], ['#ff5a80', '#ffd93b'], 18, 4) }]) }
-  if (k === 'tag') startTag(f);
+  if (k === 'tag') startTag(f); if (k === 'help') { const w = f.work; closePal(3); if (w) openWork(w) }
   if (k === 'join') { f.join = !f.join; chat(byMe(), f.join ? f.call + ', 같이 가자! 차도 같이 타자!' : f.call + ', 이따가 또 만나자!'); closePal(f.join ? 6 : 9); together(f, 'cheer', 1.4) }
 };
 const seatOf = o => { const s = o.seat; return o.kind === 'boat' ? [0, s[1] + .1, .25] : o.kind === 'art' ? [.7, s[1], s[2]] : o.ufo ? [0, 1.15, -1] : o.kind === 'plane' ? [0, .95, -1.6] : o.kind === 'dino' || o.kind === 'pet' ? [0, s[1] - .15, s[2] - 1.05] : [0, s[1] + .42, s[2] - 1.35] };
@@ -78,7 +78,7 @@ function seatStep() { // 다른 기기에서 온 사람과 내 친구들을 한 
   for (const [o, l] of m) { l.sort((a, b) => a[0] < b[0] ? -1 : 1); const s = seatsOf(o, l.length); l.forEach((q, i) => q[1].position.set(...s[i])) }
 }
 function friendStep(dt) {
-  tagStep(); lfTick(dt);
+  tagStep(); lfTick(dt); wkStep(dt);
   const ok = mode === 'town' || mode === 'home', free = started && !busy && !edit;
   let off = ok && TR.sc !== scene(); if (ok) for (const k in FR) { const f = FR[k]; if (f.on && (P.ride !== f.on || !f.join)) { f.on = null; f.k.pose = 'stand'; f.k.g.scale.setScalar(1); f.px = P.x + 1.6; f.pz = P.z + 1.2; V.sc.add(f.k.g); off = 1 } } if (off) gather(); if (ok) trail(); const party = partyOf();
   for (const k in FR) {
@@ -87,7 +87,7 @@ function friendStep(dt) {
     // 같이 차에 타기
     if (f.join && P.ride && f.on !== P.ride) { f.on = P.ride; (P.ride.b || P.ride.g.children[0]).add(g); g.rotation.set(0, 0, 0); g.scale.setScalar(1 / P.ride.g.scale.x); f.k.pose = 'sit'; f.bub.visible = false }
     if (f.on) { f.k.step(dt, 0); continue }
-    const here = !f.racing && ((mode === 'town' && !f.away) || f.join || (mode === 'home' && lfHere(f))); g.visible = here; if (!here) continue; if (g.parent !== sc) { sc.add(g); if (f.join) { f.ih = null } else if (mode === 'home') { const i = Object.values(FR).filter(q => q.house === f.house).indexOf(f); f.px = [6.6, 2.4, 8, 1, 7.4, 3.2][i % 6]; f.pz = [1.4, 2.4, 2.8, .8, .4, 3.2][i % 6]; f.ih = null; f.met = 0 } else if (f.wx != null) { f.px = f.wx; f.pz = f.wz } }
+    const here = !f.racing && ((mode === 'town' && !f.away) || f.join || (mode === 'home' && !f.work && lfHere(f))); g.visible = here; if (!here) continue; if (g.parent !== sc) { sc.add(g); if (f.join) { f.ih = null } else if (mode === 'home') { const i = Object.values(FR).filter(q => q.house === f.house).indexOf(f); f.px = [6.6, 2.4, 8, 1, 7.4, 3.2][i % 6]; f.pz = [1.4, 2.4, 2.8, .8, .4, 3.2][i % 6]; f.ih = null; f.met = 0 } else if (f.wx != null) { f.px = f.wx; f.pz = f.wz } }
     if (raidHelp(f, dt)) continue; if (lifeStep(f, dt)) continue; // 가구를 쓰거나 식탁에 모인 사람(life.js)
     const dx = P.x - f.px, dz = P.z - f.pz, d = Math.hypot(dx, dz); let tx = null, tz, sp = 0, v = 3, inn = false; const run = tag?.f === f;
     if (run && TGO) { const k = TGO.k || 0; f.px = lerp(tag.x0, tag.x, k); f.pz = lerp(tag.z0, tag.z, k); sp = k < 1 ? 6 : 0 }
@@ -97,7 +97,7 @@ function friendStep(dt) {
       const i = Math.max(0, party.indexOf(f)), s = apart(lineSpot(i, party.length), girth(f.id), bodies(f)); if (mode === 'town') outOf(s, .6); else [s.x, s.z] = inHome(s.x, s.z, 1, 1.2, 1); if (d > 26) { f.px = s.x; f.pz = s.z } const e = Math.hypot(s.x - f.px, s.z - f.pz);
       f.wait = Math.max(0, (f.wait || 0) - dt); if (e < .3) f.still = 1; if (f.still && d > 3.1 + i * (mode === 'home' ? 1.75 : .95)) f.still = 0; if (!f.still && !f.wait) { tx = s.x; tz = s.z; v = clamp(e * 2.4, 3, 9) }
     }
-    else if (f.stay > 0) f.stay -= dt; else if (mode === 'town' && d > 3.6 && pal !== f) { const w = palWalk(f, dt); if (w) { [tx, tz] = w; v = f.old ? 1.6 : 2.6 } } else if (mode === 'home' && d > 3 && pal !== f) { inn = true; const o = f.ih ??= { h: f.h, v: f.old ? 1.4 : 2, rest: rnd(.5, 4) }; o.x = f.px; o.z = f.pz; sp = strollHome(o, dt); inRoom(o, .4); f.px = o.x; f.pz = o.z; f.h = o.h } // 집 안에서도 방 사이를 걸어 다닌다
+    else if (f.stay > 0) f.stay -= dt; else if (mode === 'town' && (d > 3.6 || wkGo(f)) && pal !== f) { const w = palWalk(f, dt); if (w) { [tx, tz] = w; v = f.old ? 1.6 : 2.6 } } else if (mode === 'home' && d > 3 && pal !== f) { inn = true; const o = f.ih ??= { h: f.h, v: f.old ? 1.4 : 2, rest: rnd(.5, 4) }; o.x = f.px; o.z = f.pz; sp = strollHome(o, dt); inRoom(o, .4); f.px = o.x; f.pz = o.z; f.h = o.h } // 집 안에서도 방 사이를 걸어 다닌다
     if (tx !== null && mode === 'home') [tx, tz] = gapWay(f.px, f.pz, tx, tz); const bx = f.px, bz = f.pz; if (tx !== null) { const ex = tx - f.px, ez = tz - f.pz, e = Math.hypot(ex, ez); if (e > .25) { sp = Math.min(v, e * 4); f.h += angle(Math.atan2(ex, ez) - f.h) * Math.min(1, dt * 9); f.px += ex / e * sp * dt; f.pz += ez / e * sp * dt } } else if (!inn) f.h += angle(Math.atan2(dx, dz) - f.h) * Math.min(1, dt * 7);
     if (f.join && !run) { const p = apart({ x: f.px, z: f.pz }, girth(f.id), bodies(f, 1), dt * 9); f.px = p.x; f.pz = p.z }
     if (mode === 'town') for (const o of V.obs) { const ox = f.px - o.x, oz = f.pz - o.z; if (o.r) { const e = Math.hypot(ox, oz) || .01, r = o.r + .5; if (e < r) { f.px = o.x + ox / e * r; f.pz = o.z + oz / e * r } } else { const a = o.w + .5 - Math.abs(ox), b = o.d + .5 - Math.abs(oz); if (a > 0 && b > 0) a < b ? f.px += Math.sign(ox) * a : f.pz += Math.sign(oz) * b } } else { const q = { x: f.px, z: f.pz }; gapStop(q, .4); [f.px, f.pz] = inHome(q.x, q.z, 1, 1.2, 1) }
@@ -107,7 +107,7 @@ function friendStep(dt) {
   if (tag && mode !== 'town') tag = null; if (tag && !P.ride) target({ x: tag.f.px, z: tag.f.pz, kind: 1 });
   if (pal && !busy) { const d = Math.hypot(P.x - pal.px, P.z - pal.pz); if (P.ride || !ok || d > 5.4 || !pal.k.g.visible) closePal(1) }
   // 가끔 친구가 먼저 놀자고 달려온다
-  if (free && mode === 'town' && !atSea() && !P.ride && !M.cur && !pal && !N.bar && !tag && $('phone').hidden && (evT -= dt) < 0) { evT = rnd(70, 110); const l = Object.values(FR).filter(f => !f.join && !f.away && !RC), f = l.length && pick(l); if (f && Math.hypot(f.px - P.x, f.pz - P.z) > 6) { if (Math.hypot(f.px - P.x, f.pz - P.z) > 22) { f.px = P.x + 13; f.pz = P.z + 9 } f.come = 1; talk(`${f.name}! 같이 놀자!`) } }
+  if (free && mode === 'town' && !atSea() && !P.ride && !M.cur && !pal && !N.bar && !tag && $('phone').hidden && (evT -= dt) < 0) { evT = rnd(70, 110); const l = Object.values(FR).filter(f => !f.join && !f.away && !f.work && !wkGo(f) && !RC), f = l.length && pick(l); if (f && Math.hypot(f.px - P.x, f.pz - P.z) > 6) { if (Math.hypot(f.px - P.x, f.pz - P.z) > 22) { f.px = P.x + 13; f.pz = P.z + 9 } f.come = 1; talk(`${f.name}! 같이 놀자!`) } }
 }
 function tapPal() { // 마을 사람과 접속한 친구(타고 있는 탈것까지) 가운데 손가락에 가장 먼저 닿은 사람
   const sc = scene(), l = Object.values(FR).filter(f => f.k.g.visible && f.k.g.parent === sc).map(f => f.k.g); for (const k in N.R) { const r = N.R[k]; if (r.g.visible) l.push(r.ro?.g || r.g) }
