@@ -189,7 +189,7 @@ async function main() {
 
   // 주방: 세 모양을 놓아도 가구가 없어지지 않고, 끌어다 가까이 대면 착 붙고, 되돌리기가 된다
   jobs.push(['kitchen:set', async g => {
-    await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { startEdit(); document.querySelector('[data-sh=cook]').click() }); await g.run(800);
+    await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2000); await g.page.evaluate(() => { startEdit(); for (const o of H.items.filter(o => prop(o.t).fit)) H.del(o); document.querySelector('[data-sh=cook]').click() }); await g.run(800);
     const k0 = await g.page.evaluate(() => { const r = [!!document.querySelector('[data-ks=i]'), !!document.querySelector('[data-ks=u]')]; document.querySelector('[data-ks=i]').click(); r.push(H.items.filter(o => prop(o.t).fit).map(o => o.t).sort().join()); document.querySelector('.kset[data-lk=kcorner]').click(); r.push(!!document.querySelector('#pbody .need')); closePanel(true); $('e-undo').click(); return r }); if (k0.join('/') !== 'true/false/kcount,kcount,ksink,kstove/true') throw Error('처음 주방이 다름 ' + k0);
     await g.page.evaluate(() => { for (const t of ['kcorner', 'kdraw', 'koven', 'kcup', 'khood', 'ktools']) if (locked('f:' + t)) S.own.push('f:' + t); document.querySelector('[data-sh=cook]').click() }); await g.run(500);
     const has0 = await g.page.evaluate(() => { const n = {}; for (const o of H.all) if (!prop(o.t).fit) n[o.t] = (n[o.t] || 0) + 1; return n });
