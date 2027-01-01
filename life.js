@@ -26,6 +26,7 @@ const LFU = {
   sofa: { s: SEAT2, p: 'sit', d: [14, 26], w: 4 }, peachsofa: { s: SEAT2, p: 'sit', d: [14, 26], w: 4 }, chair: { s: [[0, .3, .1]], p: 'sit', d: [9, 16], w: 2 }, logseat: { s: [[0, .25, .05]], p: 'sit', d: [9, 16], w: 2 }, appleseat: { s: [[0, .5, .3]], p: 'sit', d: [9, 16], w: 2 },
   bed: { s: LIE, p: 'sleep', d: [40, 70], w: 0 }, shelllamp: { s: LIE, p: 'sleep', d: [40, 70], w: 0 },
   bath: { s: [[-.3, .5, -.1]], p: 'sit', d: [9, 14], w: 1, beat: [1.1, (A, o) => puff(o, ['#fff', '#cdeeff', '#ffd9ec'], 0, 1.6, 0, 5)] },
+  shower: { s: [[0, .24, .1]], p: 'stand', d: [6, 9], w: 1, beat: [.5, (A, o) => puff(o, ['#8fd6ff', '#cdeeff', '#fff'], 0, 3.3, 0, 6)] },
   fridge: { p: 'work', d: [7, 7], w: 4, go: (A, o) => { o.open = 3; A.pose('lift') }, beat: [1.3, (A, o, n) => { if (n === 1) { A.pose('work'); lfFood(A, pick(foods)[1]) } if (n > 2 && A.food) A.food.scale.setScalar(Math.max(.1, 1 - (n - 2) * .3)); if (n === 5) { lfFood0(A); A.pose('cheer') } }] },
   stove: { p: 'work', d: [9, 15], w: 3, beat: [.7, (A, o) => puff(o, ['#fff', '#f4f6ff'], -.65, 2.3, 0)] },
   sink: { p: 'work', d: [5, 7], w: 1, beat: [.8, (A, o) => puff(o, ['#fff', '#cdeeff'], 0, 2, .4, 4)] },
