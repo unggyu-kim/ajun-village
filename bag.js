@@ -7,6 +7,7 @@ Object.assign(IC, {
   eat: '<path d="M15 5v13q0 4-3 4v21h-4V22q-3 0-3-4V5M10 5v12" fill="none" stroke="#8b93b8" stroke-width="3.500"/><path d="M30 24h13q0 15-6.500 19Q30 39 30 24z" fill="#fff3dc"/><circle cx="36.500" cy="17" r="8" fill="#ff4b3e"/><path d="M36 9q1-5 6-5" fill="none" stroke="#3fae67" stroke-width="3"/>',
   pot: '<path d="M8 20h32v14q0 8-8 8H16q-8 0-8-8z" fill="#ff5a48"/><path d="M3 24h6M39 24h6" stroke="#ff5a48" stroke-width="5"/><rect x="6" y="14" width="36" height="7" rx="3.500" fill="#8b93b8"/><circle cx="24" cy="10" r="4" fill="#ffc52e"/>',
   hammer: '<path d="M21 20L8 41l5 3 14-20z" fill="#d99a5b"/><path d="M14 9l20-4 9 9-5 6-8-3-5 6-11-6z" fill="#8b93b8"/>',
+  vase: '<path d="M16 24h16q-3 6 2 11 2 9-10 9t-10-9q5-5 2-11z" fill="#58a6ff"/><path d="M24 24V13M22 24L14 14M26 24l8-9" stroke="#3fae67" stroke-width="3"/><circle cx="24" cy="9" r="6" fill="#ff5a80"/><circle cx="12" cy="12" r="5" fill="#ffd93b"/><circle cx="36" cy="13" r="5" fill="#b98af0"/>',
   museum: '<path d="M4 17L24 5l20 12z" fill="#ffc52e"/><path d="M8 19h6v17H8zM21 19h6v17h-6zM34 19h6v17h-6z" fill="#fff3d6" stroke="#d9b27c" stroke-width="2"/><path d="M4 37h40v6H4z" fill="#d9b27c"/>'
 });
 // 그대로 먹을 수 있는 것
@@ -14,10 +15,11 @@ const RAW = new Set(['apple', 'banana', 'berry', 'carrot', 'tomato', 'milk', 'ch
 const walkable = () => !busy && !P.ride && ['town', 'home'].includes(mode);
 const home = f => () => { if (!atMine() || !H.p) return hpHome(f); f() };
 const goBook = () => openBook(), make = () => openCraft(), cook = k => home(() => openCook(0, k));
+const toVase = () => { const o = H.all.find(o => prop(o.t).k === 'vase' && (o.d || '').length < prop(o.t).v[2]); if (o) return openVase(o); startEdit(); if (edit && putNew('vase', firstCol('vase'))) say('꽃병을 놓았어! 이제 꽃을 꽂아 보자!') };
 const SEAK = { 0: 'fish', ...Object.fromEntries(Object.entries(CATCH).map(([k, i]) => [i, k])) }; // 요리할 수 있는 물고기
 // 칸: { id, n 이름, c 개수, p 그림, a 할 수 있는 일 [그림, 이름, 하는 일] }
 const TAB = {
-  mat: ['재료', '#ffe2bd', () => gItPic('wood'), () => Object.keys(GIT).filter(k => S.nt.it[k] > 0).map(k => ({ id: k, n: GIT[k][0], c: S.nt.it[k], p: gItPic(k), a: [['hammer', '만들기', make], ...(RAW.has(k) ? [['eat', '먹기', () => munch(k, 1)]] : [])] })), '나무를 흔들고 바닷가를 걸으면 재료가 모여!'],
+  mat: ['재료', '#ffe2bd', () => gItPic('wood'), () => Object.keys(GIT).filter(k => S.nt.it[k] > 0).map(k => ({ id: k, n: GIT[k][0], c: S.nt.it[k], p: gItPic(k), a: [['hammer', '만들기', make], ...(RAW.has(k) ? [['eat', '먹기', () => munch(k, 1)]] : [])] })).concat(Object.keys(FLW).filter(k => S.nt.fl[k] > 0).map(k => ({ id: 'fl' + k, n: FLW[k][0], c: S.nt.fl[k], p: flPic(k), a: [['vase', '꽃병에 꽂기', home(toVase)]] }))), '나무를 흔들고 바닷가를 걸으면 재료가 모여!'],
   food: ['먹을 것', '#ffd9d2', () => foodPic('apple'), () => [...Object.keys(FOOD).filter(k => S.food[k] > 0).map(k => ({ id: k, n: FOOD[k][0], c: S.food[k], p: foodPic(k), a: [['pot', '요리하기', cook(k)], ...(RAW.has(k) ? [['eat', '먹기', () => munch(k, 0)]] : [])] })), ...FISH.map((f, i) => ({ id: 'fish' + i, n: f[0], c: fishLeft(i), p: thumb('fish' + i, f[2]), a: [...(SEAK[i] ? [['pot', '요리하기', cook(SEAK[i])]] : []), ['album', '물고기 도감', goBook]] })).filter(q => q.c > 0)], '마트에서 장을 보거나 물고기를 잡으면 여기에 들어와!'],
   furn: ['가구', '#e6d8fb', () => thumb('fsofa', () => makeFurn('sofa', FCOL[1])), () => { const l = S.own.filter(k => k.startsWith('f:') && FURN[k.slice(2)]).map(k => k.slice(2)), st = store(); return [...l.map(k => ({ id: k, n: FURN[k][0], c: 0, p: thumb('f' + k, () => makeFurn(k, FCOL[firstCol(k)])), a: [['house', '집에 놓기', home(() => { startEdit(); edit && putNew(k, firstCol(k)) })]] })), ...st.map(([k, c, s, n], i) => ({ id: 'st' + i, n: FURN[k][0], c: n, p: thumb('f' + k + 'c' + c, () => makeFurn(k, FCOL[c])), box: 1, a: [['box', '창고에서 꺼내기', home(() => { startEdit(); edit && deco('store') })]] }))] }, '가구를 만들거나 사면 여기에 들어와!'],
   gem: ['보물', '#cdeeff', () => ntFosPic(0), () => [
@@ -49,6 +51,6 @@ $('pbody').addEventListener('click', e => {
 // 무언가 얻으면 가방 단추가 통통 튄다
 function bagBump() { const b = $('b-bag'); b.classList.remove('come'); void b.offsetWidth; b.classList.add('come') }
 $('b-bag').onclick = () => { if (busy || SEA.f || GD.sit) return; snd.tap(); openBag(); say(list.length ? '무엇이 들어 있을까?' : TAB[tab][4]) };
-const held = () => [S.nt.it, S.food, S.sea.fish].reduce((a, o) => a + Object.values(o).reduce((n, v) => n + (+v || 0), 0), S.own.length); let seen = held();
+const held = () => [S.nt.it, S.nt.fl, S.food, S.sea.fish].reduce((a, o) => a + Object.values(o).reduce((n, v) => n + (+v || 0), 0), S.own.length); let seen = held();
 setInterval(() => { const n = held(); if (n > seen && started) bagBump(); seen = n }, 700);
 })();
