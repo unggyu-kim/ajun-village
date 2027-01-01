@@ -456,6 +456,10 @@ body.putting :is(#hud,#b-go,#b-pick,#b-wish,#palbar,#petbar,#nbw){display:none!i
 #numq .hgs{font-size:.62em;line-height:1.5}
 #minibar.sider{left:auto;right:calc(14px + var(--sr));translate:none;transform:none}
 #minibar.side{left:calc(12px + var(--sl));translate:none;transform:none}
+#minibar:empty{display:none!important}
+/* 놀이 안에서는 마이크를 오른쪽 위로: 화면 왼쪽 가운데에 두면 만질 물건을 가린다. 말풍선은 그 왼쪽에 */
+body[data-mode=mini] #b-mic{left:auto;right:calc(12px + var(--sr));top:calc(28px + var(--st) + var(--btn))}
+@media(orientation:landscape){body[data-mode=mini]:has(#b-mic:not([hidden])) #numq:not([hidden])~#toast{right:calc(24px + var(--btn) + var(--sr))}}
 /* 휴대폰: 아래 단추가 둘까지면 만질 것을 가리지 않게 오른쪽 구석에 세로로. 셋부터는 가운데 아래(가리는지는 tools/check의 cover 검사가 본다) */
 @media(max-height:500px) and (orientation:landscape){#minibar:not(.side):not(:has(button~button~button)){left:auto;right:calc(10px + var(--sr));bottom:calc(8px + var(--sb));translate:none;transform:none;flex-direction:column;align-items:center}}
 @media(max-height:500px) and (orientation:landscape){#minibar.side{bottom:6px;left:calc(6px + var(--sl));padding:5px;border-radius:20px}#minibar.side button,#minibar.side button.ok{width:54px;font-size:12px;padding:4px 2px}#minibar.side button svg{height:30px}}
