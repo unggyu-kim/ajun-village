@@ -12,7 +12,7 @@ function sayPlan(t) {
 // 직접 지은 이름은 목소리 파일이 없다. 부르는 말과 내 이름은 빼고, 다른 사람 이름은 '친구'로 바꿔 읽는다(글자에는 이름이 그대로 나온다)
 function noName(t) {
   const me = typeof N.me === 'string' ? [ME().name, ME().call] : [], ks = Object.keys(TOWN), nm = [...new Set(ks.map(k => TOWN[k].nm))].sort((a, b) => b.length - a.length), call = new Set([...me, ...nm, ...ks.map(callOf)]);
-  return (t.match(/[^!?.]+[!?.]*/g) || []).map(s => s.split(',').filter(c => { const q = c.trim().replace(/[!?.]+$/, ''); return !call.has(q) && !me.some(n => q.includes(n)) && !nm.some(n => q.includes('나는 ' + n)) }).map(c => nm.reduce((x, n) => x.replace(new RegExp(n + '(이랑|랑|이(?= )|가(?= ))?', 'g'), (m, j) => '친구' + (!j ? '' : j.endsWith('랑') ? '랑' : '가')), c)).join(',').trim()).filter(s => /[가-힣]/.test(s)).join(' ');
+  return (t.match(/[^!?.]+[!?.]*/g) || []).map(s => s.split(',').filter(c => { const q = c.trim().replace(/[!?.]+$/, ''); return !call.has(q) && !me.some(n => q.includes(n)) && !nm.some(n => q.includes('나는 ' + n)) }).map(c => nm.reduce((x, n) => x.replace(new RegExp(n + '(이랑|랑|이네|이(?= )|가(?= ))?', 'g'), (m, j) => '친구' + (!j ? '' : j === '이네' ? '네' : j.endsWith('랑') ? '랑' : '가')), c).replace('친구네 집', '친구 집')).join(',').trim()).filter(s => /[가-힣]/.test(s)).join(' ');
 }
 async function sayFile(k) { // 한 번 받은 목소리는 기기에 두고 다시 받지 않는다
   const u = `say/${k}.mp3`; let box = null, r = null; try { box = await caches.open('say-1'); r = await box.match(u) } catch { }
