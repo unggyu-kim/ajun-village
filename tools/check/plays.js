@@ -98,6 +98,16 @@ async function main() {
     const z = await g.page.evaluate(() => [P.y, !!busy, H.items.every(o => Math.abs(o.g.rotation.y - o.r) < .01)]); if (z.join() !== '0,false,true') throw Error('먹고 나서 제자리로 돌아오지 않음 ' + z);
   }]);
 
+  // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
+  const W = await g0.page.evaluate(() => { const t = NEWS.flatMap((n, i) => n[2].map((q, j) => [q[1], i + ',' + j, q[0]])), at = Object.fromEntries(t); return { lost: Object.keys(HOW).filter(k => !at[k]), pic: [...t.map(q => q[2]), ...Object.values(HOW).flatMap(h => h[1].map(q => q[0]))].filter(p => typeof p === 'string' && !p.includes(':') && !IC[p]), all: Object.keys(HOW).filter(k => at[k]).map(k => [HOW[k][0], at[k], HOW[k][1].length, HOW[k][2]]) } });
+  for (const l of chunk(W.all, 5)) jobs.push(['news:' + l.map(q => q[0]).join('·'), async g => {
+    if (W.lost.length) throw Error('NEWS에 없는 글(news.js의 HOW): ' + W.lost); if (W.pic.length) throw Error('없는 그림(news.js): ' + W.pic);
+    for (const [name, at, n, to] of l) {
+      const no = await g.page.evaluate(([at, n]) => { openNews(); document.querySelector(`[data-news="${at}"]`).click(); for (let i = 0; i < n; i++) document.querySelector('#pbody .nx').click(); return !document.querySelector('.nwpic').firstElementChild || !!document.querySelector('#pbody .nx') }, [at, n]); if (no) throw Error(name + ': 걸음을 끝까지 넘기지 못함');
+      if (to) { await began(g, () => document.querySelector('[data-nwgo]').click()); await g.run(1500); const r = await g.page.evaluate(to => [mode, !!AUTO, !!M.cur, $('panel').className.includes('newsp') && !$('panel').hidden, (() => { const l = Object.values(MPL).flat().find(q => 'place:' + q[0] === to); return !!l && Math.hypot(P.x - l[1], P.z - l[2]) < 5 })()], to); if (r[3]) throw Error(name + ': 해 보러 가기를 눌러도 그대로임'); if (/^(at|place)/.test(to) && !r[1] && !r[4]) throw Error(name + ': 걸어가지 않음') } if (!await home(g)) throw Error(name + '에서 마을로 돌아오지 못함');
+    }
+  }]);
+
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {

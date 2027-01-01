@@ -90,5 +90,5 @@ function lbVisit() {
     };
   } });
 }
-share({ LB, lunchCard });
+share({ LB, lunchCard, lbPic });
 })();

@@ -18,6 +18,7 @@ add(*[x+'!' for x in D['NK'][1:13]],*D['NK'][1:11],'일','이','삼','사','오'
 W=[]; GARAM=re.compile(r'^(는|은|이|가|을|를|에|에도|네|이네|야|이야|랑|이랑|과|와|입니다|한테|으로|으로 .*|개|대|아|배달하자!)$')
 def word(s):
     s=re.sub(r'\s+',' ',re.sub(r'[\u2b50+\u2212·×]',' ',s.replace('\u2060','').replace('\\u2060',''))).strip()
+    if re.match(r'(play|miss|place|town|furn|at):',s): return # 그림이나 가는 곳(news.js)
     if re.search('[가-힣]',s) and not GARAM.match(s) and not re.match(r'^(에 |입니다|한테 |로$|버전|누르고 밀면|아준이네 마을\.)',s) and not re.match(r'^[,:!?.)]',s) and not re.search(r'[\\{}<>=;$|_]',s) and len(s)<50 and not (len(s)>14 and ' ' not in s): W.append(s)
 for s in [*skipped,*UI]:
     if not s.startswith((' ',',','!')) and not s.endswith(' '): word(s)
@@ -145,6 +146,8 @@ for x in D['PZTN']: add(f'{x}!',f'{x}도 올려 보자!')
 add(*[f'{x}!' for x in D['ICFN']+D['ICTN']+D['SNPN']])
 # 편지(mail.js)
 add(*D['MAIL'],'선물을 열어 봐!','선물이야!','옷장에 있어!')
+# 게시판(news.js)
+add('해 보러 가기','다음')
 # 가방(bag.js)
 add('재료!','먹을 것!','보물!',*[f'{x}!' for x in D['FODD']+D['TOYS']],*[f'{g[0]}!' for g in D['GITO']])
 # 만들고 얻는 가구(furn2.js, deco.js, grow.js)
