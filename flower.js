@@ -85,7 +85,7 @@ VS('basketvase', '꽃바구니', [.62, .5, 7], 7, { wood: 2, leaf: 2 }, (g, c) =
 
 /* ---------- 할 일 ---------- */
 BIG.flower = ['꽃 따기', '#ffe1ef', () => mk(g => { for (const [k, x, z, r] of [['t', 0, 0, 0], ['d', -.4, .1, .3], ['c', .4, .05, -.3]]) { const f = flM(k); f.position.set(x, 0, z); f.rotation.z = r; g.add(f) } }), () => {
-  if (atSea() || boatRide()) return talk('마을에 가면 꽃을 딸 수 있어!'); let b = null; const far = f => Math.hypot(f.x - P.x, f.z - P.z); for (let i = 0; i < 4; i++) sprout(6, 24); for (const f of WF) if (!b || far(f) < far(b)) b = f; if (!b) return talk('길가를 걸어 보자! 꽃이 피어 있을 거야!'); ntLead('flower', [b.x, b.z]); talk('마을에 꽃이 피었어! 화살표를 따라가서 꽃을 따 보자!') }];
+  if (atSea() || boatRide()) return talk('마을에 가면 꽃을 딸 수 있어!'); let b = null; const far = f => Math.hypot(f.x - P.x, f.z - P.z); for (let i = 0; i < 4; i++) sprout(6, 24); for (const f of WF) if (!b || far(f) < far(b)) b = f; if (!b) return talk('길가를 걸어 보자! 꽃이 피어 있을 거야!'); ntLead('flower', [b.x, b.z]); talk(`마을에 꽃이 피었어! ${leadSay()} 꽃을 따 보자!`) }];
 function flowerInit() { V.steps.push(wildStep) }
 share({ FLW, flPic });
 })();

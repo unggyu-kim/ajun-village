@@ -1,7 +1,7 @@
 // 마을 지도: 그림으로 그린 지도에 건물, 나, 지금 접속한 친구를 보여 준다. 지도에서 건물, 친구, 빈 땅을 누르면 거기까지 스스로 걸어간다
 let AUTO = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ openMap, mapTip, autoGo, autoStop, autoStep });
+share({ openMap, mapTip, autoGo, autoStop, autoStep, mapPath });
 Object.assign(IC, { tmap: '<path d="M4 13l13-5 14 5 13-5v29l-13 5-14-5-13 5z" fill="#a9e08f"/><path d="M17 8v29l14 5V13z" fill="#8fd0f5"/><path d="M5 33q9-9 16-5t12 0 11-6" fill="none" stroke="#fff6df" stroke-width="4"/><path d="M26 31q-10-12-10-18a10 10 0 0 1 20 0q0 6-10 18z" fill="#ff5a48"/><circle cx="26" cy="13" r="4.200" fill="#fff"/>' });
 
 /* ---------- 지도에 나오는 곳: [이름, x, z(문 앞), 건물 가운데 z, 그림] ---------- */
@@ -88,7 +88,7 @@ $('pbody').addEventListener('click', e => {
 });
 
 /* ---------- 길 찾기: 한 칸이 1인 모눈 위에서 막힌 곳을 피해 가장 짧은 길을 찾고, 곧게 편다 ---------- */
-function mapPath(x0, z0, x1, z1, car) {
+function mapPath(x0, z0, x1, z1, car, any) { // any: 끝까지 못 가는 곳이면 갈 수 있는 가장 가까운 데까지(guide.js)
   const I = { sun: N3, park: PKC, candy: CDC }[mpLand(x0, z0)], sun = !!I, X0 = sun ? I.x - I.r - 1 : -68, Z0 = sun ? I.z - I.r - 1 : N2.z - N2.r - 1, w = sun ? I.r * 2 + 3 : 147, h = sun ? I.r * 2 + 3 : 80 - N2.z + N2.r + 1, no = new Uint8Array(w * h), R1 = car ? 59 : 66, R2 = car ? N2.r - 4 : N2.r - 1.5, R3 = car ? (I || N3).r - 2 : (I || N3).r - 1.5, B = car ? 1.2 : 2.2, m = car ? 2 : .8;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = X0 + i, z = Z0 + j; if (!(sun ? Math.hypot(x - I.x, z - I.z) < R3 : Math.hypot(x, z) < R1 || Math.hypot(x - N2.x, z - N2.z) < R2 || (Math.abs(x - N2.x) <= B && z < -50 && z > -90) || (!car && Math.abs(x - PIER.x) <= 1 && z > 60 && z < PIER.z1 - 1))) no[j * w + i] = 1 }
   for (const o of car && V.stops ? V.obs.concat(V.stops) : V.obs) { const a = (o.r || o.w) + m, b = (o.r || o.d) + m; for (let j = Math.max(0, Math.ceil(o.z - b - Z0)); j <= Math.min(h - 1, o.z + b - Z0); j++) for (let i = Math.max(0, Math.ceil(o.x - a - X0)); i <= Math.min(w - 1, o.x + a - X0); i++) if (!o.r || Math.hypot(X0 + i - o.x, Z0 + j - o.z) < a) no[j * w + i] = 1 }
@@ -97,7 +97,7 @@ function mapPath(x0, z0, x1, z1, car) {
   const g = new Float32Array(w * h).fill(1e9), from = new Int32Array(w * h).fill(-1), H = [], put = (c, f) => { let i = H.push([f, c]) - 1; while (i) { const p = i - 1 >> 1; if (H[p][0] <= f) break; H[i] = H[p]; i = p } H[i] = [f, c] }, take = () => { const t = H[0], l = H.pop(); if (H.length) { let i = 0; for (;;) { let k = i * 2 + 1; if (k >= H.length) break; if (k + 1 < H.length && H[k + 1][0] < H[k][0]) k++; if (H[k][0] >= l[0]) break; H[i] = H[k]; i = k } H[i] = l } return t[1] };
   g[s] = 0; put(s, far(s, x1, z1)); let best = s, bd = far(s, x1, z1); const end = at(x1, z1), done = new Uint8Array(w * h);
   while (H.length) { const c = take(); if (done[c]) continue; done[c] = 1; const d = far(c, x1, z1); if (d < bd) { bd = d; best = c } if (c === end) break; const ci = c % w, cj = c / w | 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = ci + i, b = cj + j; if ((!i && !j) || a < 0 || b < 0 || a >= w || b >= h) continue; const q = b * w + a; if (no[q] || done[q] || (i && j && (no[cj * w + a] || no[b * w + ci]))) continue; const f = g[c] + (i && j ? 1.414 : 1); if (f < g[q]) { g[q] = f; from[q] = c; put(q, f + far(q, x1, z1)) } } }
-  if (bd > (car ? 9 : 6)) return null; const l = []; for (let c = best; c >= 0; c = from[c]) l.unshift([X0 + c % w, Z0 + (c / w | 0)]); if (bd < .8) l[l.length - 1] = [x1, z1];
+  if (bd > (car ? 9 : 6) && !any) return null; const l = []; for (let c = best; c >= 0; c = from[c]) l.unshift([X0 + c % w, Z0 + (c / w | 0)]); if (bd < .8) l[l.length - 1] = [x1, z1];
   const see = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2.5); for (let i = 1; i < n; i++) if (no[at(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n))]) return false; return true }, r = []; let i = 0; while (i < l.length - 1) { let j = Math.min(l.length - 1, i + 60); while (j > i + 1 && !see(l[i], l[j])) j--; r.push(l[j]); i = j } return r.length ? r : [l[0]];
 }
 
@@ -110,16 +110,16 @@ function autoGo(a) {
   if (mode === 'home') { exitHouse(); return void autoLater(start) } if (P.ride?.kind === 'guest') return void dismount(start); start();
 }
 let autoT = 0; const autoLater = f => { autoT = setTimeout(f, 900) };
-function autoPath() { const l = mapPath(P.x, P.z, AUTO.x, AUTO.z, !!P.ride); if (!l) return false; const e = l.at(-1); AUTO.n = V.obs.length; AUTO.ex = P.gx = e[0]; AUTO.ez = P.gz = e[1]; P.act = null; P.way = l; [P.tx, P.tz] = l[0]; P.stuck = 0; showMark(...e); return true }
+function autoPath() { const l = mapPath(P.x, P.z, AUTO.x, AUTO.z, !!P.ride); if (!l) return false; const e = l.at(-1); AUTO.n = V.obs.length; AUTO.l = l.slice(); AUTO.ex = P.gx = e[0]; AUTO.ez = P.gz = e[1]; P.act = null; P.way = l; [P.tx, P.tz] = l[0]; P.stuck = 0; showMark(...e); return true }
 function autoStop() { if (!AUTO) return; AUTO = null; P.tx = null; P.way = null; V.mark.visible = false; $('autochip').hidden = true }
 function autoChip() { const c = $('autochip'); c.querySelector('img').src = AUTO.pic || myFace(); c.hidden = false }
 $('auto-x').onclick = () => { snd.tap(); autoStop() };
 function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈춘다
   const a = AUTO; if (!a) return; if (mode !== 'town' || JOY.on || busy || RC || TGO || N.tag || P.act || P.gx !== a.ex || P.gz !== a.ez || (P.ride && P.y > .3) || boatRide()) { const keep = P.act || (P.tx !== null && P.gx !== a.ex), q = [P.tx, P.tz, P.way]; autoStop(); if (keep || JOY.on) [P.tx, P.tz, P.way] = q; return }
-  a.t += dt; if (V.mark.visible) V.mark.t = Math.min(V.mark.t, 4); const r = a.pal && N.R[a.pal]; if (a.pal) { if (!r || palFar(r)) return autoStop(); const [x, z] = palAt(r); if (r.d.m % 20 === 0 && Math.hypot(x - P.x, z - P.z) < (P.ride ? 6 : 3)) return autoDone(x, z); if (a.t > 1.5 && Math.hypot(x - a.x, z - a.z) > 3) { a.t = 0; a.x = x; a.z = z; if (mpLand(x, z) !== mpLand(P.x, P.z) || !autoPath()) return autoStop() } }
+  a.t += dt; leadTo({ x: a.ex, z: a.ez, way: a.l }); if (V.mark.visible) V.mark.t = Math.min(V.mark.t, 4); const r = a.pal && N.R[a.pal]; if (a.pal) { if (!r || palFar(r)) return autoStop(); const [x, z] = palAt(r); if (r.d.m % 20 === 0 && Math.hypot(x - P.x, z - P.z) < (P.ride ? 6 : 3)) return autoDone(x, z); if (a.t > 1.5 && Math.hypot(x - a.x, z - a.z) > 3) { a.t = 0; a.x = x; a.z = z; if (mpLand(x, z) !== mpLand(P.x, P.z) || !autoPath()) return autoStop() } }
   if (V.obs.length !== a.n && a.t > .5) { a.t = 0; if (!autoPath()) return autoStop() } // 다가가면서 마을이 지어지면 길을 다시 찾는다
   if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face, a.run); if (++a.tries > 4 || !autoPath()) autoStop() }
 }
 function autoDone(x, z, run) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); if (run) return run(); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }
-share({ mpHouse, MPL, euro, MPD });
+share({ mpHouse, MPL, euro, MPD, mpLand });
 })();

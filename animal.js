@@ -77,7 +77,7 @@ function evShow() {
   const k = evNow(); if (k === EVX.k) return; if (EVX.g) { V.sc.remove(EVX.g); V.acts.splice(V.acts.indexOf(EVX.a), 1); V.obs.splice(V.obs.indexOf(EVX.o), 1); nearBy = null } EVX.k = k; EVX.g = null; if (!k) return;
   const g = EVX.g = grp(V.sc, EVP[0], 0, EVP[1]); EVT[k][6](g); EVX.free = bake(g.bell ? [g, g.bell] : [g]); EVX.o = { x: EVP[0], z: EVP[1], r: 1.9 }; V.obs.push(EVX.o); EVX.a = V.act(g, EVT[k][0], EVP[0], EVP[1] + .6, 2.4, evPlay, 4.4); EVX.a.v = EVT[k][2];
 }
-if (evNow()) BIG.evt = ['특별한 날', '#ffe1e1', () => mk(g => EVT[evNow() || 'child'][6](g)), () => { ntLead('evt', [EVP[0], EVP[1] + 3]); talk('오늘은 특별한 날이야! 화살표를 따라가자!') }];
+if (evNow()) BIG.evt = ['특별한 날', '#ffe1e1', () => mk(g => EVT[evNow() || 'child'][6](g)), () => { ntLead('evt', [EVP[0], EVP[1] + 3]); talk('오늘은 특별한 날이야! ' + leadSay()) }];
 
 function animHut(k) { // 이웃 집과 문패. 무지개마을에 있는 집은 그 마을을 지을 때 짓는다
   const [nm, , [x, z], , , , , hut] = ANIM[k], hs = grp(V.sc, x, 0, z); hut(hs); add(hs, rbox(1, 1.45, .3, .3), ANIM[k][5], 0, .75, k === 'gil' ? 1.12 : k === 'chum' ? 1.25 : 1.6); add(hs, ball(.09, 8), '#ffd93b', .28, .75, k === 'gil' ? 1.32 : k === 'chum' ? 1.45 : 1.8); bake([hs]); V.obs.push({ x, z, r: 1.9 });
