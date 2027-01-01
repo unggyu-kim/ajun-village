@@ -7,7 +7,7 @@ const floorTex = ([bg, k]) => canvasTex(512, 512, (c, w, h) => { c.fillStyle = b
 
 /* ---------- 집 모양 ----------
    집은 두 층이고, 한 층은 가로 네 칸(c), 앞으로 세 칸(r)까지다. 한 칸은 가로 9, 깊이 8.4. 모든 칸은 뒷벽에서부터 앞으로 이어진다.
-   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), g: 층마다 칸막이 셋, items: [가구, x, z, 돌린 각, 색, 크기, 층], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
+   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 벽지(층*4+c), f: 바닥(층*12+r*4+c), g: 층마다 칸막이 아홉(r*3+c, 0 없음 1 짧게 2 길게), items: [가구, x, z, 돌린 각, 색, 크기, 층], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
    예전에 저장한 집(v 없음)은 네 칸이 옆으로 늘어선 1층짜리로 읽고, 늘 있던 창문 셋과 액자를 벽걸이로 넣는다 */
 const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, SIZE = [.75, 1, 1.35];
 const WINS0 = [['window', -12.3, 4.4, 0, 1], ['window', -4.5, 4.4, 0, 5], ['window', 16.5, 4.3, 0, 2], ['frame', 6.2, 4.25, 0, 7]];
@@ -16,6 +16,10 @@ const colX = c => RX0 + RW * (c + .5), rowZ = r => RZ0 + RD * (r + .5);
 // 그 층에서 걸어 다닐 수 있는 네모들: 깊이 r까지 나온 칸이 옆으로 이어진 만큼씩
 function rectsOf(p) { const l = []; for (let r = 0; r < RMAX; r++) for (let c = 0; c < 4; c++) if (p[c] > r && !(p[c - 1] > r)) { let e = c; while (p[e + 1] > r) e++; l.push({ x0: RX0 + RW * c, x1: RX0 + RW * (e + 1), z1: RZ0 + RD * (r + 1) }) } return l }
 function clampIn(p, x, z, ps = .8, pb = .8, pf = .8) { let b = [x, z], bd = 1e9; for (const q of rectsOf(p)) { const a = clamp(x, q.x0 + ps, q.x1 - ps), e = clamp(z, RZ0 + pb, q.z1 - pf), d = Math.hypot(a - x, e - z); if (d < bd) { bd = d; b = [a, e] } } return b }
+// 칸막이: 층 fl의 방 사이에 세운 벽들 [x, 앞뒤 시작, 끝]. 긴 칸막이는 DOOR 만큼 비워서 늘 지나다닐 수 있다
+const DOOR = [4.3, 7.5], gapOn = (p, c, r) => Math.min(p[c], p[c + 1]) > r;
+function gapSegs(p, g) { const l = []; for (let r = 0; r < RMAX; r++) for (let c = 0; c < 3; c++) { const k = g[r * 3 + c], z = RZ0 + RD * r; if (!k || !gapOn(p, c, r)) continue; const x = RX0 + RW * (c + 1); k === 1 ? l.push([x, z, z + 2.2]) : l.push([x, z, z + DOOR[0]], [x, z + DOOR[1], z + RD]) } return l }
+function gapStop(o, r) { for (const [x, a, b] of H.segs?.[H.fl] || []) { const dx = o.x - x, m = (a + b) / 2, dz = o.z - m, p = r + .15 - Math.abs(dx), q = r + (b - a) / 2 - Math.abs(dz); if (p > 0 && q > 0) p < q ? o.x += (dx < 0 ? -1 : 1) * p : o.z += (dz < 0 ? -1 : 1) * q } }
 const inHome = (x, z, ps, pb, pf) => H.p ? clampIn(H.p[H.fl], x, z, ps, pb, pf) : [clamp(x, -17.2, 17.2), clamp(z, -3.2, 3.6)]; // 달나라(mini.js)에는 방 모양이 없다
 const runOk = p => { const on = p.map((d, c) => d ? c : -1).filter(c => c >= 0); return !on.length || on.at(-1) - on[0] === on.length - 1 }; // 옆으로 끊기지 않고 이어졌는지
 // 저장된 집을 확인해서 지금 모양으로 바꾼다. 다른 기기에서 온 값도 여기를 지난다
@@ -23,7 +27,7 @@ function normL(L) {
   const n = (v, m, d = 0) => Number.isInteger(v) && v >= 0 && v < m ? v : d, old = L.v !== 2, rd = (v, m) => Number.isInteger(v) && v >= 0 && v <= m ? v : 0;
   let p = old ? [[1, 1, 1, 1], [0, 0, 0, 0]] : [0, 1].map(k => [0, 1, 2, 3].map(c => rd(L.p?.[k]?.[c], RMAX))); if (!p[0].some(Boolean) || !runOk(p[0])) p[0] = p[0].map(d => d || 1); if (!runOk(p[1])) p[1] = p[1].map(d => d || 1);
   const w = Array.from({ length: 8 }, (_, i) => n(L.w?.[i], WALLS.length, i < 4 ? 0 : n(L.w?.[i - 4], WALLS.length))), f = []; for (let i = 0; i < 24; i++) f[i] = n(L.f?.[i], FLOORS.length, i >= 4 ? f[i % 12 >= 4 ? i - 4 : i - 12] : 0);
-  const g = [0, 1].map(k => [0, 1, 2].map(c => L.g?.[k]?.[c] === 0 ? 0 : 1)), cnt = [0, 0], items = [];
+  const g = [0, 1].map(k => Array.from({ length: 9 }, (_, i) => n(L.g?.[k]?.[i], 3, i < 3 ? 1 : 0))), cnt = [0, 0], items = [];
   for (const i of [...(Array.isArray(L.items) ? L.items : []), ...(old ? WINS0 : [])]) {
     if (!Array.isArray(i) || !Object.hasOwn(FURN, i[0]) || !i.slice(1, 4).every(Number.isFinite)) continue; const fl = i[6] === 1 && p[1].some(Boolean) ? 1 : 0, hang = HANG.has(i[0]); if (cnt[fl]++ >= ITEMMAX + 3) continue;
     let [, x, z] = i; if (hang) { x = clampIn(p[fl], x, 0, .4)[0]; z = clamp(z, .8, 5.3) } else if (old) { x = clamp(x, -17.4, 17.4); z = clamp(z, -3.5, 3.4) } else [x, z] = clampIn(p[fl], x, z, .6, .5, .8); items.push([i[0], x, z, i[3], n(i[4], FCOL.length), n(i[5], SIZE.length, 1), fl]);
@@ -73,12 +77,14 @@ function makeHome(guest, keep) { // guest: 처음 놓을 가구, keep: 바뀐 �
         for (let r = 0; r < p[c]; r++) { add(R, rbox(9.4, .8, r ? 8.8 : 9, .2), '#e8c08e', colX(c), -.46, rowZ(r) + (r ? .2 : .1)); add(R, G('flp', () => new T.PlaneGeometry(RW, RD)), floorMat(H.L.f[fl * 12 + r * 4 + c]), colX(c), .05, rowZ(r), { r: [-Math.PI / 2, 0, 0], flat: 1 }) }
         if (p[c]) { add(R, G('wlp', () => new T.PlaneGeometry(9, 5.8)), wallMat(H.L.w[fl * 4 + c]), colX(c), 2.9, -3.95, { flat: 1 }); add(R, rbox(9, .45, .16, .06), W, colX(c), .25, -3.88); add(R, rbox(9.1, .3, .4, .1), W, colX(c), 5.85, -3.85) }
       }
-      for (let c = 0; c <= 4; c++) { const a = p[c - 1] || 0, b = p[c] || 0, x = RX0 + RW * c, lo = Math.min(a, b), hi = Math.max(a, b); if (!hi) continue; if (lo) { if (H.L.g[fl][c - 1]) add(R, rbox(.3, 5.9, 2.2, .1), '#fff4dd', x, 2.95, -2.9) }
+      for (let c = 0; c <= 4; c++) { const a = p[c - 1] || 0, b = p[c] || 0, x = RX0 + RW * c, lo = Math.min(a, b), hi = Math.max(a, b); if (!hi) continue; const pane = (X, z0, len) => { add(R, rbox(.3, 1.2, len, .1), '#fff4dd', X, .6, z0 + len / 2); for (const z of [z0 + .15, z0 + len - .15]) add(R, rbox(.3, 5.9, .3, .1), '#fff4dd', X, 2.95, z); const q = new T.Mesh(rbox(.06, 4.5, len - .5, .02), G('wallglass', () => new T.MeshBasicMaterial({ color: '#dff4ff', transparent: true, opacity: .28, depthWrite: false }))); q.position.set(X, 3.4, z0 + len / 2); R.add(q) }, rail = (X, z0, len) => add(R, rbox(.3, .25, len, .08), '#fff4dd', X, 5.78, z0 + len / 2);
+        // 칸막이: 짧게는 뒤쪽만, 길게는 문을 두고 방 끝까지
+        for (let r = 0; r < lo; r++) { const k = H.L.g[fl][r * 3 + c - 1], z = RZ0 + RD * r; if (!k) continue; if (k === 1 || !r) add(R, rbox(.3, 5.9, 2.2, .1), '#fff4dd', x, 2.95, z + 1.1); if (k === 2) { const s = r ? 0 : 2.1; pane(x, z + s, DOOR[0] - s); pane(x, z + DOOR[1], RD - DOOR[1]); rail(x, z, RD) } }
         // 바깥벽은 앞 끝까지 한 장으로 잇는다. 옆방보다 튀어나온 곳은 뒤쪽 방이 가려지지 않게 위를 유리로 둔다
         const X = x + (a > b ? .1 : -.1), z0 = lo ? RZ0 + RD * lo : RZ0 - .1, len = RZ0 + RD * hi + .3 - z0, Z = z0 + len / 2; if (hi === lo) continue;
-        if (!lo) add(R, rbox(.3, 5.9, len, .1), '#fff4dd', X, 2.95, Z); else { add(R, rbox(.3, 1.2, len, .1), '#fff4dd', X, .6, Z); add(R, rbox(.3, .25, len, .08), '#fff4dd', X, 5.78, Z); add(R, rbox(.3, 5.9, .3, .1), '#fff4dd', X, 2.95, z0 + .15); add(R, rbox(.3, 5.9, .3, .1), '#fff4dd', X, 2.95, z0 + len - .15); const q = new T.Mesh(rbox(.06, 4.5, len - .5, .02), G('wallglass', () => new T.MeshBasicMaterial({ color: '#dff4ff', transparent: true, opacity: .28, depthWrite: false }))); q.position.set(X, 3.4, Z); R.add(q) } }
+        if (!lo) add(R, rbox(.3, 5.9, len, .1), '#fff4dd', X, 2.95, Z); else { pane(X, z0, len); rail(X, z0, len) } }
     }
-    H.p = H.L.p; H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
+    H.p = H.L.p; H.segs = H.p.map((p, i) => gapSegs(p, H.L.g[i])); H.deep = H.p.map(p => Math.max(...p)); H.box = H.p.map(p => { const q = rectsOf(p); return q.length ? { x0: Math.min(...q.map(r => r.x0)), x1: Math.max(...q.map(r => r.x1)), z1: Math.max(...q.map(r => r.z1)) } : null });
   };
   H.data = () => { const r = n => +n.toFixed(2); return { ...H.L, items: H.all.map(o => { const l = [o.t, r(o.x), r(o.hang ? o.y : o.z), r(o.r), o.c]; if (o.s !== 1 || o.fl) l.push(o.s); if (o.fl) l.push(1); return l }) } };
   H.save = () => { if (guest && !keep) return; H.L = H.data(); keep ? keep(H.L) : homeSave(H.L) };
