@@ -1,4 +1,4 @@
-// 재료 찾기 안내: 모자란 재료를 누르면 어느 마을 어디에서 나는지 그림과 목소리로 알려 주고, 누르면 그 마을에 가서 빨간 화살표로 데려다준다
+// 재료 찾기 안내: 모자란 재료를 누르면 어느 마을 어디에서 나는지 그림과 목소리로 알려 주고, 누르면 그 마을에 가서 강아지나 파랑새가 데려다준다(guide.js)
 /* 새 재료를 GIT에 넣으면 여기 FROM에도 어디서 나는지 꼭 적는다(없으면 plays.js의 where: 검사가 실패한다). 자리를 숫자로 적지 않고 그때그때 찾으므로, 나무나 텃밭이나 놀이가 다른 마을로 옮겨 가도 저절로 따라간다 */
 (() => {
 share({ whereOpen, whereOf, whereGo });
@@ -28,7 +28,7 @@ function whereOf(k) { return (FROM[k] || []).flatMap(([w, f]) => [...HOW[w].town
 const whereAt = s => HOW[s.w].at?.(s.f, s.t) || null, isle = t => t === 'sea' ? '바닷속' : TOWNS[t].name;
 const line = (k, s) => `${topic(GIT[k][0])} ${isle(s.t)}에 있어! ${HOW[s.w].how}`;
 // 목소리를 만들 글(tools/voice). 놀이가 다른 마을로 옮겨 가면 목소리를 새로 만든다
-const whereLines = () => [...new Set([...Object.entries(FROM).flatMap(([k, l]) => l.flatMap(([w, f]) => w === 'tree' && !f ? ORDER.slice(0, 6) : w === 'dig' ? ['main'] : HOW[w].towns(f)).map(t => `${topic(GIT[k][0])} ${isle(t)}에 있어!`)), ...Object.values(HOW).map(h => h.how), '화살표를 따라가자!'])];
+const whereLines = () => [...new Set([...Object.entries(FROM).flatMap(([k, l]) => l.flatMap(([w, f]) => w === 'tree' && !f ? ORDER.slice(0, 6) : w === 'dig' ? ['main'] : HOW[w].towns(f)).map(t => `${topic(GIT[k][0])} ${isle(t)}에 있어!`)), ...Object.values(HOW).map(h => h.how)])];
 let last = null;
 function whereOpen(k, back) {
   const l = whereOf(k); if (!l.length) return say(`${GIT[k][0]}! ${GIT[k][2]}`); last = { k, l, back };
@@ -40,7 +40,7 @@ function whereGo(k, s) {
   closePanel(true); if (edit) endEdit(); const h = HOW[s.w]; clearTimeout(wait);
   if (s.t === 'sea') { ashore(); if (mode === 'home') { exitHouse(); wait = setTimeout(h.run, 1100) } else h.run(); return }
   // 마을은 다가가야 지어지므로, 갈 자리가 생길 때까지 잠깐 기다린다
-  let n = 0; const go = () => { if (mode !== 'town' || busy || townAt(P.x, P.z) !== s.t) { if (++n < 30) wait = setTimeout(go, 300); return } if (h.run) return h.run(); const a = whereAt(s); if (!a) { if (++n < 30) wait = setTimeout(go, 300); return } ntLead('woods', a, [GIT[k][0], gItPic(k)]); talk(`화살표를 따라가자! ${h.how}`) };
+  let n = 0; const go = () => { if (mode !== 'town' || busy || townAt(P.x, P.z) !== s.t) { if (++n < 30) wait = setTimeout(go, 300); return } if (h.run) return h.run(); const a = whereAt(s); if (!a) { if (++n < 30) wait = setTimeout(go, 300); return } ntLead('woods', a, [GIT[k][0], gItPic(k)]); talk(`${leadSay()} ${h.how}`) };
   if (mode === 'town' && !boatRide() && !atSea() && townAt(P.x, P.z) === s.t) return go();
   goTown(s.t); wait = setTimeout(go, 2600);
 }
