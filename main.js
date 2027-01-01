@@ -13,7 +13,7 @@ const S = { wear: { ...WEAR0, ...load(wearKey(), {}) }, stars: load('stars', 0) 
 const P = { x: -6, y: 0, z: -10, h: .4, tx: null, tz: null, held: 0, act: null, wait: 0, lim: 0, ride: null, stuck: 0 };
 lastTown = [-14, -18.4];
 const lights = {};
-function lightUp(sc, k, hemi, sun, pos, span) { const hemi0 = new T.HemisphereLight(k === 'town' ? '#eaf6ff' : '#ffffff', k === 'town' ? '#a8c98a' : '#f0d3ba', hemi); sc.add(hemi0); const d = new T.DirectionalLight('#fff0d4', sun); d.position.set(...pos); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); const c = d.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 110; d.shadow.bias = -.0006; d.shadow.normalBias = .05; d.shadow.radius = 4; sc.add(d, d.target); d.off = pos; lights[k] = d; d.hemi = hemi0 }
+function lightUp(sc, k, hemi, sun, pos, span) { if (k !== 'town') { hemi *= .95; sun *= 1.2 } const hemi0 = new T.HemisphereLight(k === 'town' ? '#d9ecff' : '#f6f8ff', k === 'town' ? '#c2c596' : '#f2cfae', hemi); sc.add(hemi0); const d = new T.DirectionalLight('#ffe9c4', sun); d.position.set(...pos); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); const c = d.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 110; d.shadow.bias = -.0006; d.shadow.normalBias = .05; d.shadow.radius = 4; sc.add(d, d.target); d.off = pos; lights[k] = d; d.hemi = hemi0 }
 const scene = () => mode === 'town' ? V.sc : mode === 'home' ? H.sc : mode === 'lab' ? labScene : mode === 'bus' ? BUS.sc : mode === 'mini' ? MINI.sc : stage, onStage = () => ['stage', 'lab', 'bus', 'mini'].includes(mode);
 
 /* ---------- 장면 진행 ---------- */
@@ -202,7 +202,7 @@ function frame(ts) {
   if (JOY.id !== null && JOY.id !== pid) JOY.end(); townStep(); parkStep(dt); autoStep(dt); nearStep(); heroBack(); playStep(dt); friendStep(dt); familyStep(dt); visitStep(dt); busStep(dt); raceStep(dt); netStep(dt); seatStep(); moonStep(dt); seaStep(dt); eventStep(dt); weatherStep(); if (mode === 'mini') MINI.step?.(dt); if (P.ride?.pet) P.ride.step(dt, sp);
   speakStep(dt); stepBits(dt); feelPost(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2)));
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { const z = edit && decoTab === 'out' ? OZ : (H.deep?.[H.fl] || 1) > 1 ? camAt.z : 0; L.position.set(camAt.x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(camAt.x, 0, z); if (edit) decoStep(dt) }
-  R.render(scene(), cam); phoneFrame?.();
+  lightSnap(L); LOOK.t.value = now; R.render(scene(), cam); phoneFrame?.();
 }
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();
