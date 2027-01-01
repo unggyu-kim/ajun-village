@@ -180,7 +180,7 @@ function makeMuseum() {
   for (const s of [-1, 1]) { add(g, rbox(.95, 2.9, .16, .08), r, s * .5, 1.9, 2.62); add(g, ball(.1, 10), '#ffd93b', s * .14, 1.8, 2.76); windowAt(g, s * 3.45, 2.6, 2.6, 1.1) } add(g, rbox(3.4, .28, 1.5, .1), '#cfc4ae', 0, .5, 3.6); add(g, rbox(4.2, .24, 2.2, .1), '#e0d5be', 0, .24, 3.9);
   const h = mk(RBONE.skull); h.scale.setScalar(.62); h.position.set(-2.2, 4, 3.6); g.add(h); sign(g, '박물관', '#e8705a', 3.6, 0, 4.35, 3.1); return g;
 }
-BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { ntLead('bug'); talk('화살표를 따라가서 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
+BIG.bug = ['곤충 잡기', '#d6f3cf', () => { const g = BUGS[0][3](); g.tick(1.2, 0); g.rotation.x = .75; return g }, () => { ntLead('bug'); talk(leadSay() + ' 곤충을 잡아 보자!') }]; BIG.museum = ['박물관', '#ffe9c7', makeMuseum, () => openMuseum()];
 STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', makeMuseum)];
 
 /* ---------- 마을에 놓기 ---------- */
@@ -195,7 +195,7 @@ function ntStep(dt) {
   for (const d of [...NT.drops]) { if (d.a < 1) { d.a = Math.min(1, d.a + dt * 1.7); const k = d.a, b = k < .7 ? 1 - (k / .7) ** 2 : 0; d.g.position.set(lerp(d.x0, d.x, k), .3 + b * (d.y0 - .3) + (k >= .7 ? Math.sin((k - .7) / .3 * 3.14) * .5 : 0), lerp(d.z0, d.z, k)); if (k >= .7 && !d.th) { d.th = 1; noise(0, .06, 400, .15) } } else { if (!d.a1) { d.a1 = 1; layOut(d, ({ gift: ['선물'], wood: ['나뭇가지'], leaf: ['나뭇잎'] }[d.k] || WMAT[d.k] || NTFRUIT[d.k])[0], () => ntTake(d)) } if (d.a) d.g.rotation.y += dt * 1.5; if (d.a && (d.life -= dt) < 0) { layOff(d); V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1) } } }
   if (NT.day !== today()) ntSpots(); for (const s of NT.spots) s.g.sp.forEach((q, i) => { const k = (now * .5 + i / 3) % 1; q.position.set(Math.sin(i * 2.1 + 1) * .6, .2 + k * 1.3, Math.cos(i * 2.1 + 1) * .6); q.rotation.y = 1.57 + Math.sin(now * 3) * .6; q.scale.setScalar(Math.sin(k * 3.14) + .01) }); ntBugs(dt); ntNight(dt);
 }
-// 할 일에서 고른 놀이까지 화살표로 알려 준다. 안내하는 동안에는 위에 놀이 이름과 X가 떠서 언제든 그만둘 수 있다
+// 할 일에서 고른 놀이까지 강아지나 파랑새가 데려다준다(guide.js). 안내하는 동안에는 위에 놀이 이름과 X가 떠서 언제든 그만둘 수 있다
 const ntOn = () => !!(NT.go || NT.find);
 function ntLead(k, go) { NT.k = k; NT.go = go || null; NT.find = go ? 0 : 60; NT.lim = 180; NT.aim = null; opMark(k); ntChip() } // go가 없으면 가까운 곤충을 따라간다(60초). 있으면 도착하거나 3분이 지나면 끝난다
 function ntStop() { if (!ntOn()) return; NT.go = NT.aim = null; NT.find = 0; if (!M.cur) $('chip').hidden = true }
