@@ -85,6 +85,20 @@ async function main() {
     if (r[0].length) throw Error('색이 안 바뀌는 가구: ' + r[0]); if (r[1] !== 14 || r[2] > 7) throw Error('고른 색이 저장되지 않음 ' + r);
   }], ['make:shop', async g => { const r = await g.page.evaluate(() => { S.stars = 95; openShop(); const i = SHOP.findIndex(s => s[0] === 'f:moonseat'); askBuy(i); $('pbody').querySelector('[data-yes]').click(); const a = [S.stars, has('f:moonseat'), locked('f:moonseat')]; askBuy(SHOP.findIndex(s => s[0] === 'f:throne')); a.push(!!$('pbody').querySelector('[data-yes]')); closePanel(true); return a }); if (r.join() !== '5,true,false,false') throw Error('별가게 결과가 다름 ' + r) }]);
 
+  // 꽃동산 액자: 아준이네 집에만 하나 있고, 꾸미기 전에는 기록에 적지 않고, 방을 치우거나 되돌려도 없어지지 않고, 문제를 풀어야 꽃동산에 간다
+  jobs.push(['make:frame', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(() => {
+      { const L = H.data(); L.items = L.items.filter(i => i[0] !== GFRAME); H.open(L) } const n = () => H.all.filter(o => o.t === GFRAME).length, d = () => H.data().items.filter(i => i[0] === GFRAME), out = [n(), d().length]; H.save(); out.push(d().length); startEdit(); out.push(d().length);
+      const o = H.all.find(o => o.t === GFRAME); pickTest(o); function pickTest(o) { const p = o.g.position.clone().project(cam); out.push(Math.abs(p.x) < 1.5) }
+      deco('room'); putNew('chair', 1); out.push(d().length); const L = H.data(); L.p = [[0, 1, 1, 0], [0, 1, 1, 0]]; L.items = [[GFRAME, 3, 3.4, 0, 0, 1, 1], [GFRAME, 0, 3.4, 0, 0], ['bed', 3, 0, 0, 1]]; H.open(L); out.push(n(), H.all.find(o => o.t === GFRAME).fl);
+      document.getElementById('e-undo').click(); out.push(n()); endEdit(); openMenu(); out.push(!!$('pbody').querySelector('[data-menu=pu]')); closePanel(true); out.push(homeLoad().items.length > 0); HOMEACT[GFRAME](); out.push(!!$('gbq'));
+      $('gbq').value = '1'; $('pbody').querySelector('[data-pu=go]').click(); out.push(mode); const [a, b] = $('pbody').textContent.match(/(\d+) × (\d+)/).slice(1); $('gbq').value = a * b; $('pbody').querySelector('[data-pu=go]').click(); return out });
+    if (r.join() !== '1,0,0,0,true,1,1,1,1,false,true,true,home') throw Error('액자가 다르게 움직임 ' + r); await g.run(3000);
+    if (!await g.page.evaluate(() => mode === 'town' && onPu())) throw Error('꽃동산에 가지 못함'); await g.page.evaluate(() => $('b-out').click()); await g.run(2000);
+    const k = Object.keys(await g.page.evaluate(() => HOUSES))[0]; await g.page.evaluate(k => enterHouse(k), k); await g.run(2000); if (await g.page.evaluate(() => H.all.some(o => o.t === GFRAME))) throw Error('다른 집에도 액자가 있음');
+  }]);
+
   // 잡은 물고기로 요리해도 도감의 수는 그대로이고, 간식을 먹으면 가족이 식탁에 모여 앉았다가 의자와 자리가 제대로 돌아온다
   jobs.push(['make:meal', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
