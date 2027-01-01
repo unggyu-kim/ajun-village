@@ -117,9 +117,10 @@ function seaTap() { // 배에서 화면을 눌렀을 때
   if (!boatRide()) return false; if (SEA.f) { fishTap(); return true } if (SEA.pod?.on && find(SEA.pod.l, 'dol')) { snd.star(); burst(V.sc, P.x, 3, P.z, ['#ffd93b', '#fff'], 14, 5); talk('돌고래야, 안녕!'); SEA.pod.hi = 1; return true }
   if (P.ride.kind !== 'boat') return true; if (find([V.boat.g], 'act')) { special(); return true } return false;
 }
+const onPier = () => !P.ride && P.z > 0 && Math.abs(P.x - PIER.x) < 3.2 && Math.hypot(P.x, P.z) > 66.5; // 섬과 선착장에서는 조이스틱 목표를 마을 쪽으로 당기지 않는다(main.js follow). 당기면 물가의 배로 걸어갈 수 없다
 function seaWalk() { // 걸어 다닐 때: 섬에서는 섬 안에, 선착장에서는 다리 위에
   const s = isleAt(P.x, P.z, 5); if (s) { const dx = P.x - s.x, dz = P.z - s.z, d = Math.hypot(dx, dz); if (d > s.r - .9) { P.x = s.x + dx / d * (s.r - .9); P.z = s.z + dz / d * (s.r - .9) } return true }
-  if (!P.ride && P.z > 0 && Math.abs(P.x - PIER.x) < 3.2 && Math.hypot(P.x, P.z) > 66.5) { P.x = clamp(P.x, PIER.x - 1.2, PIER.x + 1.2); P.z = Math.min(P.z, PIER.z1 - .6); return true } return false;
+  if (onPier()) { P.x = clamp(P.x, PIER.x - 1.2, PIER.x + 1.2); P.z = Math.min(P.z, PIER.z1 - .6); return true } return false;
 }
 const seaGround = (x, z) => !!isleAt(x, z) || nextGround(x, z) || (!P.ride && z > 0 && Math.abs(x - PIER.x) < 3 && z < PIER.z1 + 2);
 function seaCam(tall) { const o = P.ride, d = 25 * (tall > 1 ? 1.3 : 1); SEA.cam += angle(P.h - SEA.cam) * .02; const s = Math.sin(SEA.cam), c = Math.cos(SEA.cam); want.set(P.x - s * d, d * .4 + 1.5, P.z - c * d); look.set(P.x + s * 7, 1.2, P.z + c * 7) }
