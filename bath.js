@@ -1,7 +1,7 @@
 // 화장실: 타일 벽과 타일 바닥, 거울, 샤워기, 수건걸이. 저장된 집은 벽지와 바닥을 번호로 적으므로 새것은 늘 목록 맨 뒤에 붙인다
 (() => {
 share({ bathGo });
-const BW0 = WALLS.length, BF0 = FLOORS.length; // 여기부터 화장실 타일
+const BW0 = WALLS.length; // 여기부터 화장실 타일
 WALLS.push(['#ffffff', 'Tone'], ['#ffffff', 'Tcheck', '#a9def5'], ['#ffffff', 'Tbrick'], ['#58b7e8', 'Tmos'], ['#dff4ff', 'Thalf', '#8fd6f5', 'drop'], ['#fff1f5', 'Thalf', '#ffb3cb', 'bubble'], ['#7fd0f2', 'Tsea'], ['#c8f0e2', 'Tduck']);
 FLOORS.push(['#ffffff', 'Tdia', '#58a6ff'], ['#ffffff', 'Tcheck', '#a9def5'], ['#ffffff', 'Tcheck', '#ffc2d6'], ['#58b7e8', 'Tmos'], ['#d3f0fc', 'Tdrop'], ['#bfeadb', 'Tone'], ['#7fd0f2', 'Tsea'], ['#c9ced8', 'Tbig']);
 const BPIC = {
@@ -32,8 +32,8 @@ function bathTex([bg, k, q2, pic], X, Y) {
   });
 }
 const bathWall = w => bathTex(w, 14, 9), bathFloor = w => bathTex(w, 12, 12), isTile = w => w[1][0] === 'T';
-// 벽지와 바닥 목록 맨 앞의 단추: 누르면 화장실 타일이 있는 곳으로 간다
-const bathJump = t => `<button data-bath="${t === 'wall' ? BW0 : BF0}"><img alt="" src="${thumb('ftoilet', () => makeFurn('toilet', FCOL[firstCol('toilet')]))}"><span>화장실</span></button>`;
+// 벽지 목록 맨 앞의 단추: 누르면 화장실 타일이 있는 곳으로 간다
+const bathJump = () => `<button data-bath="${BW0}"><img alt="" src="${thumb('ftoilet', () => makeFurn('toilet', FCOL[firstCol('toilet')]))}"><span>화장실</span></button>`;
 function bathGo(i) { const l = $('decolist'), b = l.querySelector(`[data-i="${i}"]`); snd.tap(); if (b) l.scrollTo({ left: l.scrollLeft + b.getBoundingClientRect().left - l.getBoundingClientRect().left - 6, behavior: 'smooth' }) }
 
 /* ---------- 없던 가구 ---------- */
