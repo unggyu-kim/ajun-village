@@ -14,7 +14,7 @@ S.own = load('own', []); S.food = load('food', {}); S.pet = load('pet', null); S
 const has = k => S.own.includes(k), NUMK = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 // 줍기나 따기처럼 금방 또 할 수 있는 작은 일: 네 번에 별 하나
 let bits = 0; function starBit() { if (++bits < 4) return 0; bits = 0; stars(1); return 1 }
-function stars(n) { starFly(n); if (n > 0) { opGain(n); gainXp(n * 4) } /* 별은 1.95.0에서 4분의 1로 줄었지만 강해지는 빠르기는 그대로 */ S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
+function stars(n) { starFly(n); if (n > 0) { opGain(n); gainXp(n * 4) } /* 별은 1.96.0에서 4분의 1로 줄었지만 강해지는 빠르기는 그대로 */ S.stars = Math.max(0, S.stars + n); save('stars', S.stars); $('stars').textContent = S.stars; $('starbox').classList.remove('bump'); void $('starbox').offsetWidth; $('starbox').classList.add('bump') }
 
 /* ---------- 큰 화면판 ---------- */
 

@@ -7,7 +7,7 @@ Object.assign(IC, { clock: '<circle cx="24" cy="24" r="18" fill="#fff" stroke="#
    STEP: [놀이 몇 개, 한 개마다 별 몇 개]. 지금까지 받은 별을 모두 세고, 써도 줄지 않는다. 하루에 200개쯤 모으는 아이가 보름쯤이면 다 연다 */
 const ORDER = ['fire', 'egg', 'stack', 'car', 'bug', 'kinder', 'museum', 'flower', 'craft', 'amb', 'doc', 'farm', 'bed', 'race', 'box', 'tub', 'woods', 'egg2', 'num', 'put', 'brush', 'rail', 'sign', 'hangul', 'sea', 'coop', 'hparty', 'lunch', 'folk', 'bin', 'road', 'pal', 'school', 'clock', 'heart', 'party', 'slice', 'keeper', 'job', 'sand', 'ice', 'pizza', 'lab', 'hide', 'swim', 'fly', 'park', 'candy', 'dig', 'dive', 'tank', 'mer', 'mon'];
 const STEP = [[4, 0], [10, 10], [15, 50], [99, 100]], OPENS = (() => { const each = STEP.flatMap(([n, s]) => Array(n).fill(s)); let t = 0; return ORDER.map((k, i) => [k, t += each[i]]) })(), ONEED = Object.fromEntries(OPENS);
-// 1.95.0 전의 순서. 그때 이미 열려 있던 놀이가 새 숫자 때문에 다시 닫히지 않게 한 번만 쓴다
+// 1.96.0 전의 순서. 그때 이미 열려 있던 놀이가 새 숫자 때문에 다시 닫히지 않게 한 번만 쓴다
 const OLD = { fire: 0, egg: 0, stack: 0, car: 0, bug: 5, amb: 10, museum: 14, flower: 17, kinder: 20, farm: 24, woods: 26, bed: 28, road: 30, craft: 31, lunch: 32, folk: 33, race: 35, ice: 38, job: 40, coop: 42, bin: 45, rail: 46, tub: 50, heart: 55, hide: 58, box: 65, pal: 70, party: 80, pizza: 90, lab: 95, doc: 100, clock: 110, egg2: 120, swim: 130, sea: 140, dive: 145, tank: 150, mer: 155, dig: 160, num: 180, brush: 200, fly: 225, school: 250, mon: 280 };
 const opFit = o => { if (!o || o.v) return o; o.v = 2; if (!o.all) o.l = [...new Set([...(o.l || []), ...ORDER.filter(k => (o.n || 0) >= (OLD[k] ?? 0))])]; return o };
 // opn = { n: 받은 별 모두, s: 편지로 알려 준 데까지의 별, l: 별과 상관없이 열린 놀이, all: 모두 열기, t: 부모님이 고른 시각, v: 2(새 순서) }. 이 기능이 생기기 전부터 놀던 캐릭터는 모두 열린 채로 시작한다
