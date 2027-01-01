@@ -77,7 +77,7 @@ function dig(is, a) {
   chain([1.3, q => { o.position.y = -q * .55; if (Math.random() < .25) burst(V.sc, is.x + x, .4, is.z + z, ['#e9b96a', '#ffe2a3'], 3, 3.5) }], [.01, () => {
     showAct(a, false); o.position.y = 0; kid.pose = 'stand'; if (k !== is.key) { snd.no(); return talk(pick(JUNK)) }
     is.found = 1; const c = is.chest; c.visible = true; c.position.set(x, 0, z); c.t = 0; c.lid.rotation.x = 0; for (const m of is.marks) showAct(m, false); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => burst(V.sc, is.x + x, 1.8, is.z + z, ['#ffd93b', '#fff3b8', '#ffb01f'], 26, 8), i * 280);
-    const fresh = is.i + 1 === S.sea.open, last = is.i === ISLES.length - 1, first = fresh && !(last && S.sea.done); if (first) { stars(5); if (last) { S.sea.done = 1; seaSave(); talk('해적의 보물이다! 바다 탐험 대성공! 별 다섯 개!') } else { openIsle(is.i + 2); talk(`보물이다! 지도 조각을 찾았어! ${ISLES[is.i + 1][0]}이 열렸어!`) } } else { stars(2); talk('보물이다! 별 두 개!') }
+    const fresh = is.i + 1 === S.sea.open, last = is.i === ISLES.length - 1, first = fresh && !(last && S.sea.done); did('isle'); if (first) { stars(5); if (last) { S.sea.done = 1; seaSave(); talk('해적의 보물이다! 바다 탐험 대성공! 별 다섯 개!') } else { openIsle(is.i + 2); talk(`보물이다! 지도 조각을 찾았어! ${ISLES[is.i + 1][0]}이 열렸어!`) } } else { stars(2); talk('보물이다! 별 두 개!') }
   }]);
 }
 

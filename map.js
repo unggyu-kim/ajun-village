@@ -84,7 +84,7 @@ function mapPath(x0, z0, x1, z1, car) {
 let AUTO = null; // { x, z: 갈 곳, face: 도착해서 바라볼 z, pal: 친구 기기, pic, name, n: 길을 찾을 때의 막힌 것 수, t, tries }
 function autoGo(a) {
   const no = () => { talk('지금은 할 일을 하는 중이야!') }; if (busy || RC || TGO || N.tag || tag || CO?.held) return no(); if (P.ride && (P.y > .3 || P.ride.kind === 'plane')) return talk('먼저 땅에 내려 보자!'); const to = mpLand(a.x, a.z), here = mpLand(...mpMe()), t = mpTown(a.x, a.z);
-  const start = () => { if (mode !== 'town' || busy) return; AUTO = { t: 0, tries: 0, ...a }; if (!autoPath()) return void (AUTO = null); autoChip(); talk(a.pal ? a.name + '한테 가자!' : a.name ? euro(a.name) + ' 가자!' : '저기로 가자!') };
+  const start = () => { if (mode !== 'town' || busy) return; AUTO = { t: 0, tries: 0, ...a }; if (!autoPath()) return void (AUTO = null); autoChip(); talk(a.say || (a.pal ? a.name + '한테 가자!' : a.name ? euro(a.name) + ' 가자!' : '저기로 가자!')) };
   clearTimeout(autoT); autoStop(); if (!to) return; if (to !== here || boatRide()) { if (noTrip()) return no(); goTown(t); return void autoLater(start) } // 걸어서 이어지지 않은 마을은 놀러가기로 간 다음 걸어간다
   if (mode === 'home') { exitHouse(); return void autoLater(start) } if (P.ride?.kind === 'guest') return void dismount(start); start();
 }
@@ -97,6 +97,6 @@ function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈
   const a = AUTO; if (!a) return; if (mode !== 'town' || JOY.on || busy || RC || TGO || N.tag || P.act || P.gx !== a.ex || P.gz !== a.ez || (P.ride && P.y > .3) || boatRide()) { const keep = P.act || (P.tx !== null && P.gx !== a.ex), q = [P.tx, P.tz, P.way]; autoStop(); if (keep || JOY.on) [P.tx, P.tz, P.way] = q; return }
   a.t += dt; if (V.mark.visible) V.mark.t = Math.min(V.mark.t, 4); const r = a.pal && N.R[a.pal]; if (a.pal) { if (!r || palFar(r)) return autoStop(); const [x, z] = palAt(r); if (r.d.m % 20 === 0 && Math.hypot(x - P.x, z - P.z) < (P.ride ? 6 : 3)) return autoDone(x, z); if (a.t > 1.5 && Math.hypot(x - a.x, z - a.z) > 3) { a.t = 0; a.x = x; a.z = z; if (mpLand(x, z) !== mpLand(P.x, P.z) || !autoPath()) return autoStop() } }
   if (V.obs.length !== a.n && a.t > .5) { a.t = 0; if (!autoPath()) return autoStop() } // 다가가면서 마을이 지어지면 길을 다시 찾는다
-  if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face); if (++a.tries > 4 || !autoPath()) autoStop() }
+  if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face, a.run); if (++a.tries > 4 || !autoPath()) autoStop() }
 }
-function autoDone(x, z) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }
+function autoDone(x, z, run) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); if (run) return run(); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }

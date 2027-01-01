@@ -94,7 +94,7 @@ function ntSwing(b) {
 }
 function ntCard(pic, name, sub, n) { chatOff(); const c = $('catch'); c.innerHTML = `<img alt="" src="${pic}"><b>${name}</b><span>${sub} ${ico('star')}${n}</span>`; c.hidden = false; $('toast').classList.remove('on'); clearTimeout(SEA.ct); SEA.ct = setTimeout(() => c.hidden = true, 2800) }
 function ntGot(b) {
-  const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); ntGone(b); if (NT.find) ntStop(); snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); stars(n ? 1 : 3); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 1 : 3); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 20, '곤충을 모두 모았어! 별 스무 개!') || ntTell()
+  const i = b.i, n = S.nt.bug[i] || 0; S.nt.bug[i] = n + 1; if (!n) S.nt.nw.push('b' + i); ntSave(); did('bug'); ntGone(b); if (NT.find) ntStop(); snd.yay(); cheer(2.2); burst(V.sc, b.x, 1.4, b.z, undefined, 24, 6); stars(n ? 1 : 3); ntCard(ntPic(i), BUGS[i][0], n ? `${n + 1}마리째!` : '새 곤충!', n ? 1 : 3); say(n ? `${BUGS[i][0]}, 또 잡았네!` : `${BUGS[i][0]}! 새 곤충을 잡았다!`); if (!n) ntAll('ab', BUGS, S.nt.bug, 20, '곤충을 모두 모았어! 별 스무 개!') || ntTell()
 }
 function ntAll(k, l, got, s, t) { if (S.nt[k] || !l.every((_, i) => got[i])) return 0; S.nt[k] = 1; ntSave(); setTimeout(() => { stars(s); snd.yay(); talk(t) }, 3000); return 1 }
 const ntTell = () => { if (!S.nt.told2) { S.nt.told2 = 1; ntSave(); setTimeout(() => mode === 'town' && talk('박물관에 가면 직접 전시할 수 있어! 다리 가는 길 옆에 있어!'), 3200) } };
@@ -120,7 +120,7 @@ function ntShovel() { if (!NT.sv) { const g = NT.sv = grp(null, 0, -.45, 0); add
 function ntDig(s) {
   if (!NT.spots.includes(s)) return; const { x, z } = s.a; P.h = Math.atan2(x - P.x, z - P.z); ntShovel(); kid.pose = 'work'; talk('영차, 영차! 파 보자!'); for (const t of [0, .4, .8, 1.2]) noise(t, .16, 900, .2);
   chain([1.6, () => { if (Math.random() < .3) burst(V.sc, x, .4, z, ['#c99b62', '#8a6238'], 3, 4) }], [.01, () => {
-    NT.sv.visible = false; kid.pose = 'stand'; S.nt.dug.push(s.i); const l = FOSSILS.map((_, i) => i), nw = l.filter(i => !S.nt.fos[i]), i = pick(nw.length ? nw : l), n = S.nt.fos[i] || 0; S.nt.fos[i] = n + 1; if (!n) S.nt.nw.push('f' + i); ntSave(); ntSpots();
+    NT.sv.visible = false; kid.pose = 'stand'; S.nt.dug.push(s.i); const l = FOSSILS.map((_, i) => i), nw = l.filter(i => !S.nt.fos[i]), i = pick(nw.length ? nw : l), n = S.nt.fos[i] || 0; S.nt.fos[i] = n + 1; if (!n) S.nt.nw.push('f' + i); ntSave(); did('fos'); ntSpots();
     snd.yay(); cheer(2.4); burst(V.sc, x, 1.4, z, ['#ffd93b', '#fff3b8', '#c99b62'], 30, 7); stars(n ? 2 : 5); ntCard(ntFosPic(i), FOSSILS[i][0], n ? `${n + 1}개째!` : '새 화석!', n ? 2 : 5); say(`${FOSSILS[i][0]}! 화석을 찾았다!`);
     if (!n) (i < 5 ? S.nt.ar ? 0 : [0, 1, 2, 3, 4].every(q => S.nt.fos[q]) && (S.nt.ar = 1, ntSave(), setTimeout(() => { stars(20); snd.yay(); talk('티라노 뼈를 다 모았어! 박물관에 가 보자! 별 스무 개!') }, 3000), 1) : 0) || ntTell();
   }]);
