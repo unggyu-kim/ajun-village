@@ -8,7 +8,7 @@ const RWISH = [
   ['생일잔치 하는 방이 좋아!', [4, 9, 12, 13], [10, 5], ['flags', 'cake']], ['신나게 노는 방이 좋아!', [2, 12, 9], [12, 4, 5], ['cartoy', 'radio']], ['포근하게 자는 방이 좋아!', [13, 1, 4], [11, 10], ['bed', 'teddy']]];
 const NBK = Object.keys(ANIM), nbSt = k => { const s = anSt(k); if (!(s.rq >= 0)) { s.rq = [1, 0, 5, 3][NBK.indexOf(k)]; s.rd = 0 } return s };
 const nbRoom0 = { v: 2, p: [[0, 2, 0, 0], [0, 0, 0, 0]], w: [6, 6, 6, 6], f: [1, 1, 1, 1], items: [['window', -4.5, 4.4, 0, 2], ['shelf', -7.4, -2.9, 0, 7], ['logseat', -2, 1.5, 0, 0], ['rug', -4.5, 5.6, 0, 3]] };
-const nbWish = (k, L) => { const q = RWISH[nbSt(k).rq % RWISH.length], [, w, f, it] = q; return [[w.includes(L.w[1]), 'wall', w[0]], [[...Array(L.p[0][1]).keys()].some(r => f.includes(L.f[r * 4 + 1])), 'floor', f[0]], ...it.map(t => [L.items.some(i => i[0] === t), 'item', t])] };
+const nbWish = (k, L) => { const q = RWISH[nbSt(k).rq % RWISH.length], [, w, f, it] = q; return [[w.includes(L.w[1]), 'wall', w[0]], [floorArr(L, 0).filter((v, i) => f.includes(v) && tileOn(L.p[0], i % WNX, i / WNX | 0)).length > 3, 'floor', f[0]], ...it.map(t => [L.items.some(i => i[0] === t), 'item', t])] };
 function nbHome(k) {
   const id = 'nb' + k; if (!homes[id]) { const old = raw0(S.nt.rm[k]); mine0.light ??= lights.home; const h = homes[id] = makeHome(old || nbRoom0, L => { S.nt.rm[k] = JSON.stringify(L); ntSave(); nbCheck() }); h.L.p[1] = [0, 0, 0, 0]; lightUp(h.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); h.light = lights.home; h.who = id; h.nbk = k; const o = h.pal = makeAnim(k); o.x = -7.2; o.z = 4; o.g.userData.nbk = k; h.sc.add(o.g) } useHome(id);
 }
