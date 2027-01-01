@@ -22,14 +22,14 @@ function ptBye(on) { const b = $('bye'); if (b.hidden === !on) return; b.hidden 
 $('bye').addEventListener('click', e => { if (e.target.closest('#b-byepar')) { snd.tap(); return ptGate() } if (!ptEnd && !saying.length) say('내일 또 만나!') });
 
 /* ---------- 부모님 확인과 설정 화면 ---------- */
-function ptGate(msg = '') { ptQ = [rnd(6, 10) | 0, rnd(6, 10) | 0]; panel('부모님 확인', `<div class="gp"><p class="note big">${ptQ[0]} × ${ptQ[1]} = ?</p><input id="ptq" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답"><p class="note" role="status">${msg || '부모님이 답을 넣어 주세요.'}</p><div class="netrow"><button data-pt="x">다음에</button><button data-pt="ans" class="ok">확인</button></div></div>`, 'par') }
+function ptGate(msg = '', next) { ptGate.next = next; ptQ = [rnd(6, 10) | 0, rnd(6, 10) | 0]; panel('부모님 확인', `<div class="gp"><p class="note big">${ptQ[0]} × ${ptQ[1]} = ?</p><input id="ptq" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답"><p class="note" role="status">${msg || '부모님이 답을 넣어 주세요.'}</p><div class="netrow"><button data-pt="x">다음에</button><button data-pt="ans" class="ok">확인</button></div></div>`, 'par') }
 function ptPanel() {
   const left = ptLeft(), b = (k, v, on, n) => `<button data-pt="${k}" data-v="${v}" aria-pressed="${!!on}">${n}</button>`, who = N.me === null ? '' : whoIs(N.me);
   panel('부모님 설정', `<div class="ptset"><section><h3>하루 놀이 시간</h3><div class="ptrow">${[0, 10, 20, 30, 45, 60].map(m => b('m', m, PT.m === m, m ? m + '분' : '끄기')).join('')}</div><p>${PT.m ? `오늘 ${Math.floor(PT.u / 60)}분 놀았고, ${left > 0 ? `${Math.ceil(left / 60)}분 남았어요` : '정한 시간이 다 됐어요'}. 이 기기에서만 세고 새벽 4시에 다시 시작해요.` : '시간을 정하면 끝나기 3분 전부터 해가 지고, 인사한 다음 게임이 끝나요.'}</p>${PT.m ? `<div class="ptrow">${b('x', 10, 0, '오늘만 10분 더')}</div>` : ''}</section>${who ? `<section><h3>${who}의 놀이</h3><div class="ptrow">${b('o', 0, !opAll(), '하나씩 열기')}${b('o', 1, opAll(), '모두 열기')}</div><p>하나씩 열기를 누르면 처음 놀이 몇 가지부터 다시 시작해서 별을 모을 때마다 하나씩 열려요. 모은 별과 선물은 그대로예요.</p></section>` : ''}</div>`, 'par');
 }
 $('pbody').addEventListener('keydown', e => { if (e.target.id === 'ptq' && e.key === 'Enter') $('pbody').querySelector('[data-pt=ans]').click() });
 $('pbody').addEventListener('click', e => {
-  const b = e.target.closest('[data-pt]'), k = b?.dataset.pt, v = +b?.dataset.v; if (!k) return; snd.tap(); if (k === 'x' && !b.dataset.v) return closePanel(true); if (k === 'ans') return +$('ptq').value === ptQ[0] * ptQ[1] ? ptPanel() : ptGate('답이 달라요. 다시 넣어 주세요.');
+  const b = e.target.closest('[data-pt]'), k = b?.dataset.pt, v = +b?.dataset.v; if (!k) return; snd.tap(); if (k === 'x' && !b.dataset.v) return closePanel(true); if (k === 'ans') return +$('ptq').value === ptQ[0] * ptQ[1] ? (ptGate.next || ptPanel)() : ptGate('답이 달라요. 다시 넣어 주세요.', ptGate.next);
   if (k === 'm') { ptLeft(); PT.m = v; PT.x = 0; if (!v) PT.u = 0 } if (k === 'x') { PT.x = Math.ceil((PT.u + Math.max(0, ptLeft())) / 60) + v - PT.m } if (k === 'o') { if (v === +opAll()) return; opSet(v) }
   ptSaid = 9; ptSave(); if (ptEnd && !ptOver()) { sessionStorage.setItem('go', '1'); return location.reload() } if (!started) ptBye(ptOver()); ptPanel();
 });

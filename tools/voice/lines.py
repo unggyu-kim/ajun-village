@@ -1,9 +1,9 @@
 # 말하는 대사 전체 목록. 숫자와 이름이 바뀌는 대사는 가능한 값을 모두 넣는다.
 import re,json,sys
 G=sys.argv[1]; D=json.load(open('data.json')); L=[]; tp=lambda w:w+('은' if (ord(w[-1])-44032)%28 else '는'); add=lambda *a:L.extend(a)
-UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!".split('|'))
+UI=set("아래 글을 길게 눌러 복사하세요|복사했어요!|숫자를 4개 이상 넣어 주세요.|여러 번 틀렸어요. 10분 뒤에 다시 넣어 주세요.|비밀번호가 달라요. 다시 넣어 주세요.|오늘은 너무 여러 번 틀려서 잠겼어요. 내일 다시 넣어 주세요.|연결이 잘 안 돼요. 잠시 뒤에 다시 넣어 주세요.|답이 달라요. 다시 넣어 주세요.|지금은 혼자 놀기야. 곧 다시 연결해 볼게!|목소리는 암호화해서 친구 기기로만 보내고 저장하지 않아요. 글자와 사진은 보내지 않아요.|글자, 사진, 목소리는 보내지 않아요.|오늘은 무슨 일을 할까?|버스 타고 어디 갈까?|무엇을 만들까?|삑! 어린이입니다!|나는 누구?|준비!|별을 모으며 달까지!|시작!|선물!|새 곤충!|새 화석!|누구를 삭제할까요?|이대로 바꿀까요?|이대로 만들까요?|캐릭터를 삭제하려면 부모님이 답을 넣어 주세요.".split('|'))
 skipped=[]
-for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town next school joy yard fun dino errand menu open parent coop bed nature grow animal".split():
+for f in "models models2 village house main draw play friends bus phone mini race net voice sea ring num hero event stack family town kin next school joy yard fun dino errand menu open parent coop bed nature grow animal".split():
     for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`",open(f"{G}/{f}.js").read()):
         t=(m.group(1) or m.group(2) or '').replace('\\u2060','\u2060')
         if not re.search('[가-힣]',t) or '<' in t or '${' in t: continue
@@ -38,7 +38,8 @@ for e in ('불을 다 껐어! 최고의 소방관!','공룡이 다 나았어! �
 for s in D['SONGS']: add(f'{s}! 반짝이는 건반을 눌러 봐!')
 for b in D['BUILDS']: add(f'이제 크레인으로 {b}! 짓자!',f'{b}! 완성! 별 열 개!')
 for n in N[:7]: add(n+'!')
-for n in NN: add(f'{n}가 놀러 왔어!',f'{n}, 다음에 또 만나!',f'{n} 술래야! 멀리 떨어지고 시작!',f'{n} 경주하재! 같이 할까?',f'{n}한테 전화 왔어!')
+iga=lambda w:w+('이' if (ord(w[-1])-44032)%28 else '가')
+for n in NN: add(f'{iga(n)} 놀러 왔어!',f'{n}, 다음에 또 만나!',f'{iga(n)} 술래야! 멀리 떨어지고 시작!',f'{iga(n)} 경주하재! 같이 할까?',f'{n}한테 전화 왔어!')
 add('로봇 경주하재! 같이 할까?')
 add('일등이다! 별 10개!'); 
 for r in range(2,11): add(f'{r}등! 정말 잘 달렸어! 별 {[10,7,5][r-1] if r<4 else 5}개!')
@@ -85,7 +86,6 @@ for w in D['ENGK']: add(f'{w}! 다시 찾아볼까?',f'맞았어! {w}!',f'다 �
 for w in [*D['NUM'][1:10],*D['TRL']]: add(f'{w}! 반짝이는 점을 따라가 봐!',f'{w}! 정말 잘 썼어!')
 for w in D['TOYS']: add(f'{w}! 깜짝 선물이 나왔다! 별 세 개!')
 # 가족 심부름
-iga=lambda w:w+('이' if (ord(w[-1])-44032)%28 else '가')
 for n in [*NN[:7],'가족']: add(f'{iga(n)} 부탁이 있대!',f'{n}한테 가져다주자!',f'{n}한테 가자!')
 for x in D['ERI']:
     add(f'{x}! 오늘은 다른 걸 찾아보자!')
