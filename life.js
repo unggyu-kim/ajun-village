@@ -11,8 +11,8 @@ const LF = { ev: null, t: 0, zz: null, zt: 0 }, lfFree = (x, z, a, b) => wallFre
 /* ---------- 집에 있는 사람 한 명의 움직임 ---------- */
 // 마을 사람(FR의 f)과 동물 이웃(makeAnim)을 같은 방법으로 움직이게 감싼다
 const lfAct = f => f.lf ??= { f, g: f.k.g, b: f.k.b, w: rnd(1, 4), fl: 0, sw: rnd(20, 40), home: null, v: f.old ? 2 : 2.7, get x() { return f.px }, set x(v) { f.px = v }, get z() { return f.pz }, set z(v) { f.pz = v }, get h() { return f.h }, set h(v) { f.h = v }, pose: p => { f.k.pose = p }, step: (dt, sp) => f.k.step(dt, sp) };
-const lfAnim = k => { const o = makeAnim(k); return { an: k, g: o.g, b: o.b, v: 2.7, x: 0, z: 0, h: 0, pose: p => { o.cheer = p === 'cheer'; o.w = p === 'wave' }, step: (dt, sp) => { if (o.cheer) o.joy = .3; if (o.w) o.wave = .3; o.step(dt, sp) } } };
-const lfWho = A => A.f ? byPal(A.f) : byAnim(A.an, () => [A.x, A.z]);
+const lfAnim = k => { const o = makeAnim(k); return { an: k, o, g: o.g, b: o.b, v: 2.7, x: 0, z: 0, h: 0, pose: p => { o.cheer = p === 'cheer'; o.w = p === 'wave' }, step: (dt, sp) => { if (o.cheer) o.joy = .3; if (o.w) o.wave = .3; o.step(dt, sp) } } };
+const lfWho = A => A.f ? byPal(A.f) : byAnim(A.an, () => [A.x, A.z], () => A.o);
 const lfTurn = (A, h, dt) => { A.h += angle(h - A.h) * Math.min(1, dt * 8) };
 function lfPut(A, y = 0, rx = 0) { A.g.position.set(A.x, y, A.z); A.g.rotation.order = 'YXZ'; A.g.rotation.set(rx, A.h, 0) }
 // 한 걸음 걷는다. 가구에 부딪치면 비켜 가고, 거의 다 왔으면 그대로 다가간다

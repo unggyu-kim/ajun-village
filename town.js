@@ -62,7 +62,9 @@ function baseHome(n) {
 const homeOf = n => typeof n === 'string' ? resOf(n)?.h || '' : baseHome(n), liveIn = k => [...Object.keys(TOWN), ...Object.keys(BH)].filter(c => resOf(c).h === k).sort((a, b) => a < b ? -1 : 1);
 const myHouse = () => { const h = homeOf(N.me ?? 0); return HOUSES[h] ? h : undefined }, houseName = k => k === 'home' ? '아준이네 집' : liveIn(k).length ? BH[headOf(k)]?.b === 0 ? '아준이네 새집' : ine(whoIs(headOf(k))) + ' 집' : HOUSES[k].name;
 const headOf = k => { const l = liveIn(k), f = l.filter(c => !l.includes(TOWN[c]?.to)); return HL[k]?.by && l.includes(HL[k].by) ? HL[k].by : f[0] || l[0] }; // 문패에 쓸 사람
-const lookSig = n => { const c = typeof n === 'string' && lookOf(n); return c ? `${n}-${c.s}${c.z}${c.k}` : n }, faceFor = (n, w, f = [1.75, 1.75]) => thumb('nf' + lookSig(n) + wearCode(w), () => makeKid(w, n).g, f);
+const lookSig = n => { const c = typeof n === 'string' && lookOf(n); return c ? `${n}-${c.s}${c.z}${c.k}` : n }, 
+  // v: 대화창에서 쓰는 표정(makeKid의 feel), open: 말하느라 벌린 입
+  faceFor = (n, w, f = [1.75, 1.75], v = '', open = 0) => thumb('nf' + lookSig(n) + wearCode(w) + v + open, () => { const k = makeKid(w, n); if (v || open) { k.feel(v, 99); for (let i = 0; i < 12; i++) { k.lip(open); k.step(.03) } } return k.g }, f);
 const wearFor = n => typeof n === 'string' ? { ...wearOf(TOWN[n]?.w || '0.0.0.0.0.0'), ...(isMine(n) ? load('wear' + n, {}) : {}) } : { ...WEAR0, ...NWEAR[n], ...load(n ? 'wear' + n : 'wear', {}) };
 // 로그인하면 계정에 기록이 있는 캐릭터만 나온다. 로그인하지 않은 기기는 첫 화면에서 로그인부터 한다(GUEST: 로그인이 안 되는 날에만 그냥 놀기)
 GUEST = !!sessionStorage.getItem('guest');
@@ -92,7 +94,7 @@ const bigOf = n => typeof n === 'string' ? SIZES[TOWN[n].z][1] : { 3: 1.16, 4: 1
 function metB(d) { if (!isB(d.n)) return; METB.add(d.n); if (/^\d+(\.\d+){5}$/.test(d.w) && LASTW[d.n] !== d.w) { LASTW[d.n] = d.w; rawSave('lastw', LASTW) } } // 나간 사람이 입고 있던 옷 그대로 돌아다닌다
 const npcWear = n => isB(n) && LASTW[n] && !load(n ? 'wear' + n : 'wear', null) ? wearOf(LASTW[n]) : wearFor(n);
 function resBody(f) {
-  const q = f.k = makeKid(f.wear, f.id); q.free = bake([q.b, q.head, ...q.legs, ...q.arms, ...q.eyes]); q.t = rnd(0, 9); q.umb = grp(); V.sc.add(q.g); q.g.userData.pal = String(f.id); q.g.visible = false; f.tag = nameTag(whoIs(f.id)); f.tag.position.y = 3.05 * Math.max(1, bigOf(f.id)); q.g.add(f.tag);
+  const q = f.k = makeKid(f.wear, f.id); q.free = bake(q.parts()); q.t = rnd(0, 9); q.umb = grp(); V.sc.add(q.g); q.g.userData.pal = String(f.id); q.g.visible = false; f.tag = nameTag(whoIs(f.id)); f.tag.position.y = 3.05 * Math.max(1, bigOf(f.id)); q.g.add(f.tag);
   const hit = add(q.g, ball(1.15, 8), W, 0, 1.3, 0); hit.visible = false; f.bub = grp(q.g, 0, 3.75, 0); const t = palBub ??= canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(8, 6, 112, 92, 34) : c.rect(8, 6, 112, 92); c.fill(); c.beginPath(); c.moveTo(48, 94); c.lineTo(64, 122); c.lineTo(80, 94); c.fill(); c.fillStyle = '#ff5a80'; c.beginPath(); c.moveTo(64, 82); c.bezierCurveTo(16, 52, 40, 18, 64, 40); c.bezierCurveTo(88, 18, 112, 52, 64, 82); c.fill() }); const s = new T.Sprite(new T.SpriteMaterial({ map: t })); s.scale.setScalar(1.3); f.bub.add(s); f.bub.visible = false;
 }
 function resDrop(id) { const f = FR[id]; if (!f) return; if (pal === f) closePal(); if (tag?.f === f) tag = null; delete FR[id]; f.k.g.parent?.remove(f.k.g); f.k.free(); f.tag.material.map.dispose(); f.tag.material.dispose() }

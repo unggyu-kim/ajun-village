@@ -108,10 +108,10 @@ function slide() {
 }
 function decoMove(e) {
   if (!FPT.has(e.pointerId)) return; FPT.set(e.pointerId, [e.clientX, e.clientY]); if (pinch) { if (FPT.size > 1) { const [a, b] = [...FPT.values()]; EC.d = clamp(pinch.d * pinch.s / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), .4, 5); const k = 11.5 * EC.d / gl.clientHeight; EC.x = pinch.x - ((a[0] + b[0]) / 2 - pinch.m[0]) * k; EC.z = pinch.z - ((a[1] + b[1]) / 2 - pinch.m[1]) * k * ePan(); ecFit() } return } if (e.pointerId !== pid || !drag) return; ptr.copy(xy(e)); if (drag.wall) return wallMove(); if (drag.floor) return floorMove();
-  if (drag.rot != null) { oRot = drag.r + (e.clientX - drag.rot) * .01; return } if (drag.o) { if (!moved) { if (Math.hypot(e.movementX || 0, e.movementY || 0) < .5) return; moved = 1; document.body.classList.add('dragging') } return slide() }
+  if (drag.rot != null) { oRot = drag.r + (e.clientX - drag.rot) * .01; return } if (drag.o) { if (!moved) { if (Math.hypot(e.movementX || 0, e.movementY || 0) < .5) return; moved = 1; document.body.classList.add('dragging'); grabFx(drag.o.m) } return slide() }
   const dx = e.clientX - drag.pan[0], dy = e.clientY - drag.pan[1]; if (!moved && Math.hypot(dx, dy) < 9) return; moved = 1; const k = 11.5 * EC.d * (cam.aspect < 1 ? 1.7 : 1) / gl.clientHeight; EC.x = drag.c[0] - dx * k; EC.z = drag.c[1] - dy * k * ePan(); ecFit();
 }
-function dropItem() { if (drag?.o && moved) { HIST.push(drag.was); undoShow(); H.save(); snd.tap() } document.body.classList.remove('dragging') }
+function dropItem() { if (drag?.o && moved) { HIST.push(drag.was); undoShow(); H.save(); dropFx(drag.o.m) } document.body.classList.remove('dragging') }
 function decoUp(e) {
   if (!FPT.delete(e.pointerId)) return; if (pinch) { if (!FPT.size) pinch = null; return } if (e.pointerId !== pid) return; pid = null; const d = drag; dropItem(); drag = null; if (d?.wall) return wallUp(e.type === 'pointerup'); if (d?.floor) return floorUp(e.type === 'pointerup'); if (!d || d.o || d.rot != null || moved || e.type !== 'pointerup') return;
   if (d.m) return useMark(d.m); if (decoTab === 'wall') { ray.setFromCamera(ptr, cam); upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); if (!g) return; const z = Math.max(g.z, RZ0 + .1); CELL = cellAt(g.z < RZ0 ? lerp(cam.position.x, g.x, (cam.position.z - RZ0) / (cam.position.z - g.z)) : g.x, z); EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); ecFit(); snd.tap(); showMarks() } else pickItem(null);

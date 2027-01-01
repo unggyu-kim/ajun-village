@@ -2,6 +2,7 @@
 (() => {
 share({ dinoInit, dinoStep, petAct, petHome, petStep });
 const PETAT = [-46, -3], DINOS = [];
+share({ DINOS });
 // 알처럼 둥근 공룡 집. 앞(+z)에 문이 있다
 function dinoHut(c, d, s) {
   const g = grp(); add(g, ball(2.1, 26), c, 0, 1.5, 0, { s: [1, 1.12, .9] }); add(g, cyl(2.15, 2.3, .5, 30), '#c9a06a', 0, .2, 0, { s: [1, 1, .9] });

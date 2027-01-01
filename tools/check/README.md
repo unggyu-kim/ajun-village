@@ -44,3 +44,14 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 5. 화면에 3D가 많은 새 마을이나 놀이는 `speed.js`의 `AT`에 더하고 `node speed.js --save`.
 6. 새 대사는 `tools/voice/README.md`대로 목소리를 만든다.
 7. `index.html`의 버전(`VER`, `?v=`, `#ver`), `version.json`을 함께 올리고 `CHANGELOG.md` 맨 위에 적는다. 여러 작업이 함께 진행될 때는 합치기 직전에 번호를 정한다.
+
+## 손맛과 표정 (feel.js, models.js의 makeKid)
+
+새 놀이는 아래만 부르면 다른 놀이와 같은 수준이 된다.
+
+- 누름 `snd.tap()`, 하나 맞힘 `snd.star()`, 끝까지 해냄 `snd.yay()`, 다시 해 보기 `snd.no()`. 별이 튀고, 물건이 통통 튀고, 색종이가 쏟아지고, 아이가 웃거나 갸우뚱하는 것은 저절로 따라온다.
+- 3D 물건을 누르는 놀이는 main.js의 `ray`나 `find`로 찾는다. 그래야 누른 물건이 저절로 튄다. 튀면 안 되는 것(바닥, 벽)에는 `userData.still3 = 1`.
+- 3D 반짝이 `burst(장면, x, y, z, 색들, 개수, 높이)`. 색을 주지 않으면 색종이와 별, 노란색이면 별, 분홍색이면 하트, 물과 흙 색이면 동그라미. 조각을 직접 만들어 던지지 않는다(그리는 묶음이 는다).
+- 끌어다 놓는 놀이는 집을 때 `grabFx(물건)`, 놓을 때 `dropFx(물건)`. 더 튀기려면 `jelly(물건 또는 단추, 세기)`.
+- 사람: `k.feel('joy' | 'wow' | 'hmm' | 'sad' | 'sleep' | 'yum', 초)`, `k.act('hop' | 'wow' | 'clap' | 'nod' | 'tilt' | 'laugh')`, `k.look([x, z])`. 매 장면 `k.step(dt, 빠르기)`를 불러야 움직인다. 조각을 합칠 때는 `bake(k.parts())`.
+- 말하는 입은 `chat(누구, 대사)`면 저절로 움직인다. 미니게임에서 아이가 아닌 누가 말하면 `m.says = () => 그 사람`. 새 등장인물은 `lip(0~1)`이 있으면 입을 움직인다.

@@ -1,6 +1,6 @@
 // 등장인물, 탈것, 건물, 가구
 (() => {
-share({ makeKid, eyes, makeBrachio, makeRex, makeRobot, wheel, face, makeCar, makeTruck, makePlane, windowAt, makeHouse, tree, pine, palm, makeFurn });
+share({ makeKid, mouthM, eyes, makeBrachio, makeRex, makeRobot, wheel, face, makeCar, makeTruck, makePlane, windowAt, makeHouse, tree, pine, palm, makeFurn });
 const SKIN = '#ffd3b0', W = '#ffffff', K = '#2a2433';
 
 /* ---------- 옷장 ---------- */
@@ -49,6 +49,11 @@ const LOOKS = {
   5: (g, h) => { add(g, torus(.13, .06), '#ff5a80', 0, .42, -.6, { r: [.7, 0, 0] }); h(G('pony', () => tube([[0, .42, -.58], [0, .5, -.86], [0, .1, -1.05], [0, -.45, -.88]], [.12, .22, .2, .02], 20, 12)), 0, 0, 0); for (const s of [-1, 1]) h(capsule(.07, .26), s * .6, -.06, .2) },
   6: (g, h) => { for (const [n, r, y] of [[9, .52, .3], [8, .4, .5], [5, .2, .64]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283 + y; h(ball(.21, 16), Math.sin(a) * r, y, Math.cos(a) * r - .06) } for (let i = 0; i < 7; i++) { const a = 1.75 + i * .465; h(ball(.21, 16), Math.sin(a) * .56, -.02, Math.cos(a) * .56 - .02); if (i > 0 && i < 6) h(ball(.19, 16), Math.sin(a) * .5, -.3, Math.cos(a) * .5 - .02) } }
 };
+// 표정: m 입의 너비와 벌린 정도(음수면 아래로 처진 입), arc 웃는 눈(음수면 감은 눈), e 눈 크기, b 눈썹 높이
+const FACES = { '': { m: [1, 1] }, joy: { m: [1.25, 1.2], arc: 1 }, wow: { m: [.7, 1.3], e: 1.22, b: .3 }, hmm: { m: [.55, .3], b: .24 }, sad: { m: [.7, -.45], b: .22 }, sleep: { m: [.5, .3], arc: -1 }, yum: { m: [.85, .6], arc: 1 } };
+const ACTS = { hop: .62, wow: .7, clap: 1.5, nod: .9, tilt: 1.1, laugh: 1.3 }; // 몸짓 한 번에 걸리는 시간
+// 말할 때 벌어지는 입. 사람, 동물, 강아지가 같이 쓴다
+function mouthM(p, x, y, z, s = 1) { const m = grp(p, x, y, z), q = grp(m); q.scale.setScalar(s); add(q, G('mouth', () => new T.SphereGeometry(.105, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2)), '#b3323a', 0, 0, 0, { s: [1, .85, .35], flat: 1 }); add(q, ball(.05, 12), '#ff8a8a', 0, -.055, .02, { s: [1, .5, .4], flat: 1 }); return m }
 function makeKid(wear, who = 0) {
   const g = grp(), b = grp(g), head = grp(b, 0, 1.72, 0), k = { g, b, head, legs: [], arms: [], pose: 'stand', t: 0 };
   const body = add(b, ball(.42, 32), W, 0, .95, 0, { s: [1, 1.08, .86] }), hip = add(b, G('hip', () => new T.SphereGeometry(.435, 28, 12, 0, 7, Math.PI * .6, Math.PI * .4)), W, 0, .95, 0, { s: [1, 1.08, .88] });
@@ -61,7 +66,9 @@ function makeKid(wear, who = 0) {
     add(head, ball(.13), SKIN, s * .64, -.04, 0, { s: [.6, 1, .9] }); const e = grp(head, s * .225, .02, .555); add(e, ball(.095), K, 0, 0, 0, { s: [.95, 1.3, .5], r: [0, s * .3, 0], flat: 1 }); add(e, ball(.035), W, .02, .055, .045, { flat: 1 }); add(e, ball(.018), W, -.03, -.045, .045, { flat: 1 }); k.eyes.push(e);
     add(head, ball(.1), mat('#ff9d92', { transparent: true, opacity: .75 }), s * .39, -.17, .475, { s: [1, .65, .3], r: [0, s * .65, 0], flat: 1 });
   }
-  k.mouth = add(head, G('mouth', () => new T.SphereGeometry(.105, 18, 10, 0, 7, Math.PI / 2, Math.PI / 2)), '#b3323a', 0, -.18, .565, { s: [1, .85, .35], flat: 1 }); add(head, ball(.05), '#ff8a8a', 0, -.235, .585, { s: [1, .5, .4], flat: 1 });
+  // 얼굴에서 따로 움직이는 것: 입, 놀란 입, 웃는 눈(잘 때는 뒤집어서 감은 눈), 눈썹. 볼은 늘 그대로다
+  k.mouth = mouthM(head, 0, -.18, .565); const oh = k.oh = grp(head, 0, -.25, .535), arc = k.arc = grp(head, 0, .02, .565), brow = k.brow = grp(head, 0, .25, .52); add(oh, ball(.1, 16), '#b3323a', 0, 0, 0, { s: [.82, 1.05, .45], flat: 1 }); add(oh, ball(.055, 12), '#ff8a8a', 0, -.045, .025, { s: [1, .6, .5], flat: 1 });
+  for (const s of [-1, 1]) { add(arc, torus(.088, .026, Math.PI), K, s * .225, -.03, 0, { r: [0, s * .3, 0], flat: 1 }); add(brow, capsule(.022, .1), '#5b3524', s * .24, 0, 0, { r: [0, s * .3, 1.57 - s * .18], flat: 1 }) } oh.visible = arc.visible = brow.visible = false;
   const hair = grp(head); k.hair = [add(hair, dome(.665, .5), W, 0, .02, -.04, { r: [-.42, 0, 0] })];
   for (const [x, y, z, r, s] of [[-.32, .4, .4, .4, .2], [-.08, .46, .5, .1, .21], [.18, .45, .47, -.25, .2], [.4, .36, .34, -.5, .17]]) k.hair.push(add(hair, ball(s, 16), W, x, y, z, { s: [1.05, .7, .65], r: [-.5, 0, r] }));
   k.tuft = grp(hair, 0, .62, -.02); for (const [r, h] of [[.35, .34], [-.3, .26]]) k.hair.push(add(k.tuft, G('tuft', () => tube([[0, 0, 0], [.03, .2, 0], [.16, .36, 0]], [.11, .08, .012], 10, 10)), W, 0, -.03, 0, { r: [0, 0, r], s: h / .3 }));
@@ -73,12 +80,34 @@ function makeKid(wear, who = 0) {
     for (const a of k.arms) a.sl.material = mat(t[5] || t[1]); for (const h of [...k.hair, ...more]) h.material = mat(HAIR[o.hair][1]); extra.clear(); if (t[4]) t[4](extra); if (p[3]) p[3](extra); // 단추, 깃, 치마처럼 튀어나온 것(cloth.js)
     hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat) || HATS[o.hat][2] === 'open'; dressHair(); acc.clear(); ACCS[o.acc][1]?.(acc);
   };
+  /* 표정과 몸짓. 다른 놀이에서도 쓴다
+     k.feel('joy', 초): 표정. joy 활짝, wow 깜짝, hmm 갸우뚱, sad 시무룩, sleep 졸림, yum 냠냠
+     k.act('hop'): 몸짓 한 번. hop 깡충, wow 깜짝 놀라기, clap 손뼉, nod 끄덕끄덕, tilt 갸우뚱, laugh 까르르
+     k.lip(0~1): 입 벌리기. 말소리에 맞춰 feel.js의 speakStep이 부른다, k.look([x, z]): 그쪽으로 고개 돌리기 */
+  k.parts = () => [b, head, ...k.legs, ...k.arms, ...k.eyes, k.mouth, oh, arc, brow]; // 따로 움직여야 해서 bake로 합치면 안 되는 것
+  let mood = '', moodT = 0, act = null, tk = 0, tk0 = 0, mx = 1, my = 1, see = null, seeT = 0, yaw = 0, pit = 0, til = 0, sq = 0, sqT = 9, ran = 0, idle = 2, gz = 0, gzT = 0;
+  k.feel = (m, t = 2) => { mood = m; moodT = t }; k.lip = v => { tk = Math.max(tk, v) }; k.look = (p, t = .3) => { see = p; seeT = t }; k.bounce = a => { sq = a; sqT = 0 };
+  k.act = n => { if (!ACTS[n] || !['stand', 'wave', 'cheer'].includes(k.pose) || (act && act.n === n)) return; act = { n, t: 0 }; if (n === 'wow' || n === 'laugh') k.feel(n === 'wow' ? 'wow' : 'joy', ACTS[n] + .3) };
   k.step = (dt, sp = 0) => {
-    k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose;
+    k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose, still = P === 'stand' && !sp; let y = 0, v = 0, hx = 0, hz = 0, aup = null;
+    if (ran > 3 && !sp) k.bounce(.055); ran = sp; sqT += dt; if (sqT < .8) v += sq * Math.exp(-6 * sqT) * Math.cos(17 * sqT);
+    if (act) {
+      const e = (act.t += dt) / ACTS[act.n], n = act.n, up = Math.sin(clamp((e - .2) / .6, 0, 1) * Math.PI); if (e >= 1 || sp) act = null;
+      else if (n === 'hop' || n === 'wow') { y = up * (n === 'hop' ? .5 : .22); v += e < .2 ? Math.sin(e * 15.7) * .12 : e > .8 ? Math.sin((e - .8) * 15.7) * .14 : -up * .08; aup = n === 'hop' ? a => [-2.1 * up, a.s * (.3 + up * .5)] : a => [-1.9, a.s * 1] }
+      else if (n === 'clap') aup = a => [-1.5, -a.s * (.12 + .42 * Math.abs(Math.sin(act.t * 11)))]; else if (n === 'nod') hx = Math.sin(e * 12.6) * .2; else if (n === 'tilt') hz = Math.sin(Math.min(1, e * 2.5) * 1.57) * (e > .75 ? (1 - e) * 4 : 1) * .3; else if (n === 'laugh') { hx = -.2; y = Math.abs(Math.sin(act.t * 15)) * .05; aup = a => [-.9, -a.s * .35] }
+    }
+    tk0 += (Math.max(0, tk) - tk0) * Math.min(1, dt * 22); tk = Math.max(0, tk - dt * 6); const say = tk0 > .04 && still && !act && k.rod == null; if (say) { hx += Math.sin(k.t * 3.1) * .05; const w = k.t * 1.7; aup = a => a.s === (Math.sin(k.t * .45) > 0 ? 1 : -1) ? [-1.05 + Math.sin(w) * .22, a.s * (.35 + Math.sin(w * 1.3) * .15)] : [-.25, a.s * .3] } // 말할 때 손짓
     k.legs.forEach((l, i) => l.rotation.x = lerp(l.rotation.x, P === 'sit' ? -1.45 : s * .85 * (i ? 1 : -1), q));
-    k.arms.forEach((a, i) => { a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
-    b.position.y = P === 'cheer' ? Math.abs(Math.sin(k.t * 3)) * .4 : sp ? Math.abs(s) * .08 : 0; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)); head.rotation.z = sp ? s * .05 : Math.sin(k.t * .5) * .03;
-    const bl = (k.t % 7) < .25 || P === 'sleep' ? .12 : 1; k.eyes.forEach(e => e.scale.y = bl);
+    k.arms.forEach((a, i) => { const u = aup && k.rod == null && !(P === 'wave' && i) ? aup(a) : null; a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, u ? u[0] : P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, u ? u[1] : a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
+    const c = Math.abs(Math.sin(k.t * 3)); if (P === 'cheer') v += (1 - c) ** 3 * .1 - c * .03; b.position.y = (P === 'cheer' ? c * .4 : sp ? Math.abs(s) * .08 : 0) + y; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)) * (1 - v); b.scale.x = b.scale.z = size * (1 + v * .55); b.rotation.x = lerp(b.rotation.x, sp ? Math.min(.11, sp * .014) : 0, q);
+    // 고개: 말하는 사람을 보거나, 가만히 있을 때 두리번거린다
+    let wy = 0; if (see && (seeT -= dt) > 0) wy = clamp(Math.atan2(Math.sin(Math.atan2(see[0] - g.position.x, see[1] - g.position.z) - g.rotation.y), Math.cos(Math.atan2(see[0] - g.position.x, see[1] - g.position.z) - g.rotation.y)), -.8, .8);
+    else if (still && !say) { if ((gzT -= dt) < 0 && (idle -= dt) < 0) { idle = 2.5 + (k.t * 7.3 % 1) * 4; gz = Math.sin(k.t * 91) * .55; gzT = 1.3; if (k.t * 5.1 % 1 < .22 && !moodT) k.act(k.t * 3.7 % 1 < .5 ? 'hop' : 'tilt') } wy = gzT > 0 ? gz : 0 }
+    yaw = lerp(yaw, wy, Math.min(1, dt * 7)); pit = lerp(pit, hx, Math.min(1, dt * 14)); til = lerp(til, hz, Math.min(1, dt * 14)); head.rotation.set(pit - b.rotation.x * .7, yaw, (sp ? s * .05 : Math.sin(k.t * .5) * .03) + til);
+    // 얼굴
+    moodT = Math.max(0, moodT - dt); const M = P === 'sleep' ? 'sleep' : moodT ? mood : P === 'cheer' ? 'joy' : '', F = FACES[M] || FACES[''], bl = (k.t % 7) < .25 ? .12 : 1, tx = F.m[0] * (1 - tk0 * .18), ty = M === 'yum' ? .55 + Math.sin(k.t * 7) * .45 : tk0 > .04 ? .3 + tk0 * 1.35 : F.m[1];
+    const fq = Math.min(1, dt * 20); mx = lerp(mx, tx, fq); my = lerp(my, ty, fq); k.mouth.scale.set(mx, Math.abs(my) < .08 ? .08 : my, 1); oh.visible = M === 'wow' && tk0 < .04; k.mouth.visible = !oh.visible; arc.visible = !!F.arc; if (F.arc) { arc.scale.y = F.arc; arc.position.y = F.arc < 0 ? -.01 : .02 } brow.visible = !!F.b; if (F.b) brow.position.y = F.b;
+    k.eyes.forEach(e => { e.visible = !F.arc; e.scale.set(F.e || 1, (F.e || 1) * bl, 1) });
   };
   k.who(who); k.wear(wear); return k;
 }
@@ -88,26 +117,26 @@ function eyes(p, x, y, z, r, tilt = 0) { for (const s of [-1, 1]) { add(p, ball(
 function makeBrachio(c = '#6fd38a', d = '#3fae67', sp = '#ff9a3d') {
   const g = grp(), b = grp(g), o = { g, legs: [], kind: 'dino' };
   add(b, G('brac', () => tube([[0, 1.15, -4], [0, 1.35, -2.8], [0, 1.95, -1.4], [0, 2.15, 0], [0, 2.5, 1.2], [0, 3.6, 1.9], [0, 4.7, 2.25]], [.03, .3, .85, 1.15, .8, .42, .36], 48, 22)), c);
-  add(b, ball(.95), '#fff0bd', 0, 1.75, .05, { s: [.85, .8, 1.25] }); o.head = grp(b, 0, 4.95, 2.45); add(o.head, ball(.55), c, 0, 0, 0, { s: [.95, .9, 1] }); add(o.head, ball(.42), c, 0, -.12, .45, { s: [1, .75, 1] }); eyes(o.head, .33, .22, .22, .17); for (const s of [-1, 1]) { add(o.head, ball(.035), d, s * .13, .02, .84); add(o.head, ball(.1), '#ff9d92', s * .4, -.12, .42, { s: [.4, .7, 1] }) } add(o.head, torus(.16, .025, Math.PI), d, 0, -.18, .8, { r: [.3, 0, Math.PI] });
+  add(b, ball(.95), '#fff0bd', 0, 1.75, .05, { s: [.85, .8, 1.25] }); o.head = grp(b, 0, 4.95, 2.45); add(o.head, ball(.55), c, 0, 0, 0, { s: [.95, .9, 1] }); add(o.head, ball(.42), c, 0, -.12, .45, { s: [1, .75, 1] }); eyes(o.head, .33, .22, .22, .17); for (const s of [-1, 1]) { add(o.head, ball(.035), d, s * .13, .02, .84); add(o.head, ball(.1), '#ff9d92', s * .4, -.12, .42, { s: [.4, .7, 1] }) } add(o.head, torus(.16, .025, Math.PI), d, 0, -.18, .8, { r: [.3, 0, Math.PI] }); let tk = 0; o.mouth = mouthM(o.head, 0, -.3, .78, 1.35); o.mouth.visible = false; o.lip = v => { tk = Math.max(tk, v) };
   for (const [y, z, s] of [[5.45, 2.2, .7], [4.6, 1.75, .8], [3.85, 1.45, .9], [3.1, .9, 1.05], [3.05, -1, 1], [2.45, -1.9, .85], [1.85, -2.7, .65]]) add(b, cyl(.01, .3, .5, 4), sp, 0, y, z, { s: [s * .5, s, s], r: [z > 1 ? -1 : -.3, 0, 0] });
   for (const [x, z] of [[-.6, .75], [.6, .75], [-.6, -.8], [.6, -.8]]) { const l = grp(b, x, 1.5, z); add(l, cyl(.36, .4, 1.4), c, 0, -.75); add(l, ball(.4), c); for (const t of [-.2, 0, .2]) add(l, ball(.1), W, t, -1.38, .34) ; o.legs.push(l) }
   for (const [x, y, z, r] of [[.98, 2.5, .2, .2], [-1, 2.4, -.2, .23], [.88, 2.4, -.7, .15], [-.85, 2.6, .55, .15]]) add(b, ball(r), d, x, y, z, { s: [.35, 1, 1] });
-  o.step = (dt, sp = 0) => { o.t = (o.t || 0) + dt * (sp ? 7 : 1.5); o.legs.forEach((l, i) => l.rotation.x = sp ? Math.sin(o.t + (i % 3 ? 3.14 : 0)) * .45 : 0); b.position.y = sp ? Math.abs(Math.sin(o.t)) * .12 : 0; o.head.rotation.x = Math.sin(o.t * .6) * .1; o.head.rotation.y = Math.sin(o.t * .4) * .15 }; return o;
+  o.step = (dt, sp = 0) => { o.t = (o.t || 0) + dt * (sp ? 7 : 1.5); o.legs.forEach((l, i) => l.rotation.x = sp ? Math.sin(o.t + (i % 3 ? 3.14 : 0)) * .45 : 0); b.position.y = sp ? Math.abs(Math.sin(o.t)) * .12 : 0; o.head.rotation.x = Math.sin(o.t * .6) * .1; o.head.rotation.y = Math.sin(o.t * .4) * .15; tk = Math.max(0, tk - dt * 6); o.mouth.visible = tk > .03; o.mouth.scale.y = .2 + tk * 1.3; o.head.rotation.x -= tk * .12 }; return o;
 }
 function makeRex(c = '#b98af0', d = '#8a55cf') {
-  const g = grp(), b = grp(g, 0, 0, 0), o = { g, legs: [], kind: 'rex' };
+  const g = grp(), b = grp(g, 0, 0, 0), o = { g, legs: [], kind: 'rex', lip(v) { tk = Math.max(tk, v) } }; let tk = 0;
   add(b, G('rex', () => tube([[0, 1.3, -3.2], [0, 1.35, -2.2], [0, 1.65, -1], [0, 1.95, 0], [0, 2.7, .55], [0, 3.35, .8]], [.03, .3, .72, .95, .66, .5], 40, 20)), c); add(b, ball(.75), '#fff0bd', 0, 1.95, .35, { s: [.8, 1.1, .9] });
   o.head = grp(b, 0, 3.75, .95); add(o.head, rbox(1.25, .85, 1.25, .38), c, 0, .12, .1); add(o.head, rbox(1.05, .5, .95, .22), c, 0, .02, .75); o.jaw = grp(o.head, 0, -.24, .1); add(o.jaw, rbox(.95, .26, 1.3, .12), d, 0, -.08, .42); add(o.head, rbox(.85, .12, 1.1, .05), '#c33b52', 0, -.22, .55); for (let i = -2; i < 3; i++) add(o.head, cyl(.075, .005, .18, 8), W, i * .2, -.28, 1.16); eyes(o.head, .5, .38, .42, .2);
   for (const s of [-1, 1]) { const l = grp(b, s * .55, 1.45, -.05); add(l, ball(.48), c, 0, 0, 0, { s: [.8, 1.2, 1] }); add(l, cyl(.25, .27, .9), c, 0, -.85); add(l, rbox(.55, .3, .85, .14), c, 0, -1.3, .18); for (const t of [-.17, 0, .17]) add(l, ball(.09), W, t, -1.34, .6); o.legs.push(l); const a = grp(b, s * .6, 2.55, .75); add(a, capsule(.12, .4), c, 0, -.12, .15, { r: [1, 0, 0] }) }
   for (const [y, z, s] of [[4.45, .7, .7], [3.65, -.05, .85], [2.95, -.4, 1], [2.5, -1.1, .95], [1.95, -1.9, .75]]) add(b, cyl(.01, .28, .45, 4), '#ffd93b', 0, y, z, { s: [s * .5, s, s], r: [-.6, 0, 0] });
-  o.step = (dt, sp = 0) => { o.t = (o.t || 0) + dt * (sp ? 7 : 1.6); o.legs.forEach((l, i) => l.rotation.x = sp ? Math.sin(o.t + i * 3.14) * .5 : 0); b.rotation.z = sp ? Math.sin(o.t) * .04 : 0; o.roar = Math.max(0, (o.roar || 0) - dt); o.jaw.rotation.x = o.roar ? .5 : .08 + Math.sin(o.t) * .04; o.head.rotation.x = o.roar ? -.35 : 0 }; return o;
+  o.step = (dt, sp = 0) => { o.t = (o.t || 0) + dt * (sp ? 7 : 1.6); o.legs.forEach((l, i) => l.rotation.x = sp ? Math.sin(o.t + i * 3.14) * .5 : 0); b.rotation.z = sp ? Math.sin(o.t) * .04 : 0; o.roar = Math.max(0, (o.roar || 0) - dt); tk = Math.max(0, tk - dt * 6); o.jaw.rotation.x = Math.max(o.roar ? .5 : .08 + Math.sin(o.t) * .04, tk * .5); o.head.rotation.x = o.roar ? -.35 : 0 }; return o;
 }
 function makeRobot(c = '#58a6ff') {
-  const g = grp(), b = grp(g), o = { g, arms: [], kind: 'robot' };
+  const g = grp(), b = grp(g), o = { g, arms: [], kind: 'robot', lip(v) { tk = Math.max(tk, v) } }; let tk = 0;
   for (const s of [-1, 1]) { add(b, cyl(.17, .17, .6), '#8b93b8', s * .35, .55); add(b, rbox(.5, .3, .7, .13), '#ffc52e', s * .35, .16, .08); const a = grp(b, s * .85, 1.9, 0); add(a, ball(.24), '#ffc52e'); add(a, capsule(.14, .6), '#8b93b8', 0, -.45); add(a, torus(.16, .07, 4.4), '#ffc52e', 0, -1.02, 0, { r: [0, 0, 2.5] }); a.s = s; o.arms.push(a) }
   add(b, rbox(1.45, 1.35, 1.05, .3), c, 0, 1.45); add(b, rbox(.95, .65, .1, .05), '#2f3550', 0, 1.5, .52); for (const [x, q] of [[-.27, '#ff5a48'], [0, '#ffd93b'], [.27, '#5ccf76']]) add(b, ball(.1), mat(q, { emissive: q, emissiveIntensity: .5 }), x, 1.5, .57);
-  o.head = grp(b, 0, 2.75, 0); add(o.head, cyl(.2, .2, .3), '#8b93b8', 0, -.6); add(o.head, rbox(1.35, 1, 1.05, .32), c); add(o.head, rbox(1.05, .66, .1, .05), '#2f3550', 0, 0, .52); for (const s of [-1, 1]) { add(o.head, ball(.13), mat('#8ff5ff', { emissive: '#4fe3ff', emissiveIntensity: .9 }), s * .26, .06, .56, { s: [1, 1.2, .4], flat: 1 }); add(o.head, cyl(.18, .18, .18), '#ffc52e', s * .74, 0, 0, { r: [0, 0, Math.PI / 2] }) } add(o.head, torus(.12, .025, Math.PI), mat('#8ff5ff', { emissive: '#4fe3ff' }), 0, -.1, .58, { r: [0, 0, Math.PI], flat: 1 }); add(o.head, cyl(.035, .035, .4), '#8b93b8', 0, .65); add(o.head, ball(.13), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .4 }), 0, .9);
-  o.step = dt => { o.t = (o.t || 0) + dt; o.dance = Math.max(0, (o.dance || 0) - dt); const f = o.dance ? 7 : 1.5, a = o.dance ? 1 : .15; b.rotation.y = Math.sin(o.t * f * .5) * a * .5; b.position.y = o.dance ? Math.abs(Math.sin(o.t * f)) * .35 : 0; o.head.rotation.z = Math.sin(o.t * f) * a * .2; o.arms.forEach(r => { r.rotation.x = o.dance ? -2 + Math.sin(o.t * f + r.s) * .9 : Math.sin(o.t * 1.5 + r.s) * .12; r.rotation.z = r.s * (o.dance ? .5 : .12) }) }; return o;
+  o.head = grp(b, 0, 2.75, 0); add(o.head, cyl(.2, .2, .3), '#8b93b8', 0, -.6); add(o.head, rbox(1.35, 1, 1.05, .32), c); add(o.head, rbox(1.05, .66, .1, .05), '#2f3550', 0, 0, .52); for (const s of [-1, 1]) { add(o.head, ball(.13), mat('#8ff5ff', { emissive: '#4fe3ff', emissiveIntensity: .9 }), s * .26, .06, .56, { s: [1, 1.2, .4], flat: 1 }); add(o.head, cyl(.18, .18, .18), '#ffc52e', s * .74, 0, 0, { r: [0, 0, Math.PI / 2] }) } const mo = add(o.head, torus(.12, .025, Math.PI), mat('#8ff5ff', { emissive: '#4fe3ff' }), 0, -.1, .58, { r: [0, 0, Math.PI], flat: 1 }); add(o.head, cyl(.035, .035, .4), '#8b93b8', 0, .65); add(o.head, ball(.13), mat('#ff5a48', { emissive: '#ff5a48', emissiveIntensity: .4 }), 0, .9);
+  o.step = dt => { o.t = (o.t || 0) + dt; o.dance = Math.max(0, (o.dance || 0) - dt); const f = o.dance ? 7 : 1.5, a = o.dance ? 1 : .15; b.rotation.y = Math.sin(o.t * f * .5) * a * .5; b.position.y = o.dance ? Math.abs(Math.sin(o.t * f)) * .35 : 0; o.head.rotation.z = Math.sin(o.t * f) * a * .2; tk = Math.max(0, tk - dt * 6); mo.scale.set(1 + tk * .3, 1 + tk * 1.5, 1); o.head.position.y = 2.75 + tk * .05; o.arms.forEach(r => { r.rotation.x = o.dance ? -2 + Math.sin(o.t * f + r.s) * .9 : Math.sin(o.t * 1.5 + r.s) * .12; r.rotation.z = r.s * (o.dance ? .5 : .12) }) }; return o;
 }
 
 /* ---------- 탈것 (앞쪽이 +z) ---------- */
