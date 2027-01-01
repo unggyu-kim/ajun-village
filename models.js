@@ -37,7 +37,9 @@ const ACCS = {
   scarf: ['목도리', g => { add(g, torus(.32, .12), '#ffc52e', 0, 1.22, .02, { r: [Math.PI / 2, 0, 0] }); add(g, rbox(.2, .5, .09, .04), '#ffc52e', .2, .98, .37, { r: [-.1, 0, .1] }) }]
 };
 const WEAR0 = { hat: 'none', top: 'stripe', pants: 'jean', shoes: 'red', acc: 'none', hair: 'brown' };
-const topMats = {};
+// 바지통: 무늬가 늘어나지 않게 위아래 높이대로 천을 두른다
+const pantGeo = () => G('pant', () => { const q = capsule(.165, .2).clone(), p = q.attributes.position, u = q.attributes.uv; for (let i = 0; i < p.count; i++) u.setY(i, (p.getY(i) + .265) / .53); return q });
+const topMats = {}, legTex = m => { const t = m.map.clone(); t.repeat.set(.5, 1); return texMat(t) }; // 다리는 가늘어서 무늬를 반만 두른다
 
 // 가족 머리 모양: 3 엄마(긴 머리), 5 이모(묶은 머리), 6 미미(할머니, 뽀글머리). 어른은 키가 크다
 const LOOKS = {
@@ -49,7 +51,7 @@ function makeKid(wear, who = 0) {
   const g = grp(), b = grp(g), head = grp(b, 0, 1.72, 0), k = { g, b, head, legs: [], arms: [], pose: 'stand', t: 0 };
   const body = add(b, ball(.42, 32), W, 0, .95, 0, { s: [1, 1.08, .86] }), hip = add(b, G('hip', () => new T.SphereGeometry(.435, 28, 12, 0, 7, Math.PI * .6, Math.PI * .4)), W, 0, .95, 0, { s: [1, 1.08, .88] });
   for (const s of [-1, 1]) {
-    const l = grp(b, s * .19, .62, 0); l.skin = add(l, capsule(.13, .26), SKIN, 0, -.26); l.pant = add(l, capsule(.165, .2), W, 0, -.13); l.shoe = add(l, rbox(.3, .22, .46, .1), W, 0, -.5, .07); add(l, rbox(.31, .06, .48, .03), W, 0, -.59, .07); k.legs.push(l);
+    const l = grp(b, s * .19, .62, 0); l.skin = add(l, capsule(.13, .26), SKIN, 0, -.26); l.pant = add(l, pantGeo(), W, 0, -.13); l.shoe = add(l, rbox(.3, .22, .46, .1), W, 0, -.5, .07); add(l, rbox(.31, .06, .48, .03), W, 0, -.59, .07); k.legs.push(l);
     const a = grp(b, s * .4, 1.2, 0); a.s = s; a.sl = add(a, capsule(.13, .16), W, 0, -.1); add(a, capsule(.092, .26), SKIN, 0, -.25); add(a, ball(.125), SKIN, 0, -.47); k.arms.push(a);
   }
   add(head, ball(.62, 36), SKIN, 0, 0, 0, { s: [1.05, .95, .98] }); add(head, ball(.055), '#f7b48c', 0, -.08, .615);
@@ -61,18 +63,18 @@ function makeKid(wear, who = 0) {
   const hair = grp(head); k.hair = [add(hair, dome(.665, .5), W, 0, .02, -.04, { r: [-.42, 0, 0] })];
   for (const [x, y, z, r, s] of [[-.32, .4, .4, .4, .2], [-.08, .46, .5, .1, .21], [.18, .45, .47, -.25, .2], [.4, .36, .34, -.5, .17]]) k.hair.push(add(hair, ball(s, 16), W, x, y, z, { s: [1.05, .7, .65], r: [-.5, 0, r] }));
   k.tuft = grp(hair, 0, .62, -.02); for (const [r, h] of [[.35, .34], [-.3, .26]]) k.hair.push(add(k.tuft, G('tuft', () => tube([[0, 0, 0], [.03, .2, 0], [.16, .36, 0]], [.11, .08, .012], 10, 10)), W, 0, -.03, 0, { r: [0, 0, r], s: h / .3 }));
-  const skins = []; g.traverse(m => { if (m.isMesh && m.material === mat(SKIN)) skins.push(m) }); const hat = grp(head), acc = grp(b), look = grp(head), dressHair = () => k.hair.forEach((h, i) => h.visible = !bald && !(i > 0 && i < 5 && k.w && ['cap', 'dino', 'fire', 'beanie', 'safe', 'police'].includes(k.w.hat))); let size = 1, more = [], bald = false;
+  const skins = []; g.traverse(m => { if (m.isMesh && m.material === mat(SKIN)) skins.push(m) }); const hat = grp(head), acc = grp(b), look = grp(head), extra = grp(b), dressHair = () => k.hair.forEach((h, i) => h.visible = !bald && !(i > 0 && i < 5 && k.w && (HATS[k.w.hat][2] === 'full' || ['cap', 'dino', 'fire', 'beanie', 'safe', 'police'].includes(k.w.hat)))); for (const l of k.legs) l.sx = grp(l); let size = 1, more = [], bald = false;
   k.who = n => { const c = typeof n === 'string' ? lookOf(n) : null; look.clear(); more = []; size = c ? SIZES[c.z][1] : { 3: 1.16, 4: 1.2, 5: 1.14, 6: 1.08 }[n] || 1; b.scale.x = b.scale.z = size; head.scale.setScalar(size > 1.05 ? .92 : size < 1 ? 1.1 : 1); const sk = mat(c ? SKINS[c.k] : SKIN); for (const m of skins) m.material = sk; bald = c?.s === 8; dressHair(); LOOKS[c ? c.s : n]?.(look, (...a) => more.push(add(look, a[0], mat(HAIR[k.w?.hair || 'brown'][1]), ...a.slice(1)))) };
   k.wear = o => {
-    k.w = { ...o }; const t = TOPS[o.top]; body.material = topMats[o.top] ??= topTex(o.top === 'stripe' ? '#fff' : t[1], t[3]); const p = PANTS[o.pants]; hip.material = mat(p[1]);
-    for (const l of k.legs) { l.pant.material = mat(p[1]); l.pant.scale.set(1, p[2] ? 1.55 : 1, 1); l.pant.position.y = p[2] ? -.2 : -.1; l.shoe.material = mat(SHOES[o.shoes][1]) }
-    for (const a of k.arms) a.sl.material = mat(t[1]); for (const h of [...k.hair, ...more]) h.material = mat(HAIR[o.hair][1]);
-    hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat); dressHair(); acc.clear(); ACCS[o.acc][1]?.(acc);
+    k.w = { ...o }; const t = TOPS[o.top]; body.material = topMats[o.top] ??= topTex(o.top === 'stripe' ? '#fff' : t[1], t[3]); const p = PANTS[o.pants], pm = p[4] ? topMats['p:' + o.pants] ??= topTex(p[1], p[4]) : mat(p[1]), lm = p[4] ? topMats['l:' + o.pants] ??= legTex(pm) : pm, sh = SHOES[o.shoes]; hip.material = pm;
+    for (const l of k.legs) { l.pant.material = lm; l.pant.scale.set(1, p[2] ? 1.55 : 1, 1); l.pant.position.y = p[2] ? -.2 : -.1; l.shoe.material = mat(sh[1]); l.sx.clear(); sh[2]?.(l.sx, l === k.legs[0] ? -1 : 1) }
+    for (const a of k.arms) a.sl.material = mat(t[5] || t[1]); for (const h of [...k.hair, ...more]) h.material = mat(HAIR[o.hair][1]); extra.clear(); if (t[4]) t[4](extra); if (p[3]) p[3](extra); // 단추, 깃, 치마처럼 튀어나온 것(cloth.js)
+    hat.clear(); HATS[o.hat][1]?.(hat); k.tuft.visible = ['none', 'crown', 'space'].includes(o.hat) || HATS[o.hat][2] === 'open'; dressHair(); acc.clear(); ACCS[o.acc][1]?.(acc);
   };
   k.step = (dt, sp = 0) => {
     k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose;
     k.legs.forEach((l, i) => l.rotation.x = lerp(l.rotation.x, P === 'sit' ? -1.45 : s * .85 * (i ? 1 : -1), q));
-    k.arms.forEach((a, i) => { a.rotation.x = lerp(a.rotation.x, P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, a.s * (P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
+    k.arms.forEach((a, i) => { a.rotation.x = k.rod != null ? -1.15 - k.rod : lerp(a.rotation.x, P === 'sit' ? -.9 : P === 'cheer' ? -2.8 + Math.sin(k.t * 4) * .3 : P === 'lift' ? -2.9 : P === 'wave' && i ? -2.7 : P === 'work' ? -1.3 + Math.sin(k.t * 5 + i * 2) * .25 : -s * .8 * (i ? 1 : -1), q); a.rotation.z = lerp(a.rotation.z, a.s * (k.rod != null ? k.rod > 1 ? .75 : -.5 : P === 'wave' && i ? .5 + Math.sin(k.t * 5) * .35 : .3), q) });
     b.position.y = P === 'cheer' ? Math.abs(Math.sin(k.t * 3)) * .4 : sp ? Math.abs(s) * .08 : 0; b.scale.y = size * (1 + (sp ? 0 : Math.sin(k.t) * .008)); head.rotation.z = sp ? s * .05 : Math.sin(k.t * .5) * .03;
     const bl = (k.t % 7) < .25 || P === 'sleep' ? .12 : 1; k.eyes.forEach(e => e.scale.y = bl);
   };
