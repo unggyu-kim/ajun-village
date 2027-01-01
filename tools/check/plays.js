@@ -220,7 +220,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
   // 요리: 손가락 안내(m.how)를 그대로 따라 하면 모든 요리가 끝까지 되고, 중간에 나가도 괜찮다
   const C9 = await g0.page.evaluate(() => Object.keys(COOK));
   for (const [n, l] of chunk(C9, 3).entries()) jobs.push(['cook:' + l.join('·'), async g => {
-    await g.page.evaluate(() => enterHouse()); await g.run(2000); const shape = ['u', 'l', 'i', ''][n % 4]; if (shape) { await g.page.evaluate(k => { for (const t of ['kcorner', 'kdraw', 'koven']) if (locked('f:' + t)) S.own.push('f:' + t); startEdit(); kitSet(k); endEdit() }, shape); await g.run(1500) }
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); const shape = ['u', 'l', 'i', ''][n % 4]; if (shape) { await g.page.evaluate(k => { for (const t of ['kcorner', 'kdraw', 'koven']) if (locked('f:' + t)) S.own.push('f:' + t); startEdit(); for (const o of H.items.filter(o => prop(o.t).fit)) H.del(o); kitSet(k); endEdit() }, shape); await g.run(1500) }
     const pt = (t, p) => g.page.evaluate(([t, p]) => gl.dispatchEvent(new PointerEvent(t, { clientX: p[0], clientY: p[1], pointerId: 5, isPrimary: true, buttons: t === 'pointerup' ? 0 : 1 })), [t, p]);
     for (const r of l) {
       await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, r); await g.run(1500); const sh = await g.page.evaluate(() => MINI.peek().shape); if (shape && sh !== shape) throw Error('집과 주방 모양이 다름 ' + sh); let ok = 0, last = '';
@@ -230,6 +230,25 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
       } if (!ok) throw Error(`${r}: ${last}에서 끝나지 않음`); await g.run(800);
     }
     await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, l[0]); await g.run(5000); await g.page.evaluate(() => $('mini-x').click()); await g.run(1500); if (await g.page.evaluate(() => !!MINI || window.DONE || !kid.g.visible || kid.g.parent !== H.sc)) throw Error('중간에 나오면 이상함');
+  }]);
+
+  // 아이가 하는 그대로: 냉장고, 부엌, 새 주방, 가방에서 들어가 요리를 고르고 재료를 눌러 꺼내면, 고르는 화면이 정말 사라지고 요리가 손에 닿아야 한다(1.86.0에서는 openKitchen을 바로 불러 검사해서 냉장고 화면이 덮고 있는 것을 몰랐다)
+  jobs.push(['kitchen:way', async g => {
+    await g.page.setViewportSize({ width: 874, height: 402 }); await g.page.evaluate(() => { for (const k in FOOD) S.food[k] = 30; enterHouse() }); await g.run(2500);
+    await g.page.evaluate(() => { const L = H.data(); L.items = [['fridge', -4, -2, 0, 0], ['stove', -1, -2, 0, 0], ['kcount', 2, -2, 0, 0], ['kstove', 4, -2, 0, 0], ['table', 0, 3, 0, 0]]; H.open(L); S.food.meal = 0 }); await g.page.clock.setSystemTime(new Date('2027-01-04T18:00:00+09:00')); await g.run(800); // 밥때라 가족도 같이 요리하고 부른다
+    const tap = async q => { const r = await g.page.evaluate(q => { const b = document.querySelector(q); if (!b) return '없음'; b.scrollIntoView({ block: 'center' }); const c = b.getBoundingClientRect(), t = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); if (!b.contains(t)) return '가려짐 ' + (t?.id || t?.className); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); return '' }, q); if (r) throw Error(`${q} 단추를 누를 수 없음: ${r}`); await g.run(700) };
+    const all = await g.page.evaluate(() => Object.keys(COOK)), ways = ['fridge', 'stove', 'kcount', 'kstove', 'bag'];
+    for (const [i, r] of all.entries()) {
+      const w = ways[i % ways.length], at = `${w}에서 ${r}`;
+      if (w === 'bag') await g.page.evaluate(r => openCook(0, RECIPE[r][1][0]), r); else await g.page.evaluate(w => HOMEACT[w](H.items.find(o => o.t === w)), w); await g.run(700);
+      if (w === 'fridge') await tap('#pbody [data-fp="0"]'); await tap(`#pbody [data-r="${r}"]`);
+      for (const k of await g.page.evaluate(r => RECIPE[r][1], r)) await tap(`#pbody [data-fg="${k}"]`); await g.run(5500);
+      const s = await g.page.evaluate(() => { const l = []; if (!MINI) return '요리가 시작되지 않음'; if (!$('panel').hidden || $('panel').getClientRects().length) l.push('고르는 화면이 남음'); if (document.body.classList.contains('cover')) l.push('cover가 남음'); const h = MINI.how?.(); for (const p of h || []) { const v = new THREE.Vector3(...p).project(cam), q = [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], t = document.elementFromPoint(...q); if (t !== gl) l.push('손댈 곳을 덮음: ' + (t?.id || t?.className || t)) } if (!h) l.push('할 일이 안 나옴'); return l.join(', ') }); if (s) throw Error(`${at}: ${s}`);
+      if (i) { await tap('#mini-x'); await g.run(1500); if (await g.page.evaluate(() => !!MINI || !$('panel').hidden)) throw Error(at + ': 나가기가 안 됨'); continue }
+      // 하나는 끝까지: 접시가 나오고, 잘 먹겠습니다를 누를 수 있다
+      for (let n = 0; n < 200 && await g.page.evaluate(() => !!MINI); n++) { await g.run(400); const h = await g.page.evaluate(() => MINI?.how()?.map(p => { const v = new THREE.Vector3(...p).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] })); if (!h) continue; const m = g.page.mouse; await m.move(...h[0]); await m.down(); await g.run(60); for (let a = 1; a < h.length; a++) for (let k = 1; k <= 5; k++) { await m.move(h[a - 1][0] + (h[a][0] - h[a - 1][0]) * k / 5, h[a - 1][1] + (h[a][1] - h[a - 1][1]) * k / 5); await g.run(48) } await m.up() }
+      await g.run(2500); await tap('#pbody [data-eat]'); await g.run(9000);
+    }
   }]);
 
   // 꽃을 따서 꽃병에 꽂으면 집 기록에 남고, 치우면 가방으로 돌아온다. 기찻길을 손으로 그리고 손님 셋을 태우면 별을 받고 길이 남는다
