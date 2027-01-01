@@ -1193,6 +1193,7 @@ const SAY_LIST = `
 0av6qlq
 0avmdig
 0avtjwp
+0avzdt9
 0avzlll
 0awqlfa
 0awsolh
@@ -2210,6 +2211,7 @@ const SAY_LIST = `
 0jr6k53
 0jr8nn7
 0jrygyn
+0jrzwkg
 0js6eh0
 0jsjmmp
 0jszta4
@@ -2603,6 +2605,7 @@ const SAY_LIST = `
 0ncbrqp
 0ncsipz
 0ndg9a3
+0ndnd9r
 0ne83gk
 0neh877
 0nf55ro
@@ -3433,6 +3436,7 @@ const SAY_LIST = `
 0v12qpe
 0v13dhs
 0v19ubb
+0v1gbib
 0v1iaod
 0v1zxaj
 0v20ngx
@@ -3446,6 +3450,7 @@ const SAY_LIST = `
 0v6psu1
 0v6vudh
 0v747fn
+0v77hp2
 0v7do7g
 0v7traz
 0v7triw
@@ -6482,6 +6487,7 @@ const SAY_LIST = `
 1mv6m64
 1mvc42e
 1mvcdwb
+1mvfizr
 1mw6uja
 1mwqoca
 1mwx678
@@ -7268,6 +7274,7 @@ const SAY_LIST = `
 1u4lq0g
 1u4zsja
 1u50vkj
+1u525m0
 1u5md9a
 1u5whid
 1u5x06k
@@ -7633,6 +7640,7 @@ const SAY_LIST = `
 1x93cvi
 1x9v6pj
 1x9x1uq
+1xat09b
 1xb0jpj
 1xb16e9
 1xb4716
