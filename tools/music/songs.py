@@ -26,6 +26,12 @@ SONGS = {
       'A': dict(ch='Dm | Dm | Gm | A | Dm | Bb | A | Dm', mel='D4 1 F4 .5 D4 .5 A4 1 F4 1 | D4 .5 E4 .5 F4 .5 G4 .5 A4 2 | Bb4 1 G4 .5 Bb4 .5 D5 1 Bb4 1 | A4 1.5 G4 .5 E4 1 C#4 1 | D4 1 F4 .5 D4 .5 A4 1 F4 1 | Bb4 .5 A4 .5 G4 .5 F4 .5 D4 2 | C#4 .5 E4 .5 A4 1 G4 .5 E4 .5 C#4 1 | D4 1 A4 .5 F4 .5 D4 1 r 1'),
       'B': dict(ch='F | C | Bb | F | Gm | Bb | A | A', mel='C5 1 A5 1.5 G5 .5 F5 1 | E5 1 G5 1 C5 2 | D5 .5 F5 .5 Bb5 1 A5 .5 G5 .5 F5 1 | A5 1 F5 1 C5 2 | G5 .5 A5 .5 Bb5 1 G5 1 D5 1 | F5 .5 G5 .5 A5 .5 Bb5 .5 D6 1 Bb5 1 | A5 1 C#6 1 A5 1 G5 1 | E5 1 C#5 .5 E5 .5 A4 2')},
     form=[dict(p='A', lead=[(70, 0, 84)]), dict(p='A', lead=[(70, 0, 78), (12, 1, 66)]), dict(p='B', lead=[(79, 0, 62)], low=(12, 60)), dict(p='A', lead=[(70, 0, 82), (71, 1, 50)])]),
+  # 놀이공원: 회전목마에서 나는 피리 오르간의 빙글빙글 왈츠
+  'park': dict(bpm=160, beats=3, rev=52, comp=[(58, '0:.7:b', 54, 36), (21, '1:.35:c 2:.35:c', 42, 57)], drum=[(81, '1 2', 20), (36, '0', 30)],
+    parts={
+      'A': dict(ch='C | C | G | G | G | G | C | C | C | C | F | F | G | G | C | C', mel='G5 1 E5 1 G5 1 | C6 2 G5 1 | F5 1 D5 1 F5 1 | B5 2 G5 1 | F5 1 E5 1 D5 1 | G5 1 A5 1 B5 1 | C6 1 G5 1 E5 1 | G5 3 | G5 1 E5 1 G5 1 | C6 2 E6 1 | D6 1 C6 1 A5 1 | F5 2 A5 1 | G5 1 B5 1 D6 1 | F6 1 D6 1 B5 1 | C6 2 G5 1 | C6 2 r 1'),
+      'B': dict(ch='F | F | C | C | G | G | C | C | F | F | C | Am | Dm | G | C | G', mel='A5 2 C6 1 | F6 1 E6 1 D6 1 | C6 2 G5 1 | E5 3 | D5 1 G5 1 B5 1 | D6 1 C6 1 B5 1 | C6 1 E6 1 C6 1 | G5 3 | A5 2 C6 1 | F6 1 E6 1 D6 1 | E6 2 C6 1 | A5 2 E5 1 | F5 1 A5 1 D6 1 | C6 1 B5 1 A5 1 | G5 1 C6 1 E6 1 | D6 2 r 1')},
+    form=[dict(p='A', lead=[(82, 0, 62), (9, 0, 50)]), dict(p='B', lead=[(20, 0, 66)], low=(9, 50)), dict(p='A', lead=[(82, 0, 60), (9, 1, 46)], low=(71, 42))]),
   # 바다와 섬: 흔들흔들 뱃노래. 아코디언과 피리
   'sea': dict(bpm=126, beats=3, rev=60, comp=[(24, '0:.5:b 1:.4:c 1.5:.5:f 2.5:.4:c', 44, 50), (32, '0:1.2:b 1.5:1.2:f', 60, 38)], drum=[(70, '0 1 1.5 2.5', 24)],
     parts={
