@@ -6,14 +6,14 @@
 (() => {
 share({ tree, pine, palm, shrub, tuft, bloom, roofTiles, bakeRide, lightSnap });
 const LOOK = { snow: { value: 0 }, t: { value: 0 }, isles: { value: [new THREE.Vector3(0, 0, 70), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -1)] } };
-const C = THREE.ShaderChunk, swap = (o, k, a, b) => { if (!o[k].includes(a)) throw Error('look.js: three.js가 바뀌어 고칠 자리를 못 찾음 ' + a.slice(0, 40)); o[k] = o[k].replace(a, () => b) };
+const C = THREE.ShaderChunk, swap = (o, k, a, b) => { if (!o[k].includes(a)) throw Error('look.js: three.js chunk changed: ' + a.slice(0, 40)); o[k] = o[k].replace(a, () => b) };
 // 반사: 주변 그림(envMap)을 쓰지 않으므로 결과가 늘 0인 계산을 빼고, 반짝임은 간단한 식으로
 swap(C, 'lights_physical_pars_fragment', '#define RE_IndirectSpecular\t\tRE_IndirectSpecular_Physical', '');
 swap(C, 'lights_physical_pars_fragment', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', `
 	vec3 lkH = normalize( directLight.direction + geometryViewDir ); float lkN = saturate( dot( geometryNormal, lkH ) ), lkA = material.roughness * material.roughness, lkA2 = lkA * lkA, lkD = lkN * lkN * ( lkA2 - 1.0 ) + 1.0;
 	reflectedLight.directSpecular += irradiance * material.specularColor * ( 0.08 * lkA2 / ( lkD * lkD ) );`);
 // 그림자: 3x3칸을 부드럽게 섞는다
-{ const a = C.shadowmap_pars_fragment, i = a.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = a.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', i); if (i < 0 || j < 0) throw Error('look.js: 그림자');
+{ const a = C.shadowmap_pars_fragment, i = a.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = a.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', i); if (i < 0 || j < 0) throw Error('look.js: shadow chunk');
   C.shadowmap_pars_fragment = a.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
 			vec2 lkS = 1.0 / shadowMapSize, lkP = shadowCoord.xy * shadowMapSize, lkF = fract( lkP ), lkB = ( floor( lkP ) + 0.5 ) * lkS; vec3 lkX = vec3( 1.0 - lkF.x, 1.0, lkF.x ), lkY = vec3( 1.0 - lkF.y, 1.0, lkF.y );
 			#define LK( x, y ) texture2DCompare( shadowMap, lkB + vec2( x, y ) * lkS, shadowCoord.z )
@@ -73,7 +73,7 @@ const at = (x, y, z, sx = 1, sy = sx, sz = sx, r = [0, 0, 0]) => new THREE.Matri
 const shades = c => { const b = col(c), h = {}; b.getHSL(h); const warm = h.h > .2 && h.h < .5; return [b.clone().lerp(col(warm ? '#0f5a5a' : '#7a2f6e'), .42), b, b.clone().lerp(col(warm ? '#f2f78a' : '#fff6e0'), .36)] };
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) };
 // 몽글몽글한 잎 덩어리: 가운데에서 바깥으로 빛을 받아 하나의 덩어리처럼 보인다
-function fluff(list, c, mid, y0, y1, q = 11) {
+function fluff(list, c, mid, y0, y1, q = 10) {
   const [lo, md, hi] = shades(c), ce = V3(...mid), d = V3();
   return list.map(([x, y, z, r, top]) => { const [l, m, h] = top ? shades(top) : [lo, md, hi], g = new THREE.SphereGeometry(r, q, Math.ceil(q * .7)), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), e = p.getZ(i), k = 1 + Math.sin(a * 7.1 / r + x * 5) * Math.sin(b * 6.3 / r + y * 3) * Math.sin(e * 6.7 / r + z * 7) * .07; p.setXYZ(i, a * k, b * k, e * k) }
     return [g, (v, i, o) => { const u = smooth(y0, y1, v.y), own = smooth(-1, .9, (v.y - y) / r); o.copy(l).lerp(m, smooth(0, .5, u * .6 + own * .4)).lerp(h, smooth(.5, 1, u * .55 + own * .45) * .9) }, at(x, y, z), (n, v) => n.multiplyScalar(.6).add(d.copy(v).sub(ce).normalize().multiplyScalar(.55)).normalize()] });
@@ -92,7 +92,7 @@ const palmGeo = () => G('lkpalm', () => {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const r = g.clone(); r.setIndex(I.slice().reverse()); r.computeVertexNormals(); const m = at(1.1, 4.2, 0, 1, 1, 1, [0, i * 6.283 / 9 + .2, i % 2 ? .3 : -.05]), c = (v, j, o) => { o.copy(dk).lerp(lt, smooth(0, 1, (j / 3 | 0) / n) * .7 + (j % 3 ? 0 : .22)) }; parts.push([g, c, m], [r, (v, j, o) => o.copy(dk), m]);
   } for (const q of [0, 2, 4]) parts.push([new THREE.SphereGeometry(.21, 9, 7), col('#7a4a2c'), at(1.1 + Math.cos(q) * .26, 3.98, Math.sin(q) * .26)]); return weld(parts);
 });
-const shrubGeo = (c, k = 0) => G('lks' + c + k, () => weld(fluff([[0, .5, 0, .62], [.42, .36, .14, .42], [-.44, .38, .1, .44], [.08, .72, -.1, .42]], c, [0, .1, 0], 0, 1.1, 10)));
+const shrubGeo = (c, k = 0) => G('lks' + c + k, () => weld(fluff([[0, .5, 0, .62], [.42, .36, .14, .42], [-.44, .38, .1, .44], [.08, .72, -.1, .42]], c, [0, .1, 0], 0, 1.1, 8)));
 const leafy = (p, geo, x, z, s) => { const g = grp(p, x, 0, z); g.scale.setScalar(s); add(g, geo, leafMat); return g };
 // 나무. userData.leaf(잎 색, 꼭대기 색)으로 계절마다 잎 색을 바꾼다
 function tree(p, x, z, s = 1, c = '#54c274') { const g = leafy(p, treeGeo(c, ''), x, z, s); g.userData.leaf = (c, top) => { g.children[0].geometry = treeGeo(c, top) }; return g }
