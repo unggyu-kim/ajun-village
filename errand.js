@@ -13,7 +13,7 @@ const ERI = {
 // 사는 것 말고 하는 일
 const ERJ = { wash: ['세차', '자동차를 깨끗하게 씻겨 줄래?', '#d3e8ff'], cheese: ['치즈 찾기', '치즈를 찾아서 데려와 줄래?', '#fff0b3'], cream: ['크림 찾기', '크림을 찾아서 데려와 줄래?', '#ffe1ef'] };
 const ERKEY = [...Object.keys(ERI), ...Object.keys(ERJ)]; // 다른 기기에 번호로 보내므로 순서를 바꾸지 말고 뒤에만 더한다
-const erGo = { 빵집: '옆동네 빵집에 가자!', 마트: '마트에 가자!', 병원: '병원에 가자!' };
+const erGo = { 빵집: '무지개마을 빵집에 가자!', 마트: '마트에 가자!', 병원: '병원에 가자!' };
 const erPic = k => ERI[k] ? thumb('er' + k, () => mk(ERI[k][2])) : k === 'wash' ? thumb('Bcar', BIG.car[2]) : thumb('dogp' + k, () => makeDog(DOGS.find(d => d.id === k)).g), erAsk = q => ERI[q.k] ? `${ERI[q.k][0]} ${NC[q.n]} 개 사다 줄래?` : ERJ[q.k][1];
 const basketM = g => { add(g, cyl(.62, .46, .55, 22), '#e0a45e', 0, .28); for (const y of [.12, .32, .52]) add(g, torus(.5 + y * .24, .05), '#a5673f', 0, y, 0, { r: [1.57, 0, 0] }); add(g, torus(.56, .05, Math.PI), '#a5673f', 0, .5, 0) };
 
@@ -34,8 +34,8 @@ function erRing(q = erNew()) {
 
 /* ---------- 심부름 한 번 ---------- */
 const erAt = n => { const a = V.acts.find(a => a.name === n); return a ? { x: a.x, z: a.z } : { x: 0, z: 9 } };
-// 다리를 건너야 하는 곳은 다리부터 가리킨다
-const erVia = p => { if (P.ride?.kind === 'plane') return p; const w = nextWay(p.x, p.z)?.find(q => Math.hypot(q[0] - P.x, q[1] - P.z) > 5); return w ? { x: w[0], z: w[1] } : p };
+// 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 놀러가기 표지판부터 가리킨다
+const erVia = p => { if (P.ride?.kind === 'plane') return p; const s = goSign(p); if (s) return s; const w = nextWay(p.x, p.z)?.find(q => Math.hypot(q[0] - P.x, q[1] - P.z) > 5); return w ? { x: w[0], z: w[1] } : p };
 const erFolk = () => { const q = ER.q, r = q.id && N.R[q.id]; if (r) return r.d.m === 0 && r.py < 1 && !atSea() ? { r, x: r.px, z: r.pz } : null; const f = FR[q.who]; return f && !f.away && !f.on ? { f, x: f.px, z: f.pz } : null };
 const erTo = () => { const f = ER.q.id || typeof ER.q.who === 'string' ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
 function erBack(end) {

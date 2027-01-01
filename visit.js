@@ -47,7 +47,7 @@ function visitStep(dt) {
   if (!atMine() || H.fl || edit || busy || !started || now < GST.next || M.cur || (GST.t += dt) < 7) return; const l = H.items.filter(i => !['stairs', 'window', 'toilet'].includes(i.t)); GST.next = now + 240; if (!l.length) return; GST.at = pick(l); GST.say = 0; GST.t = 0; const k = pick(NBK), o = GST.o = makeAnim(k); [o.x, o.z] = inHome(P.x + 4, P.z + 2); o.h = 0; o.wave = 3; H.sc.add(o.g); snd.door(); talk('이웃이 놀러 왔어!');
 }
 function visitInit() {
-  for (const k in ANIM) { const [x, z] = ANIM[k][2], a = V.act(grp(V.sc, x - 2.2, 0, z + 1.6), ANIM[k][0] + '네 집', x - 2.2, z + 2, .5, () => enterNb(k), 3); a.door = 1; a.calm = 1; const g = a.obj; post(g); sign(g, ANIM[k][0], ANIM[k][5], 1.9, 0, 1.45, .05); V.obs.push({ x: x - 2.2, z: z + 1.6, r: .25 }) } likePut(); storeys();
+  likePut(); storeys();
   V.steps.push(() => { for (const g of [V.home, ...Object.values(V.hs)]) for (const q of g.userData.spin || []) q.rotation.z += .03 });
 }
 BIG.nbroom = ['이웃 방 꾸미기', '#e3f0ff', () => mk(g => { const o = makeAnim('gil'); o.g.position.x = -.8; g.add(o.g); const s = makeFurn('starlight', '#ffd93b'); s.position.set(.9, 1.6, 0); g.add(s) }), () => { const l = NBK.filter(k => !nbSt(k).rd), k = pick(l.length ? l : NBK), [x, z] = ANIM[k][2]; NT.go = [x - 2.2, z + 2]; opMark('nbroom'); talk('이웃 집에 놀러 가서 방을 꾸며 주자!') }];

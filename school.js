@@ -37,7 +37,7 @@ const movePic = k => { const q = makeKid(NWEAR[2]); q.pose = k === 'turn' ? 'sta
 
 let classM = null;
 let openSchool = () => openClass(SUBJ, '학교', [7, -120.4, '학교에 또 오자!'], '어떤 공부를 할까?');
-let openKinder = () => openClass(KIND, '유치원', [26, 52, '유치원에 또 오자!'], '유치원에서 무엇을 하고 놀까?');
+let openKinder = () => openClass(KIND, '유치원', [33, 39, '유치원에 또 오자!'], '유치원에서 무엇을 하고 놀까?');
 BIG.school = ['학교', '#d3e8ff', () => makeSchool(), () => openSchool()]; BIG.kinder = ['유치원', '#ffe1ef', () => KIND.pair[2](), () => openKinder()];
 function openClass(cards, title, home, ask0) {
   const kin = cards === KIND, wide = () => cam.aspect > 1, m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 11.5) / 2 / Math.tan(.314) / a, 12, 46); return [0, 3.2 + d * (a > 1 ? .16 : .2), d, 0, a > 1 ? 1.5 : 1, -.8] }, home, lum: [2.4, 1.7, [5, 15, 11], 13] }, sc = m.sc, qbox = $('numq'); sc.background = new T.Color(kin ? '#ffe9f1' : '#e3f1fb');
