@@ -45,13 +45,15 @@ const mark0 = () => { HIST.push(JSON.stringify(H.data())); if (HIST.length > 40)
 function undoDeco() { const s = HIST.pop(); if (!s) return; pickItem(null); H.open(JSON.parse(s), 1); H.save(); undoShow(); snd.no(); ecFit(); deco(decoTab) }
 $('e-undo').onclick = undoDeco; $('deco-ok').onclick = endEdit;
 $('e-zoom').onclick = () => { snd.tap(); EC.d > 1.3 ? EC.d = 1 : whole() }; $('e-floor').onclick = () => { snd.tap(); toFloor(1 - H.fl) };
-function toFloor(fl) { const b = sel?.t === BABY && sel; if (b) { mark0(); babyMove(b, fl) } pickItem(null); H.go(fl); if (b) { [EC.x, EC.z] = [b.x, b.z]; H.save() } ecFit(); deco(decoTab); if (b) pickItem(b); say(b ? '은우도 같이 왔어!' : H.fl ? '이층!' : '일층!') }
+// 치울 수 없는 것: 계단, 은우, 꽃동산 액자. 방이 없어지면 남은 방으로 옮기고, 고른 채로 층 단추를 누르면 같이 간다
+const STAY = t => ['stairs', 'stairdn', BABY, GFRAME].includes(t), stayMove = (o, fl) => { o.fl = fl; [o.x, o[o.hang ? 'y' : 'z']] = H.free(o.t, o.x, o.hang ? o.y : o.z, fl); H.put(o) };
+function toFloor(fl) { const b = (sel?.t === BABY || sel?.t === GFRAME) && sel; if (b) { mark0(); stayMove(b, fl) } pickItem(null); H.go(fl); if (b) { [EC.x, EC.z] = [b.x, b.z]; H.save() } ecFit(); deco(decoTab); if (b) pickItem(b); say(b ? b.t === BABY ? '은우도 같이 왔어!' : '액자도 같이 왔어!' : H.fl ? '이층!' : '일층!') }
 function whole() { const b = H.box[H.fl], w = b.x1 - b.x0, d = b.z1 - RZ0, a = cam.aspect; EC.x = (b.x0 + b.x1) / 2; EC.z = (RZ0 + b.z1) / 2 - 1 - d * .06; EC.d = clamp(Math.max((w + 6) / (a < 1 ? 13.5 * a : 11 * a), (d + 11) / 12), 1, 5) }
 function ecFit() { const b = H.box[H.fl]; EC.x = clamp(EC.x, b.x0 + 1, b.x1 - 1); EC.z = clamp(EC.z, RZ0 + 3, b.z1 - 3) }
 
 /* ---------- 고른 가구 ---------- */
 function selRing() { if (!sel) return; H.sel.scale.setScalar(Math.max(.9, sel.rad)); sel.hang ? (H.sel.position.set(sel.x, sel.y, WALLZ + .3), H.sel.rotation.x = 0) : (H.sel.position.set(sel.x, .15 + sel.y, sel.z), H.sel.rotation.x = Math.PI / 2) }
-function pickItem(o) { sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = ['stairs', 'stairdn', BABY].includes(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = $('i-size').hidden = st }
+function pickItem(o) { sel = o; H.sel.visible = !!o; selRing(); $('itemtools').hidden = !o; if (!o) return swShow(); const st = STAY(o.t); $('i-turn').hidden = o.hang; $('i-color').hidden = !canColor(o.t); swShow(); $('i-del').hidden = $('i-copy').hidden = st; $('i-size').hidden = st && o.t !== GFRAME }
 // 치운 가구는 색과 크기 그대로 창고에 들어간다. 예순 가지가 넘으면 가장 오래된 것부터 비운다
 function stash(o) { const l = H.L.st, i = l.findIndex(q => q[0] === o.t && q[1] === o.c && q[2] === o.s), e = i < 0 ? [o.t, o.c, o.s, 0] : l.splice(i, 1)[0]; e[3] = Math.min(99, e[3] + 1); l.unshift(e); l.length = Math.min(l.length, STMAX2); vaseBack(o); if (o.t === 'trainset') railTidy(o); H.del(o) }
 const carry = o => H.all.filter(q => q.on === o); // 위에 올려 둔 것은 함께 움직인다
@@ -103,14 +105,14 @@ function showMarks() {
 }
 // 방 모양을 바꾼 다음: 다시 그리고, 없어진 방의 가구는 치우고, 계단은 남은 방으로 옮긴다
 function reshape(p, fl = H.fl) {
-  H.L.p[fl] = p; const onP = o => { const c = clamp(Math.floor((o.x - RX0) / RW), 0, 3); return o.hang ? p[c] > 0 : o.z < RZ0 + RD * p[c] }; H.build(); for (const o of H.all.filter(o => o.fl === fl && !onP(o))) if (o.t === 'stairs' || o.t === 'stairdn' || o.t === BABY) { [o.x, o.z] = H.free(o.t, o.x, o.z, fl) } else stash(o); H.settle();
+  H.L.p[fl] = p; const onP = o => { const c = clamp(Math.floor((o.x - RX0) / RW), 0, 3); return o.hang ? p[c] > 0 : o.z < RZ0 + RD * p[c] }; H.build(); for (const o of H.all.filter(o => o.fl === fl && !onP(o))) STAY(o.t) ? stayMove(o, fl) : stash(o); H.settle();
 }
 function done(t) { H.go(H.fl); H.save(); storeys(); snd.yay(); talk(t); deco('room') }
 const newWin = (c, fl) => H.add(['window', colX(c), 4.4, 0, 1 + c, 1, fl]);
 function addRoom(c, r, fl = H.fl) { const p = [...H.p[fl]], near = p[c - 1] > 0 ? c - 1 : c + 1; p[c] = r + 1; floorPlain(H.L, fl, c, r); if (r) H.L.f[fl * 12 + r * 4 + c] = H.L.f[fl * 12 + (r - 1) * 4 + c]; else if (p[near]) { H.L.w[fl * 4 + c] = H.L.w[fl * 4 + near]; H.L.f[fl * 12 + c] = H.L.f[fl * 12 + near] } reshape(p, fl); if (!r) newWin(c, fl) }
 function useMark(m) {
   mark0(); const p = H.p[H.fl]; if (m.k === 'add') { addRoom(m.c, m.r); burst(H.sc, colX(m.c), 2, rowZ(m.r), undefined, 30, 7); return done('방이 생겼다! 집이 넓어졌어!') }
-  const q = [...p]; q[m.c]--; burst(H.sc, colX(m.c), 1, rowZ(m.r), ['#fff', '#cfd3df'], 26, 5); if (!q.some(Boolean)) { H.fl = 0; H.L.p[1] = q; for (const o of H.all.filter(o => o.fl || o.t === 'stairs')) o.t.startsWith('stair') ? H.del(o) : o.t === BABY || stash(o); H.build(); H.all.filter(o => o.t === BABY && o.fl).forEach(o => babyMove(o, 0)) } else reshape(q); done('방을 치웠어! 되돌리기를 누르면 다시 생겨!'); whole();
+  const q = [...p]; q[m.c]--; burst(H.sc, colX(m.c), 1, rowZ(m.r), ['#fff', '#cfd3df'], 26, 5); if (!q.some(Boolean)) { H.fl = 0; H.L.p[1] = q; for (const o of H.all.filter(o => o.fl || o.t === 'stairs')) o.t.startsWith('stair') ? H.del(o) : STAY(o.t) || stash(o); H.build(); H.all.filter(o => STAY(o.t) && o.fl).forEach(o => stayMove(o, 0)) } else reshape(q); done('방을 치웠어! 되돌리기를 누르면 다시 생겨!'); whole();
 }
 function widen() { if (wide(H.p[H.fl])) return; mark0(); H.p[H.fl].forEach((d, c) => d && d < RMAX && addRoom(c, d)); for (let i = 0; i < 4; i++) setTimeout(() => edit && burst(H.sc, rnd(-9, 9), 3, rnd(0, 8), undefined, 24, 6), i * 200); done('우와! 집이 아주 넓어졌어!'); whole() }
 function makeUp() { // 계단을 놓을 자리 위에 방 두 칸을 만든다

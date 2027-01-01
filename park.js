@@ -49,9 +49,9 @@ function pkGo(k, m) {
   m.fin = (t = dn) => { if (MINI !== m || m.locked) return; m.locked = 1; pkStamp(k); closeMini(m.home[0], m.home[1], t); setTimeout(() => cheer(), 500) }; openMini(m);
 }
 const tune = s => { if (!song) { playSong(s); return () => song === s && stopSong() } return () => { } };
-const pkCode = () => MINI?.town ? [{ coaster: 21, bump: 22 }[MINI.k] || 23, Math.round((P.ph || 0) * 100)] : null;
+const pkCode = () => MINI?.town ? [{ coaster: 21, bump: 22 }[MINI.k] || 23, MINI.k === 'bump' ? BU.sent : Math.round((P.ph || 0) * 100)] : null; // s: 몸이 기운 만큼. 범퍼카는 마지막으로 누구를 어느 쪽으로 얼마나 세게 밀었는지(bumpSend)
 // 다른 기기의 친구가 놀이기구에 타고 있으면 앉히고, 롤러코스터와 범퍼카는 탈것도 같이 그린다
-function pkPal(r) { const c = r.d.r > 20 ? r.d.r : 0; if (c !== (r.pk || 0)) { r.pkv?.parent?.remove(r.pkv); r.pkv = null; r.pk = c; r.g.rotation.order = 'YXZ'; r.g.rotation.x = 0; if (c === 21) r.g.add(r.pkv = coasterCar('#58a6ff')); if (c === 22) r.g.add(r.pkv = bumpCar('#58a6ff')) } if (c) r.g.rotation.x = (r.d.s || 0) / 100 }
+function pkPal(r) { const c = r.d.r > 20 ? r.d.r : 0; if (c !== (r.pk || 0)) { r.pkv?.parent?.remove(r.pkv); r.pkv = null; r.pk = c; r.g.rotation.order = 'YXZ'; r.g.rotation.x = 0; if (c === 21) { r.g.add(r.pkv = coasterCar('#58a6ff')); r.pkv.position.set(0, -.12, .1) } if (c === 22) { r.g.add(r.pkv = bumpCar('#ff9cc6')); r.pkv.position.set(0, -.3, .3); r.bs = r.d.s; r.bx = null } } if (c) r.g.rotation.x = c === 22 ? 0 : (r.d.s || 0) / 100 }
 
 /* ================= 롤러코스터 ================= */
 const TRK = [[-14, 1.5, -8], [-22, 1.5, -8], [-29, 1.5, -8], [-35, 1.9, -11], [-37, 4, -17], [-34.5, 8, -23.5], [-29, 12, -28.5], [-23, 13.6, -32], [-17, 8.5, -34.6], [-11, 3.4, -36.6], [-5, 3.6, -38.3], [1, 7, -38.8], [7, 5, -38.2], [11.5, 2.5, -37.6], ...Array.from({ length: 9 }, (_, i) => { const a = i / 8 * Math.PI * 2; return [16 + 4.2 * Math.sin(a), 2.4 + 4.2 * (1 - Math.cos(a)), -37.2 + 2.6 * i / 8, -Math.sin(a), Math.cos(a)] }), [21, 2.5, -33], [27, 4.4, -29.5], [32, 7.5, -23.5], [34, 8.4, -16], [31.5, 7.8, -9], [25.5, 8, -6.6], [18, 8.6, -8.6], [10, 9.6, -12], [2, 9.3, -13.8], [-5.5, 5.6, -12.4]];
@@ -80,8 +80,11 @@ function coasterBuild() {
 const coasterAt = s => CO.cars.forEach((c, i) => setCar(c, s - i * 2.5));
 function openCoaster() {
   let v = 0, ph = 'wait', clk = 0, said = 0, stop = null, hx = -1, hz = 0, wow = 0; const o3 = { x: 0, y: 0, z: 0 };
+  const eye = { w: 0, t: 0, p: new T.Vector3(), q: new T.Quaternion() }; // 한 바퀴 도는 동안은 아이 눈으로 본다
+  const see = dt => { eye.t = clamp(eye.t + (CO.s > TK.a - 9 && CO.s < TK.b + 2 ? dt : -dt) / .55, 0, 1); eye.w = eye.t * eye.t * (3 - 2 * eye.t); kid.g.visible = eye.w < .55; trk(CO.s); eye.p.set(X, 0, Z).add(qa).addScaledVector(qc, 2.15 + (1 - eye.w) * 5).addScaledVector(qb, -.1); eye.q.setFromRotationMatrix(qm.makeBasis(qr.negate(), qc, qb.negate())) };
   pkGo('coaster', {
-    cam: a => { const w = a > 1 ? 1 : 1.5; if (ph !== 'wait' && CO.s > TK.a - 3 && CO.s < TK.b + 3) return [X + 15, 7.4, Z - 16 + (a > 1 ? 0 : 6), X + 16, 6.2, Z - 36]; if (ph === 'wait' || CO.s > TK.L) return [X - 22, 5.6, Z + 7 * w, X - 22, 2.4, Z - 8]; return [P.x - hx * 9 * w - hz * 4.4, P.y + 5.8 * w, P.z - hz * 9 * w + hx * 4.4, P.x + hx * 3.4, P.y + 1, P.z + hz * 3.4] },
+    eye,
+    cam: a => { const w = a > 1 ? 1 : 1.5; if (ph === 'wait' || CO.s > TK.L) return [X - 22, 5.6, Z + 7 * w, X - 22, 2.4, Z - 8]; return [P.x - hx * 9 * w - hz * 4.4, P.y + 5.8 * w, P.z - hz * 9 * w + hx * 4.4, P.x + hx * 3.4, P.y + 1, P.z + hz * 3.4] },
     start() { CO.on = 1; CO.s = TK.s0; coasterAt(CO.s); sitIn(kid.g, CO.cars[0], 0, .12, -.1); CO.pals.forEach((a, i) => { const f = PK.crew[i]; a.g.visible = !f; if (f) sitIn(f.k.g, CO.cars[i + 1], 0, .12, -.1) }); stop = tune('joy'); talk('안전바를 내리고, 출발 준비!') },
     step(dt) {
       for (const a of CO.pals) { a.step(dt, 0); if (v > 8) a.joy = .3 } if (ph === 'wait') { if (this.t > 2.4) { ph = 'up'; snd.horn(); talk('출발! 천천히 올라간다!') } return coasterAt(CO.s) }
@@ -90,9 +93,9 @@ function openCoaster() {
       else { v = lerp(v, Math.sqrt(20 + 14 * Math.max(0, 13.6 - y)), Math.min(1, dt * 2.5)); if (left < 15) v = Math.min(v, 1.6 + left * .75); if ((clk -= dt) < 0) { clk = .5; noise(0, .5, 400 + v * 60, .02 + v * .004, 300 + v * 40) } }
       CO.s += v * dt; if (!said && CO.s > TK.a - 2) { said = 1; talk('빙그르르! 한 바퀴 돈다!'); snd.yay() } if (v > 9 && (wow -= dt) < 0) { wow = 2.4; kid.feel('joy', 2); kid.pose = 'sit' }
       if (CO.s >= TK.L + TK.s0 - .1) { CO.s = TK.s0; coasterAt(CO.s); ph = 'wait'; this.t = -99; v = 0; snd.yay(); return this.fin('슈웅! 진짜 빨랐다! 또 타자!') }
-      coasterAt(CO.s); trk(CO.s); const h = Math.hypot(qb.x, qb.z); if (h > .35 && qc.y > .3) { const k = Math.min(1, dt * 3); hx = lerp(hx, qb.x / h, k); hz = lerp(hz, qb.z / h, k) } P.h = Math.atan2(qb.x, qb.z); P.ph = -Math.asin(clamp(qb.y, -1, 1));
+      coasterAt(CO.s); trk(CO.s); const h = Math.hypot(qb.x, qb.z); if (h > .35 && qc.y > .3) { const k = Math.min(1, dt * 3); hx = lerp(hx, qb.x / h, k); hz = lerp(hz, qb.z / h, k) } P.h = Math.atan2(qb.x, qb.z); P.ph = -Math.asin(clamp(qb.y, -1, 1)); see(dt);
     },
-    down: () => { if (ph === 'wait') return; snd.star(); burst(V.sc, P.x, P.y + 2.6, P.z, undefined, 14, 4); say(pick(['야호!', '신난다!', '우와!'])) }, stop() { stop?.(); CO.on = 0; CO.s = TK.s0; coasterAt(CO.s); for (const a of CO.pals) a.g.visible = true }
+    down: () => { if (ph === 'wait') return; snd.star(); burst(V.sc, P.x, P.y + 2.6, P.z, undefined, 14, 4); say(pick(['야호!', '신난다!', '우와!'])) }, stop() { stop?.(); eye.w = 0; kid.g.visible = true; CO.on = 0; CO.s = TK.s0; coasterAt(CO.s); for (const a of CO.pals) a.g.visible = true }
   });
 }
 
@@ -137,7 +140,7 @@ function openCups() {
 const idleTone = v => tone(380 + v * 50, 560 + v * 70, 0, .14, 'triangle', .14);
 
 /* ================= 범퍼카 ================= */
-const BU = { x: 22.5, z: 11, w: 7.2, d: 4.9, l: [], me: null, hit: 0 };
+const BU = { seq: 0, sent: 0, x: 22.5, z: 11, w: 7.2, d: 4.9, l: [], me: null, hit: 0 };
 function bumpCar(c) { const g = grp(); add(g, cyl(1.22, 1.3, .34, 30), '#3b3d4f', 0, .32, 0, { s: [1, 1, 1.15] }); add(g, cyl(1.02, 1.16, .5, 30), c, 0, .62, 0, { s: [1, 1, 1.15] }); add(g, ball(.62, 18), c, 0, .82, .72, { s: [1.3, .6, .8] }); add(g, rbox(1.2, .95, .22, .1), '#fff3d6', 0, 1.1, -.82); add(g, torus(.26, .05), '#2b2d42', 0, 1.3, .38, { r: [-.7, 0, 0] }); for (const s of [-1, 1]) add(g, ball(.15, 12), '#fff3b8', s * .5, .82, 1.15); add(g, cyl(.03, .03, 2.1, 6), '#c9d3e6', .5, 1.9, -.9); add(g, starGeo(.26, .08), '#ffd93b', .5, 3, -.9, { r: [0, 1.57, 0] }); bake([g]); return g }
 function bumpBuild() {
   const g = grp(V.sc, X + BU.x, 0, Z + BU.z), b = grp(g), { w, d } = BU; add(b, rbox(w * 2 + 1.4, .2, d * 2 + 1.4, .08), '#7d86b8', 0, .06, 0); for (let i = 0; i < 7; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2) add(b, rbox(2, .02, 1.9, .01, 2), '#8f99cc', -6 + i * 2, .17, -3.8 + j * 1.9, { flat: 1 });
@@ -145,6 +148,24 @@ function bumpBuild() {
   [['#ff5a48', null], ['#58a6ff', 'gil'], ['#5ccf76', 'dubu'], ['#ffb01f', 'bam'], ['#b98af0', 'chum']].forEach(([c, k], i) => { const q = { g: bumpCar(c), x: [0, -5, 5, -4, 4][i], z: [3.2, -2, -2.4, 2, 2.2][i], h: i ? rnd(0, 6) : Math.PI, vx: 0, vz: 0, t: 0, tx: 0, tz: 0 }; if (k) { q.a = makeAnim(k); q.a.g.position.set(0, .5, -.2); q.g.add(q.a.g) } g.add(q.g); BU.l.push(q) }); BU.me = BU.l[0];
   pkObs(BU.x, BU.z, { w: w + .8, d: d + .8 }); V.act(g, '범퍼카', X + BU.x, Z + 19, 1.5, openBump, 6).v = '타기'; V.steps.push(bumpStep);
 }
+// 다른 기기의 친구가 탄 차. 기기마다 제 차만 밀고, 민 일은 s 숫자 하나에 담아 보내서 늦게 도착해도 두 화면에서 모두 튕긴다
+const uidN = id => { let n = 7; for (const c of id || '') n = (n * 31 + c.charCodeAt(0)) % 997; return n };
+function bumpSend(id, nx, nz, im) { BU.seq = BU.seq % 99 + 1; BU.sent = ((BU.seq * 1000 + uidN(id)) * 100 + Math.round((Math.atan2(nx, nz) + Math.PI) / 6.2832 * 99)) * 100 + clamp(Math.round(im * 5), 1, 99) }
+function bumpPals(dt, on) {
+  const { w, d, me } = BU;
+  for (const id in N.R) {
+    const r = N.R[id]; if (r.pk !== 22 || !r.g.visible) continue; const x = r.px + Math.sin(r.h) * .3 - X - BU.x, z = r.pz + Math.cos(r.h) * .3 - Z - BU.z, c = { g: r.pkv, x, z };
+    if (r.bx == null) { r.bvx = r.bvz = 0; r.bt = r.bt || 0 } else if (dt > 0) { const k = Math.min(1, dt * 12); r.bvx = lerp(r.bvx, clamp((x - r.bx) / dt, -9, 9), k); r.bvz = lerp(r.bvz, clamp((z - r.bz) / dt, -9, 9), k) } r.bx = x; r.bz = z;
+    if (r.d.s !== r.bs) { const s = r.bs = r.d.s || 0; if (on && s && Math.floor(s / 1e4) % 1000 === uidN(N.uid) && now > r.bt) { const a = Math.floor(s / 100) % 100 / 99 * 6.2832 - Math.PI, im = s % 100 / 5; r.bt = now + .6; me.vx += Math.sin(a) * im; me.vz += Math.cos(a) * im; BU.bump?.(c) } }
+    if (Math.abs(x) > w || Math.abs(z) > d) continue;
+    for (const q of BU.l) {
+      const dx = x - q.x, dz = z - q.z, e = Math.hypot(dx, dz) || .01; if (e > 2.5) continue; const nx = dx / e, nz = dz / e, o = (2.5 - e) * Math.min(1, dt * 14), rv = (q.vx - r.bvx) * nx + (q.vz - r.bvz) * nz; q.x -= nx * o; q.z -= nz * o; const mine = on && q === me; if (rv < .2 || (mine && now < r.bt)) continue;
+      const im = rv * .9 + 1.6; q.vx -= nx * im; q.vz -= nz * im; if (mine) { r.bt = now + .6; bumpSend(id, nx, nz, im); if (rv > .9) BU.bump?.(c) }
+    }
+  }
+}
+// 친구 차와 겹치지 않는 자리에서 출발한다
+function bumpSpot() { const me = BU.me, l = Object.values(N.R).filter(r => r.d.r === 22).map(r => [r.d.x - X - BU.x, r.d.z - Z - BU.z]); if (!l.length) return; const all = [...l, ...BU.l.slice(1).map(q => [q.x, q.z])], far = ([x, z]) => Math.min(...all.map(q => Math.hypot(q[0] - x, q[1] - z))); [me.x, me.z] = [[me.x, me.z], [0, 3.2], [-3, 3.2], [3, 3.2], [-5.5, 0], [5.5, 0], [0, -3.2], [0, 0]].reduce((a, b) => far(b) > far(a) + .01 ? b : a); me.vx = me.vz = 0 }
 function bumpStep(dt) {
   const on = MINI?.k === 'bump', { w, d, me } = BU;
   for (const q of BU.l) {
@@ -153,6 +174,7 @@ function bumpStep(dt) {
     if (Math.abs(q.x) > w - 1.1) { const s = Math.sign(q.x); q.x = s * (w - 1.1); if (q.vx * s > 2 && q === me && on) tone(160, 90, 0, .1, 'sine', .15); q.vx = -s * Math.abs(q.vx) * .7 } if (Math.abs(q.z) > d - 1.1) { const s = Math.sign(q.z); q.z = s * (d - 1.1); if (q.vz * s > 2 && q === me && on) tone(160, 90, 0, .1, 'sine', .15); q.vz = -s * Math.abs(q.vz) * .7 }
     q.a?.step(dt, 0);
   }
+  bumpPals(dt, on);
   for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) { const a = BU.l[i], b = BU.l[j], dx = b.x - a.x, dz = b.z - a.z, e = Math.hypot(dx, dz) || .01; if (e > 2.5) continue; const nx = dx / e, nz = dz / e, o = (2.5 - e) / 2, rv = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; a.x -= nx * o; a.z -= nz * o; b.x += nx * o; b.z += nz * o; if (rv < .2) continue; const im = rv * .9 + 1.6; a.vx -= nx * im; a.vz -= nz * im; b.vx += nx * im; b.vz += nz * im; if (on && a === me && rv > .9) BU.bump?.(b) }
   for (const q of BU.l) { q.g.position.set(q.x, .16, q.z); q.g.rotation.y = q.h }
 }
@@ -160,7 +182,7 @@ function openBump() {
   const GOAL = 10; let n = 0, last = 0, idle = 0, stop = null, end = 0; const info = () => $('mini-info').textContent = `콩콩 ${n} / ${GOAL}`;
   pkGo('bump', {
     joy: 1, end: '콩콩 범퍼카! 또 타자!', cam: a => [X + BU.x, 12.4, Z + BU.z + (a > 1 ? 14.5 : 26), X + BU.x, .4, Z + BU.z],
-    start() { sitIn(kid.g, BU.me.g, 0, .3, -.3); PK.crew.slice(0, 4).forEach((f, i) => { const q = BU.l[i + 1]; q.a.g.visible = false; sitIn(f.k.g, q.g, 0, .3, -.3) }); for (const f of PK.crew.slice(4)) f.k.g.visible = false; info(); stop = tune('joy'); talk('화면을 밀어서 친구 차에 콩! 부딪혀 봐!'); BU.bump = b => this.hit(b) },
+    start() { BU.sent = 0; bumpSpot(); sitIn(kid.g, BU.me.g, 0, .3, -.3); PK.crew.slice(0, 4).forEach((f, i) => { const q = BU.l[i + 1]; q.a.g.visible = false; sitIn(f.k.g, q.g, 0, .3, -.3) }); for (const f of PK.crew.slice(4)) f.k.g.visible = false; info(); stop = tune('joy'); talk('화면을 밀어서 친구 차에 콩! 부딪혀 봐!'); BU.bump = b => this.hit(b) },
     hit(b) { if (now - last < .45 || end) return; last = now; idle = 0; n++; info(); tone(180, 70, 0, .16, 'sine', .3); tone(620, 300, 0, .1, 'square', .05); noise(0, .07, 900, .16); const q = BU.me; burst(V.sc, X + BU.x + (q.x + b.x) / 2, 1.8, Z + BU.z + (q.z + b.z) / 2, ['#ffd93b', '#fff3b8'], 12, 4); jelly(b.g, 1.4); jelly(q.g, 1.2); kid.feel('joy', 1); if (b.a) b.a.joy = .9; if (n < GOAL) return say(NUMK[n] + '!'); end = 1; snd.yay(); const first = !S.park.day.includes('bump'); if (first) { S.park.day.push('bump'); pkSave(); stars(3) } talk(first ? '열 번 콩콩! 별 세 개!' : '열 번 콩콩! 잘했다!'); for (const c of BU.l) if (c.a) c.a.joy = 3; setTimeout(() => this.fin(), 3200) },
     step(dt) { P.h = BU.me.h; if (!end && (idle += dt) > 9) { idle = 0; talk('화면을 밀어서 친구 차에 콩! 부딪혀 봐!') } }, stop() { stop?.(); BU.bump = null; for (const q of BU.l) if (q.a) q.a.g.visible = true; for (const f of PK.crew) f.k.g.visible = true }
   });
@@ -168,7 +190,7 @@ function openBump() {
 
 /* ================= 회전목마: 본 마을에서 이사 왔다 ================= */
 const ME = { c: null };
-function merryBuild() { const c = ME.c = makeCarousel(), g = c.g; g.scale.setScalar(1.25); g.position.set(X, 0, Z + 13); V.sc.add(g); pkObs(0, 13, { r: 5.6 }); V.act(g, '회전목마', X, Z + 20.6, 1.5, openMerry, 10).v = '타기'; V.steps.push(() => { const t = ps(); c.rot.rotation.y = t * .5 % 6.2832; c.horses.forEach((h, i) => h.position.y = 1.8 + Math.sin(t * 2.4 % 6.2832 + i * 1.7) * .4) }) }
+function merryBuild() { const c = ME.c = makeCarousel(), g = c.g; g.scale.setScalar(1.25); g.position.set(X, 0, Z + 13); V.sc.add(g); pkObs(0, 13, { r: 5.6 }); V.act(g, '회전목마', X, Z + 20.6, 1.5, openMerry, 10).v = '타기'; V.steps.push(() => { const t = ps(); c.rot.rotation.y = -(t * .5 % 6.2832); /* 말 코가 앞으로 가는 쪽 */ c.horses.forEach((h, i) => h.position.y = 1.8 + Math.sin(t * 2.4 % 6.2832 + i * 1.7) * .4) }) }
 function openMerry() {
   let h = null, stop = null, nei = 0;
   pkGo('merry', {

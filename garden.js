@@ -1,6 +1,6 @@
-// 푸의 꽃동산: 메뉴에서 부모님 확인을 지나야 가는 조용한 섬. 긴 의자에 앉으면 강아지들이 곁으로 오고 잔잔한 음악이 흐른다. 말소리와 폭죽은 일부러 넣지 않았다
+// 푸의 꽃동산: 아준이네 집의 액자를 누르고 부모님 확인을 지나야 가는 조용한 섬. 긴 의자에 앉으면 강아지들이 곁으로 오고 잔잔한 음악이 흐른다. 말소리와 폭죽은 일부러 넣지 않았다
 (() => {
-share({ puAsk, leavePu, gardenInit });
+share({ puAsk, leavePu, gardenInit, frameHome });
 const GD = { x: -116, z: 60, r: 12, sit: 0, tune: 0, i: 0, ph: {}, o: null, on: 0, err: 0, big: null }, GMAX = 40, GPIC = 7; // 사진 0번은 한가운데 큰 액자, 1~6번은 옆 사진 걸이
 S.garden = load('garden', 0); // 심은 꽃의 수. 캐릭터마다 따로 쌓인다
 const GPOS = (() => { const l = []; for (let y = 1.5; y > -1.6; y -= .3) for (let x = -1.8; x <= 1.8; x += .36) { const q = x / 1.35, w = -y / 1.2 + .22, k = q * q + w * w - 1; if (k * k * k - q * q * w * w * w < -.03 && !(Math.hypot(x, y - .05) < .72)) l.push([x + Math.sin(y * 9 + x * 5) * .06, y + Math.sin(x * 7) * .05]) } return l.sort((a, b) => Math.sin(a[0] * 91 + a[1] * 37) - Math.sin(b[0] * 91 + b[1] * 37)) })();
@@ -18,7 +18,7 @@ function gCard(img, i) {
 // 큰 액자는 사진 모양(가로, 세로)에 맞춰 크기가 바뀌어서 사진이 잘리지 않는다
 function gMain(img) {
   const f = GD.main, k = img ? Math.min(3.3 / img.width, 2.75 / img.height) : 0, w = img ? img.width * k : 2.6, h = img ? img.height * k : 2.6, m = f.m.material; m.map?.dispose();
-  m.map = m.emissiveMap = canvasTex(img ? img.width : 256, img ? img.height : 256, (c, W0, H0) => { if (img) return c.drawImage(img, 0, 0, W0, H0); c.fillStyle = '#dcebff'; c.fillRect(0, 0, W0, H0); c.fillStyle = '#8bb8f5'; pawAt(c, 128, 134, 84) }); m.needsUpdate = true;
+  m.map = m.emissiveMap = canvasTex(img ? img.width : 256, img ? img.height : 256, (c, W0, H0) => { if (img) return c.drawImage(img, 0, 0, W0, H0); c.fillStyle = '#dcebff'; c.fillRect(0, 0, W0, H0); c.fillStyle = '#8bb8f5'; pawAt(c, 128, 134, 84) }); m.needsUpdate = true; GD.fw = w; GD.fh = h; for (const o of mine0?.all || []) o.m.userData.fit?.();
   f.m.scale.set(w, h, 1); f.fr.scale.set(w + .36, h + .36, 1); f.m.position.y = f.fr.position.y = h / 2; f.top.position.y = h + .2;
 }
 // 섬 바탕. 보물도 안개도 없고, 배로는 내릴 수 없다
@@ -32,11 +32,32 @@ function gIsle() {
 }
 const onPu = (x = P.x, z = P.z) => Math.hypot(x - GD.x, z - GD.z) < GD.r + 1;
 const puDogs = () => DOGS.forEach((f, i) => { const a = Math.atan2(GD.x - P.x, GD.z - P.z) + (i - 1) * .7; f.x = P.x + Math.sin(a) * 2.6; f.z = P.z + Math.cos(a) * 2.6; f.h = a + Math.PI; f.fan = 9 }); // 강아지들도 같이 온다
+/* ---------- 집에 걸린 액자: 꽃동산으로 가는 하나뿐인 길 ----------
+   아준이네 집(mine0)에만 있고, 처음부터 걸려 있다. 옮기고 크기를 바꿀 수는 있어도 치우거나 하나 더 만들 수는 없다(deco.js의 STAY).
+   집 기록에 없으면(예전에 저장한 집이나 예전 버전이 저장한 집) 펼칠 때마다 빈 벽에 다시 건다. 그렇게 건 것은 auto라서, 누가 집을 꾸밀 때까지는 기록에 적지 않는다.
+   FURN에 보이지 않게 넣어서 가구 목록과 가구의 처음 색(차례로 정한다)은 그대로다 */
+const GFRAME = 'gframe';
+Object.defineProperty(FURN, GFRAME, { value: ['액자', 1.25, g => {
+  const fr = add(g, rbox(1, 1, .16, .05), '#fffdf6', 0, 0, .04), m = add(g, new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({ roughness: .8 }), 0, 0, .13, { flat: 1 }), top = grp(g);
+  for (let i = 0; i < 9; i++) { const a = (i - 4) * .17; add(top, ball(i % 2 ? .08 : .11, 10), GCOL[(i * 2) % 7], Math.sin(a) * 1.1, Math.cos(a) * .4 - .4, .12, { flat: 1 }) }
+  (g.userData.fit = () => { const k = Math.min(2 / (GD.fw || 2.6), 1.75 / (GD.fh || 2.6)), w = (GD.fw || 2.6) * k, h = (GD.fh || 2.6) * k; m.material.map = GD.main?.m.material.map || null; m.material.needsUpdate = true; m.scale.set(w, h, 1); fr.scale.set(w + .26, h + .26, 1); top.position.y = h / 2 + .13 })();
+}, 1] }); HANG.add(GFRAME);
+// 걸 자리: 다른 벽걸이와 겹치지 않고, 앞에 선 키 큰 가구에 가리지 않는 벽
+function frameSpot(h) {
+  const q = new T.Box3(), L = h.all.filter(o => !o.fl).map(o => { if (o.hang) return [o.x, o.y, o.rad]; q.setFromObject(o.g); return o.z < -1 && q.max.y > 1.9 ? [(q.min.x + q.max.x) / 2, 0, (q.max.x - q.min.x) / 2, q.max.y] : null }).filter(Boolean); let b = [0, 3.4], bd = 1e9;
+  for (const r of h.L.p[0].map((d, c) => d ? colX(c) : null).filter(x => x !== null)) for (let x = r - 3.2; x <= r + 3.21; x += .4) for (const y of [3.3, 3.8, 4.3]) {
+    let c = Math.abs(x - 2.5) * .25 + Math.abs(y - 3.3); for (const [X, Y, R, top] of L) c += 20 * (top ? Math.max(0, Math.min(1, R + 1.2 - Math.abs(X - x))) * Math.max(0, top - y + 1.1) : Math.max(0, R + 1.35 - Math.hypot(X - x, Y - y))); if (c < bd - 1e-6) { bd = c; b = [x, y] }
+  } return b;
+}
+function frameHome(h) { // 집을 펼칠 때마다 부른다(house.js의 H.open). 가구보다 앞에 두어 집이 꽉 차도 빠지지 않는다
+  const l = h.all.filter(o => o.t === GFRAME); l.slice(h.own ? 1 : 0).forEach(h.del); if (!h.own || l.length) return; h.add([GFRAME, ...frameSpot(h), 0, 0, 1, 0]).auto = 1; h.all.unshift(h.all.pop());
+}
+HOMEACT[GFRAME] = () => puAsk(); HVERB[GFRAME] = ['액자', '꽃동산 가기'];
 /* ---------- 가고 오기 ---------- */
 const PUAT = [GD.x + .3, GD.z + 8.6], puNew = () => [rnd(6, 10) | 0, rnd(6, 10) | 0];
 function puAsk(msg = '') { GB.q ??= puNew(); panel('부모님 확인', `<div class="gp"><p class="note big">${GB.q[0]} × ${GB.q[1]} = ?</p><input id="gbq" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="답"><p class="note" role="status">${msg || '부모님이 답을 넣어 주세요.'}</p><div class="netrow"><button data-pu="back">뒤로</button><button data-pu="go" class="ok">가기</button></div></div>`, 'gpics') }
 $('pbody').addEventListener('click', e => {
-  const k = e.target.closest('[data-pu]')?.dataset.pu; if (!k) return; snd.tap(); if (k === 'back') return openMenu(); const ok = +$('gbq').value === GB.q[0] * GB.q[1]; GB.q = null; if (!ok) return puAsk('답이 달라요. 다시 넣어 주세요.'); GB.ok = 1; closePanel(true); goPu();
+  const k = e.target.closest('[data-pu]')?.dataset.pu; if (!k) return; snd.tap(); if (k === 'back') return closePanel(); const ok = +$('gbq').value === GB.q[0] * GB.q[1]; GB.q = null; if (!ok) return puAsk('답이 달라요. 다시 넣어 주세요.'); GB.ok = 1; closePanel(true); goPu();
 });
 function goPu() {
   if (mode === 'town' && onPu()) return; if (RC) endRace(); endMission(); const land = () => { puDogs(); for (const c of ['b-off', 'b-miss']) $(c).classList.remove('hint'); hud(); talk('푸의 꽃동산이에요', true) };
@@ -151,5 +172,5 @@ $('pbody').addEventListener('click', async e => {
   }
   if (k === 'rm') try { await slow(N.db.ref('garden/b/' + b.dataset.k).remove()); openGBook('지웠어요') } catch (x) { openGBook(gWhy(x)) }
 });
-share({ GD, onPu });
+share({ GD, onPu, GFRAME, gWatch });
 })();
