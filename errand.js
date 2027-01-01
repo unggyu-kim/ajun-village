@@ -36,8 +36,8 @@ function erRing(q = erNew()) {
 
 /* ---------- 심부름 한 번 ---------- */
 const erAt = n => { const a = V.acts.find(a => a.name === n); return a ? { x: a.x, z: a.z } : { x: 0, z: 9 } };
-// 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 놀러가기 표지판부터 가리킨다
-const erVia = p => { if (P.ride?.kind === 'plane') return p; const s = goSign(p); if (s) return s; const l = nextWay(p.x, p.z), w = l?.find((q, i) => { const d = Math.hypot(q[0] - P.x, q[1] - P.z), n = l[i + 1]; return d > 5 && !(n && Math.hypot(n[0] - P.x, n[1] - P.z) < Math.hypot(n[0] - q[0], n[1] - q[1])) }); /* 이미 지나온 길목은 건너뛰어, 화살표가 뒤를 가리키지 않는다 */ return w ? { x: w[0], z: w[1] } : p };
+// 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 지도 단추가 반짝인다
+const erVia = p => { if (P.ride?.kind === 'plane') return p; if (mapTip(p)) return null; const l = nextWay(p.x, p.z), w = l?.find((q, i) => { const d = Math.hypot(q[0] - P.x, q[1] - P.z), n = l[i + 1]; return d > 5 && !(n && Math.hypot(n[0] - P.x, n[1] - P.z) < Math.hypot(n[0] - q[0], n[1] - q[1])) }); /* 이미 지나온 길목은 건너뛰어, 화살표가 뒤를 가리키지 않는다 */ return w ? { x: w[0], z: w[1] } : p };
 const erFolk = () => { const q = ER.q, r = q.id && N.R[q.id]; if (r) return r.d.m === 0 && r.py < 1 && !atSea() ? { r, x: r.px, z: r.pz } : null; const f = FR[q.who]; return f && !f.away && !f.on ? { f, x: f.px, z: f.pz } : null };
 const erTo = () => { const f = ER.q.id || FR[ER.q.who] ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
 function erBack(end) {
