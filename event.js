@@ -4,7 +4,7 @@ share({ eventStep, suddenly });
 const EV = { t: 50, k: null, last: null, age: 0, puff: 0 }; // t: 다음 일까지 남은 초
 const EVS = { fire: ['불이야! 도와줘!', '다른 소방관이 불을 껐대! 다음에는 같이 끄자!'], amb: ['아픈 공룡이 나타났어! 도와줘!', '의사 선생님이 공룡을 도와줬대! 다음에는 같이 가자!'], raid: ['몬스터가 마을에 나타났어! 다 같이 막자!', '가족이 몬스터를 집에 돌려보냈대!'] };
 // 다른 놀이, 통화, 대화, 창이 열려 있는 동안에는 일어나지 않는다
-const evFree = () => started && mode === 'town' && !busy && !PUT.hold && !PUT.sit && !SEA.f && !edit && !selfie && !M.cur && !RC && !CALL && !tag && !TGO && !N.tag && !boatRide() && !farOff() && P.y < .3 && P.ride?.kind !== 'guest' && P.ride?.kind !== 'plane' && !(P.act && !P.ride) && ['phone', 'panel', 'draw', 'piano', 'petbar', 'invite', 'ring'].every(i => $(i).hidden);
+const evFree = () => started && mode === 'town' && !busy && !PUT.hold && !PUT.sit && !SEA.f && !SH.t && !edit && !selfie && !M.cur && !RC && !CALL && !tag && !TGO && !N.tag && !boatRide() && !farOff() && P.y < .3 && P.ride?.kind !== 'guest' && P.ride?.kind !== 'plane' && !(P.act && !P.ride) && ['phone', 'panel', 'draw', 'piano', 'petbar', 'invite', 'ring'].every(i => $(i).hidden);
 function suddenly(k) {
   if (k === 'err') { EV.last = 'err'; EV.t = rnd(140, 220); return erRing() }
   EV.k = EV.last = k; EV.age = 0; EV.told = 0; evT = Math.max(evT, 40); endMission(); M.cur = k; M.i = -1; MISS[k].begin(); next(); if (k === 'amb') { snd.siren(); const s = EV.sos = new T.Sprite(new T.SpriteMaterial({ depthTest: false, map: canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.fillStyle = '#ff5a48'; c.fillRect(50, 24, 28, 80); c.fillRect(24, 50, 80, 28) }) })); s.scale.setScalar(1.8); s.renderOrder = 9; V.sc.add(s) }

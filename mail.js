@@ -57,7 +57,7 @@ function mailInit() {
 }
 function mailPut() { const [x, z, own] = mailHome(), s = [x, z, own].join(); if (s === MB.sig) return; MB.sig = s; MB.g.position.set(x, 0, z); MB.box.visible = !!own; Object.assign(MB.ob, { x, z }); MB.a.x = x + .35; MB.a.z = z + 1.35 }
 // 편지가 오면 놀이가 끝나고 한가해졌을 때 한 번만 알린다
-const mailCalm = () => started && ['town', 'home'].includes(mode) && !busy && !edit && !M.cur && !RC && !CO && !TGO && !N.tag && !tag && !CHAT.on && !saying.length && !SEA.f && !GD.sit && !selfie && !document.body.classList.contains('cover') && !$('wipe').classList.contains('on') && ['catch', 'erthx', 'night', 'bye'].every(i => $(i).hidden || i === 'night' && !$(i).classList.contains('on'));
+const mailCalm = () => started && ['town', 'home'].includes(mode) && !busy && !edit && !M.cur && !RC && !CO && !TGO && !N.tag && !tag && !CHAT.on && !saying.length && !SEA.f && !SH.t && !GD.sit && !selfie && !document.body.classList.contains('cover') && !$('wipe').classList.contains('on') && ['catch', 'erthx', 'night', 'bye'].every(i => $(i).hidden || i === 'night' && !$(i).classList.contains('on'));
 function mailTick() {
   const n = mailList().length; if (n !== MB.n) mailShow(n); MB.told = Math.min(MB.told, n); // 편지 수는 바로 바꾸고, 말로 알리는 것만 기다린다
   if (n <= MB.told || !mailCalm()) return void (MB.wait = 0); if (++MB.wait < 4) return; // 2초쯤 조용할 때
