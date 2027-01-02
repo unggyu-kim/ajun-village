@@ -99,10 +99,10 @@ $('wear-ok').onclick = closeCloset; $('wear-mix').onclick = () => { for (const t
 /* ---------- 작은 그림 만들기 ---------- */
 const thumbs = {}; 
 function thumbKit() { if (tr) return; tr = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); tsc = new T.Scene(); tsc.add(new T.HemisphereLight('#fff', '#e8d2c0', 2.3)); const d = new T.DirectionalLight('#fff3dd', 2); d.position.set(3, 6, 6); tsc.add(d); tcam = new T.PerspectiveCamera(24, 1, .1, 200) }
-// 그림틀에 꽉 차게: 화면에 비친 너비와 높이를 재서 카메라를 가운데로 옮기고 당긴다. 그래서 납작하거나 길쭉한 것도 다른 그림과 크기가 비슷하다
+// (project를 쓰지 않는 까닭: cover.js가 누르는 순간의 project를 만질 자리로 적는다) 그림틀에 꽉 차게: 화면에 비친 너비와 높이를 재서 카메라를 가운데로 옮기고 당긴다. 그래서 납작하거나 길쭉한 것도 다른 그림과 크기가 비슷하다
 function fitPic(o) {
   o.updateWorldMatrix(true, true); tcam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new T.Vector3();
-  o.traverseVisible(m => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh) return; const p = g.attributes.position, n = Math.max(1, p.count / 700 | 0); for (let i = 0; i < p.count; i += n) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).project(tcam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y) } });
+  o.traverseVisible(m => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh) return; const p = g.attributes.position, n = Math.max(1, p.count / 700 | 0); for (let i = 0; i < p.count; i += n) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(tcam.matrixWorldInverse).applyMatrix4(tcam.projectionMatrix); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y) } });
   const k = Math.max(x1 - x0, y1 - y0) / 2; if (!(k > .05)) return; const z = k / .9, e = tcam.projectionMatrix.elements; // 화면을 밀고 키우는 것은 투영만 고쳐서 보는 각도는 그대로다
   e[8] += (x0 + x1) / 2; e[9] += (y0 + y1) / 2; for (const i of [0, 4, 8, 12]) e[i] /= z; for (const i of [1, 5, 9, 13]) e[i] /= z; tcam.projectionMatrixInverse.copy(tcam.projectionMatrix).invert();
 }
