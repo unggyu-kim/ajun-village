@@ -11,9 +11,9 @@ Object.assign(IC, {
 /* ================= 1. 바닷가에서 수영 ================= */
 const SW = { y: 0, on: 0, t: 0, warn: 0, told: 0 }, SWR = 86, SDEEP = -2; // y: 지금 몸이 내려간 만큼, SWR: 여기까지 헤엄쳐 갈 수 있다(부표가 떠 있는 곳)
 const swimBusy = () => !!(RC || TGO || tag || N.tag || CO?.held);
-const sea0 = (x, z) => { const r = Math.hypot(x, z); return r > 67 && r < 96 && z > -47 && !onSun(x, z) && !(Math.abs(x - PIER.x) < 1.9 && z > 0 && z < PIER.z1 + .6) && !isleAt(x, z, 1) ? SDEEP * clamp((r - 67.2) / 2.6, 0, 1) : 0 };
+const sea0 = (x, z) => { const r = Math.hypot(x, z); return r > 67 && r < 96 && z > -47 && !onSun(x, z) && !brAt(x, z) && !(Math.abs(x - PIER.x) < 1.9 && z > 0 && z < PIER.z1 + .6) && !isleAt(x, z, 1) ? SDEEP * clamp((r - 67.2) / 2.6, 0, 1) : 0 };
 function swimming() { return SW.y < -.8 }
-function swimCan(x, z) { return !P.ride && P.y < .5 && z > -46 && Math.hypot(x, z) < SWR + 4 && !swimBusy() && !onPier() }
+function swimCan(x, z) { return !P.ride && P.y < .5 && z > -46 && Math.hypot(x, z) < SWR + 4 && !swimBusy() && !onPier() && !brOn(x, z) }
 function swimPush() { // main.js의 collide에서 부른다. 바다에서는 선착장과 부표에만 막힌다
   const r = Math.hypot(P.x, P.z); if (P.ride || r < 66.8 || P.y > .5 || (P.z < -46 && !swimming()) || swimBusy()) return false; if (P.z < -46) P.z = -46;
   const dx = P.x - PIER.x; if (Math.abs(dx) < 3.2 && P.z > 0 && P.z < PIER.z1 + 1.8) { if (!swimming() && Math.abs(dx) < 2.2) return false; if (P.z > PIER.z1 + .6) P.z = PIER.z1 + 1.8; else P.x = PIER.x + (Math.sign(dx) || 1) * 3.2 }

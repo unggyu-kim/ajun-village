@@ -2,7 +2,7 @@
 /* ---------- 물고기 ---------- */
 let gotFish; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ fishInit, stopFish, fishTap, fishStep, fishCam, openBook });
+share({ nowPic, fishInit, stopFish, fishTap, fishStep, fishCam, openBook });
 function fishM(c, d, { s = [1.25, .8, .5], tail = d, stripe, spike, eye = .16 } = {}) { const g = grp(); add(g, ball(1), c, 0, 0, 0, { s }); add(g, cyl(.02, .62, .8, 4), tail, -s[0] - .32, 0, 0, { r: [0, 0, -Math.PI / 2], s: [1, 1, .28] }); add(g, cyl(.02, .5, .6, 4), tail, -.1, s[1] + .12, 0, { r: [0, 0, .5], s: [1, 1, .2] }); for (const q of [-1, 1]) { add(g, ball(eye * 1.5, 12), W, s[0] * .6, s[1] * .28, q * s[2] * .74); add(g, ball(eye, 10), K, s[0] * .66, s[1] * .28, q * s[2] * .9); add(g, ball(.3, 10), tail, 0, -.15, q * s[2], { s: [1, .6, .3] }) } if (stripe) for (const x of [-.45, .3]) add(g, ball(1), stripe, x, 0, 0, { s: [.13, s[1] * .98, s[2] * 1.12] }); if (spike) for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1 - (i + .5) / 13, r = Math.sqrt(1 - y * y), m = add(g, cyl(.01, .07, .3, 5), spike, Math.cos(a) * r * s[0], y * s[1], Math.sin(a) * r * s[2]); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)) } return g }
 function octo(c, n, squid) { const g = grp(); add(g, ball(.85), c, 0, .5, 0, { s: squid ? [.62, 1.35, .62] : [1, 1.05, 1] }); if (squid) for (const s of [-1, 1]) add(g, cyl(.02, .5, .8, 4), c, s * .5, 1.4, 0, { r: [0, 0, s * -.8], s: [1, 1, .2] }); for (const s of [-1, 1]) { add(g, ball(.2, 12), W, s * .3, .42, squid ? .52 : .76); add(g, ball(.12, 10), K, s * .3, .42, squid ? .68 : .92) } for (let i = 0; i < n; i++) { const a = i / n * 6.283, x = Math.cos(a), z = Math.sin(a); add(g, tube([[x * .4, -.1, z * .4], [x * .7, -.7, z * .7], [x * 1.05, -.95, z * 1.05]], [.2, .16, .05], 8, 8), c) } return g }
 // 이름, 사는 곳(섬 번호, pier: 선착장, 없으면 어디나), 모양, 나오는 날씨(없으면 늘). 기록이 차례로 쌓이므로 새 물고기는 늘 맨 뒤에 넣는다
@@ -29,7 +29,7 @@ const FODD = [
 const MEET = [['돌고래', makeDolphin], ['고래', makeWhale]];
 
 /* ---------- 낚싯대와 물속 그림자 ---------- */
-const FI = { y: -1.06, dist: 5.8, hold: 0, told: 0, sh: [], rings: [], line: [], a: new T.Vector3(), b: new T.Vector3(), c: new T.Vector3(), up: new T.Vector3(0, 1, 0), n: 0 }; // y: 그림자가 놓이는 물 높이
+const FI = { y: -1.06, off: -9, dist: 5.8, hold: 0, told: 0, sh: [], rings: [], line: [], a: new T.Vector3(), b: new T.Vector3(), c: new T.Vector3(), up: new T.Vector3(0, 1, 0), n: 0 }; // y: 그림자가 놓이는 물 높이
 
 // 크기 단계: 1 작음, 2 보통, 3 큼. 클수록 그림자가 크고 여러 번 당겨야 한다
 const FTAPS = [0, 8, 15, 24], FJERK = [0, .07, .11, .14], fishTier = cm => cm < 28 ? 1 : cm < 70 ? 2 : 3, fishLen = cm => .8 + Math.sqrt(clamp(cm, 6, 250) / 250) * 2.5; // 그림자와 들어 올린 물고기의 길이
@@ -56,14 +56,24 @@ function fishRoll() { // 날씨와 장소에 맞는 물고기 중에서 고른�
   FISH.forEach((f, i) => { const here = f[1] === null || (f[1] === 'pier' ? pier : isle.includes(f[1])); if (!here || (f[3] && f[3] !== weather)) return; for (let n = (S.sea.fish[i] ? 1 : 4) * (f[1] === null && !f[3] ? 1 : 2); n--;) l.push(i) });
   const k = pick(l), [a, b] = FISHCM[k]; return { k, cm: Math.round(lerp(a, b, Math.random() ** 1.4)) };
 }
-const overLand = (x, z) => Math.hypot(x, z) < 70.5 || !!isleAt(x, z, 2.5) || Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 || (Math.abs(x - PIER.x) < 2.6 && z < PIER.z1 + 1.5);
+const overLand = (x, z) => Math.hypot(x, z) < 70.5 || !!isleAt(x, z, 2.5) || !!brAt(x, z, 1.5) || Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 || (Math.abs(x - PIER.x) < 2.6 && z < PIER.z1 + 1.5);
 function newShadow(s, far) { const f = SEA.f; s.odd = s.k = null; Object.assign(s, fishRoll()); s.n = fishTier(s.cm); s.len = fishLen(s.cm); const a = rnd(0, 6.28), r = far ? 4.2 : rnd(1.8, 3); s.x = f.cx + Math.cos(a) * r; s.z = f.cz + Math.sin(a) * r; s.h = rnd(0, 6.28); s.v = 0; s.al = 0; s.gt = 0; s.g.visible = true }
 function swim(s, x, z, sp, dt, near = 0) { const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); s.h += clamp(angle(Math.atan2(dx, dz) - s.h), -1, 1) * dt * (2.2 + sp); s.v = lerp(s.v, d > near ? sp * clamp(d * .7, .25, 1) : 0, Math.min(1, dt * 4)); s.x += Math.sin(s.h) * s.v * dt; s.z += Math.cos(s.h) * s.v * dt; return d }
+
+/* ---------- 큰 단추의 그림 ---------- */
+// 글을 못 읽는 아이를 위해 큰 단추(#now)는 글자 대신 그림으로 말한다. bite: 물고기가 찌를 물었다, pull: 휘어진 낚싯대로 끌어올린다, shake: 나무를 흔든다(gather.js)
+// 숨긴 글자는 같은 말을 화면 아래 작은 글씨로 또 보여 주지 않으려고 남겨 둔다(say.js의 capDup)
+const NOWP = {
+  bite: ['지금!', '<g class="nb"><path d="M50 4v24" stroke="#fff" stroke-width="3" fill="none"/><path d="M39 38a11 11 0 0 1 22 0z" fill="#fff"/><path d="M39 38a11 11 0 0 0 22 0z" fill="#e8392c"/><path d="M39 38h22" stroke="#33405c" stroke-width="2.5"/></g><g class="nf"><path d="M50 90l-17 9q5-13 9-17h16q4 4 9 17z" fill="#ff9a2e"/><path d="M50 88C26 80 24 58 34 44q4 8 16 8t16-8c10 14 8 36-16 44z" fill="#ffd34d"/><path d="M34 44q4 11 16 11t16-11q-3 17-16 17T34 44z" fill="#7a2b2b"/><path d="M27 66q-9 1-11 10 9 1 14-3zM73 66q9 1 11 10-9 1-14-3z" fill="#ff9a2e"/><g fill="#fff"><circle cx="39" cy="66" r="6.5"/><circle cx="61" cy="66" r="6.5"/></g><g fill="#2f3550"><circle cx="40" cy="65" r="3.6"/><circle cx="60" cy="65" r="3.6"/></g></g><g class="nw" stroke="#fff" stroke-width="5" fill="none"><path d="M20 40L9 33M80 40l11-7M26 24l-8-10M74 24l8-10"/></g>'],
+  pull: ['당겨!', '<g class="nr"><path d="M10 88L22 64" stroke="#7a4a25" stroke-width="10"/><path d="M20 67C30 38 48 18 76 22" stroke="#ffe27a" stroke-width="6.5" fill="none"/><circle cx="25" cy="70" r="8.5" fill="#3f7df0" stroke="#fff" stroke-width="3"/><path d="M76 22v22" stroke="#fff" stroke-width="3" fill="none"/><g class="nf"><path d="M76 86l-11 9q1-10 5-14h12q4 4 5 14z" fill="#2f7fd0"/><ellipse cx="76" cy="64" rx="14" ry="22" fill="#6ec3ff"/><path d="M70 45q6 6 12 0" stroke="#2f5f9e" stroke-width="3" fill="none"/><g fill="#fff"><circle cx="70" cy="57" r="5"/><circle cx="83" cy="57" r="5"/></g><g fill="#2f3550"><circle cx="71" cy="56" r="2.8"/><circle cx="82" cy="56" r="2.8"/></g></g></g><g class="nu" fill="none" stroke="#fff" stroke-width="7"><path d="M37 72l10-10 10 10M37 88l10-10 10 10"/></g>'],
+  shake: ['흔들어!', '<g class="nt"><path d="M44 62h12l3 30H41z" fill="#8a5a35"/><circle cx="33" cy="48" r="17" fill="#4fb86c"/><circle cx="67" cy="48" r="17" fill="#4fb86c"/><circle cx="50" cy="33" r="21" fill="#63cf80"/><circle cx="50" cy="52" r="16" fill="#63cf80"/><g fill="#ff5a48"><circle cx="37" cy="46" r="5"/><circle cx="58" cy="33" r="5"/><circle cx="62" cy="55" r="5"/></g></g><g fill="none" stroke="#fff" stroke-width="6"><path d="M15 66Q5 50 15 33M85 66q10-16 0-33"/></g>']
+};
+function nowPic(k) { const b = $('now'); b.dataset.p = k; b.setAttribute('aria-label', NOWP[k][0]); b.innerHTML = `<i hidden>${NOWP[k][0]}</i><svg class="npic" viewBox="0 0 100 100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${NOWP[k][1]}</svg>` }
 
 /* ---------- 낚시 ---------- */
 // 차례: go 던지기, wait 기다리기, come 다가오기, nib 콕콕, bite 물었다, pull 당기기, show 자랑하기
 function startFish(at) {
-  const o = boatRide(); if (SEA.f) return stopFish(1); if (!o && !at || busy || mode !== 'town') return; SEA.goal = null; AUTO && autoStop?.(); if (o?.kind === 'boat') o.v = 0; else if (at) { if (P.ride) dismount(); place(at.x, at.z, at.h) }
+  const o = boatRide(); if (SEA.f) return SEA.f.ph === 'show' ? 0 : stopFish(1); if (!at && now - FI.off < .8) return; /* 그만하기를 두 번 눌러도 다시 던지지 않는다 */ if (!o && !at || busy || mode !== 'town') return; SEA.goal = null; AUTO && autoStop?.(); if (o?.kind === 'boat') o.v = 0; else if (at) { if (P.ride) dismount(); place(at.x, at.z, at.h) }
   const D = FI.dist, bx = a => P.x + Math.sin(a) * D, bz = a => P.z + Math.cos(a) * D; let a = at ? at.h : P.h + 1.15; if (!at) a = [1.15, -1.15, 1.9, -1.9, .5, -.5, 2.6, -2.6].map(q => P.h + q).find(q => !overLand(bx(q), bz(q))) ?? a;
   const side = at ? (-Math.sin(a) >= 0 ? 1 : -1) : Math.sin(angle(a - P.h)) > 0 ? -1 : 1;
   const f = SEA.f = { ph: 'go', t: 0, foot: !o, a, side, px: P.x, pz: P.z, cx: P.x + Math.sin(a) * (D + .9), cz: P.z + Math.cos(a) * (D + .9), g: 0, gs: 0, kick: 0, bend: 0 }; f.tx = bx(a); f.tz = bz(a);
@@ -73,7 +83,7 @@ function startFish(at) {
 }
 const castSound = () => { noise(.3, .3, 700, .12, 2400); tone(700, 200, .42, .35, 'sine', .08) }, fishBtn = on => { const b = $('b-fish'); b.innerHTML = ico(on ? 'x' : 'rod'); b.setAttribute('aria-label', on ? '낚시 그만하기' : '낚시하기') };
 function stopFish(q) {
-  const f = SEA.f; if (!f) return; SEA.f = null; SEA.near.position.y = -40; for (const s of FI.sh) s.g.visible = false; for (const m of FI.line) m.visible = false; if (f.m) f.m.parent?.remove(f.m); FI.rod.parent?.remove(FI.rod); kid.rod = null; FI.hold = 0; $('now').hidden = $('fgauge').hidden = $('catch').hidden = true; document.body.classList.remove('fishing'); fishBtn(0);
+  const f = SEA.f; if (!f) return; SEA.f = null; FI.off = now; SEA.near.position.y = -40; for (const s of FI.sh) s.g.visible = false; for (const m of FI.line) m.visible = false; if (f.m) f.m.parent?.remove(f.m); FI.rod.parent?.remove(FI.rod); kid.rod = null; FI.hold = 0; $('now').hidden = $('fgauge').hidden = $('catch').hidden = true; document.body.classList.remove('fishing', 'fshow'); fishBtn(0);
   if (P.ride) kid.g.rotation.y = 0; if (q) talk('낚시 끝!'); hud();
 }
 const fishPh = ph => { const f = SEA.f; f.ph = ph; f.t = 0 };
@@ -85,7 +95,7 @@ function fishTap(far) {
   const s = FI.sh.reduce((a, b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a); if (Math.hypot(s.x - x, s.z - z) < 1.6) { f.want = s; x = s.x + Math.sin(s.h) * (s.len * .5 + .5); z = s.z + Math.cos(s.h) * (s.len * .5 + .5) } // 그림자를 누르면 그 물고기 코앞에 던진다
   const a = f.a + clamp(angle(Math.atan2(x - P.x, z - P.z) - f.a), -.8, .8), d = clamp(Math.hypot(x - P.x, z - P.z), 3.8, 9.2), nx = P.x + Math.sin(a) * d, nz = P.z + Math.cos(a) * d; if (overLand(nx, nz)) return void (f.want = null); f.tx = nx; f.tz = nz; snd.tap(); castSound(); fishPh('go');
 }
-function fishHook() { const f = SEA.f; f.need = FTAPS[f.s.n]; f.g = f.gs = 0; f.idle = f.tot = 0; f.jt = 1.6; f.d0 = Math.hypot(f.s.x - P.x, f.s.z - P.z); f.pa = Math.atan2(f.s.x - P.x, f.s.z - P.z); fishPh('pull'); $('now').innerHTML = '당겨!'; $('now').hidden = false; $('now').classList.add('pull'); $('fgauge').hidden = false; $('fgauge').className = 'n' + f.s.n; $('toast').classList.remove('on'); splash(f.s.x, f.s.z, 16, 6); snd.water(); say(f.s.n > 2 ? '우와! 엄청 큰 물고기다! 힘껏 당기자!' : '당겨! 당겨!'); FI.hold = 1; f.ht = 0; gaugeDraw() }
+function fishHook() { const f = SEA.f; f.need = FTAPS[f.s.n]; f.g = f.gs = 0; f.idle = f.tot = 0; f.jt = 1.6; f.d0 = Math.hypot(f.s.x - P.x, f.s.z - P.z); f.pa = Math.atan2(f.s.x - P.x, f.s.z - P.z); fishPh('pull'); nowPic('pull'); $('now').hidden = false; $('now').classList.add('pull'); $('fgauge').hidden = false; $('fgauge').className = 'n' + f.s.n; $('toast').classList.remove('on'); splash(f.s.x, f.s.z, 16, 6); snd.water(); say(f.s.n > 2 ? '우와! 엄청 큰 물고기다! 힘껏 당기자!' : '당겨! 당겨!'); FI.hold = 1; f.ht = 0; gaugeDraw() }
 function fishPull(w = 1) { // 한 번 당기기. 꾹 누르고만 있으면 절반 힘(w). 오래 걸리면 조금씩 더 세져서 누구나 끝까지 할 수 있다
   const f = SEA.f; f.g = Math.min(1, f.g + w * (1 + clamp((f.tot - 12) / 6, 0, 2)) / f.need); f.kick = 1; f.idle = 0; const k = f.g; tone(260 + k * 420, 330 + k * 520, 0, .11, 'triangle', .13); for (let i = 0; i < 3; i++) noise(i * .035, .025, 3200, .07); const b = $('now'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (Math.random() < .6) splash(f.s.x, f.s.z, 6, 4); if (f.g >= .999) gotFish();
 }
@@ -93,7 +103,7 @@ function gaugeDraw() { const f = SEA.f, e = $('fgauge'); e.style.setProperty('--
 const fishMk = s => s.odd != null ? FODD[s.odd][1]() : FISH[s.k][2]();
 gotFish = function () { // 다 당겼다: 물 위로 튀어 올라 손에 들어온다. 기록은 바로 남긴다
   const f = SEA.f, s = f.s, odd = s.odd != null; $('now').hidden = $('fgauge').hidden = true; $('now').classList.remove('pull', 'hit'); FI.hold = 0; splash(s.x, s.z, 40, 10); splash(s.x, s.z, 20, 7); snd.water(); tone(300, 1300, 0, .45, 'sine', .14);
-  const m = f.m = grp(V.sc), g = fishMk(s), b = new T.Box3().setFromObject(g), c = b.getSize(new T.Vector3()); g.position.sub(b.getCenter(new T.Vector3())); m.add(g); f.sc = fishLen(s.cm) * .82 / Math.max(c.x, c.y); m.scale.setScalar(f.sc); f.mh = c.y * f.sc / 2; f.fx = s.x; f.fz = s.z; s.g.visible = false; fishPh('show');
+  const m = f.m = grp(V.sc), g = fishMk(s), b = new T.Box3().setFromObject(g), c = b.getSize(new T.Vector3()); g.position.sub(b.getCenter(new T.Vector3())); m.add(g); f.sc = fishLen(s.cm) * .82 / Math.max(c.x, c.y); m.scale.setScalar(f.sc); f.mh = c.y * f.sc / 2; f.fx = s.x; f.fz = s.z; s.g.visible = false; fishPh('show'); document.body.classList.add('fshow');
   const q = odd ? S.sea.odd ??= {} : S.sea.fish, i = odd ? s.odd : s.k; f.n = q[i] || 0; q[i] = f.n + 1; if (!odd) { S.sea.cm ??= {}; f.best = f.n > 0 && s.cm > (S.sea.cm[i] || 0); if (s.cm > (S.sea.cm[i] || 0)) S.sea.cm[i] = s.cm } f.st = odd ? 0 : f.n ? f.best ? 1 : 0 : 2; seaSave(); if (!odd) did('fish'); f.st ? stars(f.st) : starBit(); f.pearl = Math.random() < .22; if (f.pearl) { gGet('pearl'); setTimeout(() => { bagFly(gItPic('pearl')); talk('진주도 나왔다! 반짝반짝!') }, 5200) }
 };
 function fishShow() { // 번쩍 들었을 때의 이름표
@@ -119,7 +129,7 @@ function fishStep(dt) {
   } else if (f.ph === 'come') {
     const s = f.s; b.y = -.9 + Math.sin(now * 2.6) * .05; const d = swim(s, f.tx, f.tz, 2, dt, s.len * .5 + .12); if (d < s.len * .5 + .45 || f.t > 6) { f.nb = 1 + (Math.random() * 3 | 0); f.nt = .5; f.dip = 0; fishPh('nib') }
   } else if (f.ph === 'nib') { // 콕콕 건드리기
-    const s = f.s; swim(s, f.tx, f.tz, 1.2, dt, s.len * .5 + .12); f.dip = Math.max(0, f.dip - dt * 3.2); b.y = -.9 - f.dip * .2 + Math.sin(now * 2.6) * .04; bend = f.dip * .25; if ((f.nt -= dt) < 0) { if (f.nb-- > 0) { f.dip = 1; f.nt = rnd(.55, .95); ripple(f.tx, f.tz, 1); tone(520, 380, 0, .07, 'sine', .14); s.x -= Math.sin(s.h) * .18; s.z -= Math.cos(s.h) * .18 } else { fishPh('bite'); $('now').innerHTML = '지금!'; $('now').classList.remove('pull', 'hit'); $('now').hidden = false; $('toast').classList.remove('on'); splash(f.tx, f.tz, 16, 6); tone(700, 1100, 0, .14, 'square', .07); tone(900, 1400, .16, .16, 'square', .07); say('지금이야!'); try { navigator.vibrate?.(60) } catch { } } }
+    const s = f.s; swim(s, f.tx, f.tz, 1.2, dt, s.len * .5 + .12); f.dip = Math.max(0, f.dip - dt * 3.2); b.y = -.9 - f.dip * .2 + Math.sin(now * 2.6) * .04; bend = f.dip * .25; if ((f.nt -= dt) < 0) { if (f.nb-- > 0) { f.dip = 1; f.nt = rnd(.55, .95); ripple(f.tx, f.tz, 1); tone(520, 380, 0, .07, 'sine', .14); s.x -= Math.sin(s.h) * .18; s.z -= Math.cos(s.h) * .18 } else { fishPh('bite'); nowPic('bite'); $('now').classList.remove('pull', 'hit'); $('now').hidden = false; $('toast').classList.remove('on'); splash(f.tx, f.tz, 16, 6); tone(700, 1100, 0, .14, 'square', .07); tone(900, 1400, .16, .16, 'square', .07); say('지금이야!'); try { navigator.vibrate?.(60) } catch { } } }
   } else if (f.ph === 'bite') {
     const s = f.s; swim(s, f.tx, f.tz, 1, dt, s.len * .5); b.y = -1.25 + Math.sin(now * 20) * .12; bend = .55 + Math.sin(now * 18) * .08; sag = 0; if (Math.random() < dt * 5) splash(f.tx, f.tz, 4, 3); if (f.t > 6) { $('now').hidden = true; talk('괜찮아! 물고기가 또 올 거야!'); f.shy = s; s.gt = 0; f.bite = rnd(.8, 1.6); fishPh('wait') }
   } else if (f.ph === 'pull') { // 좌우로 버티는 물고기를 끌어온다

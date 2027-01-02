@@ -14,7 +14,7 @@ const STK = {
 };
 BIG.stack = ['블럭쌓기', '#ffe1de', () => stackToy(), () => openStack()];
 const stackToy = () => { const g = grp(); [0, .3, -.2, .15].forEach((x, i) => { const b = STK.block[4](i); b.position.set(x, i * 1.25, 0); g.add(b) }); return g };
-const STAT = [-170, -127]; // 과자 도시 서쪽
+const STAT = [-148, -143]; // 과자 도시 서쪽
 function stackTown() { const g = grp(V.sc, STAT[0], 0, STAT[1]); add(g, cyl(1.7, 1.8, .16, 32), '#3f9df5', 0, .08); const b = stackToy(); b.scale.setScalar(.62); b.position.y = .16; b.rotation.y = .25; g.add(b); V.obs.push({ x: STAT[0], z: STAT[1], r: 1.6 }); V.act(g, '블럭쌓기', STAT[0], STAT[1] + 3, 1.2, () => openStack(), 4.6) }
 
 let stackM = null;

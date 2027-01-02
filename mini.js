@@ -1,7 +1,7 @@
 // 큰 놀이 세 가지: 공사장, 우주여행, 병원 놀이
 let MINI = null, miniEnd = null, miniBack = null, openDig, openFly, openDoc; // 다른 파일도 읽고 바꾸는 값
 (() => {
-const DIGP = [-124.6, -122.8], ROCKP = [167.7, 57.4]; // 공사장과 로켓 앞에 서는 자리. 놓는 것은 spread.js
+const DIGP = [-102.6, -138.8], ROCKP = [167.7, 57.4]; // 공사장과 로켓 앞에 서는 자리. 놓는 것은 spread.js
 share({ DIGP, ROCKP, onPlane, openMini, closeMini, makeDigger, siteTown, makeShip, moonStep, rocketTown });
 HATS.safe = ['안전모', g => { add(g, dome(.7, .46), '#ffc52e', 0, .1); add(g, cyl(.8, .82, .06, 32), '#ffc52e', 0, .17, .06); add(g, rbox(.16, .12, 1.15, .05), '#fff3c4', 0, .76, 0) }];
 TOPS.doctor = ['의사 가운', '#ffffff', '#ffffff', (c, w) => { c.fillStyle = '#7fc4f0'; c.beginPath(); c.moveTo(98, 0); c.lineTo(158, 0); c.lineTo(128, 86); c.fill(); c.strokeStyle = '#c9d3e6'; c.lineWidth = 5; c.beginPath(); c.moveTo(128, 86); c.lineTo(128, 256); c.stroke(); c.fillStyle = '#ff4b3e'; c.fillRect(160, 104, 30, 10); c.fillRect(170, 94, 10, 30) }];

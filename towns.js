@@ -5,17 +5,19 @@ Object.assign(IC, { towns: '<path d="M4 25L15 14l11 11v17H4z" fill="#ff7a59"/><p
 /* ---------- 필요할 때 짓기 ----------
    townLazy(마을, [짓는 일들]): 걸어서 다가가면 한 장면에 하나씩 짓고, 놀러 가면 화면이 가려진 동안 한꺼번에 짓는다.
    지은 것은 그 마을 묶음 g에 모은다. 멀어지면 묶음을 통째로 빼서 그리지도 움직이지도 않고, 돌아오면 다시 끼운다 */
-const N3 = { x: 160, z: 12, r: 62 }, PKC = { x: -178, z: 0, r: 46 }, onPark = (x = P.x, z = P.z) => Math.hypot(x - PKC.x, z - PKC.z) < PKC.r + 1, CDC = { x: -150, z: -130, r: 46 }, inCandy = (x = P.x, z = P.z) => Math.hypot(x - CDC.x, z - CDC.z) < CDC.r + 1;
-const onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1 || onPark(x, z) || inCandy(x, z); // 걸어서 이어지지 않은 마을: 햇살마을, 놀이공원, 과자 도시
+const N3 = { x: 160, z: 12, r: 62 }, PKC = { x: -116, z: -38, r: 46 }, onPark = (x = P.x, z = P.z) => Math.hypot(x - PKC.x, z - PKC.z) < PKC.r + 1, CDC = { x: -128, z: -146, r: 46 }, inCandy = (x = P.x, z = P.z) => Math.hypot(x - CDC.x, z - CDC.z) < CDC.r + 1;
+const onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1 || onPark(x, z) || inCandy(x, z); // 다리(bridge.js) 건너에 따로 떨어진 마을: 햇살마을, 놀이공원, 과자 도시
 const TWN = {}, TWC = { rain: () => N2, sun: () => N3, park: () => PKC, candy: () => CDC }, twFar = (t, x, z) => Math.hypot(x - t.c.x, z - t.c.z) - t.c.r;
 function townLazy(k, todo) { TWN[k] = { c: TWC[k](), todo, steps: [], g: grp(), on: false } }
 function townPart(t) { // 하나 짓고, 새로 생긴 것과 움직임을 묶음으로 옮긴다
   const l = V.sc.children, n = l.length, m = V.steps.length; t.todo.shift()(); for (const o of l.slice(n)) t.g.add(o); t.steps.push(...V.steps.splice(m)); if (!t.todo.length) signs();
 }
 const townOn = (t, on) => { if (t.on === on) return; t.on = on; on ? V.sc.add(t.g) : V.sc.remove(t.g) };
-function townNow(x, z) { for (const k in TWN) { const t = TWN[k]; if (twFar(t, x, z) > 45) continue; while (t.todo.length) townPart(t); townOn(t, true) } } // place()에서 부른다
+function townNow(x, z) { for (const k in TWN) { const t = TWN[k]; if (twFar(t, x, z) > 12) continue; while (t.todo.length) townPart(t); townOn(t, true) } } // place()에서 부른다. 그 마을에 바로 나타날 때만 한꺼번에 짓는다
+// 다리를 건너는 동안 끊기지 않게, 한 가지를 지은 다음에는 몇 장면 쉰다. 오래 걸린 것 다음에는 더 쉰다. 다 왔는데 아직 남았으면 쉬지 않는다
+const NEAR = { rain: 45, sun: 42 }; let rest = 0;
 function townStep() {
-  if (mode !== 'town' && !MINI?.town) return; for (const k in TWN) { const t = TWN[k], d = started ? twFar(t, P.x, P.z) : 999; if (d < 45 && t.todo.length) townPart(t); townOn(t, d < (t.on ? 60 : 45)); if (t.on) for (const f of t.steps) f(lastDt, now) }
+  rest -= lastDt;  if (mode !== 'town' && !MINI?.town) return; for (const k in TWN) { const t = TWN[k], d = started ? twFar(t, P.x, P.z) : 999; const r = NEAR[k] || 32; if (d < r && t.todo.length && (rest <= 0 || d < 5)) { const t0 = performance.now(); townPart(t); rest = Math.min(.3, .03 + (performance.now() - t0) * .006) } townOn(t, d < (t.on ? r + 14 : r)); if (t.on) for (const f of t.steps) f(lastDt, now) }
 }
 
 /* ---------- 마을 이름과 도착하는 자리 ---------- */
@@ -27,7 +29,8 @@ const TOWNS = {
   candy: { name: '과자 도시', c: '#ffe1ef', at: [CDC.x, CDC.z + 38.5], pic: () => '', hi: '과자 도시에 왔다! 재료를 갖다주면 조금씩 지어져!' },
   dino: { name: '공룡 마을', c: '#dff5d8', at: [-36.5, 9], pic: () => faceOf('dino'), hi: '공룡 마을에 놀러 왔다!' }
 };
-const townAt = (x, z) => onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(x, z) ? 'sun' : z < -76 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 ? 'rain' : x < -33 && Math.hypot(x, z) < 68 && z > -14 && z < 27 ? 'dino' : 'main';
+const townAt = (x, z) => { const q = brOn(x, z, 2); return q ? (q.t < q.b.L / 2 ? q.b.home : q.b.k) : town0(x, z) }; // 다리 위에서는 가까운 쪽 마을
+const town0 = (x, z) => onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(x, z) ? 'sun' : z < -76 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 ? 'rain' : x < -33 && Math.hypot(x, z) < 68 && z > -14 && z < 27 ? 'dino' : 'main';
 const sunM = (g, x, y, z, s = 1) => { const q = grp(g, x, y, z), c = mat('#ffd93b', { emissive: '#ffb300', emissiveIntensity: .25 }); q.scale.setScalar(s); add(q, ball(.8, 26), c, 0, 0, 0, { s: [1, 1, .6] }); for (let i = 0; i < 10; i++) { const a = i * .6283; add(q, capsule(.13, .3), c, Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0, { r: [0, 0, a + 1.57] }) } for (const s of [-1, 1]) { add(q, ball(.09, 10), K, s * .27, .12, .46, { flat: 1 }); add(q, ball(.11, 10), '#ff9a6b', s * .46, -.12, .38, { s: [1, .7, .5], flat: 1 }) } add(q, torus(.2, .035, Math.PI), K, 0, -.08, .48, { r: [0, 0, Math.PI], flat: 1 }); return q };
 
 /* ---------- 놀러가기 ---------- */
