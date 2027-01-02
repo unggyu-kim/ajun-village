@@ -50,8 +50,8 @@ function entryPush(dt) {
   d.push = on ? d.push + dt / .7 : Math.max(0, d.push - dt * 3); if (d.push >= 1) leave();
 }
 function leave() {
-  const d = H.door; if (busy || !d) return; JOY.end(); P.tx = null; P.act = null; d.push = 0; snd.door(); const a = [P.x, P.z], b = xz(d, 0, 1.1), c = xz(d, 0, -.3), L = Math.hypot(a[0] - b[0], a[1] - b[1]), w = (p, q, e) => { P.x = lerp(p[0], q[0], e); P.z = lerp(p[1], q[1], e); const t = Math.atan2(q[0] - p[0], q[1] - p[1]) - P.h; P.h += Math.atan2(Math.sin(t), Math.cos(t)) * .25; kid.g.rotation.y = P.h };
-  chain([Math.max(.05, L / 5), e => { d.open = Math.min(1, e * 1.3); if (L > .1) w(a, b, e) }], [.5, e => { d.open = 1; w(b, c, e) }], [.01, e => { if (e === 1 && !d.out) { d.out = 1; exitHouse() } }], [.37, () => { }], [.01, () => { d.open = d.out = 0 }]);
+  const d = H.door; if (busy || !d) return; JOY.end(); P.tx = null; P.act = null; d.push = 0; snd.door(); const a = [P.x, P.z], b = xz(d, 0, 1.1), c = xz(d, 0, -1.1), L = Math.hypot(a[0] - b[0], a[1] - b[1]), w = (p, q, e) => { P.x = lerp(p[0], q[0], e); P.z = lerp(p[1], q[1], e); const t = Math.atan2(q[0] - p[0], q[1] - p[1]) - P.h; P.h += Math.atan2(Math.sin(t), Math.cos(t)) * .25; kid.g.rotation.y = P.h };
+  chain([Math.max(.05, L / 5), e => { d.open = Math.min(1, e * 1.3); if (L > .1) w(a, b, e) }], [.6, e => { d.open = 1; w(b, c, e) }], [.01, e => { if (e === 1 && !d.out) { d.out = 1; exitHouse() } }], [.37, () => { }], [.01, () => { d.open = d.out = 0 }]);
 }
 
 /* ---------- 문 앞 비워 두기 ---------- */
