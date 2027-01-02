@@ -62,14 +62,47 @@ function openDance(ro) {
 }
 $('minibar').addEventListener('click', e => { const k = e.target.closest('[data-mv]')?.dataset.mv; if (k && danceM && MINI === danceM) danceM.pick(k) });
 
-/* ---------- 축구: 공을 골대 쪽으로 휙 밀어서 찬다. 판다가 골키퍼 ---------- */
-function openKick(b) {
+/* ---------- 축구: 공을 골대 쪽으로 휙 밀어서 찬다. 판다가 골키퍼 ----------
+   친구가 오면 한 명은 차고 한 명은 막는다. 세 번 차면 서로 바꾼다. 막았는지는 막는 사람의 기기가 정하고, 찬 사람의 화면에서는 공이 조금 더 천천히 날아가서 그 소식을 기다린다 */
+function openKick(b, late) { // late: 친구가 불러서 왔다
+  if (MINI) return;
   const QX = 22.5, QZ = -141, BX = -.6, m = { home: [20.7, -140.6, '축구 또 하자!'], eye: [QX - 5.6, 1.9, QZ, QX + 5, 1.1, QZ, 56] }, gk = makeAnim('dubu'), v = [0, 0, 0]; let phase = 'aim', from = null, goals = 0, shots = 0, t = 0, idle = 0, gz = 0, dive = 0, held = false;
+  /* 둘이 할 때. role 1이면 차는 사람, 0이면 막는 사람. T는 몇 번째 차례인지, n은 이번 차례에 몇 번 찼는지, res는 막은 사람이 알리는 결과(1 막음, 2 골) */
+  let mate = null, role = 1, T = 0, n = 0, aim = 0, arc = 0, res = 0, kz = 0, tg = 0, seen = 0, fl = null, lone = 0, kicked = 0; const LZ = 1.5, K0 = BX, GX = 5;
+  const st = r => { const [T, role, n, a, p, res, q] = DUO.read(r, 'kick'); return { T, role, n, tz: (a - 50) / 50 * LZ, arc: p / 10, res, q } }, ring = add(grp(V.sc, QX + GX - .5, 0, QZ), torus(.8, .1), mat('#ffd93b', { emissive: '#ffb300', emissiveIntensity: .8 }), 0, .14, 0, { r: [1.57, 0, 0], flat: 1 }); ring.visible = false;
+  const pick1 = () => { const l = DUO.pals('kick'), me = DUO.hash(N.uid); return l.find(r => r.id === mate) || l.find(r => [0, me].includes(st(r).q)) || null }; // 이미 짝이 있는 친구와는 짝이 되지 않는다
+  const turn = first => { n = res = seen = lone = 0; fl = null; held = false; phase = 'aim'; t = 0; idle = 3; b.position.set(BX, .5, 0); b.rotation.set(0, 0, 0); ring.visible = false; kid.g.visible = !role; hideHow(); gk.g.visible = false; $('mini-info').textContent = role ? '내가 찰 차례' : '내가 막을 차례'; talk(role ? '네가 찰 차례야! 공을 골대 쪽으로 휙 밀어 봐!' : '네가 골키퍼야! 손가락으로 움직여서 막아 봐!') };
+  const both = () => { m.party({ text: '둘이 같이 하니까 더 재미있다! 정말 잘했어!', at: [QX - .5, QZ + .4], a: -1.2, then: () => turn() }) };
+  const swap = (T1, r1) => { T = T1; role = r1; if (T > 1 && T % 2) both(); else turn() };
+  const solo = () => { mate = null; role = 1; T = 0; goals = 0; ring.visible = false; kid.g.visible = false; gk.g.visible = true; m.hit = m.blk = 0; info(); put(); talk('친구가 갔어! 판다랑 하자!') };
+  m.at = () => ({ x: QX + (role ? BX - 1.3 : GX), y: 0, z: QZ + (role ? .25 : kz), h: role ? 1.57 : -1.57, r: 32, s: DUO.code('kick', [T, role, n, aim, arc, res, mate ? DUO.hash(mate) : 0]) });
+  m.pal = (r, dt) => { if (r.id !== mate) return false; const q = st(r); if (m.busy()) DUO.put(r, QX - .5 + 1.9, 0, QZ - 1.1, -1.2, 'cheer', dt); else if (q.role) DUO.put(r, QX + BX - 1.3 + (fl && fl.k < .2 ? .7 : 0), 0, QZ + .25, 1.57, 'stand', dt, fl && fl.k < .2 ? 6 : 0); else DUO.put(r, QX + GX, 0, r.pz, -1.57, now < kicked ? 'cheer' : 'wave', dt, Math.abs(r.d.z - r.pz) > .1 ? 4 : 0); return true };
+  const win1 = (save, z) => { kicked = now + 1.4; if (save) { snd.yay(); tone(150, 60, 0, .15, 'sine', .35); burst(V.sc, QX + GX - .3, 1.3, QZ + z, ['#fff', '#8fe3ff', '#ffd93b'], 22, 5) } else { snd.star(); noise(0, .5, 1800, .2, 700); burst(V.sc, QX + 5.6, 1.6, QZ + z, undefined, 30, 6) } talk(save ? role ? '친구가 막았다! 또 차 보자!' : '막았다! 정말 잘 막네!' : role ? pick(['슛! 골인!', '골! 골! 골!']) : '골이 들어갔네! 다음엔 막아 보자!'); if (save && !role || !save && role) goals++ };
+  // 공이 나는 길: k가 0에서 1이면 발 앞에서 골대까지
+  const fly = k => b.position.set(lerp(K0, GX, k), .5 + fl.arc * k + Math.sin(Math.min(1, k) * 3.14) * .9, fl.tz * k);
+  const shoot2 = () => { held = false; const q = fingerAt(), dx = q[0] - from[0], dy = q[1] - from[1]; if (Math.hypot(dx, dy) < .12 || dy < -.1) return say('더 길게 휙 밀어 봐!'); aim = Math.round(50 + clamp(dx / Math.max(.25, dy), -1, 1) * 49); arc = Math.round(clamp(Math.hypot(dx, dy), .1, 1.1) * 10); n++; fl = { k: 0, tz: (aim - 50) / 50 * LZ, arc: arc / 10, w: 0 }; phase = 'fly'; t = 0; tone(150, 60, 0, .18, 'sine', .4); noise(0, .09, 900, .3) };
+  function duo(dt) {
+    const r = N.R[mate], q = st(r); t += dt; if (m.busy()) return;
+    if (role && q.role && (q.T > T || q.T === T && r.id < N.uid)) { role = 0; T = Math.max(1, q.T); return turn() } // 둘 다 차려고 하면 한 사람이 막는다
+    if (!role && !q.role) { if (q.T > T) return swap(q.T, 1); if ((lone += dt) > 2.5 && N.uid < r.id) { role = 1; T++; return turn() } } else lone = 0;
+    if (!role && q.role && q.T > T) { T = q.T; return turn() }
+    if (fl) { // 공이 날아가는 중
+      fl.w += dt; if (!fl.end) {
+        const F = role ? 1.75 : 1.2, mine = role && q.role === 0 && q.T === T && q.n === n ? q.res : 0; fl.k = Math.min(1, fl.w / F); if (role && !mine && fl.k > .86 && fl.w < F + 1.6) fl.k = .86 + .1 * (1 - Math.exp(-(fl.w - F * .86) * 2)); fly(fl.k); b.rotation.z -= dt * 11;
+        if (fl.k >= 1) { const save = role ? mine === 1 : Math.abs(kz - fl.tz) < .95; if (!role) { n = seen; res = save ? 1 : 2 } fl.end = save ? 1 : 2; fl.w = 0; fl.y = b.position.y; win1(save, fl.tz) }
+      } else { const e = fl.w; if (fl.end === 1) b.position.set(GX - .5 - e * 2.6, Math.max(.5, fl.y + 2.2 * e - 4.5 * e * e), fl.tz * (1 - e * .2)); else b.position.set(Math.min(5.8, GX + e * 5), Math.max(.5, fl.y - 4 * e * e), fl.tz); if (e > 1.9) { fl = null; phase = 'aim'; t = 0; b.position.set(BX, .5, 0); ring.visible = false; if (role && n >= 3) return swap(T + 1, 0) } }
+    } else if (role) { if (held && pid === null) shoot2(); if (!held && (idle += dt) > 6) { idle = 0; hint() } }
+    else if (q.role && q.T === T && q.n > seen) { seen = q.n; res = 0; fl = { k: 0, tz: q.tz, arc: q.arc, w: 0 }; ring.visible = true; ring.position.z = q.tz; idle = 0; tone(150, 60, 0, .18, 'sine', .4) }
+    else if ((idle += dt) > 9) { idle = 0; if (pid === null) showHow([[QX + GX, 1, QZ + 1.2], [QX + GX, 1, QZ - 1.2]], 2) }
+    if (!role) { if (pid !== null) tg = clamp(-fingerAt()[0] * 2.4, -1.6, 1.6); kz += clamp(tg - kz, -5.5 * dt, 5.5 * dt); kid.g.position.set(QX + GX, 0, QZ + kz); kid.g.rotation.y = -1.57; kid.pose = now < kicked && fl?.end === 1 ? 'cheer' : 'stand'; ring.scale.setScalar(1 + Math.sin(now * 9) * .08); m.eye = [QX + GX + 5.2, 5.6, QZ + kz * .3, QX + 1.5, .2, QZ, 50] } else m.eye = [QX - 5.6, 1.9, QZ, QX + 5, 1.1, QZ, 56];
+  }
+  m.peek = () => ({ mate, role, T, n, kz, end: fl?.end || 0, tz: fl?.tz });
   const info = () => $('mini-info').textContent = `골 ${goals} / 3`, put = () => { b.position.set(BX, .5, 0); b.rotation.set(0, 0, 0); phase = 'aim'; t = 0 }, hint = () => { showHow([[QX + BX, .6, QZ], [QX + 3, 1.3, QZ + .9]], 3); say('공을 누르고 골대 쪽으로 휙 밀어 봐!') };
-  m.start = () => { kid.g.visible = false; b.held = 1; gk.g.position.set(QX + 5, 0, QZ); gk.g.rotation.y = -Math.PI / 2; gk.g.scale.setScalar(1.15); V.sc.add(gk.g); put(); info(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => { V.sc.remove(gk.g); b.position.set(0, .5, 0); b.rotation.set(0, 0, 0) };
+  m.start = () => { kid.g.visible = false; b.held = 1; gk.g.position.set(QX + 5, 0, QZ); gk.g.rotation.y = -Math.PI / 2; gk.g.scale.setScalar(1.15); V.sc.add(gk.g); put(); info(); if (late && pick1()) { mate = pick1().id; role = 0; T = Math.max(1, st(N.R[mate]).T); return turn() } setTimeout(() => MINI === m && !mate && hint(), 900) }; m.stop = () => { V.sc.remove(gk.g, ring.parent); b.position.set(0, .5, 0); b.rotation.set(0, 0, 0) };
   m.down = () => { if (m.busy() || phase !== 'aim') return; idle = 0; held = true; from = fingerAt(); grabFx(b) };
   const shoot = () => { held = false; const q = fingerAt(), dx = q[0] - from[0], dy = q[1] - from[1]; if (Math.hypot(dx, dy) < .12 || dy < -.1) { say('더 길게 휙 밀어 봐!'); return } const pw = clamp(Math.hypot(dx, dy) * 1.2, .6, 1.25); phase = 'fly'; t = 0; shots++; v[0] = 10.5 * (.75 + pw * .3); v[2] = clamp(dx / Math.max(.25, dy), -1.2, 1.2) * v[0] * .34; v[1] = 1.5 + pw * 2.2; tone(150, 60, 0, .18, 'sine', .4); noise(0, .09, 900, .3); dive = m.blk ? -1 : Math.random() < .4 ? 1 : 0 };
   m.step = dt => {
+    const r = pick1(); if (mate && r?.id !== mate) { if (!m.busy()) return solo() } else if (!mate && r && phase !== 'fly' && !m.busy()) { mate = r.id; role = st(r).role ? N.uid < mate && !late ? 1 : 0 : 1; T = Math.max(1, st(r).T); goals = 0; snd.yay(); return turn() } if (mate) return duo(dt);
     t += dt; if (held && pid === null) shoot(); gk.step(dt, phase === 'aim' ? 1 : 0);
     if (phase === 'aim') { gz = Math.sin(now * 1.1) * 1.1; if (!held && (idle += dt) > 7) { idle = 0; hint() } }
     else if (phase === 'fly') {
