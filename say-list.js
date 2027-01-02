@@ -141,6 +141,7 @@ const SAY_LIST = `
 0159nzm
 015njsw
 01629zy
+0188nsa
 018fmna
 018pux5
 018xsm2
@@ -5928,6 +5929,7 @@ const SAY_LIST = `
 1gcvqyo
 1gdbnbx
 1gdkjmw
+1gedoo0
 1gel821
 1gf9jzp
 1gfbfmm
