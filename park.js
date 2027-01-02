@@ -52,7 +52,7 @@ function pkGo(k, m) {
   };
   m.down = () => { if (!m.on) { snd.star(); burst(V.sc, P.x, P.y + 2.6, P.z, undefined, 10, 4); return } TM.tap(); down?.call(m) };
   m.stop = () => { m.home[0] = X + x + side; stop?.call(m); TM.end(); P.ph = 0; P.x = m.home[0]; P.y = 0; P.z = m.home[1]; for (const f of PK.crew) { f.k.pose = 'stand'; V.sc.add(f.k.g); f.k.g.scale.setScalar(1); f.k.g.rotation.set(0, 0, 0); f.k.g.visible = true } PK.crew = []; PK.taken = null; PK.re = 1 }; let side = 0;
-  m.fin = (t = dn) => { if (MINI !== m || m.locked) return; m.locked = 1; const n = TM.mates(k).length ? TM.order() : 0; side = (n % 2 ? 1 : -1) * (n + 1 >> 1) * 1.7; pkStamp(k); closeMini(m.home[0] + side, m.home[1], t); setTimeout(() => cheer(), 500) }; openMini(m); // 같이 내리면 옆으로 나란히 선다
+  m.fin = (t = dn) => { if (MINI !== m || m.locked) return; m.locked = 1; const n = RIDE[k].own ? TM.place() : TM.mates(k).length ? TM.order() : 0; side = (n % 2 ? 1 : -1) * (n + 1 >> 1) * 1.7; pkStamp(k); closeMini(m.home[0] + side, m.home[1], t); setTimeout(() => cheer(), 500) }; openMini(m); // 같이 내리면 옆으로 나란히 선다
 }
 // 나와 가족을 자리에 앉힌다. 누가 타거나 내려서 자리가 달라졌을 때만 다시 앉힌다
 function pkSeats(m) {
@@ -83,14 +83,14 @@ const TRK = [[-14, 1.5, -8], [-22, 1.5, -8], [-29, 1.5, -8], [-35, 1.9, -11], [-
 const TK = { n: 720, p: [], d: [], u: [] };
 function trackMake() {
   const c = new T.CatmullRomCurve3(TRK.map(([x, y, z]) => new T.Vector3(x, y, z)), true, 'catmullrom', .5), up = new T.CatmullRomCurve3(TRK.map(([, , , a = 0, b = 1]) => new T.Vector3(a, b, 0)), true, 'catmullrom', .5), n = TK.n, N1 = TRK.length; c.arcLengthDivisions = 2400; c.updateArcLengths(); TK.L = c.getLength();
-  for (let i = 0; i < n; i++) { const t = c.getUtoTmapping(i / n); TK.p.push(c.getPoint(t)); TK.d.push(c.getTangent(t)); TK.u.push(up.getPoint(t).normalize()); if (TK.top == null && t * N1 > 7.1) TK.top = i / n * TK.L; if (TK.s0 == null && t * N1 > 1.25) TK.s0 = i / n * TK.L; if (TK.a == null && t * N1 > 13.2) TK.a = i / n * TK.L; if (TK.b == null && t * N1 > 22.6) TK.b = i / n * TK.L }
+  for (let i = 0; i < n; i++) { const t = c.getUtoTmapping(i / n); TK.p.push(c.getPoint(t)); TK.d.push(c.getTangent(t)); TK.u.push(up.getPoint(t).normalize()); if (TK.top == null && t * N1 > 7.1) TK.top = i / n * TK.L; if (TK.s0 == null && t * N1 > 1.85) TK.s0 = i / n * TK.L; if (TK.a == null && t * N1 > 13.2) TK.a = i / n * TK.L; if (TK.b == null && t * N1 > 22.6) TK.b = i / n * TK.L }
   const e = 9; for (let i = 0; i < n; i++) { const s = i / n * TK.L; if (s > TK.a - 4 && s < TK.b + 4) continue; const a = TK.d[(i + n - e) % n], b = TK.d[(i + e) % n]; TK.u[i].add(v3.set(b.x - a.x, 0, b.z - a.z).multiplyScalar(.75)) } // 도는 쪽으로 기울인다
   for (let i = 0; i < n; i++) { const d = TK.d[i], r = v3.crossVectors(TK.u[i], d).normalize(); TK.u[i].crossVectors(d, r).normalize() }
 }
 const qa = new T.Vector3(), qb = new T.Vector3(), qc = new T.Vector3(), qr = new T.Vector3(), qm = new T.Matrix4();
 function trk(s) { const k = ((s / TK.L % 1) + 1) % 1 * TK.n, i = Math.floor(k) % TK.n, j = (i + 1) % TK.n, f = k - Math.floor(k); qa.lerpVectors(TK.p[i], TK.p[j], f); qb.lerpVectors(TK.d[i], TK.d[j], f).normalize(); qc.lerpVectors(TK.u[i], TK.u[j], f).normalize(); qr.crossVectors(qc, qb).normalize() }
 function setCar(g, s) { trk(s); qm.makeBasis(qr, qc, qb); g.quaternion.setFromRotationMatrix(qm); g.position.copy(qa).addScaledVector(qc, .18) }
-function coasterCar(c, head) { const o = grp(), g = grp(o); g.scale.x = 1.36; /* 둘이 나란히 앉는다 */ add(g, rbox(1.5, .36, 2.1, .16), c, 0, .3, 0); for (const s of [-1, 1]) { add(g, rbox(.18, .7, 2, .08), c, s * .72, .72, 0); add(g, ball(.11, 10), '#ffd93b', s * .82, .72, .5); add(g, ball(.11, 10), '#ffd93b', s * .82, .72, -.4); for (const z of [-.65, .65]) add(g, cyl(.2, .2, .2, 14), '#3b3d4f', s * .55, .12, z, { r: [0, 0, 1.57] }) } add(g, rbox(1.3, 1.1, .2, .1), '#fff3d6', 0, 1, -.86); add(g, cyl(.05, .05, 1.3, 8), '#ffd93b', 0, 1.12, .62, { r: [0, 0, 1.57] }); if (head) { add(g, ball(.72, 22), c, 0, .68, 1, { s: [1.05, .75, .95] }); for (const s of [-1, 1]) { add(g, ball(.2, 14), W, s * .32, .98, 1.46, { flat: 1 }); add(g, ball(.11, 12), '#2b2d42', s * .32, 1, 1.61, { flat: 1 }); add(g, cyl(.01, .13, .4, 10), '#ffd93b', s * .34, 1.4, .95) } } else add(g, rbox(1.4, .5, .2, .1), c, 0, .7, .98); bake([g]); return o }
+function coasterCar(c, head) { const o = grp(), g = grp(o); add(g, rbox(1.5, .36, 2.1, .16), c, 0, .3, 0); for (const s of [-1, 1]) { add(g, rbox(.18, .7, 2, .08), c, s * .72, .72, 0); add(g, ball(.11, 10), '#ffd93b', s * .82, .72, .5); add(g, ball(.11, 10), '#ffd93b', s * .82, .72, -.4); for (const z of [-.65, .65]) add(g, cyl(.2, .2, .2, 14), '#3b3d4f', s * .55, .12, z, { r: [0, 0, 1.57] }) } add(g, rbox(1.3, 1.1, .2, .1), '#fff3d6', 0, 1, -.86); add(g, cyl(.05, .05, 1.3, 8), '#ffd93b', 0, 1.12, .62, { r: [0, 0, 1.57] }); if (head) { add(g, ball(.72, 22), c, 0, .68, 1, { s: [1.05, .75, .95] }); for (const s of [-1, 1]) { add(g, ball(.2, 14), W, s * .32, .98, 1.46, { flat: 1 }); add(g, ball(.11, 12), '#2b2d42', s * .32, 1, 1.61, { flat: 1 }); add(g, cyl(.01, .13, .4, 10), '#ffd93b', s * .34, 1.4, .95) } } else add(g, rbox(1.4, .5, .2, .1), c, 0, .7, .98); bake([g]); return o }
 const CO = { cars: [], pals: [], s: 0, v: 0, on: 0 };
 function coasterBuild() {
   trackMake(); const g = grp(V.sc, X, 0, Z), rail = (w, h, r, c) => { const q = new T.Curve(); q.getPoint = (u, o = new T.Vector3()) => { trk(u * TK.L); return o.copy(qa).addScaledVector(qr, w).addScaledVector(qc, h) }; add(g, new T.TubeGeometry(q, 400, r, 6, true), c) }; rail(-.5, 0, .09, '#ff5a80'); rail(.5, 0, .09, '#ff5a80'); rail(0, -.34, .19, '#ffb01f');
@@ -99,19 +99,19 @@ function coasterBuild() {
   const legs = []; for (let s = 4; s < TK.L; s += 5.2) { trk(s); const { x, y, z } = qa; if (y < 1.9 || qc.y < .6 || (Math.abs(x) < 4 && z > -20)) continue; legs.push(o => { o.position.set(x, (y - .4) / 2, z); o.rotation.set(0, 0, 0); o.scale.set(1, y - .4, 1) }) } many(cyl(.15, .2, 1, 10), W, legs);
   // 타는 곳
   const q = grp(g, -21, 0, -8); add(q, rbox(15, .5, 2.4, .16), '#ffd9a8', 0, .25, 2.3); add(q, rbox(15, .18, .3, .06), '#ff5a80', 0, .58, 1.3); for (const x of [-6.8, 0, 6.8]) add(q, cyl(.16, .2, 5.4, 12), '#58a6ff', x, 2.7, -2); for (let i = 0; i < 10; i++) add(q, rbox(1.56, .22, 3.2, .1), i % 2 ? W : '#ff5a80', -7 + i * 1.56, 5.4, -1.4, { r: [.24, 0, 0] }); bake([q]); sign(q, '롤러코스터', '#ff5a48', 5, 0, 6.6, -.6); pkObs(-21, -5.7, { w: 7.5, d: 1.1 });
-  ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff'].forEach((c, i) => { const a = coasterCar(c, !i); g.add(a); CO.cars.push(a) }); ['bam', 'chum', 'dubu'].forEach((k, i) => { const a = makeAnim(k); a.g.position.set(0, .3, -.15); CO.cars[i + 1].add(a.g); CO.pals.push(a) }); coasterAt(CO.s = TK.s0);
+  ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0', '#ff86b5', '#3fd0c9', '#ff9a3d'].forEach((c, i) => { const a = coasterCar(c, !i); g.add(a); CO.cars.push(a) }); /* 한 칸에 한 명씩, 여덟 명까지 */ ['bam', 'chum', 'dubu', 'gil', 'bam'].forEach((k, i) => { const a = makeAnim(k); a.g.position.set(0, .3, -.15); CO.cars[i + 1].add(a.g); CO.pals.push(a) }); coasterAt(CO.s = TK.s0);
   { let up = 1; CO.T = rideTable((d, v, dt) => { const s = TK.s0 + d, left = TK.L - d; if (left <= .1) return null; if (up && s > TK.top) up = 0; if (up) return lerp(v, 5, dt * 1.5); trk(s); v = lerp(v, Math.sqrt(20 + 14 * Math.max(0, 13.6 - qa.y)), dt * 2.5); return left < 15 ? Math.min(v, 1.6 + left * .75) : v }) } V.steps.push(coasterStep);
   V.act(q, '롤러코스터', X - 21, Z - 3.6, 1.5, openCoaster, 7.6).v = '타기';
 }
 const coasterAt = s => CO.cars.forEach((c, i) => setCar(c, s - i * 2.5));
 function coasterStep(dt) { // 기차는 타고 있는 사람의 출발 시각대로 달린다. 떠난 때가 다른 친구의 기차는 RIDE.coaster가 따로 그린다
   const at = CO.own = rideAt('coaster'), e = at == null ? -1 : since(at), on = at == null ? null : seatsOn('coaster', at); CO.s = TK.s0 + (e > 0 && e < CO.T.end ? CO.T.at(e) : 0); coasterAt(CO.s);
-  CO.pals.forEach((a, i) => { a.g.visible = !on || !(on.has(i * 2 + 2) || on.has(i * 2 + 3)); a.step(dt, 0); if (e > 5) a.joy = .3 });
+  CO.pals.forEach((a, i) => { a.g.visible = !on || !on.has(i + 1); a.step(dt, 0); if (e > 5) a.joy = .3 });
 }
 RIDE.coaster = {
-  n: 8, pair: 1, ready: () => !!CO.T, open: openCoaster, spot(p, alone, r, t) {
-    const i = p >> 1, x = alone ? 0 : p % 2 ? .52 : -.52; if (!r || TM.same(t.at, CO.own)) { if (r?.cart) { r.cart.parent?.remove(r.cart); r.cart = null } return [CO.cars[i], x, .12, -.1] }
-    if (!r.cart) V.sc.add(r.cart = coasterCar('#58a6ff')); setCar(r.cart, TK.s0 + CO.T.at(since(t.at)) - i * 2.5); r.cart.position.x += X; r.cart.position.z += Z; return [r.cart, x, .12, -.1]
+  n: 8, ready: () => !!CO.T, open: openCoaster, spot(i, _, r, t) {
+    if (!r || TM.same(t.at, CO.own)) { if (r?.cart) { r.cart.parent?.remove(r.cart); r.cart = null } return [CO.cars[i], 0, .12, -.1] }
+    if (!r.cart) V.sc.add(r.cart = coasterCar('#58a6ff')); setCar(r.cart, TK.s0 + CO.T.at(since(t.at)) - i * 2.5); r.cart.position.x += X; r.cart.position.z += Z; return [r.cart, 0, .12, -.1]
   }
 };
 function openCoaster() {
@@ -120,10 +120,10 @@ function openCoaster() {
   const see = (dt, s) => { eye.t = clamp(eye.t + (s > TK.a - 9 && s < TK.b + 2 ? dt : -dt) / .55, 0, 1); eye.w = eye.t * eye.t * (3 - 2 * eye.t); kid.g.visible = eye.w < .55; trk(s); eye.p.set(X, 0, Z).add(qa).addScaledVector(qc, 2.15 + (1 - eye.w) * 5).addScaledVector(qb, -.1); eye.q.setFromRotationMatrix(qm.makeBasis(qr.negate(), qc, qb.negate())) };
   pkGo('coaster', {
     eye, hi: '안전바를 내리고, 출발 준비!',
-    cam(a) { const w = a > 1 ? 1 : 1.5; if (!this.on || this.locked) return [X - 22, 5.6, Z + 7 * w, X - 22, 2.4, Z - 8]; return [P.x - hx * 9 * w - hz * 4.4, P.y + 5.8 * w, P.z - hz * 9 * w + hx * 4.4, P.x + hx * 3.4, P.y + 1, P.z + hz * 3.4] },
+    cam(a) { const w = a > 1 ? 1 : 1.5; if (!this.on || this.locked || (this.t < 9 && P.x - X > -27.5 && P.x - X < -5 && P.y < 3.4 && P.z - Z > -12)) return [X - 22, 5.6, Z + 7 * w, X - 22, 2.4, Z - 8]; /* 뒤 칸은 지붕 밑을 벗어난 다음에 따라간다 */ return [P.x - hx * 9 * w - hz * 4.4, P.y + 5.8 * w, P.z - hz * 9 * w + hx * 4.4, P.x + hx * 3.4, P.y + 1, P.z + hz * 3.4] },
     start() { stop = tune('joy') }, go() { if (!this.mates) snd.horn(); talk('출발! 천천히 올라간다!') },
     step(dt) {
-      if (!this.on || this.locked) return; const e = this.t, s0 = TK.s0 + CO.T.at(e), i = (TM.place() === TM.LINE ? 0 : TM.place()) >> 1, s = s0 - i * 2.5; v = lerp(v, dt ? (s0 - last) / dt : v, .2); last = s0;
+      if (!this.on || this.locked) return; const e = this.t, s0 = TK.s0 + CO.T.at(e), i = TM.place() === TM.LINE ? 0 : TM.place(), s = s0 - i * 2.5; v = lerp(v, dt ? (s0 - last) / dt : v, .2); last = s0;
       if (!top) { if ((clk -= dt) < 0) { clk = .2; tone(190, 150, 0, .04, 'square', .05) } if (s0 > TK.top) { top = 1; talk('꽉 잡아! 내려간다!'); kid.feel('wow', 2); noise(0, 2.2, 500, .18, 1800) } }
       else if ((clk -= dt) < 0) { clk = .5; noise(0, .5, 400 + v * 60, .02 + v * .004, 300 + v * 40) }
       if (!said && s > TK.a - 2) { said = 1; talk('빙그르르! 한 바퀴 돈다!'); snd.yay() } if (v > 9 && (wow -= dt) < 0) { wow = 2.4; kid.feel('joy', 2); kid.pose = 'sit' }
@@ -205,10 +205,27 @@ function bumpPals(dt, on) {
 // 기다리는 동안에는 서로 다른 출발 자리에 서 있고, 친구가 이미 달리고 있으면 가장 먼 자리에서 시작한다
 function bumpSpot(p) { const me = BU.me, l = Object.values(N.R).filter(r => r.d.r === 22).map(r => [r.d.x - X - BU.x, r.d.z - Z - BU.z]), far = ([x, z]) => Math.min(9, ...l.map(q => Math.hypot(q[0] - x, q[1] - z))); [me.x, me.z] = l.length ? BST.reduce((a, b) => far(b) > far(a) + .01 ? b : a, BST[p % 8]) : BST[p % 8]; me.vx = me.vz = 0; me.h = Math.PI }
 RIDE.bump = { n: 8, own: 1, ready: () => BU.l.length > 0, open: openBump, spot: p => { if (BU.p !== p) { BU.p = p; if (!MINI.on) bumpSpot(p) } return [BU.me.g, 0, .3, -.3] } };
+/* 동물이 모는 차: 경기장을 넓게 나눠 쓴다. 저마다 다른 차가 없는 빈 쪽으로 가고, 가까운 차는 옆으로 비켜 간다.
+   아이에게 오는 차는 한 번에 한 대뿐이고, 한 번 부딪히거나 시간이 지나면 다른 차에게 차례가 넘어간다. 친구가 탄 차도 똑같이 비켜 간다 */
+const BH = { q: null, t: 2, last: null };
+const bumpCars = () => { const l = BU.l.map(q => [q.x, q.z, q]); for (const id in N.R) { const r = N.R[id]; if (r.pk === 22 && r.g.visible && r.bx != null) l.push([r.bx, r.bz, r]) } return l };
+function bumpTurn(dt, on) { // 누가 아이에게 갈 차례인지
+  if (!on) { BH.q = null; BH.t = 2; return } const { me } = BU, q = BH.q; BH.t -= dt;
+  if (q && (BH.t < 0 || Math.hypot(q.x - me.x, q.z - me.z) < 2.7)) { BH.last = q; BH.q = null; BH.t = rnd(1.2, 2.4); q.t = 0 } else if (!q && BH.t < 0) { BH.q = BU.l.filter(c => c !== me && c !== BH.last).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[Math.floor(rnd(0, 3))]; BH.t = 5 }
+}
+function bumpMind(q, dt, on) {
+  const { w, d, me } = BU, cars = bumpCars(), hunt = on && q === BH.q; q.t -= dt;
+  if (hunt) { q.tx = me.x; q.tz = me.z } else if (q.t < 0 || Math.hypot(q.tx - q.x, q.tz - q.z) < 1.4) { // 아무 데나 여덟 곳을 떠올리고, 다른 차와 다른 차가 가려는 곳에서 가장 먼 데로
+    q.t = rnd(2.5, 4.5); let best = -1; for (let i = 0; i < 8; i++) { const x = rnd(-w + 1.8, w - 1.8), z = rnd(-d + 1.8, d - 1.8); let m = Math.min(9, Math.hypot(x - q.x, z - q.z) + 3); for (const [cx, cz, c] of cars) if (c !== q) { m = Math.min(m, Math.hypot(x - cx, z - cz)); if (c.a) m = Math.min(m, Math.hypot(x - c.tx, z - c.tz)) } if (m > best) { best = m; q.tx = x; q.tz = z } }
+  }
+  const e = Math.hypot(q.tx - q.x, q.tz - q.z) || 1; let ax = (q.tx - q.x) / e, az = (q.tz - q.z) / e;
+  for (const [cx, cz, c] of cars) { if (c === q || (hunt && c === me)) continue; const dx = q.x - cx, dz = q.z - cz, m = Math.hypot(dx, dz) || .01; if (m > 5.5) continue; const k = (5.5 - m) / 3 * 1.5, s = dx * az - dz * ax > 0 ? 1 : -1; ax += dx / m * k + az * s * k * .35; az += dz / m * k - ax * s * k * .35 } // 밀려나면서 조금 옆으로 돌아간다
+  const n = Math.hypot(ax, az) || 1; return [ax / n * .55, az / n * .55];
+}
 function bumpStep(dt) {
-  const on = MINI?.k === 'bump', { w, d, me } = BU;
+  const on = MINI?.k === 'bump', { w, d, me } = BU; bumpTurn(dt, on && MINI.on);
   for (const q of BU.l) {
-    let ax = 0, az = 0; if (q === me) { if (on && !MINI.on) { q.vx = q.vz = 0 } else if (on && JOY.on && !MINI.locked) { ax = JOY.x * JOY.m; az = JOY.y * JOY.m } } else { if ((q.t -= dt) < 0 || Math.hypot(q.tx - q.x, q.tz - q.z) < 1) { q.t = rnd(1.5, 3.5); const hunt = on && Math.random() < .5; q.tx = hunt ? me.x : rnd(-w + 1, w - 1); q.tz = hunt ? me.z : rnd(-d + 1, d - 1) } const e = Math.hypot(q.tx - q.x, q.tz - q.z) || 1; ax = (q.tx - q.x) / e * .55; az = (q.tz - q.z) / e * .55 }
+    let ax = 0, az = 0; if (q === me) { if (on && !MINI.on) { q.vx = q.vz = 0 } else if (on && JOY.on && !MINI.locked) { ax = JOY.x * JOY.m; az = JOY.y * JOY.m } } else [ax, az] = bumpMind(q, dt, on && MINI.on);
     if (ax || az) { q.h += angle(Math.atan2(ax, az) - q.h) * Math.min(1, dt * 5); q.vx += ax * 17 * dt; q.vz += az * 17 * dt } const f = Math.exp(-2.1 * dt); q.vx *= f; q.vz *= f; q.x += q.vx * dt; q.z += q.vz * dt;
     if (Math.abs(q.x) > w - 1.1) { const s = Math.sign(q.x); q.x = s * (w - 1.1); if (q.vx * s > 2 && q === me && on) tone(160, 90, 0, .1, 'sine', .15); q.vx = -s * Math.abs(q.vx) * .7 } if (Math.abs(q.z) > d - 1.1) { const s = Math.sign(q.z); q.z = s * (d - 1.1); if (q.vz * s > 2 && q === me && on) tone(160, 90, 0, .1, 'sine', .15); q.vz = -s * Math.abs(q.vz) * .7 }
     q.a?.step(dt, 0);
