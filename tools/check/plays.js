@@ -690,9 +690,9 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {
-      const [name, f] = job, t = Date.now(), n0 = g?.bad.length || 0; let err = '';
-      try { g ??= await fresh(); await f(g, () => { }); if (!await home(g)) throw Error('마을로 돌아오지 못함: ' + await g.page.evaluate(() => CHK.sig())) } catch (e) { err = e.message.split('\n')[0] }
-      const bad = [...new Set(g ? g.bad.slice(n0) : [])]; if (g) for (const t of await g.page.evaluate(() => [...DUMB]).catch(() => [])) dumb.add(t); if (err) bad.unshift(err); done.push(name); console.log(`${bad.length ? '✗' : '✓'} ${name} (${((Date.now() - t) / 1000).toFixed(1)}초)`); for (const b of bad) console.log('    ' + b.slice(0, 600));
+      const [name, f] = job, t = Date.now(), before = g?.did || [], n0 = g?.bad.length || 0; let err = '';
+      try { g ??= await fresh(); g.did = [...before, name]; await f(g, () => { }); if (!await home(g)) throw Error('마을로 돌아오지 못함: ' + await g.page.evaluate(() => CHK.sig())) } catch (e) { err = e.message.split('\n')[0] }
+      const bad = [...new Set(g ? g.bad.slice(n0) : [])]; if (g) for (const t of await g.page.evaluate(() => [...DUMB]).catch(() => [])) dumb.add(t); if (err) bad.unshift(err); done.push(name); console.log(`${bad.length ? '✗' : '✓'} ${name} (${((Date.now() - t) / 1000).toFixed(1)}초)`); for (const b of bad) console.log('    ' + b.slice(0, 600)); if (bad.length) console.log('    같은 화면에서 앞서 한 것: ' + (before.slice(-12).join(', ') || '없음'));
       if (bad.length) { fail.push([name, bad]); await g?.close().catch(() => { }); g = null } // 고장 난 놀이가 다음 놀이를 망치지 않게 새로 연다
     }
     await g?.close().catch(() => { });
