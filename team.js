@@ -35,16 +35,17 @@ const end = () => { me.k = null; $('count').hidden = true };
 
 /* ---------- 초대장: 친구 얼굴과 놀이기구 그림 ---------- */
 const shut = () => { if (box) { box = null; $('invite').hidden = true } };
-const calls = r => { if (r.d.m === HOPM) return r.d.r === 31 ? null : 'hop'; const t = of(r); return t && t.at > t10() + 12 ? t.k : null }; // 지금 부를 만한 놀이
+const calls = r => { if (r.d.m === HOPM) return r.d.r === 31 ? null : 'hop'; const t = of(r); return t ? t.at > t10() + 12 ? t.k : null : DUO.calls(r) }; // 지금 부를 만한 놀이
 function call() {
   if (box) { const r = N.R[box.id]; if (!r || now > box.t || calls(r) !== box.k || mode !== 'town' || P.ride) shut(); return }
   for (const r of pals()) { const k = calls(r); if (!k) { delete asked[r.id]; continue } if (asked[r.id] === k) continue;
-    if (mode !== 'town' || !started || busy || P.ride || RC || CALL || !pkIn() || $('wipe').classList.contains('on') || !$('invite').hidden || !$('panel').hidden || (k !== 'hop' && held(k).length >= RIDE[k].n)) return; asked[r.id] = k; return hand(r.id) ? join(r.id, k) : card(r, k) }
+    if (mode !== 'town' || !started || busy || P.ride || RC || CALL || !(DUO.P[k] ? DUO.P[k].near(r) : pkIn()) || $('wipe').classList.contains('on') || !$('invite').hidden || !$('panel').hidden || (RIDE[k] && held(k).length >= RIDE[k].n)) return; asked[r.id] = k; return hand(r.id) ? join(r.id, k) : card(r, k) }
 }
+const play = k => ['hop', 'hide', 'kick'].includes(k); // 타는 것이 아니라 하는 것
 function card(r, k) {
-  box = { id: r.id, k, t: now + 12 }; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div><div class="erb"><span class="ern big"><img alt="" src="${STAMP[k][2]()}"></span><b>${k === 'hop' ? '같이 하자!' : '같이 타자!'}</b></div><div class="askrow"><button data-tm="0" aria-label="다음에">${ico('x')}</button><button data-tm="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; snd.horn(); say(k === 'hop' ? '친구가 같이 하자고 불러!' : '친구가 같이 타자고 불러!', { keep: 1, must: 1 });
+  box = { id: r.id, k, t: now + 12 }; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div><div class="erb"><span class="ern big"><img alt="" src="${(DUO.P[k]?.pic ?? STAMP[k][2])()}"></span><b>${play(k) ? '같이 하자!' : '같이 타자!'}</b></div><div class="askrow"><button data-tm="0" aria-label="다음에">${ico('x')}</button><button data-tm="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; snd.horn(); say(play(k) ? '친구가 같이 하자고 불러!' : '친구가 같이 타자고 불러!', { keep: 1, must: 1 });
   $('invite').onclick = e => { const b = e.target.closest('[data-tm]'); if (!b) return; snd.tap(); shut(); b.dataset.tm === '0' ? emote(NO, r.id) : join(r.id, k) };
 }
-function join(id, k) { P.tx = null; if (k === 'hop') return openHop(); from = id; RIDE[k].open() }
-share({ TM: { LINE, of, same, mates, held, on, begin, start, tick, end, call, order, wait, at: () => me.at, place: () => me.p, tap: () => me.n = (me.n + 1) % 100, with: k => !!from && N.R[from] && of(N.R[from])?.k === k, got: (r, k) => k === NO && (no[r.id] = 1, true), code: k => [24 + KEYS.indexOf(k), (me.n * 100 + me.p) * M8 + me.at % M8] } });
+function join(id, k) { P.tx = null; if (k === 'hop') return openHop(); if (DUO.P[k]) { const r = N.R[id]; return r && DUO.calls(r) === k && !P.ride && mode === 'town' ? DUO.P[k].go(r) : talk('친구가 먼저 갔나 봐!') } from = id; RIDE[k].open() }
+share({ TM: { LINE, of, same, mates, held, on, begin, start, tick, end, call, order, wait, at: () => me.at, place: () => me.p, tap: () => me.n = (me.n + 1) % 100, with: k => !!from && N.R[from] && of(N.R[from])?.k === k, said: id => !!no[id], ask: id => { delete no[id] }, got: (r, k) => k === NO && (no[r.id] = 1, true), code: k => [24 + KEYS.indexOf(k), (me.n * 100 + me.p) * M8 + me.at % M8] } });
 })();
