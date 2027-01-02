@@ -192,3 +192,5 @@ body[data-mode=mini]:not(.cls) :is(#minibar.sider,#minibar.mus,#fight,#hopj,#b-d
 :root #lab .wearrow,:root #cs-pay{margin-right:max(0px,calc(var(--dw) - 14px - var(--sr)))}:root #lab .wearrow{justify-content:flex-end}
 :root #tpls{padding-right:calc(var(--dw) - 8px)}
 @media(min-height:501px){:root #phone:has(#screen.cam) .body{margin-right:var(--dw)}}
+/* 칼은 연달아 누르니 문에서 조금 더 떨어뜨린다 */
+body[data-mode=mini]:not(.cls) #fight{right:calc(var(--dw) + 14px)}
