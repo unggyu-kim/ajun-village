@@ -213,7 +213,7 @@ async function main() {
   jobs.push(['cast:', async g => { // 캐릭터마다 다른 목소리(cast.js): 같은 말도 사람마다 다른 파일로 읽고, 안내와 파일이 없는 말은 안내 목소리로 읽는다
     const bad = await g.page.evaluate(() => {
       const b = [], k = (t, v) => JSON.stringify(sayPlan(t, v)), hi = '안녕! 만나서 반가워!', us = [0, 1, 2, 3, 4, 5, 6].map(n => voOf(n)), same = (l, t) => { const q = l.map(v => k(t, v)); if (q.includes('null') || new Set([...q, k(t)]).size !== l.length + 1) b.push(`"${t}" 목소리가 겹치거나 없음: ` + l.filter((v, i) => q[i] === 'null')) };
-      if (new Set(us).size !== 7) b.push('처음부터 있는 일곱 명의 목소리가 겹침 ' + us); same([...us, 'gina', 'yuna', 'woman', 'man', 'grandpa'], hi); same(Object.keys(ANIM), '놀러 와 줘서 고마워!'); same(['dad', 'mom', 'mimi', 'aunt'], '사과 세 개 사다 줄래?');
+      if (us.join() !== 'boy,boy,boy,mom,dad,aunt,mimi') b.push('처음부터 있는 일곱 명의 목소리가 다름 ' + us); /* 아이 목소리는 둘뿐이다 */ same(['boy', 'girl', 'mom', 'dad', 'aunt', 'mimi', 'woman', 'man', 'grandpa'], hi); same(Object.keys(ANIM), '놀러 와 줘서 고마워!'); same(['dad', 'mom', 'mimi', 'aunt'], '사과 세 개 사다 줄래?');
       for (const q of Object.keys(CHWHO)) if (!byKey(q).v) b.push('목소리를 정하지 않은 캐릭터 ' + q); for (const q of ['티라노', '로봇', '아기 공룡', '곰돌이', '고래', ...Object.keys(SNPAL)]) if (!voPlay(q)) b.push('목소리를 정하지 않은 손님 ' + q);
       if (!planAs('처음 하는 말이야', { v: 'rex' }) !== !planAs('처음 하는 말이야')) b.push('파일이 없는 말'); const a = planAs('', { v: 'mom', head: '엄마가 부탁이 있대!', t: '사과 세 개 사다 줄래?' }); if (JSON.stringify(a) !== JSON.stringify([...sayPlan('엄마가 부탁이 있대!'), ...sayPlan('사과 세 개 사다 줄래?', 'mom')])) b.push('앞의 말은 안내 목소리, 부탁은 엄마 목소리여야 함'); return b
     }); if (bad.length) throw Error(bad.join(' / '));
