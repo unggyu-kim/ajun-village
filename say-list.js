@@ -1219,6 +1219,7 @@ const SAY_LIST = `
 0b01pbg
 0b1236j
 0b168l2
+0b1ekxc
 0b1kte4
 0b1ls4m
 0b1pv72
