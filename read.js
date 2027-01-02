@@ -32,7 +32,7 @@ const RD = { on: 0, e: null }, lit = e => { RD.e?.classList.remove('reading'); R
 function readOff() { RD.on = 0; lit(null); $('b-read').classList.remove('on') }
 function readRun() {
   const top = $('pbody').getBoundingClientRect().top, all = readAll(), l = $('pbody').scrollTop > 20 ? all.filter(q => q.e.getBoundingClientRect().bottom > top + 20 && $('pbody').contains(q.e)) : all, me = RD.on = {}; $('b-read').classList.add('on');
-  const go = i => { const q = l[i]; if (RD.on !== me) return; if (!q || !q.e.isConnected) return readOff(); lit(q.e); q.e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (l[i + 1]) sayReady(l[i + 1].t); say(q.t, { must: 1, see: '', done: ok => { if (RD.on !== me) return; if (ok) setTimeout(go, 180, i + 1); else readOff() } }) }; go(0);
+  const go = i => { const q = l[i]; if (RD.on !== me) return; if (!q || !q.e.isConnected) return readOff(); lit(q.e); q.e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (l[i + 1]) sayReady(l[i + 1].t); say(q.t, { must: 1, done: ok => { if (RD.on !== me) return; if (ok) setTimeout(go, 180, i + 1); else readOff() } }) }; go(0);
 }
 $('b-read').onclick = () => { if (RD.on) { readOff(); return hush() } if (!soundOn) return void talk('소리가 꺼져 있어!', true); readRun() };
 
@@ -41,9 +41,9 @@ let lastT = '', lastAt = -1e9; const tell = (e, t, o) => { if (RD.on) readOff();
 const unitOf = e => { const b = e.closest('button,[role=button]') || e.closest('#starbox,#chip'); if (b) return b.id === 'chip' ? $('chiptext') : b; if (/^(img|svg|path|circle|rect)$/i.test(e.tagName)) e = e.closest('figure,.mem,p,span') || e; while (e && e !== document.body && !(leaf(e) || e.matches('figure,.mem'))) { if (e.querySelector('button,p,div')) return null; e = e.parentElement } return e === document.body ? null : e };
 addEventListener('click', ev => {
   const e = ev.target; if (!(e instanceof Element) || e.closest(RNO) || e === gl) return; const u = unitOf(e); if (!u || u.disabled || u.id === 'b-read') return; const t0 = readText(u), t = t0 || (u.matches(RICON.split(',').map(q => q + ' button').join()) ? nameOf(u) : ''), n = sayNo(), at = performance.now(); if (!t || !(HAN.test(t) || /\d/.test(t))) return;
-  if (t === lastT && at - lastAt < (t0 ? 1200 : 5000)) return; setTimeout(() => { if (sayNo() !== n) return; lastT = t; lastAt = at; tell(u, t, { must: 1, ...(t0 ? { see: '' } : {}) }) }, 60); // 누른 단추가 스스로 말하면 그 말이 먼저다
+  if (t === lastT && at - lastAt < (t0 ? 1200 : 5000)) return; setTimeout(() => { if (sayNo() !== n) return; lastT = t; lastAt = at; tell(u, t, { must: 1 }) }, 60); // 누른 단추가 스스로 말하면 그 말이 먼저다
 }, true);
-// 가운데 글씨는 조이스틱을 가리지 않게 눌리지 않는 글이라, 그 자리를 톡 눌렀는지 직접 본다
+// 아래 글씨는 조이스틱을 가리지 않게 눌리지 않는 글이라, 그 자리를 톡 눌렀는지 직접 본다
 let tipD = null; const onTip = e => { if (mode === 'mini') return false; const b = $('toast'), r = b.getBoundingClientRect(); return b.classList.contains('on') && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom };
 addEventListener('pointerdown', e => { tipD = onTip(e) ? { t: performance.now(), x: e.clientX, y: e.clientY, s: $('toast').textContent } : null }, true);
 addEventListener('pointerup', e => { const d = tipD; tipD = null; if (d && e.target === gl && performance.now() - d.t < 500 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 14) { const n = sayNo(); setTimeout(() => { if (sayNo() === n) say(d.s, { must: 1 }) }, 60) } }, true);
@@ -58,13 +58,13 @@ const quiet = () => performance.now() - sayAt() > 150, watch = (id, f, o) => new
 let pOn = false, pT = ''; // 화면판이 열리거나 제목이 바뀌면
 function panelSeen() {
   const p = $('panel'), on = !p.hidden, t = $('ptitle').textContent, fresh = on && (!pOn || t !== pT); if (pOn && !on && RD.on) { readOff(); hush() } pOn = on; pT = t; if (!fresh) return; if (RD.on) { readOff(); hush() } const no = p.matches(RNO); $('b-read').hidden = no; if (no || !quiet()) return;
-  const l = [spoken(t), ...[...$('pbody').querySelectorAll('.note')].filter(e => !gone(e)).map(e => readText(e)).filter(s => s && s.length < 70).slice(0, 2)].filter(Boolean); if (l.length) say(l.reduce((a, s) => a + (/[.!?]$/.test(a) ? ' ' : ', ') + s), { must: 1, see: '' });
+  const l = [spoken(t), ...[...$('pbody').querySelectorAll('.note')].filter(e => !gone(e)).map(e => readText(e)).filter(s => s && s.length < 70).slice(0, 2)].filter(Boolean); if (l.length) say(l.reduce((a, s) => a + (/[.!?]$/.test(a) ? ' ' : ', ') + s), { must: 1 });
 }
 watch('panel', panelSeen, { attributeFilter: ['hidden', 'class'] });
 let cT = '', cAt = 0, cN = 0; const chipT = () => $('chip').hidden ? '' : readText($('chiptext')).replace(/,? ?\d+개 중에서 \d+개$/, ''); // 미션 글이 바뀌면
-watch('chip', () => { const t = chipT(); if (t === cT) return; cT = t; cAt = performance.now(); cN = 0; if (t && quiet()) say(t, { keep: 1, must: 1 }) });
+watch('chip', () => { const t = chipT(); if (t === cT) return; cT = t; cAt = performance.now(); cN = 0; if (t && quiet()) say(t, { keep: 1, must: 1, on: $('chip') }) });
 // 미션을 받고 한참 그대로면 잊지 않게 다시 읽어 준다(두 번까지)
-setInterval(() => { if (!cT || cN > 1 || mode !== 'town' || document.hidden || performance.now() - Math.max(cAt, sayAt()) < 40000 || document.body.classList.contains('cover')) return; cN++; say(cT, { soft: 1 }) }, 3000);
+setInterval(() => { if (!cT || cN > 1 || mode !== 'town' || document.hidden || performance.now() - Math.max(cAt, sayAt()) < 40000 || document.body.classList.contains('cover')) return; cN++; say(cT, { soft: 1, on: $('chip') }) }, 3000);
 watch('mini-info', () => { const t = readText($('mini-info')); if (mode === 'mini' && HAN.test(t) && !/\d/.test(t) && quiet()) say(t, { soft: 1, on: $('mini-info') }) });
 // 가까이 가면 뜨는 단추: 지나갈 때는 조용하고, 잠깐 서 있으면 무엇인지 읽어 준다. 같은 것은 1분 반에 한 번
 let goT = 0; const goAt = new Map();

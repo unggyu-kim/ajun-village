@@ -29,7 +29,7 @@ function chat(w, t, o = {}) {
   $('toast').classList.remove('on'); clearTimeout(toastT); const s = mine(t), q = chBox.querySelectorAll('.ct>*'), md = moodOf(s); Object.assign(CHAT, { on: 1, t: 0, n: 0, s: [...s], q, next: o.next, mode, zoom: w.at || null, v: v || t, hold: Math.max(2.3, s.length * .1 + 1.5) });
   chBox.style.setProperty('--w', w.c); chBox.querySelector('.cn').textContent = w.n; const im = chBox.querySelector('img'); im.style.scale = w.z || 1; im.style.transform = ''; Object.assign(CHAT, { m: w.m, md, pics: null }); try { CHAT.pics = [w.pic(md, 0), w.pic(md, 1)]; im.src = CHAT.pics[0] } catch { im.removeAttribute('src') }
   { const m = w.m?.(); if (m?.feel) { m.feel(md, CHAT.hold); if (md === 'wow') m.act('wow'); else if (md === 'joy' && m.pose === 'stand') m.act(/하하|헤헤|재밌/.test(s) ? 'laugh' : 'hop') } }
-  chDraw(); chBox.hidden = false; chBox.classList.remove('full', 'in'); void chBox.offsetWidth; chBox.classList.add('in'); document.body.classList.add('chat'); if (v) say(v, { see: '' });
+  chDraw(); chBox.hidden = false; chBox.classList.remove('full', 'in'); void chBox.offsetWidth; chBox.classList.add('in'); document.body.classList.add('chat'); if (v) say(v);
   if (!CHAT.iv) { let last = performance.now(); CHAT.iv = setInterval(() => { const n = performance.now(); chStep(Math.min(.2, (n - last) / 1000)); last = n }, 50) }
 }
 // 아직 안 나온 글자도 자리를 잡아 두어서, 글이 나오는 동안 줄이 바뀌지 않는다
@@ -44,7 +44,7 @@ function chStep(dt) {
 function chNext() { const f = CHAT.next; CHAT.next = null; if (f) f(); else chatOff() }
 function chatOff() { if (!CHAT.on) return; CHAT.on = 0; CHAT.zoom = CHAT.next = null; clearInterval(CHAT.iv); CHAT.iv = null; chBox.hidden = true; document.body.classList.remove('chat') }
 // 누르면 글이 한 번에 다 나오고, 다 나온 뒤에 누르면 넘어간다
-chBox.onclick = e => { if (!CHAT.on || CHAT.t < .25) return; if (e.target.closest('.cr')) { CHAT.hold = CHAT.t + Math.max(2.3, CHAT.s.length * .1 + 1.5); return say(CHAT.v, { must: 1, see: '' }) } snd.tap(); if (CHAT.n < CHAT.s.length) { CHAT.n = CHAT.s.length; chDraw(); chBox.classList.add('full') } else chNext() };
+chBox.onclick = e => { if (!CHAT.on || CHAT.t < .25) return; if (e.target.closest('.cr')) { CHAT.hold = CHAT.t + Math.max(2.3, CHAT.s.length * .1 + 1.5); return say(CHAT.v, { must: 1 }) } snd.tap(); if (CHAT.n < CHAT.s.length) { CHAT.n = CHAT.s.length; chDraw(); chBox.classList.add('full') } else chNext() };
 // 이야기하는 동안 카메라가 둘 사이로 다가간다. 걷기 시작하면 바로 물러난다
 function chatCam(tall) {
   if (!CHAT.on || !CHAT.zoom || mode !== 'town' || JOY.on || P.ride || tag || TGO || N.tag || GD.sit) return false; const [x, z] = CHAT.zoom(), e = Math.hypot(x - P.x, z - P.z); if (e > 7) return false;
