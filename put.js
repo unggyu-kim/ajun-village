@@ -147,7 +147,7 @@ const drops = (o, y, n = 24) => burst(V.sc, o.x, y, o.z, ['#8fd6ff', '#cdeeff', 
 function use(o) {
   const p = prop(o.t), say2 = d => talk(p.say || d); P.h = Math.atan2(o.x - P.x, o.z - P.z); if (p.k === 'seat') return sit(o); jelly(o.m, 1.2);
   if (p.k === 'light') { snd.tap(); const l = propLight(o); o.hand = weather; if (l) snd.star(); return talk(l ? p.say || '불을 켰다! 환하다!' : '불을 껐다!') }
-  if (p.k === 'plant') { kid.pose = 'work'; snd.water(); let n = 0; talk('물을 주자. 쑥쑥 자라라!'); return chain([1.3, k => { if (k * 5 > n) { n++; drops(o, 2, 8) } }], [.01, () => { kid.pose = 'stand'; jelly(o.m, 1.8); snd.star(); cheer(1.6); burst(V.sc, o.x, 1.6, o.z, ['#ff86b5', '#ffd93b', '#fff', '#b98af0', '#ff9cc6'], 26, 5) }]) }
+  if (p.k === 'plant') return pourPlay({ n: '화분에 물 주기', ask: '물뿌리개를 들고 화분에 물을 줘!', out: 1, mk: () => sized(makeFurn(o.t, FCOL[o.c]), 2.3, 0), top: 2, text: '쑥쑥 자라라!', then: () => { jelly(o.m, 1.8); snd.star(); cheer(1.6); burst(V.sc, o.x, 1.6, o.z, ['#ff86b5', '#ffd93b', '#fff', '#b98af0', '#ff9cc6'], 26, 5) } });
   if (p.k === 'table') { const [n, f] = pick(foods), g = grp(kid.b, 0, 1.45, .85); f(g); kid.pose = 'work'; talk(n + '! 냠냠냠!'); setTimeout(snd.bite, 400); return chain([.5, k => g.scale.setScalar(Math.max(.01, k))], [1.5, k => g.scale.setScalar(1 - k * .85)], [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.5); snd.star() }]) }
   if (p.k === 'water') { snd.water(); for (let i = 0; i < 3; i++) setTimeout(() => LIVE[o.id] === o && drops(o, 1.2, 16), i * 260); cheer(1.8); return talk('퐁당! 물이 시원하다!') }
   if (p.k === 'music') { [523, 659, 784, 659, 880, 784, 659, 1047].forEach((f, i) => tone(f, f, i * .22, .3, 'triangle', .14)); cheer(2.4); return say2('딩동댕! 노래가 나온다!') }
