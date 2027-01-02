@@ -11,6 +11,7 @@ Object.assign(IC, {
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
   ['1.105.0', '2027-01-02', [[() => thumb('Bflower', BIG.flower[2]), '꽃밭에 예쁜 꽃이 활짝 피었어! 꽃구경하러 가자!'], [() => TOWNS.park.pic(), '놀이공원이랑 과자 도시에 벽돌 길이 생겼어! 걸어가 볼까?']]],
+  ['1.103.0', '2027-01-02', [['news', '게시판에서 엄마 아빠는 글로 보고, 나는 그림으로 봐!']]],
   ['1.101.2', '2027-01-02', [['net', '친구가 안 보이던 것을 고쳤어! 친구가 오면 손을 흔들어 주자!']]],
   ['1.101.1', '2027-01-02', [['phone', '핸드폰 단추가 다시 동글동글해졌어! 전화를 눌러서 친구를 불러 봐!']]],
   ['1.101.0', '2027-01-02', [[() => thumb('pcare', () => { const o = makeBrachio(); o.g.rotation.y = -.5; return o.g }), '내 공룡 입에 나뭇잎을 쏙 넣어 줘! 공도 휙 던져 보자!'], [() => ntFosPic(0), '흙을 쓱쓱 문지르면 공룡 뼈가 나와!'], ['hand', '재료를 맞추고 못을 콩콩 두드려서 뚝딱 만들자!']]],
@@ -196,6 +197,7 @@ function newsList(top = 0) {
   panel('새 소식', `<div class="news">${NEWS.map(([v, d, l], i) => `<section${i ? '' : ' class="new"'}><h3 data-noread>${i ? '' : '<i>새 소식</i>'}<b>${nwDay(d)}</b><small>버전 ${v}</small></h3><div>${l.map(([p, t], j) => `<button data-news="${i},${j}">${nwPic(p)}<span>${nwTitle(t)}</span>${ico('hand')}</button>`).join('')}</div></section>`).join('')}</div>`, 'newsp'); panelClose = nwStop; $('pbody').scrollTop = top;
 }
 function openNews() {
+  if (oldOf(N.me ?? 0)) { rawSave('newsv', NEWS[0][0]); return openNotes() } // 어른은 notes.js
   const first = unread(); rawSave('newsv', NEWS[0][0]); newsList(); if (first) snd.star();
   const me = nwOn = {}, l = [...$('pbody').querySelectorAll('.new [data-news]')], go = i => { for (const b of l) b.classList.toggle('on', nwOn === me && b === l[i]); if (nwOn !== me || !l[i]) return; l[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (l[i + 1]) sayReady(l[i + 1].textContent); say(l[i].textContent, { must: 1, done: ok => setTimeout(() => { if (nwOn !== me) return; if (!ok) nwOn = null; go(i + 1) }, 250) }) }; go(0);
 }
