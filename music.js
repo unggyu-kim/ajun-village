@@ -88,7 +88,7 @@ const CRY = {
 };
 const BIRDS = { main: ['tweet', 'tweet', 'trill'], rain: ['cuckoo', 'trill', 'tweet'], sun: ['gull', 'tweet', 'trill'], dino: ['whoop', 'whoop', 'trill'], sea: ['gull'] };
 // 물가까지의 거리. 배를 타거나 바다 위면 0
-function shoreD() { let d = 99; if (boatRide()) return 0; for (const [x, z, r] of [[0, 0, 67], [N2.x, N2.z, N2.r], ...SEA.isles.map(i => [i.x, i.z, i.r])]) { const q = r - Math.hypot(P.x - x, P.z - z); if (q > -3) d = d === 99 ? q : Math.max(d, q) } return d === 99 ? 0 : Math.max(0, d) }
+function shoreD() { let d = 99; if (boatRide()) return 0; for (const c of [LAND.main, N2, ...SEA.isles]) { const q = -landGap(c, P.x, P.z); if (q > -3) d = d === 99 ? q : Math.max(d, q) } return d === 99 ? 0 : Math.max(0, d) }
 /* ---------- 장소마다 나는 소리 ---------- */
 /* hum 낮게 웅(기계, 물속), wash [크기, 높이] 물이나 지글지글, sea 파도, wind 바람, kids 노는 아이들, crowd 사람들 웅성웅성(tools/music/crowd.py),
    bit [몇 초부터, 몇 초까지, [가끔 나는 소리들], 크기], in: 1 문을 열고 들어가는 곳(장면이 바뀔 때 문이 열린다). 말소리를 들어야 하니 모두 아주 작게 */

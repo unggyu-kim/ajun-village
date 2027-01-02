@@ -33,7 +33,7 @@ function wipe(fn, door) {
 }
 setMode = function (m) { JOY.end(); shStop(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() };
 
-function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? claimable() ? '빈집이야! 우리 집으로 할까?' : '빈집이야!' : houseName(who || 'home') + '에 놀러 왔다!') }, 1) }
+function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...entrySpot(), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? claimable() ? '빈집이야! 우리 집으로 할까?' : '빈집이야!' : houseName(who || 'home') + '에 놀러 왔다!') }, 1) }
 function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }, H.who !== 'moon') }
 // 집 단추. 탈것을 타고 있으면 내려서 간다: 비행기는 공항에 내린 다음, 배는 선착장에 대 놓고, 경주는 그만두고
 function goHome() { if (busy) return; const go = () => enterHouse(myHouse()); if (RC) endRace(); if (!P.ride) return go(); if (boatRide()) { seaHome(); return go() } dismount(go, 1) }
@@ -130,7 +130,7 @@ function tapAt() {
   tapping = 1; swiftSee(); try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
-  if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks.filter(g => g.visible), 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); if (stairGo(o)) return; const [x, z] = stairAt(o) || back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
+  if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks.filter(g => g.visible), 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); if (stairGo(o)) return; const [x, z] = stairAt(o) || back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (!o && entryTap()) return; signTap() }
   else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } a.poke?.(); go(a.x, a.z, a); return } } else signTap() }
 }
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
@@ -142,14 +142,14 @@ function tapSmall(hit) {
 let camX = 4.5;
 function go(x, z, act) { if (tapping && Math.hypot(x - P.x, z - P.z) > (act?.r || 1) + (P.ride ? 7 : 4.5)) return talk('조금 더 가까이 가 보자!'); P.tx = x; P.tz = z; P.act = act || null; P.wait = 0; P.lim = 0; P.way = null; const over = mode === 'town' && nextWay(x, z); if (over) { P.way = over; P.lim = 26; P.gx = x; P.gz = z; return showMark(x, z) } const a = act?.via && P.z < 36, b = P.z > 36.4 && z < 29 && P.x > -17 && P.x < 49; if (mode === 'town' && (a || b)) { const gx = [0, 20, 36].reduce((m, q) => Math.abs(q - P.x) + Math.abs(q - x) < Math.abs(m - P.x) + Math.abs(m - x) ? q : m); P.way = a ? [[gx, 26], [gx, 38.6]] : [[gx, 38.6], [gx, 26]]; if (a && P.z > 26) P.way.shift(); P.gx = x; P.gz = z } if (mode === 'town' && !P.way && z > -62) { const gx = Math.abs(P.x + 7) + Math.abs(x + 7) < Math.abs(P.x - 17.5) + Math.abs(x - 17.5) ? -7 : 17.5, up = act?.back && P.z > -28, dn = P.z < -28 && z > -21; if (up || dn) { P.way = up ? [[act.x, -18.5], [act.x, -29.5]] : [[gx, -29.5], [gx, -18.5]]; if (up && P.z < -21) P.way = [[act.x, -29.5]]; P.gx = x; P.gz = z } } showMark(x, z) }
 function showMark(x, z) { if (mode === 'town') { V.mark.visible = true; V.mark.position.set(x, .12, z); V.mark.t = 0 } }
-function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY.on) return; const a = homeYaw(), s = Math.sin(a), c = Math.cos(a); let x = P.x + (JOY.x * c + JOY.y * s) * JOY.m * 7, z = P.z + (JOY.y * c - JOY.x * s) * JOY.m * 7; /* 집이 돌아가 있으면 화면에 보이는 쪽으로 */ if (mode === 'home') [x, z] = inHome(x, z, 1, 1, .8); else { const d = Math.hypot(x, z); if (d > 64 && P.z > -48 && !seaGround(x, z) && !isleAt(P.x, P.z, 1) && !onPier() && !brAt(P.x, P.z) && !swimCan(x, z) && !swimCan(P.x, P.z)) { x *= 64 / d; z *= 64 / d } } P.tx = x; P.tz = z }
+function follow() { P.way = null; if (P.ride?.kind === 'plane') return; if (!JOY.on) return; const a = homeYaw(), s = Math.sin(a), c = Math.cos(a); let x = P.x + (JOY.x * c + JOY.y * s) * JOY.m * 7, z = P.z + (JOY.y * c - JOY.x * s) * JOY.m * 7; /* 집이 돌아가 있으면 화면에 보이는 쪽으로 */ if (mode === 'home') [x, z] = inHome(x, z, 1, 1, .8); else { if (!onIsle(LAND.main, x, z, -3) && P.z > -48 && !seaGround(x, z) && !isleAt(P.x, P.z, 1) && !onPier() && !brAt(P.x, P.z) && !swimCan(x, z) && !swimCan(P.x, P.z)) [x, z] = toShore(LAND.main, x, z, -3) } P.tx = x; P.tz = z }
 
 /* ---------- 움직이기 ---------- */
 function collide(r) {
   if (mode === 'home') { for (const o of H.items) { const q = o.rad * .72; if (!q || o.y) continue; const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || .01; if (d < q + .3) { P.x = o.x + dx / d * (q + .3); P.z = o.z + dz / d * (q + .3) } } gapStop(P, .45); [P.x, P.z] = inHome(P.x, P.z); return }
   // 걸을 때는 기둥, 가로등, 팻말처럼 가는 것에 걸리지 않고, 나무는 줄기만큼만 막는다
   const foot = r < 1; if (foot) r = .4; for (const o of P.ride && P.y < 1 && V.stops ? V.obs.concat(V.stops) : V.obs) { const dx = P.x - o.x, dz = P.z - o.z; if (o.r) { if (foot && o.r <= .5) continue; const d = Math.hypot(dx, dz) || .01, q = (foot && o.r === .8 ? .4 : o.r) + r; if (d < q) { P.x = o.x + dx / d * q; P.z = o.z + dz / d * q } } else { const px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz); if (px > 0 && pz > 0) px < pz ? P.x += Math.sign(dx) * px : P.z += Math.sign(dz) * pz } }
-  if (brWalk() || seaWalk() || swimPush()) return; if (P.z < -48) return nextClamp(); const d = Math.hypot(P.x, P.z), L = P.ride ? 60 : 67; if (d > L) { P.x *= L / d; P.z *= L / d }
+  if (brWalk() || seaWalk() || swimPush()) return; if (P.z < -48) return nextClamp(); const m = P.ride ? -7 : 0; if (!onIsle(LAND.main, P.x, P.z, m)) [P.x, P.z] = toShore(LAND.main, P.x, P.z, m)
 }
 // 조이스틱으로 걷다가 무엇에 부딪히면 멈추지 않고 가까운 쪽으로 돌아간다. 집 문 앞에서는 멈춰야 들어갈 수 있다
 function skirt(bx, bz, l) {
@@ -159,10 +159,10 @@ function skirt(bx, bz, l) {
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
-  const o = P.ride; if (o?.kind === 'guest') return guestMove(); const hw = hdMove(dt); if (hw !== null) return hw; if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (JOY.on) follow(); let sp = 0;
+  const o = P.ride; if (o?.kind === 'guest') return guestMove(); const hw = hdMove(dt); if (hw !== null) return hw; if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (JOY.on) follow(); if (mode === 'home') entryPush(dt); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
-    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > N2.r + 14 && Math.hypot(P.x - N3.x, P.z - N3.z) > N3.r + 14) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
+    if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (!onIsle(LAND.main, P.x, P.z, 5) && !onIsle(N2, P.x, P.z, 14) && !onIsle(N3, P.x, P.z, 14)) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;
     o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h; o.b.rotation.z = lerp(o.b.rotation.z, -turn * .55, dt * 4); o.b.rotation.x = lerp(o.b.rotation.x, P.air > 1.3 && P.y < 11 ? -.22 : 0, dt * 3); if (Math.random() < dt * 9 && P.y > 2) { const m = add(V.sc, ball(.3, 10), mat('#ffffff', { transparent: true, opacity: .55 }), P.x - Math.sin(P.h) * 4.8 + rnd(-.5, .5), P.y + 1.4 + rnd(-.4, .4), P.z - Math.cos(P.h) * 4.5, { flat: 1 }); m.v = new T.Vector3(0, .3, 0); m.g = 0; m.life = 1.6; bits.push(m) } return o.v
   }
   if (P.tx !== null) {

@@ -56,7 +56,7 @@ function fishRoll() { // 날씨와 장소에 맞는 물고기 중에서 고른�
   FISH.forEach((f, i) => { const here = f[1] === null || (f[1] === 'pier' ? pier : isle.includes(f[1])); if (!here || (f[3] && f[3] !== weather)) return; for (let n = (S.sea.fish[i] ? 1 : 4) * (f[1] === null && !f[3] ? 1 : 2); n--;) l.push(i) });
   const k = pick(l), [a, b] = FISHCM[k]; return { k, cm: Math.round(lerp(a, b, Math.random() ** 1.4)) };
 }
-const overLand = (x, z) => Math.hypot(x, z) < 70.5 || !!isleAt(x, z, 2.5) || !!brAt(x, z, 1.5) || Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 || (Math.abs(x - PIER.x) < 2.6 && z < PIER.z1 + 1.5);
+const overLand = (x, z) => onIsle(LAND.main, x, z, 3.5) || !!isleAt(x, z, 2.5) || !!brAt(x, z, 1.5) || onIsle(N2, x, z, 3) || (Math.abs(x - PIER.x) < 2.6 && z < PIER.z1 + 1.5);
 function newShadow(s, far) { const f = SEA.f; s.odd = s.k = null; Object.assign(s, fishRoll()); s.n = fishTier(s.cm); s.len = fishLen(s.cm); const a = rnd(0, 6.28), r = far ? 4.2 : rnd(1.8, 3); s.x = f.cx + Math.cos(a) * r; s.z = f.cz + Math.sin(a) * r; s.h = rnd(0, 6.28); s.v = 0; s.al = 0; s.gt = 0; s.g.visible = true }
 function swim(s, x, z, sp, dt, near = 0) { const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); s.h += clamp(angle(Math.atan2(dx, dz) - s.h), -1, 1) * dt * (2.2 + sp); s.v = lerp(s.v, d > near ? sp * clamp(d * .7, .25, 1) : 0, Math.min(1, dt * 4)); s.x += Math.sin(s.h) * s.v * dt; s.z += Math.cos(s.h) * s.v * dt; return d }
 

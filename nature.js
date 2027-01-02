@@ -115,14 +115,14 @@ function ntPut(i, x, z, y = 0) {
   b.a = V.act(g, BUGS[i][0], x, z, 1.25, () => ntSwing(b), 2.6); b.a.v = '잡기'; b.a.calm = 1; b.a.small = 2; NT.bugs.push(b); return b;
 }
 function ntGone(b) { V.sc.remove(b.g); NT.bugs.splice(NT.bugs.indexOf(b), 1); V.acts.splice(V.acts.indexOf(b.a), 1); V.picks.splice(V.picks.indexOf(b.g), 1) }
-const ntIsle = t => ({ rain: N2, sun: N3, park: PKC, candy: CDC })[t] || { x: 0, z: 0, r: 64 };
-function ntSpawn(w) { const c = ntIsle(w); for (let n = 0; n < 12; n++) { const a = rnd(0, 6.283), r = rnd(8, 18), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; const t = townAt(x, z), l = BUGS.map((b, i) => i).filter(i => BUGS[i][2]?.includes(weather) && bugIn(i, t)); if (!l.length || [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => townAt(x + a, z + b) !== t) || Math.hypot(x - c.x, z - c.z) > c.r - 7 || (c.r === 64 && ntRoad(x, z)) || (ROADS[t] && onRoad(t, x, z)) || !ntClear(x, z, 1.3) || NT.bugs.some(b => Math.hypot(b.x - x, b.z - z) < 5)) continue; return ntPut(ntPickOf(l), x, z) } }
+const ntIsle = t => LAND[t] || LAND.main;
+function ntSpawn(w) { const c = ntIsle(w); for (let n = 0; n < 12; n++) { const a = rnd(0, 6.283), r = rnd(8, 18), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; const t = townAt(x, z), l = BUGS.map((b, i) => i).filter(i => BUGS[i][2]?.includes(weather) && bugIn(i, t)); if (!l.length || [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([a, b]) => townAt(x + a, z + b) !== t) || !onIsle(c, x, z, c === LAND.main ? -10 : -7) || (c === LAND.main && ntRoad(x, z)) || (ROADS[t] && onRoad(t, x, z)) || !ntClear(x, z, 1.3) || NT.bugs.some(b => Math.hypot(b.x - x, b.z - z) < 5)) continue; return ntPut(ntPickOf(l), x, z) } }
 function ntNet() { if (!NT.net) { const g = NT.net = grp(null, 0, -.45, .02); add(g, cyl(.035, .045, 1.5, 8), '#d99a5b', 0, -.55); add(g, torus(.42, .045), '#58a6ff', 0, -1.7, 0); add(g, G('ntbag', () => new T.SphereGeometry(.42, 16, 10, 0, 6.3, 0, 1.6)), mat('#dff5ff', { transparent: true, opacity: .55, side: 2 }), 0, -1.7, 0, { r: [-1.57, 0, 0], s: [1, 1.3, 1], flat: 1 }) } kid.arms[1].add(NT.net); NT.net.visible = true }
 function ntSwing(b) {
   if (!NT.bugs.includes(b)) return; b.held = 1; P.h = Math.atan2(b.x - P.x, b.z - P.z); kid.g.rotation.y = P.h; ntNet(); kid.pose = 'lift'; opMark('bug');
   const slip = !b.slip && b.kind === 'air' && Object.keys(S.nt.bug).length && Math.random() < .3;
   chain([.5], [.3, () => { kid.pose = 'sit'; if (!b.w) { b.w = 1; noise(0, .2, 1200, .2, 3000) } }], [.01, () => {
-    b.held = 0; b.w = 0; NT.net.visible = false; kid.pose = 'stand'; if (slip) { b.slip = 1; b.dash = 1; const a = P.h + rnd(-.8, .8); const c = ntIsle(townAt(b.x, b.z)), e = (c.r - 9) * .7; b.hx = clamp(b.x + Math.sin(a) * 6, c.x - e, c.x + e); b.hz = clamp(b.z + Math.cos(a) * 6, c.z - e, c.z + e); snd.no(); return talk('앗, 날아갔다! 살금살금 다시 가 보자!') } ntGot(b)
+    b.held = 0; b.w = 0; NT.net.visible = false; kid.pose = 'stand'; if (slip) { b.slip = 1; b.dash = 1; const a = P.h + rnd(-.8, .8); const c = ntIsle(townAt(b.x, b.z)); b.hx = b.x + Math.sin(a) * 6; b.hz = b.z + Math.cos(a) * 6; if (!onIsle(c, b.hx, b.hz, -9)) [b.hx, b.hz] = toShore(c, b.hx, b.hz, -9); snd.no(); return talk('앗, 날아갔다! 살금살금 다시 가 보자!') } ntGot(b)
   }]);
 }
 function ntCard(pic, name, fresh, at) { chatOff(); $('toast').classList.remove('on'); bagFly(pic, at, fresh ? name : '') } // 잡거나 캔 것. 처음이면 이름도 보인다
