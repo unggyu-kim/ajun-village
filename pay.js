@@ -2,7 +2,7 @@
 /* 돈을 내는 놀이는 모두 pay()를 부른다. 별이 별 상자에서 하나씩 날아가고 숫자가 줄어드는 것이 보인다. 물어보는 화면은 askPay(), 별이 모자랄 때는 needStars().
    걸어 다니기, 배, 직접 만든 차와 그림, 별로 산 탈것, 내 공룡은 공짜. 할 일을 하는 동안에는 모두 공짜라서 별이 없어도 미션이 막히지 않는다 */
 (() => {
-share({ pay, askPay, needStars, costOf, payInit, BUSFARE: 2 });
+share({ pay, askPay, askOn, askStep, needStars, costOf, payInit, BUSFARE: 2 });
 const TAU = Math.PI * 2, W = '#ffffff', quiet = matchMedia('(prefers-reduced-motion:reduce)');
 // tree: 별나무에 준 별 모두, fig: 뽑은 장난감마다 몇 개인지, slot: 뽑기 기계에 넣어 두고 아직 안 돌린 별
 S.pay = { tree: 0, fig: {}, slot: 0, ...load('pay', {}) }; const paySave = () => save('pay', S.pay);
@@ -26,14 +26,23 @@ function needStars(n, go) {
   const l = V.stars.filter(s => s.visible && !s.air && onSun(s.position.x, s.position.z) === onSun() && Math.hypot(s.position.x - P.x, s.position.z - P.z) < 90).sort((a, b) => Math.hypot(a.position.x - P.x, a.position.z - P.z) - Math.hypot(b.position.x - P.x, b.position.z - P.z))[0];
   if (!l || mode !== 'town') return talk('별이 더 있어야 해! 미션을 해 보자!'); if (go) return autoGo({ x: l.position.x, z: l.position.z, pic: starPic(), say: '별을 주우러 가자!', run: () => talk('별을 주웠다! 또 찾아보자!') });
 }
-let ASK = null;
-/* askPay({ name: 이름, pic: 그림 주소, n: 값, q: '탈까?', then: 내겠다고 했을 때 }) */
+/* askPay({ name: 이름, pic: 그림 주소, n: 값, q: '탈까?', then: 내겠다고 했을 때, act: 마을에 놓인 그것(없으면 at이나 이름으로 가까운 것을 찾는다), say: [별이 있을 때 할 말, 모자랄 때 할 말] })
+   마을이 그대로 보이게, 그 물건 바로 옆에 작은 말풍선으로 묻는다. 걸어서 멀어지거나 다른 일이 시작되면 저절로 닫힌다.
+   잘못 눌러 별을 쓰지 않게: 뜨고 나서 0.5초 동안 누른 것과, 말풍선 위에서 밀기 시작한 것은 대답으로 치지 않는다 */
+let ASK = null; function askOn() { return !!ASK } const askB = $('askbox'), AWAY = 2.2;
+const askShut = () => { ASK = null; askB.hidden = true };
 function askPay(o) {
-  const ok = S.stars >= o.n; ASK = o; panel(o.name, `<div class="payask"><img alt="" src="${o.pic}"><p class="pr">${starTag(o.n)}</p>${ok ? '' : `<p class="note">별이 ${o.n - S.stars}개 더 필요해요</p>`}<div class="askrow"><button data-pay="no" aria-label="안 할래요">${ico('x')}</button>${ok ? `<button data-pay="yes" class="ok" aria-label="좋아요">${ico('check')}</button>` : `<button data-pay="star" class="ok" aria-label="별 주우러 가기"><img alt="" src="${starPic()}"></button>`}</div></div>`, 'bus', true);
-  say(`${o.name}! 별 ${o.n}개! ${ok ? o.q : '별이 모자라! 별을 주우러 갈까?'}`, { must: 1 });
+  const ok = S.stars >= o.n, a = o.act || V.acts.filter(a => a.name === (o.at || o.name) && Math.hypot(a.x - P.x, a.z - P.z) < 12).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
+  P.tx = null; ASK = { ...o, x: P.x, z: P.z, t: now, was: M.cur, g: null, key: a || {}, obj: o.obj || a?.obj };
+  askB.innerHTML = `<img alt="" src="${o.pic}"><div class="pr"><small>${o.name}</small>${starTag(o.n)}${ok ? '' : `<small>별이 ${o.n - S.stars}개 더 필요해요</small>`}</div><button data-pay="no" aria-label="안 할래요">${ico('x')}</button>${ok ? `<button data-pay="yes" class="ok" aria-label="좋아요">${ico('check')}</button>` : `<button data-pay="star" class="ok" aria-label="별 주우러 가기"><img alt="" src="${starPic()}"></button>`}`;
+  askB.hidden = false; askB.style.animation = 'none'; askB.offsetWidth; askB.style.animation = ''; askStep(0); say(o.say ? o.say[ok ? 0 : 1] : `${o.name}! 별 ${o.n}개! ${ok ? o.q : '별이 모자라! 별을 주우러 갈까?'}`, { must: 1 });
 }
-$('pbody').addEventListener('click', e => {
-  const k = e.target.closest('[data-pay]')?.dataset.pay, o = ASK; if (!k || !o) return; ASK = null; snd.tap(); closePanel(true); if (k === 'star') return needStars(o.n, 1); if (k === 'yes' && S.stars >= o.n) o.then();
+function askStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
+  const o = ASK; if (!o) return; if (mode !== 'town' || busy || P.ride || edit || TGO || RC || RAID?.on || M.cur !== o.was || document.body.matches('.cover,.putting') || Math.hypot(P.x - o.x, P.z - o.z) > AWAY) return askShut();
+  o.g = goAside(askB, o, o.g);
+}
+askB.addEventListener('click', e => {
+  const k = e.target.closest('[data-pay]')?.dataset.pay, o = ASK; if (!k || !o || GO.drag || now - o.t < .5) return; askShut(); snd.tap(); if (k === 'star') return needStars(o.n, 1); if (k === 'yes' && S.stars >= o.n) o.then();
 });
 
 /* ---------- 타는 값 ---------- */
@@ -44,7 +53,7 @@ function costOf(a) { const o = V.rides.find(r => r.act === a); return o ? fare(o
 const ridePic = o => thumb('fare' + o.name, () => { const u = []; o.g.traverse(q => { u.push([q, q.userData]); q.userData = {} }); const c = o.g.clone(); for (const [q, d] of u) q.userData = d; c.position.set(0, 0, 0); c.rotation.set(0, .5, 0); return c }, null, 440);
 const mount0 = mount; mount = o => {
   const n = P.ride ? 0 : fare(o); if (!n) return mount0(o);
-  askPay({ name: o.name, pic: ridePic(o), n, q: '탈까?', then: () => { if (P.ride || busy || mode !== 'town') return; mount0(o); o.paid = now; pay(n, () => [P.x, P.y + 2.4, P.z]) } });
+  askPay({ name: o.name, act: o.act, obj: o.g, pic: ridePic(o), n, q: '탈까?', then: () => { if (P.ride || busy || mode !== 'town') return; mount0(o); o.paid = now; pay(n, () => [P.x, P.y + 2.4, P.z]) } });
 };
 
 /* ---------- 놀이 함께 쓰는 것 ---------- */
@@ -135,7 +144,7 @@ const SNACK = {
 const snackPic = k => thumb('snk' + k, () => mk(SNACK[k][2]));
 function cartM(x, z) { const g = grp(V.sc, x, 0, z), b = grp(g); add(b, loB(3.2, 1.3, 1.6, .2), '#ff86b5', 0, 1.1); add(b, loB(3.5, .18, 1.9, .07), W, 0, 1.84); for (const s of [-1, 1]) { add(b, cyl(.5, .5, .16, 26), '#5b6180', s * 1.05, .5, .88, { r: [1.57, 0, 0] }); add(b, cyl(.2, .2, .2, 18), '#ffd93b', s * 1.05, .5, .9, { r: [1.57, 0, 0] }); add(b, cyl(.07, .07, 2.3), W, s * 1.5, 3, 0) } for (let i = 0; i < 7; i++) add(b, loB(.52, .2, 2.3, .09), i % 2 ? W : '#ff5a80', -1.56 + i * .52, 4.2, 0, { r: [.12, 0, 0] }); Object.keys(SNACK).forEach((k, i) => { const q = grp(b, i - 1, 1.95, .2); q.scale.setScalar(.72); SNACK[k][2](q) }); bake([b], stillMat); V.obs.push({ x, z, w: 1.8, d: 1 }); const a = V.act(g, '간식 수레', x, z + 2.5, 1.2, openSnack, 5.2); a.v = '사 먹기'; a.cost = SC }
 function openSnack() { panel('간식 수레', `<div class="cards snks">${Object.entries(SNACK).map(([k, s]) => `<button data-snk="${k}" style="background:${s[1]}"><img alt="" src="${snackPic(k)}"><b>${s[0]}</b><span>${starTag(SC)}</span></button>`).join('')}</div>`, 'bus', true); say('무엇을 먹을까? 하나에 별 2개!') }
-$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-snk]')?.dataset.snk; if (!k) return; const s = SNACK[k]; closePanel(true); askPay({ name: s[0], pic: snackPic(k), n: SC, q: '먹을까?', then: () => eatSnack(k) }) });
+$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-snk]')?.dataset.snk; if (!k) return; const s = SNACK[k]; closePanel(true); askPay({ name: s[0], at: '간식 수레', pic: snackPic(k), n: SC, q: '먹을까?', then: () => eatSnack(k) }) });
 function eatSnack(k) {
   const s = SNACK[k]; if (busy) return; P.tx = null; P.h = 0; pay(SC, [P.x, 2.6, P.z - 2.4]); const g = grp(null); s[2](g); g.scale.setScalar(.01);
   chain([1.1], [.4, q => { if (!g.parent) { kid.b.add(g); g.position.set(0, 1.15, .78); kid.pose = 'work'; kid.g.rotation.y = 0; talk(s[0] + '! 냠냠냠!'); kid.feel('yum', 3) } g.scale.setScalar(.01 + q * .6) }], ...[0, 1, 2].map(i => [.55, q => { if (g.n !== i) { g.n = i; snd.bite(); burst(V.sc, P.x, 2, P.z + .8, s[3], 7, 3) } g.scale.setScalar(.61 - (i + q) * .19) }]), [.01, () => { kid.b.remove(g); kid.pose = 'stand'; cheer(1.6); snd.star(); TRAIL.t = 90; TRAIL.c = s[3]; TRAIL.x = P.x; TRAIL.z = P.z; talk('맛있다! ' + s[4]) }]);

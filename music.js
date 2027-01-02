@@ -98,11 +98,11 @@ const AIR = {
   museum: { in: 1, hum: .02, crowd: .05, bit: [5, 10, ['echo'], .03] }, class: { in: 1, kids: .07 }, lab: { in: 1, hum: .03, bit: [2, 5, ['bub', 'bub', 'beep'], .012] }, work: { in: 1, hum: .03, bit: [3, 7, ['hammer', 'beep'], .014] },
   tank: { in: 1, hum: .03, wash: [.025, 700], bit: [1, 3, ['bub'], .018] }, deep: { hum: .05, bit: [1.2, 3.5, ['bub', 'bub', 'bub', 'whale'], .018] }, space: { hum: .04, bit: [3, 7, ['star', 'star', 'beep'], .012] },
   site: { wind: .025, bit: [2.5, 6, ['hammer', 'hammer', 'clink'], .03] }, road: { hum: .04, bit: [3.5, 8, ['car'], .05] }, bus: { hum: .06, crowd: .06 }, bath: { bit: [1.5, 4, ['drip'], .016] }, party: { crowd: .1, kids: .07 },
-  beach: { sea: .06, kids: .1, bit: [6, 12, ['gull'], .02] }, isle: { sea: .05 }, field: { wind: .02, bit: [3, 7, ['tweet', 'trill'], .02] }, park: { kids: .2, crowd: .16 }
+  beach: { sea: .06, kids: .1, bit: [6, 12, ['gull'], .02] }, isle: { sea: .05 }, field: { wind: .02, bit: [3, 7, ['tweet', 'trill'], .02] }, park: { kids: .2, crowd: .16 }, cafe: { in: 1, kids: .2, crowd: .09, bit: [5, 10, ['ding'], .012] }
 };
 // 마을에서 가까이 가면 커지는 소리 [x, z, 들리는 거리, 소리]. 아이들과 사람들 소리는 밤과 비 오는 날, 몬스터가 온 동안에는 나지 않는다
 const SPOT = [
-  [...SQ.yard, 22, { kids: .26 }], [33, 34, 18, { kids: .24 }], [19, -139, 18, { kids: .28 }], [9, -22, 13, { crowd: .22 }], [-9, -119, 11, { crowd: .18 }], [23, -119, 11, { crowd: .18 }], [26, -169, 18, { wash: [.07, 1300] }], [-6.6, -91, 10, { wash: [.03, 800] }],
+  [...SQ.yard, 22, { kids: .26 }], [33, 34, 18, { kids: .24 }], [19, -139, 18, { kids: .28 }], [9, -22, 13, { crowd: .22 }], [-9, -119, 11, { crowd: .18 }], [23, -119, 11, { crowd: .18 }], [26, -169, 18, { wash: [.07, 1300] }], [8.5, -168, 13, { kids: .2 }], [-6.6, -91, 10, { wash: [.03, 800] }],
   [-24, -38, 15, { bit: ['clink', .03] }], [...DIGP, 17, { bit: ['hammer', .03] }], [-40, -20, 20, { hum: .09 }], [PKC.x, PKC.z, PKC.r + 14, { kids: .22, crowd: .18 }]
 ];
 function puff(f, f2, t, len, v, pan = 0, soft = .2) { // 쉭, 톡: 걸러 낸 바람 소리 한 번

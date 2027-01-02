@@ -23,17 +23,15 @@ function openStamps() { const n = S.park.st.length; panel('도장판', `<div cla
 const SPOT = { coaster: [-21, -3.6], ferris: [0, -21.5], cups: [-20, 20.4], bump: [22.5, 19], merry: [0, 20.6], float: [-8.4, 24.6], hop: [-28, 17.4] };
 MPL.park.unshift(...Object.entries(SPOT).map(([k, [x, z]]) => [STAMP[k][0], X + x, Z + z, Z + z - 4, STAMP[k][2]])); // 지도에 나오는 곳(map.js)
 $('pbody').addEventListener('click', e => {
-  const b = e.target.closest('[data-pks],[data-pkt]'); if (!b) return; const { pks: k, pkt: t } = b.dataset; snd.tap(); closePanel(true);
-  if (k) { const [x, z] = SPOT[k]; return pkTicket() ? autoGo({ x: X + x, z: Z + z, pic: STAMP[k][2](), name: STAMP[k][0] }) : talk('먼저 표를 사자!') }
-  if (t === 'buy' && !pkTicket() && S.stars >= FEE) { stars(-FEE); giveTicket('표를 샀다! 오늘은 마음껏 타자!') }
+  const b = e.target.closest('[data-pks]'); if (!b) return; const k = b.dataset.pks; snd.tap(); closePanel(true);
+  const [x, z] = SPOT[k]; pkTicket() ? autoGo({ x: X + x, z: Z + z, pic: STAMP[k][2](), name: STAMP[k][0] }) : talk('먼저 표를 사자!');
 });
 
 /* ---------- 표 사는 곳과 문 ---------- */
 function giveTicket(t) { S.park.d = today(); S.park.n++; S.park.day = []; pkSave(); gateShow(); snd.yay(); cheer(2.4); burst(V.sc, X, 4, Z + 30, undefined, 40, 7); talk(t) }
 function askTicket() {
   const who = byKey('robot', () => [X + 7, Z + 31]); if (pkTicket()) return chat(who, '표가 있구나! 어서 들어가!'); if (!S.park.n) { chat(who, '처음 온 친구는 공짜야! 자, 표 받아!'); return void giveTicket('놀이공원 표를 받았다! 문이 열렸어!') }
-  const ok = S.stars >= FEE; panel('놀이공원 표', `<div class="pktix"><div class="tk">${ico('ticket')}</div><p class="pr">${starTag(FEE)}</p><p class="note">${ok ? '오늘 하루 마음껏 타요' : `별이 ${FEE - S.stars}개 더 필요해요`}</p><div class="askrow"><button data-pkt="no" aria-label="안 살래요">${ico('x')}</button>${ok ? `<button data-pkt="buy" class="ok" aria-label="살래요">${ico('check')}</button>` : ''}</div></div>`, 'bus', true);
-  say(ok ? '놀이공원 표는 별 스무 개! 살까?' : '별이 더 있어야 해! 미션을 해 보자!');
+  askPay({ name: '놀이공원 표', at: '표 사는 곳', pic: 'data:image/svg+xml,' + encodeURIComponent(ico('ticket').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')), n: FEE, say: ['놀이공원 표는 별 스무 개! 살까?', '별이 더 있어야 해! 미션을 해 보자!'], then: () => { if (pkTicket()) return; stars(-FEE); giveTicket('표를 샀다! 오늘은 마음껏 타자!') } });
 }
 const pkIn = (x = P.x, z = P.z) => onPark(x, z) && z < Z + 29.6;
 function gateShow() { const on = pkTicket() || (PK.open && pkIn()); if (on === !!PK.open || !PK.bar) return; PK.open = on; const i = V.obs.indexOf(PK.bar); if (on) { if (i >= 0) V.obs.splice(i, 1) } else if (i < 0) V.obs.push(PK.bar) }

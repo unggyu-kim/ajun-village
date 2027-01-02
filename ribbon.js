@@ -5,7 +5,7 @@
    - 집, 마트, 옷가게, 지도, 놀이터 기구, 나무, 꽃, 곤충은 막지 않는다
    - 새 건물에 놀이를 넣으면 SPOTS에 [V.act의 이름]: 놀이를 한 줄 더한다. 자리는 적지 않는다(건물을 옮겨도 리본이 따라간다) */
 (() => {
-const SPOTS = { 유치원: 'kinder', 박물관: 'museum', '뚝딱 작업대': 'craft', 병원: 'doc', '깜짝 알': 'egg2', 배: 'sea', 분리수거: 'bin', '길 건너기 연습장': 'road', '영어 친구 코코': 'pal', 학교: 'school', '하루 시계': 'clock', '마음 의자': 'heart', 사무실: 'job', 방송국: 'job', 동물병원: 'job', 우체국: 'job', '모래 놀이터': 'sand', '아이스크림 종': 'ice', '피자 가게': 'pizza', 과학관: 'lab', '숨바꼭질 꽃밭': 'hide', 바닷가: 'swim', '우주 로켓': 'fly', '표 사는 곳': 'park', '과자 공장': 'candy', '쿠키 반장': 'candy', 공사장: 'dig', '몬스터 섬': 'mon' };
+const SPOTS = { 유치원: 'kinder', 박물관: 'museum', '뚝딱 작업대': 'craft', 병원: 'doc', '깜짝 알': 'egg2', 배: 'sea', 분리수거장: 'bin', '신호등 건널목': 'road', '영어 친구 코코': 'pal', 학교: 'school', 사무실: 'job', 방송국: 'job', 동물병원: 'job', 우체국: 'job', '모래 놀이터': 'sand', '아이스크림 종': 'ice', '피자 가게': 'pizza', 과학관: 'lab', '숨바꼭질 꽃밭': 'hide', 바닷가: 'swim', '우주 로켓': 'fly', '표 사는 곳': 'park', '과자 공장': 'candy', '쿠키 반장': 'candy', 공사장: 'dig', '몬스터 섬': 'mon' };
 const HERE = new Set(Object.values(SPOTS)), RB = { at: {}, next: [], pop: [], pass: 0, box: null, bow: null }, MAX = 8;
 const shut = k => !opOn(k), opPass = () => { RB.pass = now + 300 };
 
@@ -18,7 +18,7 @@ function wait(k) { // 막았으면 true
 $('pbody').addEventListener('click', e => { if (!e.target.closest('[data-rbgo]')) return; snd.tap(); $('b-miss').click() });
 Object.assign(IC, { bow: '<path d="M24 22Q6 2 4 14q-2 16 20 12zM24 22Q42 2 44 14q2 16-20 12z" fill="#ff4f7b"/><path d="M21 25L11 43l9-3zM27 25l10 18-9-3z" fill="#e8336a"/><circle cx="24" cy="23" r="5.500" fill="#ffd93b"/>' });
 // 새 놀이 편지를 다 읽으면, 그 놀이가 이 마을에 있을 때 강아지가 데려다준다. 건물이 따로 없는 공부 놀이는 유치원과 학교 칠판에 있다
-const ROOM = { num: 'kinder', hangul: 'kinder', slice: 'school', keeper: 'school' };
+const ROOM = { num: 'kinder', hangul: 'kinder', slice: 'school', keeper: 'school', clock: 'school', heart: 'school' };
 function opNews() { const l = opNews.k || []; opNews.k = null; if (mode !== 'town' || P.ride || busy) return false; for (const k of [...l].reverse()) { const a = RB.at[k] || (opOn(ROOM[k]) && RB.at[ROOM[k]]); if (a && BIG[k] && townAt(a.x, a.z) === townAt(P.x, P.z)) { ntLead(k, [a.x, a.z]); talk('새 놀이가 열렸어! ' + leadSay()); return true } } return false }
 
 /* ---------- 리본 그리기: 모두 합쳐서 두 번에 그린다 ---------- */
