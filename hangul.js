@@ -36,7 +36,7 @@ const WHO = { 곰: ['곰이', HW.곰[0]], 개: ['개가', HW.개[0]], 오리: ['
 const HGM = { word: ['낱말 만들기', '#d3e8ff', () => { const g = grp(); tileM('ㄴ', 1.3, 1.6, CC).position.x = -.7; g.add(Object.assign(tileM('ㄴ', 1.3, 1.6, CC))); g.children.at(-1).position.x = -.7; const v = tileM('ㅏ', 1, 2, VC2); v.position.x = .6; g.add(v); return g }], free: ['마음대로 만들기', '#fff0b3', () => blocks3(['ㄱ', 'ㅏ', 'ㅎ'])], hunt: ['간판 글자 찾기', '#d6f3cf', () => { const g = grp(); sign(g, '병원', '#3f9df5', 3, 0, 1.6, 0); SIGNS.pop(); for (const x of [-1, 1]) add(g, cyl(.1, .1, 1.8, 10), '#a5673f', x, .6, -.1); return g }] };
 BIG.hangul = ['한글 블록', '#d3e8ff', HGM.word[2], () => openHangul()];
 
-openHangul = function () {
+openHangul = function (go) { // go: 고르는 화면 없이 낱말 만들기부터(학교 시간)
   const m = { sc: new T.Scene(), cam: a => { const d = clamp(17 / 2 / Math.tan(.314) / a, 11.5, 46); return [0, 3.1 + d * .1, d, 0, 2.75, 0] }, home: mode === 'home' ? [P.x, P.z, '한글 놀이 또 하자!'] : P.z < -90 ? [7, -120.4, '한글 놀이 또 하자!'] : P.ride ? [0, 10, '한글 놀이 또 하자!'] : [P.x, P.z, '한글 놀이 또 하자!'], house: mode === 'home' ? 1 : 0, lum: [2.3, 1.9, [5, 15, 11], 13] }, sc = m.sc, day = V.sky.sun; sc.background = day;
   const gr = add(sc, new T.PlaneGeometry(160, 160), '#93d279', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); gr.userData.still3 = 1; for (const [x, z, s] of [[-14, -12, 1.5], [-9, -15, 1.3], [9, -15, 1.3], [15, -11, 1.6], [2, -17, 1.5]]) tree(sc, x, z, s); for (let i = 0; i < 14; i++) add(sc, rbox(2, 1.1, .16, .06), ['#ff9a8f', '#ffe08a', '#a9dcf7', '#c9f0b8'][i % 4], -15.5 + i * 2.4, .55, -9);
   // 낱말판, 그림 액자, 블록 선반
@@ -47,7 +47,7 @@ openHangul = function () {
   const setPic = (w, txt) => { if (easel.w) { easel.remove(easel.w); easel.w = null } if (w && txt) { easel.w = faceM(w, 1.6, .8, '#5a4a34'); easel.w.position.set(0, 2.4, .13); easel.add(easel.w) } if (pic) { easel.remove(pic); pic = null } easel.visible = !!w; if (!w) return; const t = new T.TextureLoader().load(hwPic(w)); t.colorSpace = T.SRGBColorSpace; pic = new T.Mesh(new T.PlaneGeometry(2.3, 2.3), new T.MeshBasicMaterial({ map: t, transparent: true })); pic.position.set(0, easel.w ? 3.6 : 3.3, .12); if (easel.w) pic.scale.setScalar(.8); easel.add(pic) };
   const clear = () => { sc.remove(set); set = grp(sc); cells = []; tray = []; stage = []; held = null; on = 0; ghost = 0; setPic(null); bar(''); shelf.visible = false; shelf.position.y = 0; easel.scale.setScalar(1); easel.position.x = -6.1; $('numq').hidden = true };
   const menu = () => { clear(); kind = null; info('한글 블록'); bar(Object.entries(HGM).map(([k, c]) => `<button data-hg="${k}" style="background:${c[1]}"><img alt="" src="${thumb('hg' + k, c[2])}"><span>${c[0]}</span></button>`).join('')); kid.pose = 'wave'; talk('글자 블록으로 무엇을 할까?') };
-  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(.95); kid.g.position.set(7.1, 0, .2); kid.g.rotation.set(0, -.35, 0); menu() }; m.stop = () => { $('minibar').classList.remove('side'); $('numq').hidden = true; kid.wear(S.wear) };
+  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(.95); kid.g.position.set(7.1, 0, .2); kid.g.rotation.set(0, -.35, 0); if (!go) return menu(); kind = 'word'; next() }; m.stop = () => { $('minibar').classList.remove('side'); $('numq').hidden = true; kid.wear(S.wear) };
   m.pick = k => { if (busy || (kind && k !== 'clear')) return; snd.tap(); if (k === 'clear') return freeClear(); if (k === 'hunt') { const [x, z, t] = m.home; m.ret = null; closeMini(x, z, t); return setTimeout(() => startMission('sign'), 1300) } kind = k; q = up = 0; kid.pose = 'stand'; k === 'free' ? free() : next() };
 
   /* 낱말 칸과 블록 */
@@ -82,7 +82,7 @@ openHangul = function () {
     if (s.c.s.every(x => x.t)) { s.c.hop = 1; if (cells.some(c => c.s.some(x => !x.t))) { snd.star(); say(s.c.ch + '!') } } if (cells.every(c => c.s.every(x => x.t))) done();
   };
   const done = () => { on = 0; for (const t of tray) t.out = 1; cells.forEach((c, i) => after(.25 + i * .5, () => { c.hop = 1; tone(520 + i * 130, 700 + i * 130, 0, .16); if (cells.length > 1) say(c.ch + '!') })); const d = .5 + cells.length * (cells.length > 1 ? .55 : .2); if (stEnd('han', word, miss, lv)) up = 1; later(d, () => { snd.star(); bring(word, cells.length ? 0 : 0); talk(`${word}! ${HW[word][2]}`); kid.pose = 'cheer'; kid.feel('joy', 3); later(4.4, () => { kid.pose = 'stand'; next() }) }) };
-  const finish = () => { clear(); stars(3); did('study'); snd.yay(); kid.pose = 'cheer'; for (const a of alive) a.joy = 5; for (let i = 0; i < 6; i++) after(i * .3, () => burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6)); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 세 개!' : '낱말 친구들이 다 살아났어! 별 세 개!'); later(4, menu) };
+  const finish = () => { clear(); stars(3); did('study'); snd.yay(); kid.pose = 'cheer'; for (const a of alive) a.joy = 5; for (let i = 0; i < 6; i++) after(i * .3, () => burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6)); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 세 개!' : '낱말 친구들이 다 살아났어! 별 세 개!'); later(4, () => go ? (kind = 'word', q = up = 0, next()) : menu()) };
 
   /* 낱말이 살아난다. 여섯까지 뜰에 남아서 논다 */
   const SPOTS = [[-3.6, -5], [3.4, -5], [0, -6.4], [-7, -5.5], [7.2, -5.5], [-1.6, -3.8]]; let spotN = 0;

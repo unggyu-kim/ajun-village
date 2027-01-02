@@ -1,7 +1,7 @@
 // 과학관: 손으로 직접 해 보는 과학 실험 네 가지(물에 퐁당, 색 섞기, 자석, 씨앗 키우기). 생각하기 놀이 두 가지는 think.js
 let openLab; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ labGame, sciInit, sciLines });
+share({ labGame, labRoom, sciInit, sciLines });
 const LABP = [156, 58.6]; // 과학관 문 앞
 const hasF = w => (w.charCodeAt(w.length - 1) - 44032) % 28 > 0, eun = w => w + (hasF(w) ? '은' : '는'), ga = w => w + (hasF(w) ? '이' : '가'), rang2 = w => w + (hasF(w) ? '이랑' : '랑');
 
@@ -15,7 +15,7 @@ const labView = (w, h, ly, p = .2, lz = 0) => a => { const d = Math.max(w / .65 
 const labBar = l => l.map(([k, n, pic, cls]) => `<button data-lab="${k}" class="${cls || ''}"${n ? '' : ' aria-label="다시 하기"'}>${pic}${n ? `<span>${n}</span>` : ''}</button>`).join('');
 const labPic = (k, f) => `<img alt="" src="${thumb('lab' + k, f)}">`;
 function labGame(k, o) {
-  const run = tasks(), m = { sc: new T.Scene(), run, cam: o.cam, home: [...LABP, o.bye], lum: o.lum || [2.3, 1.8, [5, 14, 12], 14], n: 0, N: o.N || 5, miss: 0, lv: 1, it: null, on: 0 }; let up = 0, held = false;
+  const run = tasks(), m = { sc: new T.Scene(), run, cam: o.cam, home: [...(o.at || LABP), o.bye], lum: o.lum || [2.3, 1.8, [5, 14, 12], 14], n: 0, N: o.N || 5, miss: 0, lv: 1, it: null, on: 0 }; let up = 0, held = false;
   m.set = grp(m.sc); m.bars = h => { $('minibar').innerHTML = h || ''; $('minibar').hidden = !h; $('minibar').classList.toggle('many', (h || '').split('<button').length > 5) };
   m.info = () => $('mini-info').textContent = `${o.name} ${Math.max(1, m.n)} / ${m.N}`;
   m.score = () => { if (stEnd(k, m.it, m.miss, m.lv)) up = 1 };
@@ -332,5 +332,5 @@ function sciLines() {
   for (const k of MIXL[5]) { const R = MIXC[k][1], e = Object.keys(R); l.push(`${eun(PNT[e.find(q => R[q] === 3)][0])} 많이, ${eun(PNT[e.find(q => R[q] === 1)][0])} 조금만 넣어 봐!`) } for (const k of MIXL[1]) l.push(mixSay(...Object.keys(MIXC[k][1]), k)); for (const k in MAG) l.push(MAG[k][0] + '!', MAG[k][1] ? `철컥! ${eun(MAG[k][0])} 자석에 붙어!` : `${eun(MAG[k][0])} 자석에 안 붙네!`);
   for (const k in SEEDS) l.push(`${ga(SEEDS[k][0])} 될 씨앗이야!`, `우와! ${ga(SEEDS[k][0])} 활짝 자랐다!`); for (const k in SMAT) l.push(SMAT[k][0] + '!', SMAT[k][1], `맞았어! ${SMAT[k][0]}에서 ${ga(SMAT[k][1])} 자라!`); return l;
 }
-share({ labView });
+share({ labView, labBar, labPic });
 })();
