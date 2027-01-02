@@ -1,7 +1,7 @@
 // 영어 친구 코코: 영어로만 말하는 코알라가 캠핑카를 타고 무지개마을에 왔다. 영어로 부탁하면 듣고 찾아다 준다. 어려움은 study.js의 단계를 따른다
 let openCoco; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ makeCoco, cocoCamp });
+share({ makeCoco, cocoCamp, camper });
 stAdd('pal', '영어로 부탁 들어주기', ['낱말 하나 듣고 찾아 주기 (Apple, please!)', '색깔과 낱말 (Red car, please!)', '숫자만큼 담아 주기 (Three apples, please!)', '두 가지 한꺼번에 (Apple and milk, please!)', '크기와 색깔 (Big red ball, please!)', '어디에 놓을지 듣기 (Put it on the table!)']);
 // 코코: 회색 코알라. 커다란 귀와 빨간 목도리
 function makeCoco() {
@@ -27,6 +27,7 @@ openCoco = function () {
   const item = (key, name, ko, g, size = 1.5) => ({ key, name, ko, g: grp(sc), o: g, size, mid: size / 2 });
   const lay = l => { const n = l.length, w = Math.min(2.5, 9.2 / n); l.forEach((q, i) => { q.g.add(fitG2(q.o, q.size)); q.x = (i - (n - 1) / 2) * w; q.y = .08; q.z = 2.5; q.g.position.set(q.x, 4 + i * .3, 2.5); sc.add(q.g) }); its = l };
   const clear = () => { for (const q of [...its, ...goal]) sc.remove(q.g); its = []; goal = [] };
+  m.stop = () => campHint(); // 나갈 때 한 번, 캠핑장에 온 친구를 알려 준다(camp.js)
   const L = lesson(m, 'pal', '코코의 부탁', lv => {
     clear(); put = ''; hint = ''; L.bar(); L.show(); bk.visible = lv < 6; kid.g.position.x = lv < 6 ? -4 : -5.6; tb.visible = bx.visible = lv === 6; const W1 = k => item(k, EDU[k][1], EDU[k][0], wordM(k)), others = (l, k, n) => shuf(l.filter(x => !k.includes(x))).slice(0, n); let s = '';
     if (lv === 1) { const k = stItem('pal', WORD1, x => EDU[x][0]); want = [k]; lay(shuf([k, ...others(WORD1, [k], 2)]).map(W1)); s = `${CUP(EDU[k][1])}, please!`; hint = eduPic(k); m.nm = EDU[k][0] }
@@ -60,7 +61,7 @@ const near2c = (x, y, z) => { v3.set(x, y, z).project(cam); return Math.hypot((v
 // 물건을 알맞은 크기로 바닥에 세운다
 const fitG2 = (o, s) => { const q = grp(), b = new T.Box3().setFromObject(o), z = b.getSize(new T.Vector3()), k = s / Math.max(z.x, z.y, z.z), c = b.getCenter(new T.Vector3()); o.scale.multiplyScalar(k); o.position.x -= c.x * k; o.position.z -= c.z * k; o.position.y -= b.min.y * k; q.add(o); return q };
 // 캠핑카: 옆에 창문과 줄무늬 차양이 있다
-function camper() { const g = grp(); add(g, rbox(6.4, 2.5, 2.8, .5), '#fff6e6', 0, 2, 0); add(g, rbox(6.44, .9, 2.84, .3), '#35b8a6', 0, 1.15, 0); add(g, rbox(6, .3, 2.5, .14), '#35b8a6', 0, 3.3, 0); add(g, rbox(1.9, 1.1, .1, .1), '#9adcf7', .1, 2.35, 1.4); add(g, rbox(2.1, .12, .24, .04), W, .1, 1.75, 1.45); add(g, rbox(1.1, 2, .1, .08), '#ff9a3d', -1.9, 1.75, 1.42); add(g, ball(.08, 10), W, -1.55, 1.7, 1.5); add(g, rbox(.1, .95, 1.9, .05), '#9adcf7', 3.2, 2.4, 0); add(g, rbox(1, .9, .1, .08), '#9adcf7', 2.1, 2.4, 1.4); for (const s of [-1, 1]) { for (const z of [-1, 1]) { add(g, cyl(.52, .52, .36, 24), '#3a3f52', s * 2, .52, z * 1.25, { r: [1.57, 0, 0] }); add(g, cyl(.25, .25, .38, 18), W, s * 2, .52, z * 1.25, { r: [1.57, 0, 0] }) } add(g, ball(.2, 14), '#fff3a8', 3.2, 1.2, s * .9, { s: [.5, 1, 1] }) } for (let i = 0; i < 7; i++) add(g, rbox(.44, .08, 1.5, .03), i % 2 ? '#ffffff' : '#ff5a48', -1.2 + i * .44, 2.98, 2.1, { r: [.28, 0, 0] }); for (const x of [-1.35, 1.6]) add(g, cyl(.04, .04, 2.7, 8), '#8b93b8', x, 1.4, 2.75); return g }
+function camper(C = '#35b8a6', A = '#ff5a48') { const g = grp(); add(g, rbox(6.4, 2.5, 2.8, .5), '#fff6e6', 0, 2, 0); add(g, rbox(6.44, .9, 2.84, .3), C, 0, 1.15, 0); add(g, rbox(6, .3, 2.5, .14), C, 0, 3.3, 0); add(g, rbox(1.9, 1.1, .1, .1), '#9adcf7', .1, 2.35, 1.4); add(g, rbox(2.1, .12, .24, .04), W, .1, 1.75, 1.45); add(g, rbox(1.1, 2, .1, .08), '#ff9a3d', -1.9, 1.75, 1.42); add(g, ball(.08, 10), W, -1.55, 1.7, 1.5); add(g, rbox(.1, .95, 1.9, .05), '#9adcf7', 3.2, 2.4, 0); add(g, rbox(1, .9, .1, .08), '#9adcf7', 2.1, 2.4, 1.4); for (const s of [-1, 1]) { for (const z of [-1, 1]) { add(g, cyl(.52, .52, .36, 24), '#3a3f52', s * 2, .52, z * 1.25, { r: [1.57, 0, 0] }); add(g, cyl(.25, .25, .38, 18), W, s * 2, .52, z * 1.25, { r: [1.57, 0, 0] }) } add(g, ball(.2, 14), '#fff3a8', 3.2, 1.2, s * .9, { s: [.5, 1, 1] }) } for (let i = 0; i < 7; i++) add(g, rbox(.44, .08, 1.5, .03), i % 2 ? '#ffffff' : A, -1.2 + i * .44, 2.98, 2.1, { r: [.28, 0, 0] }); for (const x of [-1.35, 1.6]) add(g, cyl(.04, .04, 2.7, 8), '#8b93b8', x, 1.4, 2.75); return g }
 BIG.pal = ['영어 친구', '#ffe0dc', () => mk(g => { const c = makeCoco(); for (let i = 0; i < 12; i++) { c.do('wave'); c.step(.05) } g.add(c.g) }), () => openCoco()];
 // 무지개마을 남는 터(34, -95): 코코의 캠핑카
 function cocoCamp(x, z) {

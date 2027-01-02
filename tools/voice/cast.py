@@ -80,4 +80,5 @@ if __name__=='__main__':
     put('lulu',*['안녕! 나는 인어 루루야!'],*re.findall(r"'(\S+ 갖고 싶어!)'",src('seatown.js')))
     for n,l in re.findall(r"\['([가-힣 ]+)', \(\) => .*?, [\d.]+, \[('[^\]]*')\]\]",re.search(r'const SICK = .*',src('mini.js'))[0]): put(SICK[n],*lit(l))
     for b in ('dog','bird'): put(b,*[f"{'멍멍!' if b=='dog' else '짹짹!'} {t}" for t in ('나를 따라와!','이쪽이야!','지도를 눌러 봐!','다 왔다!')])
-    L=[k for k in O if re.search('[가-힣]',k)];json.dump(L,open('cast.json','w'),ensure_ascii=False,indent=0);print('캐릭터 목소리',len(L),{v:sum(k.startswith(v+'|') for k in L) for v in VOICE})
+    for k in D['CAMP']: O[k]=2 # 캠핑장의 영어 친구들(camp.js)
+    L=[k for k in O if O[k]==2 or re.search('[가-힣]',k)];json.dump(L,open('cast.json','w'),ensure_ascii=False,indent=0);print('캐릭터 목소리',len(L),{v:sum(k.startswith(v+'|') for k in L) for v in VOICE})

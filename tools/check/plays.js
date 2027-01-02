@@ -291,7 +291,7 @@ async function main() {
   }]);
   jobs.push(['exit:', async g => { // 나가기와 뒤로(ui.css): 어디서나 같은 자리의 문 단추 하나이고, 안쪽 화면에서는 한 걸음만 뒤로 간다
     await g.page.evaluate(() => $('chat').hidden || $('chat').click()); let at = null; const tap = async id => { await g.page.evaluate(id => $(id).click(), id); await g.run(1500) };
-    const door = async (id, n) => { const r = await g.page.evaluate(id => { const b = $(id), r = b.getBoundingClientRect(), o = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [r.x, r.y, r.width, r.height].map(Math.round).join() + (b.innerHTML.trim() === $('mini-x').innerHTML.trim() ? '' : ' 다른 그림') + (b.contains(o) ? '' : ' 가려짐') }, id); at ??= r; if (r !== at || /[가-힣]/.test(r)) throw Error(`${n}의 문이 다름: ${r} (다른 곳은 ${at})`) };
+    const door = async (id, n) => { const r = await g.page.evaluate(id => { /* 방금 누른 단추가 말랑하게 줄었다 커지는 움직임(feel.js의 jelly)은 g.run이 아니라 진짜 시간으로 흘러서, 바쁜 컴퓨터에서는 아직 작을 때 재게 된다. 끝난 모습으로 보고 잰다 */ for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime < Infinity) a.finish(); const b = $(id), r = b.getBoundingClientRect(), o = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [r.x, r.y, r.width, r.height].map(Math.round).join() + (b.innerHTML.trim() === $('mini-x').innerHTML.trim() ? '' : ' 다른 그림') + (b.contains(o) ? '' : ' 가려짐') }, id); at ??= r; if (r !== at || /[가-힣]/.test(r)) throw Error(`${n}의 문이 다름: ${r} (다른 곳은 ${at})`) };
     const see = async (f, n) => { await g.page.evaluate(f); await g.run(1500); return n && door(...n) }, must = async (f, t) => { if (!await g.page.evaluate(f)) throw Error(t) };
     await see(() => $('b-menu').click(), ['panel-x', '메뉴']); await tap('panel-x'); await must(() => $('panel').hidden, '메뉴가 안 닫힘');
     await see(() => { ptPanel(); document.querySelector('[data-bk=list]').click() }, ['panel-x', '기록 백업']); await tap('panel-x'); await must(() => !$('panel').hidden && $('ptitle').textContent === '부모님 설정', '기록 백업에서 부모님 설정으로 안 돌아감'); await tap('panel-x'); await must(() => $('panel').hidden, '부모님 설정이 안 닫힘');
@@ -980,6 +980,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const loud2 = await g.page.evaluate(() => { const r = !$('b-read').hidden || saying.length; N.me = window.me0; closePanel(true); return r }); if (loud || loud2) throw Error('패치 노트를 읽어 줌');
   }]);
 
+  jobs.push(...require('./camp.js').jobs); // 캠핑장의 영어 친구들
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {

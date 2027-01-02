@@ -50,7 +50,7 @@ function nearList() {
 }
 /* ---------- 단추 그림: 글을 못 읽는 아이가 그림만 보고 고르게, 그 물건을 작게 찍어 넣는다. 처음 한 번만 찍고 다시 쓴다 ---------- */
 const GOPIC = { 그네: () => furnPic('swing') }, GOMAP = '숨바꼭질 꽃밭,해바라기 꽃밭,바닷가,막대사탕 문,사탕 가로등 길,초콜릿 강,쿠키 집,솜사탕 가게,젤리 동산,과자 기차,케이크 성,공사장,롤러코스터,표 사는 곳,점프 놀이,범퍼카,빙글빙글 찻잔'.split(','); // GOMAP: 지도에 있는 그림을 쓰는 곳
-const goQ = []; let goQt = 0; // GOPIC: 물건만 찍어서는 알아보기 어려운 것
+share({ GOPIC }); const goQ = []; let goQt = 0; // GOPIC: 물건만 찍어서는 알아보기 어려운 것
 const goId = n => n.key?.t && mode === 'home' ? 'h:' + n.key.t + ':' + (n.key.c ?? '') : `${n.name}|${n.v}|${townAt(P.x, P.z)}|${n.key?.door ? n.key.x | 0 : ''}`, goPics = {};
 // 동물 이웃의 집: 문 앞에는 글씨만 적힌 문패뿐이라, 집 앞에 그 동물이 서 있는 그림을 쓴다
 const goHut = k => thumb('gohut' + k, () => { const g = new T.Group(), h = makeHouse({ wall: '#fff3dc', roof: ANIM[k][5], door: '#c98a4b', name: ANIM[k][0], w: 7 }), a = makeAnim(k).g; a.scale.multiplyScalar(1.7); a.position.set(2.2, 0, 5.4); a.rotation.y = .3; g.add(h, a); return g }, null, 144);

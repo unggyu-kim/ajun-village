@@ -5,7 +5,7 @@
 import json,re,sys,os,hashlib,difflib,unicodedata,numpy as np,soundfile as sf,librosa,torch
 from voxcpm import VoxCPM
 from faster_whisper import WhisperModel
-H=os.path.dirname(os.path.abspath(__file__));SAID='안녕! 나는 아준이야! 우리 같이 놀자! 미끄럼틀 타러 갈래?';TRY=5
+H=os.path.dirname(os.path.abspath(__file__));SAID='안녕! 나는 아준이야! 우리 같이 놀자! 미끄럼틀 타러 갈래?';EN={'boy':"Hi! I'm Ajun! Do you want to play with me?",'girl':"Hi! I'm Yuna! Do you want to play with me?"};TRY=5
 C=[c for c in json.load(open(sys.argv[1])) if re.match(r'(boy|girl)\|',c)];os.makedirs('w1',exist_ok=True)
 m=VoxCPM.from_pretrained(os.environ.get('VOX','openbmb/VoxCPM2'),load_denoiser=False,optimize=False);sr=m.tts_model.sample_rate;asr=WhisperModel('small',device='cpu',compute_type='int8')
 def f0(w):
@@ -17,9 +17,9 @@ REF={v:f0(librosa.load(f'{H}/kid/{v}.flac',sr=sr)[0]) for v in('boy','girl')};ba
 for i,c in enumerate(C):
     f='w1/'+hashlib.md5(c.encode()).hexdigest()[:12]+'.wav'
     if os.path.exists(f):continue
-    v,_,t=c.partition('|');r=f'{H}/kid/{v}.flac';en=not re.search('[가-힣]',t);n=len(re.sub(r'[^가-힣a-zA-Z]','',t))/(3 if en else 1);best=None
+    v,_,t=c.partition('|');en=not re.search('[가-힣]',t);r=f'{H}/kid/{v}-en.flac' if en else f'{H}/kid/{v}.flac';n=len(re.sub(r'[^가-힣a-zA-Z]','',t))/(3 if en else 1);best=None
     for s in range(1,TRY+1):
-        torch.manual_seed(s);w=trim(np.asarray(m.generate(text=t,prompt_wav_path=r,prompt_text=SAID,reference_wav_path=r,cfg_value=2.0,inference_timesteps=10),np.float32).reshape(-1));d=len(w)/sr;p=f0(w)/REF[v]
+        torch.manual_seed(s);w=trim(np.asarray(m.generate(text=t,prompt_wav_path=r,prompt_text=EN[v] if en else SAID,reference_wav_path=r,cfg_value=2.0,inference_timesteps=10),np.float32).reshape(-1));d=len(w)/sr;p=f0(w)/REF[v]
         x=' '.join(q.text for q in asr.transcribe(librosa.resample(w,orig_sr=sr,target_sr=16000),language='en' if en else 'ko',beam_size=3)[0]);cl=lambda q:unicodedata.normalize('NFD',re.sub(r'[^가-힣a-z]','',q.lower())) # 자음과 모음으로 견준다: '받아'는 '바다'로 들리는 것이 맞다
         like=difflib.SequenceMatcher(None,cl(t),cl(x)).ratio();ok=.11*n<d<.33*n+1 and .72<p<1.5;k=like+(0 if ok else -.5)
         if not best or k>best[0]:best=(k,w,s,round(d,1),round(p,2),x)

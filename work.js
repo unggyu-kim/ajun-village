@@ -191,6 +191,7 @@ const FOLK = {
   office: [11, 'd', 1, { top: 'stripe', hair: 'black', acc: 'glasses' }], tv: [12, 'e', 2, { top: 'hoodie', hat: 'headph', hair: 'brown' }], vet: [5, 'd', 0, { top: 'doctor', hair: 'orange' }], post: [10, 'e', 1, { top: 'overall', hat: 'cap', hair: 'brown' }],
   bread: [9, 'd', 1, { top: 'dots', pants: 'red', hair: 'brown' }], hosp: [7, 'e', 3, { top: 'doctor', acc: 'glasses', hair: 'black' }], school: [3, 'd', 0, { top: 'dots', acc: 'glasses', hair: 'black' }], pizza: [12, 'e', 2, { top: 'fire', hair: 'black' }]
 };
+share({ FOLK });
 function wkLook(n) { const [s, z, k] = FOLK[n.slice(1)]; return { s, z, k } }
 // 일하는 사람 한 명
 // 접속해 있는 사람이면 지금 입은 옷 그대로
