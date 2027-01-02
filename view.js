@@ -59,7 +59,7 @@ $('b-view').onclick = () => { snd.tap(); hvReset(); say('원래대로!') };
 setMode = (f => m => { f(m); hvReset(); if (m === 'home' && navigator.maxTouchPoints > 1 && load('viewhint', 0) < 2) setTimeout(() => { if (!hvOn() || busy || CHAT.on || hvMoved()) return; save('viewhint', load('viewhint', 0) + 1); talk('두 손가락을 벌리면 크게 보여! 옆으로 밀면 집이 돌아가!') }, 6000) })(setMode);
 /* ---------- 꾸미는 동안의 각도: 단추로 보통, 위에서, 옆에서 ---------- */
 const ETILT = [0, 1.25, .3];  // 0은 원래 각
-$('e-tilt').onclick = () => { snd.tap(); if (decoTab === 'hang') return wallTurn(); eTilt = (eTilt + 1) % 3; say(['원래대로!', '위에서 보기!', '옆에서 보기!'][eTilt]) };
+$('e-tilt').onclick = () => { snd.tap(); if (decoTab === 'hang') return wallTurn(); if (decoTab === 'out') return outTilt(); eTilt = (eTilt + 1) % 3; say(['원래대로!', '위에서 보기!', '옆에서 보기!'][eTilt]) };
 const ePitch = () => decoTab === 'hang' || decoTab === 'out' ? 0 : ETILT[eTilt];
 $('e-tl').onclick = () => decoTurn(1); $('e-tr').onclick = () => decoTurn(-1);
 share({ HV, hvSet, hvMoved, ePitch });

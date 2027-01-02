@@ -29,10 +29,16 @@ function openSwing() {
   // 그네 바로 앞의 알림판이 아이를 가려서, 타는 동안만 치운다
   const ride = () => { s.add(kid.g); sitAt(0, -2.72, 0, 0); kid.feel('joy', 1e3) };
   const hint = () => { showHow([[X, 2.1, Z + 1]], 2); say('앞으로 갈 때 콕 눌러 봐! 더 높이 올라가!') };
-  m.start = () => { if (board) board.visible = false; ride(); lay(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => { if (board) board.visible = true; s.held = 0; V.sc.add(kid.g); kid.pose = 'stand'; star.forEach(q => V.sc.remove(q)) };
+  // 친구와 함께(duo.js): 친구는 옆 그네에 탄다. 흔들리는 각도와 빠르기를 받아 그 사이는 같은 셈으로 이어 흔든다
+  const s2 = V.swings[1], F2 = { a: 0, w: 0, s: -1 }; let mate = null; m.at = () => ({ x: X, y: 0, z: Z + .8, h: 0, r: 36, s: DUO.code('swing', [(a + 1.28) * 100, (w + 4) * 32, got.filter(Boolean).length]) });
+  m.pal = (r, dt) => { if (DUO.kindOf(r) !== 'swing' || DUO.pals('swing')[0] !== r) { if (mate === r) off2(); return false } if (r.d.s !== F2.s) { const [p, q] = DUO.read(r, 'swing'); F2.s = r.d.s; F2.w = q / 32 - 4; F2.a += (p / 100 - 1.28 - F2.a) * (mate ? .5 : 1) } mate = r; s2.held = 1; const n = Math.ceil(dt / .012); for (let i = 0; i < n; i++) { F2.w += -Math.sin(F2.a) * 3.6 * dt / n; F2.a = clamp(F2.a + F2.w * dt / n, -1.25, 1.25) } s2.rotation.x = F2.a;
+    r.tag.visible = true; DUO.put(r, X + 1.3, Y - Math.cos(F2.a) * 2.72, Z - Math.sin(F2.a) * 2.72, 0, 'sit', dt); r.g.rotation.x = F2.a; r.k.arms.forEach(q => q.rotation.set(-2.3, 0, q.rotation.z)); return true };
+  const off2 = () => { if (mate) mate.g.rotation.x = 0; mate = null; s2.held = 0 };
+  const palStep = () => { DUO.hello(m, 'swing'); if (mate && DUO.pals('swing')[0] !== mate) { off2() } };
+  m.start = () => { if (board) board.visible = false; ride(); lay(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => { if (board) board.visible = true; s.held = 0; off2(); V.sc.add(kid.g); kid.pose = 'stand'; star.forEach(q => V.sc.remove(q)) };
   m.down = () => { if (m.busy() || done) return; idle = 0; const fwd = w < 0; w += fwd ? -.7 : .1; tone(fwd ? 420 : 260, fwd ? 680 : 280, 0, .14, 'triangle', .18); noise(0, .3, fwd ? 1200 : 600, .12); };
   m.step = dt => {
-    t += dt; const n = Math.ceil(dt / .012); for (let i = 0; i < n; i++) { w += -Math.sin(a) * 3.6 * dt / n; w *= 1 - .06 * dt / n; a += w * dt / n } if (Math.abs(a) > 1.25) { a = Math.sign(a) * 1.25; w *= .5 } s.rotation.x = a; // a가 음수면 앞(+z)으로 나간 것
+    palStep(); t += dt; const n = Math.ceil(dt / .012); for (let i = 0; i < n; i++) { w += -Math.sin(a) * 3.6 * dt / n; w *= 1 - .06 * dt / n; a += w * dt / n } if (Math.abs(a) > 1.25) { a = Math.sign(a) * 1.25; w *= .5 } s.rotation.x = a; // a가 음수면 앞(+z)으로 나간 것
     const f = -a; if (!m.busy()) { kid.umb.visible = false; arms(-2.3, .2); kid.head.rotation.x -= s.rotation.x * .7; kid.legs.forEach(l => { l.rotation.x = -1.15 + clamp(w * .3, -.5, .7) }) } star.forEach((g, i) => { if (got[i]) return; g.rotation.y = t * 2 + i; if (f > ST[i] - .06 && i === got.filter(Boolean).length) { got[i] = 1; g.visible = false; snd.star(); burst(V.sc, g.position.x, g.position.y, g.position.z, ['#ffd93b', '#fff3b8'], 18, 4); const k = got.filter(Boolean).length; $('mini-info').textContent = `별 따기 ${k} / 3`; say(['하나!', '둘!', '셋!'][k - 1]); if (k === 3) { done = 1; setTimeout(() => MINI === m && m.party({ text: '하늘까지 날았다! 별을 다 땄다!', at: [X + .8, Z + 3.2], then: () => { a = .25; w = 0; ride(); lay(); m.eye = EYE } }), 1500) } } });
     if ((idle += dt) > 7 && !done) { idle = 0; hint() }
   };

@@ -1,6 +1,6 @@
 // 바다: 선착장과 배, 하나씩 열리는 섬, 보물찾기, 같이 노 젓기, 돌고래와 고래
 (() => {
-share({ makeBoat, makeChest, seaInit, boatMove, seaOff, sailTo, softOff, seaTap, seaWalk, seaCam, ashore, rowed, makeDolphin, makeWhale, seaStep });
+share({ makeBoat, makeChest, seaInit, boatMove, seaOff, seaHome, sailTo, softOff, seaTap, seaWalk, seaCam, ashore, rowed, makeDolphin, makeWhale, seaStep });
 Object.assign(IC, {
   boat: '<path d="M5 29h38l-7 13H12z" fill="#ff5a48"/><path d="M23 5v22" stroke="#a06a43" stroke-width="3.500"/><path d="M26 6q14 8 12 19H26z" fill="#fff" stroke="#c9d3ea" stroke-width="1.500"/>',
   rod: '<path d="M7 42L31 7" stroke="#a06a43" stroke-width="4.500"/><path d="M31 7q8 6 7 20" fill="none" stroke="#6b6f86" stroke-width="2"/><circle cx="38" cy="31" r="5.500" fill="#ff5a48"/><path d="M32.500 31a5.500 5.500 0 0 0 11 0z" fill="#fff"/>',
@@ -112,6 +112,9 @@ function seaOff(o, cb) { // 가장 가까운 땅에 내린다
   stopFish(); SEA.goal = null; SEA.boost = 0; if (o.kind !== 'boat') { const q = isleAt(P.x, P.z, 13); if (q && !isOpen(q)) openIsle(q.i + 1) } const s = shores()[0].s, own = o.kind === 'boat'; P.ride = null; P.y = 0; P.tx = null; P.held = 0; $('b-off').classList.remove('hint');
   if (s === 'pier') { if (own) park(s); detach(PIER.x + (own ? .4 : -.4), PIER.z1 - (own ? 1.6 : 3), Math.PI) } else { const a = Math.atan2(P.x - s.x, P.z - s.z), b = a + (own ? 0 : .14); if (own) park(s, a); if (s.found) hideChest(s); detach(s.x + Math.sin(b) * (s.r - 1.3), s.z + Math.cos(b) * (s.r - 1.3), a + Math.PI) }
   collide(.6); snapSea(); hud(); snd.water(); if (s === 'pier') talk('마을에 도착! 재미있었다!'); else if (s.mon) { snd.yay(); landMon() } else { snd.yay(); talk(`${s.name}에 도착! 빨간 표시를 파 보자!`) } cb?.();
+}
+function seaHome() { // 바다에서 바로 집으로 갈 때: 가까운 섬에 내리지 않고(괴물 섬이면 싸움이 시작된다) 배를 선착장에 대 놓는다
+  const own = P.ride.kind === 'boat'; stopFish(); SEA.goal = null; SEA.boost = 0; P.ride = null; P.y = 0; P.tx = null; P.held = 0; $('b-off').classList.remove('hint'); if (own) park('pier'); detach(PIER.x + (own ? .4 : -.4), PIER.z1 - (own ? 1.6 : 3), Math.PI); collide(.6); snapSea(); hud();
 }
 const snapSea = () => { SEA.cam = P.h };
 function sailTo(s) { stopFish(); if (s !== 'pier' && !isOpen(s)) { snd.no(); return talk(`안개가 가득해! ${ISLES[S.sea.open - 1][0]}에서 지도 조각을 먼저 찾자!`) } SEA.goal = s; talk(s === 'pier' ? '마을로 돌아가자!' : s.name + '으로 출발!') }
