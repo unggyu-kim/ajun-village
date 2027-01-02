@@ -27,7 +27,7 @@ async function vcStart() {
     const box = N.db.ref(base + 'sig/' + N.uid), mine = N.db.ref(base + 'voice/' + N.uid); await Promise.all([box.remove(), addRelay()]); if (g !== VC.gen) return;
     VC.box = box; VC.mine = mine; VC.all = N.db.ref(base + 'voice'); await vcPub(); if (g !== VC.gen) return;
     box.on('child_added', s => { VC.pend.push({ ...s.val(), at: Date.now() }); s.ref.remove().catch(() => { }); vcTick() });
-    const got = s => { if (s.key !== N.uid) { VC.L[s.key] = s.val(); vcTick() } }; VC.all.on('child_added', got); VC.all.on('child_changed', got); VC.all.on('child_removed', s => { delete VC.L[s.key]; vcTick() });
+    const got = s => { if (s.key !== N.uid) { VC.L[s.key] = s.val(); vcTick() } }; VC.all.on('child_added', got); VC.all.on('child_changed', got); VC.all.on('child_removed', s => { if (s.key === N.uid) return vcAgain(); delete VC.L[s.key]; vcTick() });
   } catch (e) { console.warn('voice', e?.code || e?.message || e); if (g === VC.gen) vcStop(); return }
   vcShow(); if (!VC.mute) openMic();
 }
