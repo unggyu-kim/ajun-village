@@ -28,7 +28,7 @@ share({ barBtn });
    마을 안에서 그대로 하는 놀이. 마을이 계속 움직이고, 카메라만 아이 눈으로 들어간다.
    m.eye = [보는 자리 x, y, z, 바라보는 곳 x, y, z, 보이는 너비(각도)]를 놀이가 바꾸면 카메라가 따라간다 */
 function eyeMini(m, tune) {
-  m.sc = V.sc; m.light = lights.town; m.tune = tune; m.cam = () => m.eye; const go = m.step, end = m.stop; let pt = null;
+  m.sc = V.sc; m.here = 1; m.light = lights.town; m.tune = tune; m.cam = () => m.eye; const go = m.step, end = m.stop; let pt = null;
   m.step = dt => {
     for (const f of V.steps) f(dt, now); V.arrow.visible = V.mark.visible = false; if (!pt) return go?.(dt);
     pt.t += dt; const a = pt.a - .5 + pt.t * .22, [x, z] = pt.at; m.eye = [x + Math.sin(a) * 5.4, 1.6, z + Math.cos(a) * 5.4, x, 1.5, z, 46]; kid.g.rotation.y = a + Math.sin(pt.t * 2) * .25; pt.tick?.(dt); if (pt.t > 4.4) { const q = pt; pt = null; kid.g.visible = false; kid.pose = 'stand'; q.then?.(); m.cut = 1 }

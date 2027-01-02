@@ -170,7 +170,7 @@ RIDE.cups = { n: 10, pair: 1, line: [CU.x, 20.2], ready: () => CU.l.length > 0, 
 function openCups() {
   let stop = null, n = 0; const cup = () => CU.l[TM.place() >> 1];
   pkGo('cups', {
-    cam: a => [X + CU.x, 8.4, Z + CU.z + (a > 1 ? 14.5 : 23), X + CU.x, .9, Z + CU.z],
+    cam(a) { const w = this.on ? 0 : 6; return [X + CU.x, 8.4 - w / 3, Z + CU.z + w + (a > 1 ? 14.5 : 23), X + CU.x, .9 + w / 6, Z + CU.z + w / 2] },
     start() { stop = tune('bell') }, go: () => talk('콕콕 누르면 더 빨리 돌아!'),
     step() { if (!this.on) return; P.h = angle(cup().rotation.y + CU.p.rotation.y); if (this.t > 22) this.fin('아이 어지러워! 그래도 재밌다!') },
     down() { const c = cup(); c.v = Math.min(11, c.v + 1.9); n++; idleTone(c.v); burst(V.sc, P.x, 3.2, P.z, ['#ff9cc6', '#fff'], 8, 4); if (c.v > 8) { kid.feel('wow', 1); if (n % 4 === 0) say('빙글빙글!') } else kid.feel('joy', 1) }, stop: () => stop?.()
@@ -238,7 +238,7 @@ RIDE.merry = { n: 6, line: [0, 20.2], ready: () => !!ME.c, open: openMerry, firs
 function openMerry() {
   let stop = null, nei = 0; const horse = () => ME.c.horses[TM.place()];
   pkGo('merry', {
-    end: '빙글빙글! 말아, 고마워!', cam: a => [X, 6.6, Z + 13 + (a > 1 ? 15.5 : 25), X, 3, Z + 13],
+    end: '빙글빙글! 말아, 고마워!', cam(a) { const w = this.on ? 0 : 5; return [X, 6.6, Z + 13 + w + (a > 1 ? 15.5 : 25), X, 3, Z + 13 + w / 2] },
     start() { stop = tune('star') }, go: () => talk('빙글빙글! 회전목마다!'),
     step() { if (!this.on) return; horse().getWorldDirection(qb); P.h = Math.atan2(qb.x, qb.z); if (this.t > 21) this.fin() }, down() { if (now - nei < .7) return; nei = now; for (let i = 0; i < 5; i++) tone(900 - i * 70, 700 - i * 60, i * .07, .08, 'sawtooth', .05); jelly(horse(), 1.6); burst(V.sc, P.x, P.y + 2.6, P.z, ['#ff9cc6', '#ff5a80'], 8, 3); kid.feel('joy', 1.4); say('이랴! 히히힝!') }, stop: () => stop?.()
   });
