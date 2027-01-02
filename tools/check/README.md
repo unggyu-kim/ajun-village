@@ -5,7 +5,7 @@
 ```
 cd tools/check && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci      # 처음 한 번(브라우저가 없는 컴퓨터면 npx playwright install chromium도)
 node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버전 번호
-node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
+node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town: / 반씩 나누어: node plays.js 1/2
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것을 가리는지. 일부만: node cover.js big:pal work:
 node speed.js      # 1분. 곳마다 얼마나 무거운지

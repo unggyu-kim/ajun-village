@@ -1,6 +1,6 @@
 // 놀이공원의 놀이기구를 친구와 같이 타는지 두세 화면으로 확인한다. 서버 없이, 한 화면이 보내는 것을 다른 화면에 그대로 건네준다(together.js와 같은 방법)
-// 쓰는 법: node park.js [coaster|ferris|cups|merry|float|bump|hop|no|three|race|solo ...]   SHOT=폴더를 주면 사진도 찍는다. 묶음은 서로 상관없어서 한꺼번에 돈다
-const { serve, launch, open } = require('./game.js'), path = require('path'), SHOT = process.env.SHOT, only = process.argv.slice(2);
+// 쓰는 법: node park.js [coaster|ferris|cups|merry|float|bump|hop|no|three|race|solo ...]   SHOT=폴더를 주면 사진도 찍는다(BIG=1이면 크게). 묶음은 서로 상관없어서 한꺼번에 돈다
+const { serve, launch, open } = require('./game.js'), path = require('path'), SHOT = process.env.SHOT, BIG = process.env.BIG, only = process.argv.slice(2);
 const must = (ok, t, x = '') => { if (!ok) throw Error(t + ' ' + JSON.stringify(x)); console.log('✓ ' + t) };
 const join = (g, id) => g.page.evaluate(id => {
   window.firebase = { database: { ServerValue: { TIMESTAMP: 'now' } } }; window.OUT = {}; N.solo = 0; N.uid = id; N.on = 1; N.last = {}; N.mineRef = { update: async u => { for (const k of ['s', 'r', 'ek', 'et', 'x', 'y', 'z']) if (u[k] != null && !Number.isFinite(u[k])) throw Error('규칙에 막힘 ' + k); for (const k in u) u[k] === null ? delete OUT[k] : OUT[k] = u[k] }, remove: async () => { } };
@@ -14,7 +14,7 @@ const till = async (gs, g, f, t, n = 150) => { let v; for (let i = 0; i < n; i++
 const yes = (g, k = 1) => g.page.evaluate(k => { const b = document.querySelector(`#invite [data-tm="${k}"]`); if (!b || b.offsetParent === null) throw Error('초대장이 보이지 않음'); b.click() }, k), ride = (g, k) => g.page.evaluate(k => k === 'hop' ? openHop() : RIDE[k].open(), k), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 (async () => {
   const srv = await serve(), br = await launch(), all = [];
-  const dev = async (who, id, view = { width: 874, height: 402 }) => { const g = await open(br, srv.url, { start: who, draw: 'pic', view, at: '2027-01-04T15:00:00+09:00' }); await g.page.evaluate(() => { S.park.n = 1; S.park.d = today(); S.park.ref = 1; EV.t = 1e9; goTown('park') }); await g.run(2500); await g.page.evaluate(n => { place(PKC.x + n * 2, PKC.z + 24, 0) }, +who); await g.run(600); await join(g, id); await g.page.clock.pauseAt(await g.page.evaluate(() => Date.now() + 3000)); /* 이제부터는 run()만큼만 시간이 흐른다 */ all.push(g); return g };
+  const dev = async (who, id, view = BIG ? { width: 1640, height: 754 } : { width: 874, height: 402 }) => { const g = await open(br, srv.url, { start: who, draw: 'pic', view, at: '2027-01-04T15:00:00+09:00' }); await g.page.evaluate(() => { S.park.n = 1; S.park.d = today(); S.park.ref = 1; EV.t = 1e9; goTown('park') }); await g.run(2500); await g.page.evaluate(n => { place(PKC.x + n * 2, PKC.z + 24, 0) }, +who); await g.run(600); await join(g, id); await g.page.clock.pauseAt(await g.page.evaluate(() => Date.now() + 3000)); /* 이제부터는 run()만큼만 시간이 흐른다 */ all.push(g); return g };
   const shot = async (gs, n) => { if (SHOT) for (const k in gs) { await gs[k].page.evaluate(() => { SHOT = 1 }); await gs[k].run(150); await gs[k].page.screenshot({ path: path.join(SHOT, n + '-' + k + '.png') }); await gs[k].page.evaluate(() => { SHOT = 0 }) } };
   const pair = async () => { const [A, B] = await Promise.all([dev(0, 'aaa'), dev(2, 'bbb')]), two = { aaa: A, bbb: B }; await link(two, 1200); return [A, B, two] };
   const side = { coaster: [.6, 1.5], ferris: [.7, 1.3], cups: [.7, 1.4], merry: [2.5, 5], float: [.9, 1.8] }, PARTS = {};
