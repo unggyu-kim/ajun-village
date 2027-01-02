@@ -157,7 +157,7 @@ function cityInit() {
   townLazy('candy', [() => {
     const q = grp(sc, X, 0, Z); const PV = COOKIE(), p = (x, z, w, d, y) => add(q, new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), PV, x, y, z, { flat: 1 }), o = (r, z) => add(q, new T.CircleGeometry(r, 40).rotateX(-Math.PI / 2), PV, 0, .036, z, { flat: 1 }); p(0, 16, 5, 34, .03); o(8.4, 12); p(0, -6, 4, 12, .03); p(0, 20.5, 38, 3, .033); p(0, -10.6, 44, 3, .033); o(5, 38); bake([q], stillMat); noticeBoard(X - 15.5, Z + 34);
     // 과자 공장: 재료를 넣는 기계와 쿠키 반장
-    const f = grp(sc, X + 11, 0, Z + 33), b = grp(f); cdMach(b); b.scale.setScalar(.85); bake([b], stillMat); V.obs.push({ x: X + 11, z: Z + 33, w: 2, d: 1.4 }); V.tall.push({ g: f, w: 3, d: 1.4 }); const boss = gingerM(); boss.g.position.set(X + 8.2, 0, Z + 34.6); boss.g.scale.setScalar(1.15); boss.g.rotation.y = -.3; sc.add(boss.g); V.steps.push(dt => boss.step(dt)); V.act(f, '과자 공장', X + 9.6, Z + 36.7, 1.7, cityTalk, 6).v = '재료 갖다주기'; CD.boss = boss; V.act(boss.g, '쿠키 반장', X + 8.2, Z + 36.7, 1.2, cityTalk, 3.6).v = '재료 갖다주기';
+    const f = grp(sc, X + 11, 0, Z + 33), b = grp(f); cdMach(b); b.scale.setScalar(.85); bake([b], stillMat); V.obs.push({ x: X + 11, z: Z + 33, w: 2, d: 1.4 }); V.tall.push({ g: f, w: 3, d: 1.4 }); const boss = gingerM(); boss.g.position.set(X + 8.2, 0, Z + 34.6); boss.g.scale.setScalar(1.15); boss.g.rotation.y = -.3; sc.add(boss.g); const bwb = wantBub('bosswant'); V.steps.push(dt => { boss.step(dt); bossWant(bwb, boss.g) }); V.act(f, '과자 공장', X + 9.6, Z + 36.7, 1.7, cityTalk, 6).v = '재료 갖다주기'; CD.boss = boss; V.act(boss.g, '쿠키 반장', X + 8.2, Z + 36.7, 1.2, cityTalk, 3.6).v = '재료 갖다주기';
     // 공사 게시판: 어디까지 지었는지
     const w = grp(sc, X - 8.6, 0, Z + 33), wb = grp(w); for (const s of [-1, 1]) cane(wb, s * 2.3, 0, 0, 3.6, .17, '#58b98f'); add(wb, rbox(5.2, 2.5, .3, .14), CRM, 0, 2.3, 0); bake([wb], stillMat); const dots = CITY.map((_, i) => { const m = add(w, rbox(.95, .95, .1, .2), new T.MeshStandardMaterial({ color: '#d8cdbb' }), -1.75 + i % 4 * 1.17, i > 3 ? 1.75 : 2.9, .2, { flat: 1 }); return m }); CD.board = () => dots.forEach((m, i) => m.material.color.set(doneS(i) ? CC[i % 6] : cdAt().n >= phOf(i) ? '#ffb01f' : '#d8cdbb')); V.obs.push({ x: X - 8.6, z: Z + 33, w: 2.5, d: .3 }); V.act(w, '공사 게시판', X - 8.6, Z + 35.6, 1.3, openCity, 4.4).v = '보기';
   }, () => {
@@ -178,6 +178,12 @@ const onCity = (x = P.x, z = P.z) => townAt(x, z) === 'candy';
 
 /* ================= 반장과 게시판 ================= */
 const wantL = () => { const { n, got } = cdAt(), p = PH[n]; return p ? Object.entries(p.need).map(([k, v]) => [k, v - got[k]]).filter(q => q[1] > 0) : [] };
+// 쿠키 반장의 말풍선: 지금 단계에 더 필요한 재료마다 그림과 모은 개수(가져다준 것 + 가방에 있는 것)
+function bossWant(wb, g) {
+  const l = Math.hypot(P.x - g.position.x, P.z - g.position.z) < 22 && !allDone() ? wantL() : []; if (!l.length) return wb.at(null);
+  const need = PH[cdAt().n].need, q = l.map(([k, v]) => [k, need[k] - v + Math.min(v, S.nt.it[k] || 0), need[k]]), give = l.some(([k]) => S.nt.it[k] > 0);
+  wb.set(q.join(), () => `<div class="wl" style="--n:${q.length}">${q.map(([k, a, n]) => `<i class="${a >= n ? 'on' : ''}"><img alt="" src="${gItPic(k)}">${a}/${n}</i>`).join('')}</div>`, give); wb.at(g, 2.85);
+}
 function cityTalk() { if (allDone()) return cityGo('fest'); CD.boss.joy = 1; if (wantL().some(([k]) => S.nt.it[k] > 0)) return openBuild(); const s = PH[cdAt().n].s; openWant(); say(`${s.n}! ` + '이런 재료가 필요해! 모아서 가져다줘!') }
 function openWant() { const p = PH[cdAt().n]; panel(p.s.n, `<div class="cdw"><img class="big" alt="" src="${cityPic(p.s.k)}"><div class="need">${wantL().map(([k, v]) => `<button data-cdm="${k}"><img alt="${GIT[k][0]}" src="${gItPic(k)}"><b>×${v}</b></button>`).join('')}</div></div>`, 'craft') }
 function openCity() {

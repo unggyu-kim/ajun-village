@@ -34,9 +34,8 @@ function seaTown(ctx) {
   let want = WANT[(S.sea.mer || 0) % WANT.length];
   const LT = { coral: '산호가 갖고 싶어!', shell: '조개가 갖고 싶어!', seastar: '불가사리가 갖고 싶어!', conch: '소라가 갖고 싶어!' };
   // 말풍선: 무엇이 몇 개 필요한지 그림과 글로 머리 위에 늘 띄워 둔다. 가방에 있으면 1/1과 노란 테두리로 바뀐다. 화면의 말풍선은 손가락을 막지 않고, 그 자리의 안 보이는 공(wg)이 대신 눌린다
-  const wg = add(lg, ball(1, 12), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 4.4, .2, { s: [1.3, 1.1, .4], flat: 1 }), wb = document.createElement('div'); wg.castShadow = wg.receiveShadow = false; wb.id = 'seawant'; wb.hidden = true; document.body.append(wb);
-  let wk = ''; const wv = new T.Vector3(), ask = () => { const have = S.nt.it[want] > 0 ? 1 : 0, k = want + have; if (k === wk) return; const pop = wk.slice(0, -1) !== want; wk = k; wb.innerHTML = `<div><img alt="" src="${thumb('luw' + want, () => { const g = grp(), o = mk(GIT[want][1]); if (want === 'shell') o.rotation.x = 1.1; g.add(o); return g })}"><b>${have}/1</b><span>${LT[want]}</span></div>`; wb.classList.toggle('have', !!have); if (pop || have) wb.firstChild.classList.add('pop') };
-  const float = () => { lg.localToWorld(wv.set(0, 3.15, 0)).project(cam); const W0 = gl.clientWidth, x = (wv.x + 1) / 2 * W0, off = wv.z > 1 || x < -20 || x > W0 + 20; if (wb.hidden !== off) wb.hidden = off; if (off) return; const w = wb.offsetWidth / 2 + 8, h = wb.offsetHeight + 14, X = clamp(x, w, Math.max(w, W0 - w)); wb.style.setProperty('--tx', clamp(x - X, 30 - w, w - 30).toFixed(1) + 'px'); wb.style.transform = `translate(${X.toFixed(1)}px,${Math.max(h, (1 - wv.y) / 2 * gl.clientHeight).toFixed(1)}px) translate(-50%,-100%)` }; ask();
+  const wg = add(lg, ball(1, 12), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 4.4, .2, { s: [1.3, 1.1, .4], flat: 1 }), wb = wantBub('seawant'); wg.castShadow = wg.receiveShadow = false;
+  let wl = ''; const ask = () => { const have = S.nt.it[want] > 0 ? 1 : 0; wb.set(want + have, () => `<img alt="" src="${thumb('luw' + want, () => { const g = grp(), o = mk(GIT[want][1]); if (want === 'shell') o.rotation.x = 1.1; g.add(o); return g })}"><b>${have}/1</b><span>${LT[want]}</span>`, have, have || wl !== want); wl = want }; ask();
   obj({ k: 'lulu', x: 165, y: F, g: lg, icon: 'gift', says: () => lu, run() {
     lu.pose = 'wave'; setTimeout(() => lu.pose = 'stand', 1600); ctx.who = lu; if (!(S.nt.it[want] > 0)) { snd.tap(); lu.feel('hmm', 2); return talkAs('lulu', '안녕! 나는 인어 루루야! ' + LT[want]) } S.nt.it[want]--; ntSave(); const n = S.sea.mer = (S.sea.mer || 0) + 1; seaSave(); snd.yay(); stars(1); lu.pose = 'cheer'; lu.feel('joy', 4); burst(sc, 165, F + 3, 1.2, ['#ff8fb0', '#ffd0dc', '#fff'], 26, 4, -1); want = WANT[n % WANT.length]; ask(); if (n === TGIFT) { shellOpen(); return talkAs('lulu', '고마워! 선물로 변신 조개를 줄게! 반짝이는 조개를 눌러 봐!') } talkAs('lulu', n < TGIFT ? '고마워! 정말 예쁘다! 또 갖다줄래?' : '고마워! 너는 최고의 친구야!');
   } });
@@ -53,12 +52,12 @@ function seaTown(ctx) {
   const key = i => { const g = keys[i]; tone(g.f, g.f, 0, .5, 'triangle', .2); tone(g.f * 2, g.f * 2, 0, .3, 'sine', .07); jelly(g, .9); burst(sc, g.position.x, F + 1.2, 1.6, [KC[i], '#fff'], 7, 2.4, -1); if (i !== lit) return; hits++; lit = (lit + 1 + (Math.random() * 4 | 0)) % 5; dance = Math.max(dance, .8); if (hits >= 8) { hits = 0; dance = 7; snd.yay(); party(); played ? starBit() : stars(1); played = 1; talk('정말 멋진 연주야! 문어 아저씨가 춤을 춘다!') } };
   const T1 = { lulu: 165, shell: 172 };
   return {
-    x1: TX1, x0: TX0, list, tap, in: x => x > TX0 - 2, lulu: lu, off() { wb.remove() },
+    x1: TX1, x0: TX0, list, tap, in: x => x > TX0 - 2, lulu: lu, off() { wb.off() },
     down(o) { // 마을에서 누른 것. 여기서 다 했으면 true
       if (o.key != null) { key(o.key); return true } if (o.house) { jelly(o.g, .5); snd.tap(); [() => tone(700, 900, 0, .15), () => snd.bubble(), () => snd.star()][o.i % 3](); burst(sc, o.g.position.x, F + 2, -3, ['#eafaff', '#fff', '#ffe27a'], 14, 3, -2); talk(['똑똑! 누구 있어요?', '안녕! 놀러 왔구나!', '보글보글! 물고기가 사는 집이야!'][o.i % 3]); return true } return false;
     },
     step(dt, X, Y) {
-      t += dt; lu.step(dt); lt.wave(t * 2.2, .4); lg.position.y = F + .75 + Math.sin(t * 1.3) * .06; lu.g.rotation.y = clamp((X - 165) * .12, -.7, .7); ask(); float();
+      t += dt; lu.step(dt); lt.wave(t * 2.2, .4); lg.position.y = F + .75 + Math.sin(t * 1.3) * .06; lu.g.rotation.y = clamp((X - 165) * .12, -.7, .7); ask(); wb.at(lg, 3.15);
       lid.rotation.x = lerp(lid.rotation.x, sh ? -1.1 : -.1, Math.min(1, dt * 4)); orb.visible = !!sh; orb.scale.setScalar(1 + Math.sin(t * 4) * .1);
       jelly2.forEach(g => { g.position.set(150 + g.p * 19 + Math.sin(t * .3 + g.p) * 3, F + 7 + Math.sin(t * .7 + g.p * 2) * 1.2, -3.5); g.scale.y = 1 + Math.sin(t * 2.4 + g.p) * .14 });
       dance = Math.max(0, dance - dt); og.position.y = F + 1.3 + (dance ? Math.abs(Math.sin(t * 7)) * .5 : Math.sin(t * 1.5) * .07); og.rotation.z = dance ? Math.sin(t * 7) * .22 : 0; og.rotation.y = dance > 3 ? t * 4 : .1; keys.forEach((g, i) => { const on = i === lit && Math.abs(X - 215) < 14; g.m.emissive.set(on ? KC[i] : '#000000'); g.m.emissiveIntensity = on ? .55 + Math.sin(t * 7) * .35 : 0; g.position.y = F + .1 + (on ? Math.abs(Math.sin(t * 4)) * .3 : 0) });

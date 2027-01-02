@@ -9969,6 +9969,7 @@ const SAY_LIST = `
 1ruodyp
 1rutrlz
 1ruyf88
+1rv6gz2
 1rv9age
 1rvi2sp
 1rvogx7
