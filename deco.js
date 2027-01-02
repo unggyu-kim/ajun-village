@@ -119,7 +119,7 @@ let stDel = 0; const askOff = () => $('stask')?.remove();
 const stDraw = () => { const x = $('decolist').scrollLeft; if (!H.L.st.length) stDel = 0; deco('store'); $('decolist').scrollLeft = x };
 function stAsk(i) {
   const e = H.L.st[i]; if (!e) return; const [k, c, , n, c2] = e; askOff(); snd.tap(); const b = document.createElement('div'); b.id = 'stask'; b.className = 'ask';
-  b.innerHTML = `<div><img alt="" src="${thumb('f' + k + 'c' + c + (c2 ? 'd' + c2 : ''), () => furnOf(k, c, c2))}"><b>정말 지울까?</b><small>${FURN[k][3] || locked('f:' + k) ? '다시 얻어야 놓을 수 있어요' : '가구는 나중에 다시 놓을 수 있어요'}</small><div class="askrow"><button id="sd-x" aria-label="안 지우기">${ico('x')}</button>${n > 1 ? `<button data-sdn="1">하나만 지우기</button><button data-sdn="99">모두 지우기</button>` : '<button data-sdn="1">지우기</button>'}</div></div>`;
+  b.innerHTML = `<div><img alt="" src="${thumb('f' + k + 'c' + c + (c2 ? 'd' + c2 : ''), () => furnOf(k, c, c2))}"><b>정말 지울까?</b><small>${FURN[k][3] || locked('f:' + k) ? '다시 얻어야 놓을 수 있어요' : '가구는 나중에 다시 놓을 수 있어요'}</small><div class="askrow"><button id="sd-x" aria-label="안 지우기">${ico('x')}</button>${n > 1 ? `<button data-sdn="1" aria-label="하나만 지우기">하나만 지우기</button><button data-sdn="99" aria-label="모두 지우기">모두 지우기</button>` : '<button data-sdn="1">지우기</button>'}</div></div>`;
   b.onclick = q => { const t = q.target.closest('button'); if (!t) return; askOff(); const j = H.L.st.indexOf(e); if (!t.dataset.sdn || !edit || j < 0) return snd.tap(); mark0(); e[3] -= +t.dataset.sdn; if (e[3] < 1) H.L.st.splice(j, 1); H.save(); snd.no(); stDraw(); say('지웠어! 되돌리기를 누르면 다시 생겨!') };
   document.body.append(b); say('정말 지울까?');
 }
