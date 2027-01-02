@@ -82,7 +82,7 @@ function bubC(n, w) { // 하고 싶은 놀이가 머리 위에 그림으로 뜬�
 }
 function campLook(d) { // 누가 있어야 하는지 맞춘다
   const c = campCur(), l = campIn(); for (const k of IDS) { const on = l.includes(k); huts[k].a.visible = !on; huts[k].b.visible = on } for (const k in NPC) if (k !== c && !l.includes(k)) npcDel(k);
-  for (const k of l) { const [x, z] = LOT[k]; if (!NPC[k]) { const n = npcAdd(k, x + .9, z + 3.6); n.hx = x; n.hz = z + 3.8 } else if (NPC[k].guest) { const n = NPC[k]; n.guest = 0; n.hx = x; n.hz = z + 3.8; n.x = x + .9; n.z = z + 3.6 } bubC(NPC[k], '') }
+  for (const k of l) { const [x, z] = LOT[k]; if (!NPC[k]) { const n = npcAdd(k, x + .9, z + 3.6); n.hx = x; n.hz = z + 3.8 } else if (NPC[k].guest) { const n = NPC[k]; n.guest = 0; n.to = null; n.hx = x; n.hz = z + 3.8; n.x = x + .9; n.z = z + 3.6 } bubC(NPC[k], '') }
   if (vanG.k !== c) { if (vanG.g) { root.remove(vanG.g); V.obs.splice(V.obs.indexOf(vanG.o), 1); V.tall.splice(V.tall.indexOf(vanG.tl), 1); vanG.g = null } vanG.k = ''; if (c && d < 34 && mode === 'town') vanIn(c) } if (c && NPC[c]) bubC(NPC[c], needs(c));
 }
 function vanIn(k) { // 캠핑카가 들어온다. 이미 만난 손님이면 벌써 와 있다
