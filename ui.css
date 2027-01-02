@@ -200,3 +200,14 @@ body[data-mode=mini]:not(.cls) :is(#minibar.sider,#minibar.mus,#fight,#hopj,#b-d
 @media(min-height:501px){:root #phone:has(#screen.cam) .body{margin-right:var(--dw)}}
 /* 칼은 연달아 누르니 문에서 조금 더 떨어뜨린다 */
 body[data-mode=mini]:not(.cls) #fight{right:calc(var(--dw) + 14px)}
+
+/* ===== 학교와 유치원에서 고르는 카드: 큰 그림 몇 장만 한 줄로. 색은 카드마다 --c ===== */
+/* --k: 카드 너비. 넓은 화면에서는 문보다 위에, 폰에서는 문 왼쪽에 놓는다. 세 장까지는 더 크게 */
+:root #minibar.clsp{--k:min(236px,calc((100vw - 110px)/5),38vh);background:none;border:0;box-shadow:none;padding:0;gap:clamp(10px,1.5vw,20px);flex-flow:row nowrap;align-items:stretch;justify-content:center;left:50%;right:auto;translate:-50% 0;bottom:calc(var(--db) + var(--door) + 22px);width:max-content;max-width:none}
+:root #minibar.clsp:not(:has(button:nth-child(4))){--k:min(290px,calc((100vw - 90px)/3),42vh)}
+@media(max-height:500px) and (orientation:landscape){:root #minibar.clsp:not(#\0){--k:min(142px,calc((100vw - 2*var(--dw) - 46px)/5),36vh);flex-direction:row;left:50%;right:auto;translate:-50% 0;bottom:calc(14px + var(--sb));gap:10px}:root #minibar.clsp:not(:has(button:nth-child(4))):not(#\0){--k:min(168px,41vh);gap:16px}}
+@media(orientation:portrait){:root #minibar.clsp{--k:min(200px,29vw);flex-wrap:wrap;width:96vw}:root #minibar.clsp:not(:has(button:nth-child(4))){--k:min(240px,29vw)}}
+:root #minibar.clsp button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:var(--k);height:calc(var(--k)*1.22);min-height:0;padding:0 0 calc(var(--k)*.06);border-radius:calc(var(--k)*.19);background:var(--paper);border:3px solid var(--line);box-shadow:0 6px 0 #d8bd8c,0 12px 20px #33483a33;overflow:hidden}
+:root #minibar.clsp button:active{transform:translateY(5px);box-shadow:0 1px 0 #d8bd8c}
+:root #minibar.clsp button>img{flex:none;width:100%;height:calc(var(--k)*.9);object-fit:contain;padding:calc(var(--k)*.04);background:var(--c);border-bottom:3px solid var(--line)}
+:root #minibar.clsp button>span{display:block;font-size:calc(var(--k)*.165);line-height:1.1;white-space:nowrap}

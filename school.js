@@ -34,10 +34,11 @@ stAdd('pair', '기억하기', ['두 쌍에서 네 쌍', '세 쌍에서 다섯 �
 stAdd('shade', '그림자 찾기', ['둘 가운데 고르기', '셋 가운데 고르기', '넷 가운데 고르기', '돌아간 그림자 알아보기']);
 stAdd('puzzle', '퍼즐', ['두 조각과 네 조각', '네 조각과 여섯 조각', '여섯 조각과 아홉 조각', '아홉 조각과 열두 조각']);
 stAdd('dance', '동작 기억하기', ['한두 동작', '두 동작에서 네 동작', '세 동작에서 다섯 동작', '네 동작에서 여섯 동작']);
+const bigBlock = (g, t, c, x = 0, y = 0, s = 1, r = 0) => { const b = grp(g, x, y, 0), m = new T.Mesh(new T.PlaneGeometry(1.5, 1.5), new T.MeshBasicMaterial({ transparent: true, map: canvasTex(128, 128, k => { k.fillStyle = '#fff'; k.font = '104px Jua,sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(t, 64, 70) }) })); b.scale.setScalar(s); b.rotation.z = r; add(b, rbox(1.8, 1.8, 1.2, .2), c, 0, .9, 0); m.position.set(0, .9, .61); b.add(m); return b };
 const SUBJ = {
-  num: ['숫자 공부', '#fff0b3', () => blocks3(['1', '2', '3'])], han: ['한글 공부', '#ffe1de', () => blocks3(['가', '나', '다'])], eng: ['영어 공부', '#d3e8ff', () => blocks3(['A', 'B', 'C'])],
-  hangul: ['한글 블록', '#e6dcff', () => blocks3(['ㄴ', 'ㅏ', 'ㅂ'])], keeper: ['가게 주인', '#ffe9c4', () => BIG.keeper[2]()], slice: ['케이크 나누기', '#ffe1ef', () => BIG.slice[2]()], shape: ['모양 공부', '#ffe1ef', () => { const g = grp(); add(g, ball(.62), '#ff5a48', -1.2, .62, 0); add(g, rbox(1.1, 1.1, 1.1, .1), '#3f9df5', .2, .55, 0); add(g, starGeo(.75, .3), '#ffc52e', 1.6, .7, 0, { r: [0, Math.PI / 2, 0] }); return g }],
-  trace: ['따라 쓰기', '#ffe9c4', () => { const g = blocks3(['1', 'ㄱ', '2']), q = grp(g, 2.3, 1.7, .6); q.rotation.z = -.6; add(q, cyl(.2, .2, 1.8, 6), '#ffc52e', 0, .6); add(q, cyl(.2, .02, .45, 6), '#ffe3bd', 0, -.5); add(q, cyl(.21, .21, .25, 12), '#ff9cc6', 0, 1.6); return g }],
+  num: ['숫자 공부', '#fff0b3', () => blocks3(['1', '2', '3'])], han: ['한글 공부', '#ffe1de', () => { const g = grp(), a = fitTo(foodM('apple'), 1.9); a.position.set(-1, 0, 0); g.add(a); bigBlock(g, '사', '#ff8a2e', 1.05); return g }], eng: ['영어 공부', '#d3e8ff', () => blocks3(['A', 'B', 'C'])],
+  hangul: ['한글 블록', '#e6dcff', () => { const g = grp(); bigBlock(g, 'ㄴ', '#3f9df5', -1, 0, 1, .1); bigBlock(g, 'ㅏ', '#ffb01f', 1, 0, 1, -.1); add(g, starGeo(.5, .16), '#ffd93b', 0, 2.5, .2, { r: [0, Math.PI / 2, 0] }); return g }], keeper: ['가게 주인', '#ffe9c4', () => BIG.keeper[2]()], slice: ['케이크 나누기', '#ffe1ef', () => BIG.slice[2]()], shape: ['모양 공부', '#ffe1ef', () => { const g = grp(); add(g, ball(.62), '#ff5a48', -1.2, .62, 0); add(g, rbox(1.1, 1.1, 1.1, .1), '#3f9df5', .2, .55, 0); add(g, starGeo(.75, .3), '#ffc52e', 1.6, .7, 0, { r: [0, Math.PI / 2, 0] }); return g }],
+  trace: ['따라 쓰기', '#ffe9c4', () => { const g = grp(); bigBlock(g, 'ㄱ', '#3d9a6e', -.5); const q = grp(g, 1.35, 1.5, .7); q.rotation.z = -.6; add(q, cyl(.2, .2, 1.8, 6), '#ffc52e', 0, .6); add(q, cyl(.2, .02, .45, 6), '#ffe3bd', 0, -.5); add(q, cyl(.21, .21, .25, 12), '#ff9cc6', 0, 1.6); return g }],
   seq: ['순서 공부', '#d6f3cf', () => { const g = grp(); ['apple', 'banana', 'apple'].forEach((k, i) => { const o = fitTo(EDU[k][2](), 1.1); o.position.x = (i - 1) * 1.25; g.add(o) }); return g }], cmp: ['크기 비교', '#e6dcff', () => { const g = grp(); [[.7, -1.4], [.35, 1.4]].forEach(([s, x], i) => { const o = makeBrachio(...DC[i]).g; o.scale.setScalar(s); o.position.x = x; g.add(o) }); return g }]
 };
 const KIND = {
@@ -47,6 +48,17 @@ const KIND = {
   pop: ['톡톡 누르기', '#d6f3cf', () => { const g = grp(); add(g, rbox(3, 3, .4, .3), '#ff86b5', 0, 1.5); for (let i = 0; i < 9; i++) add(g, ball(.4, 18), POPC[i / 3 | 0], (i % 3 - 1) * .9, 2.4 - (i / 3 | 0) * .9, .2, { s: [1, 1, i === 4 ? .15 : .7] }); return g }],
   puzzle: ['퍼즐 맞추기', '#ffe9c4', () => { const g = grp(); [[-1, 1, '#ff5a48'], [1.15, 1.15, '#ffc52e'], [-1, -1, '#5ccf76'], [1, -1, '#3f9df5']].forEach(([x, y, c]) => { add(g, rbox(1.9, 1.9, .3, .16), c, x, y + 2); add(g, cyl(.36, .36, .3, 20), c, x + (x < 0 ? 1.05 : 0), y + 2 + (x > 0 ? (y > 0 ? -1.05 : 0) : 0), 0, { r: [1.57, 0, 0] }) }); return g }]
 };
+// 과목: 첫 화면에는 이것만 크게 보이고, 누르면 그 과목의 놀이가 나온다. 놀이가 하나뿐이면 바로 시작한다. 글을 몰라도 알아보게 과목마다 그림이 전혀 다르다
+/* [이름, 색, 그림, 놀이들]. 새 공부 놀이는 여기 한 곳에 이름을 넣는다. 아직 안 열린 놀이(open.js)는 보이지 않고, 놀이가 하나도 안 열린 과목도 보이지 않는다.
+   SUBJ나 KIND에 없는 이름은 BIG의 놀이를 그대로 열고, 끝나면 이 화면으로 돌아온다 */
+const SGRP = [
+  ['한글', '#ffe1de', () => { const g = grp(); bigBlock(g, '가', '#ff5a48'); return g }, ['han', 'hangul', 'trace']],
+  ['숫자', '#fff0b3', () => { const g = grp(); [['1', '#3f9df5'], ['2', '#ffb01f'], ['3', '#5ccf76']].forEach(([t, c], i) => { for (let y = 0; y <= i; y++) y < i ? add(grp(g, (i - 1) * 1.3, y * 1.25, 0), rbox(1.2, 1.2, 1, .14), c, 0, .6, 0) : bigBlock(g, t, c, (i - 1) * 1.3, y * 1.25, .67) }); return g }, ['num', 'keeper', 'slice']],
+  ['영어', '#d3e8ff', () => { const g = grp(); bigBlock(g, 'A', '#3f7df0', -.75); const a = fitTo(foodM('apple'), 1.5); a.position.set(1, 0, .5); g.add(a); return g }, ['eng']],
+  ['모양', '#e6dcff', () => SUBJ.shape[2](), ['shape', 'seq', 'cmp']],
+  ['생활', '#d6f3cf', () => { const g = grp(), c = BIG.clock[2](), k = makeKid(NWEAR[1], 2); k.feel('joy', 9); k.pose = 'cheer'; for (let i = 0; i < 24; i++) k.step(.05); c.position.x = -1.3; k.g.position.set(1.25, 0, .2); k.g.scale.setScalar(1.05); g.add(c, k.g); return g }, ['clock', 'heart']]
+];
+const KGRP = [[null, null, null, ['dance']], ['맞추기', '#d3e8ff', () => KIND.puzzle[2](), ['puzzle', 'pair', 'shade']], [null, null, null, ['pop']], [null, null, null, ['num']], [null, null, null, ['hangul']]];
 const POPC = ['#ff5a48', '#ff9a3d', '#ffd12e', '#5ccf76', '#4bb8f0', '#b765d9'], POPM = [['11111', '11111', '11111', '11111'], ['01110', '11111', '11111', '11111', '01110'], ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']]; // 톡톡판: 네모, 동그라미, 하트
 // 따라 쓰는 획: 가로 0~1, 세로 0~1.4(위가 1.4). c가 붙으면 둥글게 잇는다
 const TRL = { ㄱ: '기역', ㄴ: '니은', ㄷ: '디귿', ㄹ: '리을', ㅁ: '미음', ㅂ: '비읍', ㅅ: '시옷', ㅇ: '이응', ㅈ: '지읒', ㅊ: '치읓', ㅋ: '키읔', ㅌ: '티읕', ㅍ: '피읖', ㅎ: '히읗' }, TRC = {
@@ -76,30 +88,39 @@ const CMPL = {
 const ECOL = { red: '#ff5a48', blue: '#3f9df5', yellow: '#ffd12e', green: '#5ccf76' }, ENC = { car: c => makeCar(c).g, balloon: c => makeFurn('balloon', c), house: c => makeHouse({ wall: '#fff0c9', roof: c, name: '', door: c }), star: c => { const g = grp(); add(g, starGeo(1, .3), c, 0, 0, 0, { r: [0, Math.PI / 2, 0] }); return g } };
 const ENUM = { 2: 'two', 3: 'three', 4: 'four', 5: 'five' }, ENN = { apples: 'apple', cars: 'car', dogs: 'dog', stars: 'star' };
 let classM = null;
-openSchool = () => openClass(SUBJ, '학교', [7, -120.4, '학교에 또 오자!'], '어떤 공부를 할까?');
-openKinder = () => openClass(KIND, '유치원', [33, 39, '유치원에 또 오자!'], '유치원에서 무엇을 하고 놀까?');
+openSchool = g => openClass(SUBJ, '학교', [7, -132.8, '학교에 또 오자!'], '어떤 공부를 할까?', 0, g);
+openKinder = g => openClass(KIND, '유치원', [33, 39, '유치원에 또 오자!'], '유치원에서 무엇을 하고 놀까?', 0, g);
 // 학교 시간(bell.js)의 교실: 학교와 유치원 공부가 한 문제씩 무작위로 나온다. 나가거나 고르는 단추가 없다
 const MIXED = ['han', 'eng', 'shape', 'seq', 'cmp', 'trace', 'han', 'eng', 'pair', 'shade', 'puzzle', 'dance']; let pastK = [];
 openLesson = hello => openClass({ ...SUBJ, ...KIND }, '학교', [7, -120.4, ''], '', hello ? 2 : 1);
 BIG.school = ['학교', '#d3e8ff', () => makeSchool(), () => openSchool()]; BIG.kinder = ['유치원', '#ffe1ef', () => KIND.pair[2](), () => openKinder()];
-function openClass(cards, title, home, ask0, auto) {
-  const kin = cards === KIND, wide = () => cam.aspect > 1, m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 11.5) / 2 / Math.tan(.314) / a, 12, 46); return [0, 3.2 + d * (a > 1 ? .16 : .2), d, 0, a > 1 ? 1.5 : 1, -.8] }, home, lum: [2.4, 1.7, [5, 15, 11], 13] }, sc = m.sc, qbox = $('numq'); sc.background = new T.Color(kin ? '#ffe9f1' : '#e3f1fb');
+function openClass(cards, title, home, ask0, auto, g0) { // g0: 처음부터 펼칠 과목(놀이를 하고 돌아왔을 때)
+  let pickM = !auto, gOn = null; const kin = cards === KIND, GR = kin ? KGRP : SGRP, wide = () => cam.aspect > 1, m = { sc: new T.Scene(), cam: a => { const d = clamp((a > 1 ? 15.5 : 11.5) / 2 / Math.tan(.314) / a, 12, 46); return pickM && a > 1 ? [0, 3.1, d * .96, 0, .7, -.8] : [0, 3.2 + d * (a > 1 ? .16 : .2), d, 0, a > 1 ? 1.5 : 1, -.8] }, home, lum: [2.4, 1.7, [5, 15, 11], 13] }, sc = m.sc, qbox = $('numq'); sc.background = new T.Color(kin ? '#ffe9f1' : '#e3f1fb');
   // 교실
   add(sc, new T.PlaneGeometry(60, 60), texMat((() => { const t = floorTex([kin ? '#ffd9a8' : '#e2b27d', 'wood']); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(5, 5); return t })()), 0, 0, 0, { r: [-1.57, 0, 0], flat: 1 }); add(sc, new T.PlaneGeometry(60, 24), kin ? '#ffe3ee' : '#d5ebfa', 0, 12, -6.5, { flat: 1 }); add(sc, rbox(60, .5, .2, .06), W, 0, .25, -6.4);
   add(sc, rbox(9.6, 4.6, .3, .12), '#c98f5e', 0, 3.7, -6.3); add(sc, rbox(9, 4, .2, .04), kin ? '#5a8ee0' : '#3d7a5e', 0, 3.7, -6.15); add(sc, rbox(9, .2, .5, .06), '#a5673f', 0, 1.5, -6); for (const x of [-8.6, 8.6]) { add(sc, rbox(3.4, 3, .2, .08), W, x, 4.2, -6.35); add(sc, rbox(3, 2.6, .14, .04), mat('#8edcff', { emissive: '#7fd6f7', emissiveIntensity: .5 }), x, 4.2, -6.28); add(sc, rbox(.12, 2.6, .1, .03), W, x, 4.2, -6.2) } ['#ff5a48', '#ffb01f', '#ffd93b', '#5ccf76', '#58a6ff', '#b98af0'].forEach((c, i) => add(sc, new T.CircleGeometry(.42, 3), c, -4.2 + i * 1.7, 6.35, -6, { r: [0, 0, -Math.PI / 2], flat: 1 }));
   const tc = makeKid({ ...WEAR0, hat: 'none', acc: 'none', pants: 'jean', hair: 'black' }, 9); dressUp(tc, ['#a877ee', '#ffffff', 'button'], '#fff3dd', '#ff7a59'); tc.tuft.visible = false; tc.g.scale.setScalar(1.12); sc.add(tc.g);
   const mates = kin || auto ? Object.values(FR).filter(f => !f.old).slice(0, 3).map(f => { const q = makeKid(f.wear, f.id); sc.add(q.g); return q }) : [];
   const actors = [tc, ...mates], acts = new Map(); let set = grp(sc), kind = null, q = 0, on = 0, miss = 0, cur = null, items = [], bag = [], round = 0, lv = 1, up = 0, later = (s, f) => chain([s], [.01, () => MINI === m && f()]);
-  const bar = h => { $('minibar').innerHTML = h; $('minibar').hidden = !h; $('minibar').classList.toggle('many', h.split('<button').length > 5); $('minibar').classList.toggle('rows', h.split('<button').length > 9) }, info = t => $('mini-info').textContent = auto ? t.replace(/ \d+ \/ \d+$/, '') : t, show = h => { qbox.innerHTML = h; qbox.hidden = !h };
+  const bar = h => { $('minibar').innerHTML = h; $('minibar').hidden = !h; $('minibar').classList.toggle('clsp', h.includes('data-cl')); $('minibar').classList.toggle('many', h.split('<button').length > 5); $('minibar').classList.toggle('rows', h.split('<button').length > 9) }, info = t => $('mini-info').textContent = auto ? t.replace(/ \d+ \/ \d+$/, '') : t, show = h => { qbox.innerHTML = h; qbox.hidden = !h };
   const clear = () => { sc.remove(set); set = grp(sc); items = []; cur = null; on = 0; show(''); bar('') };
-  // 숫자 공부와 한글 블록은 학교보다 먼저 열리므로, 열리고 나면 유치원에서도 고를 수 있다
-  const menu = () => { clear(); kind = null; info(title); bar(Object.entries({ ...cards, ...(kin ? Object.fromEntries(['num', 'hangul'].filter(opOn).map(k => [k, SUBJ[k]])) : {}) }).map(([k, c]) => `<button data-cls="${k}" style="background:${c[1]}"><img alt="" src="${thumb('cls' + k, c[2])}"><span>${c[0]}</span></button>`).join('')); kid.pose = tc.pose = 'wave'; talk(ask0) };
-  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .45, 0); if (!auto) return menu(); clear(); info(title); if (auto < 2) return next(); for (const a of actors) a.pose = 'wave'; kid.pose = 'wave'; talk('학교에 왔어! 재미있게 공부하자!'); later(3.2, () => { for (const a of [kid, ...actors]) a.pose = 'stand'; next() }) }; m.stop = () => { show(''); $('minibar').classList.remove('many', 'rows') };
-  m.pick = k => { if (busy || kind) return; snd.tap(); if (['num', 'hangul', 'keeper', 'slice'].includes(k)) { m.stop(); return BIG[k][3]() } kind = k; q = 0; round = 0; bag = []; up = 0; kid.pose = tc.pose = 'stand'; next() };
+  // 고르는 화면: 처음에는 과목만, 과목을 누르면 그 과목의 놀이만. 숫자 공부와 한글 블록은 학교보다 먼저 열리므로 유치원에도 있다
+  const item = k => cards[k] || (k in SUBJ ? SUBJ[k] : [BIG[k][0], BIG[k][1], BIG[k][2]]), ready = g => g[3].filter(k => !(k in BIG) || opOn(k));
+  const card = (d, [n, c, f], id) => `<button ${d} style="--c:${c}"><img alt="" src="${thumb('cls' + id, f)}"><span>${n}</span></button>`;
+  const menu = (g = null) => {
+    clear(); kind = null; pickM = true; gOn = g !== null && ready(GR[g]).length > 1 ? g : null; info(gOn === null ? title : GR[g][0]); if (gOn !== null) { const t = new T.TextureLoader().load(thumb('clsg' + GR[g][0], GR[g][2])), p = new T.Mesh(new T.PlaneGeometry(2.5, 2.5), new T.MeshBasicMaterial({ map: t, transparent: true })); t.colorSpace = T.SRGBColorSpace; p.position.set(0, 3.25, -5.9); set.add(p) } kid.pose = tc.pose = 'wave';
+    if (gOn !== null) { bar(ready(GR[g]).map(k => card(`data-cls="${k}"`, item(k), k)).join('')); return talk('무엇을 하고 놀까?') }
+    bar(GR.map((q, i) => { const l = ready(q); return !l.length ? '' : l.length < 2 ? card(`data-cls="${l[0]}"`, q[0] ? [q[0], q[1], q[2]] : item(l[0]), q[0] ? 'sg' + q[0] : l[0]) : card(`data-clg="${i}"`, q, 'sg' + q[0]) }).join('')); talk(ask0);
+  };
+  m.group = i => { if (busy || kind) return; snd.tap(); menu(+i) };
+  // 문 단추: 공부하다가는 고르던 화면으로, 과목 안에서는 첫 화면으로, 첫 화면에서는 밖으로
+  m.up = () => { if (auto || (!kind && gOn === null)) return false; snd.tap(); busy = null; pid = null; acts.clear(); for (const a of [kid, ...actors]) a.g.position.y = 0; menu(kind ? gOn : null); return true };
+  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .45, 0); if (!auto) return menu(g0 ?? null); clear(); info(title); if (auto < 2) return next(); for (const a of actors) a.pose = 'wave'; kid.pose = 'wave'; talk('학교에 왔어! 재미있게 공부하자!'); later(3.2, () => { for (const a of [kid, ...actors]) a.pose = 'stand'; next() }) }; m.stop = () => { show(''); $('minibar').classList.remove('many', 'rows', 'clsp') };
+  m.pick = k => { if (busy || kind) return; snd.tap(); if (!cards[k] || BIG[k]) { const g = gOn ?? GR.findIndex(q => q[3].includes(k)); m.stop(); miniBack = () => (kin ? openKinder : openSchool)(g); BIG[k][3](); miniBack = null; return } kind = k; pickM = false; q = 0; round = 0; bag = []; up = 0; kid.pose = tc.pose = 'stand'; next() };
   const draw = (l, name) => stItem(kind, l, name); // 전에 틀린 것이 조금 더 자주 나오고, 방금 나온 것은 피한다
   const some = (l, not, n) => shuf(l.filter(x => !not.includes(x))).slice(0, n);
   const next = () => { clear(); if (auto) { kind = pick(MIXED.filter(k => !pastK.includes(k))); pastK = [...pastK, kind].slice(-5); q = Math.random() * 4 | 0; round = Math.random() * 2 | 0 } if (q >= 5) return finish(); q++; miss = 0; if (kind !== 'pop') lv = stQ(kind); info(`${cards[kind][0]} ${q} / 5`); if (kind === 'pair') return pairs(); if (kind === 'pop') return pops(); if (kind === 'puzzle') return puzzle(); if (kind === 'dance') return dance(); cur = ({ han: qHan, eng: qEng, shape: qShape, seq: qSeq, cmp: qCmp, trace: qTrace, shade: qShade })[kind](); on = 1; if (cur.q) show(cur.q + `<i class="again">${ico('sound')}</i>`); bar((cur.o || []).map(([h, v, c]) => `<button class="nm ${c || ''}" data-pickv="${v}">${h}</button>`).join('')); cur.ask ? cur.ask() : talk(cur.say, false, cur.see) };
-  const finish = () => { stars(5); did('study'); snd.yay(); for (const a of [kid, ...actors]) a.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6), i * 300); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 다섯 개!' : '정말 잘했어! 별 다섯 개!'); later(3.6, menu) };
+  const finish = () => { stars(5); did('study'); snd.yay(); for (const a of [kid, ...actors]) a.pose = 'cheer'; for (let i = 0; i < 6; i++) setTimeout(() => MINI === m && burst(sc, rnd(-6, 6), rnd(3, 6), 0, undefined, 28, 7, 6), i * 300); talk(up ? '정말 잘했어! 이제 새로운 문제도 나와! 별 다섯 개!' : '정말 잘했어! 별 다섯 개!'); later(3.6, () => menu(gOn)) };
   m.says = () => tc; const right = t => { on = 0; if (kind !== 'pop' && stEnd(kind, cur?.k ?? null, miss, lv)) up = 1; for (const a of actors) a.feel?.('joy', 2.6); snd.star(); kid.pose = tc.pose = 'cheer'; burst(sc, 0, 4, 1, undefined, 34, 7, 6); talk(t); later(2.8, () => { kid.pose = tc.pose = 'stand'; next() }) }, wrong = t => { miss++; snd.no(); talk(t) };
   m.answer = (v, el) => { if (!on || busy || !cur) return; if (v !== String(cur.a)) { el.disabled = true; el.classList.add('did'); wrong(cur.no?.(v) || '다시 찾아볼까?'); const l = [...$('minibar').children], ok = l.find(b => b.dataset.pickv === String(cur.a)); if (miss >= 2 || l.filter(b => !b.disabled).length < 2) { ok?.classList.add('hint'); miss = Math.max(miss, 2) } const c = cur; if (c.help) later(1.5, () => cur === c && on && c.help(miss)); return } for (const b of $('minibar').children) if (b !== el) b.style.visibility = 'hidden'; cur.done?.(); right(cur.ok) };
   m.again = () => { if (on && !busy && cur) { snd.tap(); cur.ask ? cur.ask() : talk(cur.say, false, cur.see) } };
@@ -204,7 +225,7 @@ function openClass(cards, title, home, ask0, auto) {
   };
   m.bar = 1; classM = m; m.air = 'class'; openMini(m);
 }
-$('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !classM || MINI !== classM) return; if (d.cls) classM.pick(d.cls); if (d.pickv) classM.answer(d.pickv, b); if (d.mv) classM.mv(d.mv) });
+$('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !classM || MINI !== classM) return; if (d.cls) classM.pick(d.cls); if (d.clg) classM.group(d.clg); if (d.pickv) classM.answer(d.pickv, b); if (d.mv) classM.mv(d.mv) });
 $('numq').addEventListener('click', () => { if (classM && MINI === classM) classM.again() });
 share({ EDU, HANW, ENGW, EALL, HEASY, HBAT, CONS, VOWS, syl, jamo, CMPL, ENC, ENN, SHP, SH1, SHC, shuf, TRL, TRS, trName, MOVES, fitTo, eduF, eduPic });
 })();
