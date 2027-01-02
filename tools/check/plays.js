@@ -151,7 +151,7 @@ async function main() {
   pulls('me', async (g, h) => { // 집의 세면대와 욕조: 내 이와 내 몸도 손으로 문질러 씻고, 끝나면 집으로 돌아온다
     for (const [f, n] of [['sink', '내가 치카치카'], ['bath', '내가 목욕하기']]) {
       await g.page.evaluate(() => mode === 'home' || enterHouse()); await g.run(2500); await g.page.evaluate(f => { const L = H.data(); L.items = [[f, 2, 0, 0, 0]]; H.open(L); HOMEACT[f](H.items.find(o => o.t === f)) }, f); await g.run(500); await g.page.evaluate(n => [...document.querySelectorAll('#pbody button')].find(b => b.textContent.includes(n)).click(), n); await h.till(() => MINI?.peek?.().phase === 'rub', n + ' 놀이가 안 열림');
-      for (const ph of ['rub', 'rinse']) { await h.till(ph === 'rub' ? () => MINI.peek().phase === 'rub' : () => MINI.peek().phase === 'rinse', ph); for (let i = 0; i < 60 && (await h.pk()).left; i++) { const a = (await h.pk()).at[0], q = await g.page.evaluate(a => [(a[0] + 1) / 2 * innerWidth, (1 - a[1]) / 2 * innerHeight], a); await h.line(q, [[q[0] + 12, q[1]], [q[0] - 12, q[1]], q], 10) } } await h.till(() => mode === 'home' && !MINI, n + ' 뒤에 집으로 돌아오지 않음');
+      for (const ph of ['rub', 'rinse']) { await h.till(ph === 'rub' ? () => MINI.peek().phase === 'rub' : () => MINI.peek().phase === 'rinse', ph); for (let i = 0, k; i < 60 && (k = await h.pk())?.phase === ph && k.left; i++) { const a = k.at[0], q = await g.page.evaluate(a => [(a[0] + 1) / 2 * innerWidth, (1 - a[1]) / 2 * innerHeight], a); await h.line(q, [[q[0] + 12, q[1]], [q[0] - 12, q[1]], q], 10) } } await h.till(() => mode === 'home' && !MINI, n + ' 뒤에 집으로 돌아오지 않음');
     }
   });
   pulls('rub', async (g, h) => { // 문질러 씻기: 한 자리를 남겨도 나머지는 저절로 끝나고, 남은 자리가 반짝이고, 막대가 찬다
