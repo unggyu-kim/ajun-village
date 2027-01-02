@@ -310,6 +310,21 @@ async function main() {
       if (gi) await tap('#mini-x'); await tap('#mini-x'); await g.run(1500); if (await g.page.evaluate(() => mode) !== 'town') throw Error('마을로 나가지 못함');
     } finally { await g.page.evaluate(o => { S.opn = JSON.parse(o); save('opn', S.opn) }, was) }
   }]);
+  // 율동 시간: 단계마다 끝까지 된다. 볼 때는 단추가 없고, 기다리는 동안 저 혼자 움직이지 않고, 틀리면 그 동작만 다시 보여 주고 두 번 틀리면 맞는 단추가 반짝인다
+  for (const lv of [1, 2, 3, 4]) jobs.push(['dance:' + lv, async g => {
+    const was = await g.page.evaluate(lv => { const o = JSON.stringify(S.study.dance ?? null); S.study.dance = { v: lv, s: 0, h: [], d: '', p: 1, x: {}, n: 0, c: 0, t: 1 }; openKinder(); return o }, lv);
+    try {
+      await g.run(2000); await g.page.evaluate(() => document.querySelector('[data-cls=dance]').click());
+      const pk = () => g.page.evaluate(() => { const p = MINI?.peek?.(); return p && { ...p.dance, on: p.on, q: p.q, lv: p.lv, kind: p.kind, miss: p.miss, bar: [...document.querySelectorAll('[data-mv]')].map(b => b.dataset.mv), hint: document.querySelector('[data-mv].hint')?.dataset.mv, slots: document.querySelectorAll('#numq .mvs').length, odd: !p.dance.turnT && p.on && !kid.calm } }), tap = k => g.page.evaluate(k => document.querySelector(`[data-mv=${k}]`).click(), k);
+      let bad = 0, old = 0, p, done = 0; for (let i = 0; i < 900; i++) {
+        p = await pk(); if (p.kind !== 'dance') { done = 1; break } if (p.turnT && p.bar.length) throw Error('볼 때 단추가 보임'); if (p.odd) throw Error('율동 중에 저절로 움직일 수 있음');
+        if (p.on) {
+          if (p.slots !== p.steps.length || !p.steps.every(k => p.bar.includes(k))) throw Error('칸이나 단추가 모자람'); if (bad && p.got !== old) throw Error('틀렸더니 해낸 것이 지워짐'); if (bad > 1 && p.hint !== p.steps[p.got]) throw Error('두 번 틀려도 맞는 단추가 반짝이지 않음');
+          if (p.q === 2 && p.got === p.steps.length - 1 && bad < 2) { bad++; old = p.got; await tap(p.bar.find(k => k !== p.steps[p.got])) } else { bad = 0; await tap(p.steps[p.got]) } await g.run(600)
+        } await g.run(250)
+      } if (!done) throw Error('율동이 끝나지 않음: ' + JSON.stringify(p)); if (await g.page.evaluate(() => !!kid.calm || !!kid.dance || Math.abs(kid.b.rotation.z) > .01 || kid.arms.some(a => a.scale.y !== 1))) throw Error('율동이 끝나도 몸이 돌아오지 않음');
+    } finally { await g.page.evaluate(o => { S.study.dance = JSON.parse(o) ?? undefined; if (!S.study.dance) delete S.study.dance; save('study', S.study) }, was) }
+  }]);
   for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
   for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
   // 꾸밀 때의 손가락: 고르지 않은 가구는 끌리지 않고, 고른 것만 옮겨지고, 벽 위쪽까지 볼 수 있다
