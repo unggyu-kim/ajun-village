@@ -1,27 +1,33 @@
-// 학교 시간: 아이 캐릭터로 30분 놀면 학교에 가서 5분 공부하고, 있던 자리로 돌아온다. 공부는 고르지 않고 여러 과목이 무작위로 이어진다
+// 학교 시간: 아이 캐릭터로 접속하면 2~5분 사이에 학교에 가서 5분 공부하고 있던 자리로 돌아온다. 그다음은 30분 놀 때마다 간다. 공부는 고르지 않고 여러 과목이 무작위로 이어진다
 /* 모든 아이 캐릭터에 똑같이 적용되고, 어른은 가지 않는다(town.js의 oldOf). 시간은 게임을 하고 있을 때만 세고 캐릭터마다 따로 쌓인다.
-   cls = { u: 지난 학교 다음에 논 초, l: 아직 남은 공부 초(0이면 학교에 갈 때가 아님), m: 이번 공부 몇 분, at: 돌아올 자리, b: 아직 안 나온 놀이, n: 몇 번 다녀왔는지, t: 바뀐 때 }
-   l이 남아 있으면 게임을 껐다 켜도 학교부터 간다. clset = { off, e: 몇 분 놀고, m: 몇 분 공부 }는 이 기기의 부모님 설정.
+   cls = { u: 지난 학교 다음에 논 초, l: 아직 남은 공부 초(0이면 학교에 갈 때가 아님), m: 이번 공부 몇 분, at: 돌아올 자리, b: 아직 안 나온 놀이, n: 몇 번 다녀왔는지, t: 바뀐 때, g: 첫 학교까지 놀 초(0이면 e분), e: 마지막으로 학교를 마친 때 }
+   5분 넘게 쉬었다 들어왔고 마지막 학교가 e분보다 오래됐으면 새로 접속한 것으로 보고 g를 2~4분에서 고른다(hello5). 하던 놀이를 마저 해도 5분 안에는 간다. 새 버전으로 바뀌며 잠깐 새로 열린 것은 접속으로 치지 않는다
+   l이 남아 있으면 게임을 금방 껐다 켜도 학교부터 간다. 그동안은 timer.js가 논 시간 대신 공부한 시간으로 적는다(inClass). clset = { off, e: 몇 분 놀고, m: 몇 분 공부 }는 이 기기의 부모님 설정.
    어떤 공부 놀이든 한 문제가 끝나면 stEnd(study.js)가 stHook을 부르므로, 몇 문제마다 다음 놀이로 넘긴다. 놀이가 스스로 끝내려고 하면 miniEnd(mini.js)가 받아서 다음 놀이로 간다 */
 (() => {
-share({ clPart, clSet });
-const SET = { off: 0, e: 30, m: 5, ...raw('clset', {}) }, GRACE = 120; S.cls = { u: 0, l: 0, m: 5, at: null, b: [], n: 0, t: 0, ...load('cls', {}) };
+share({ clPart, clSet, clLive, inClass });
+const SET = { off: 0, e: 30, m: 5, ...raw('clset', {}) }, GRACE = 120, REST = 300000; S.cls = { u: 0, l: 0, m: 5, at: null, b: [], n: 0, t: 0, g: 0, ...load('cls', {}) };
 const PLAYS = ['num', 'slice', 'keeper', 'float', 'mix', 'mag', 'seed', 'bot', 'maze', 'road', 'clock', 'bin', 'heart', 'pal']; // 교실 사이사이에 하나씩. 새 공부 놀이는 여기에 이름을 더한다(BIG에 있고, 고르는 화면 없이 바로 시작하는 것)
-let phase = '', at = Date.now(), late = 0, up = 0, since = 0, sync = 0, cnt = 0, goal = 3, age = 0, room = 0, moving = 0, lost = 0, told = 0;
+let phase = '', at = Date.now(), late = 0, up = 0, since = 0, sync = 0, cnt = 0, goal = 3, age = 0, room = 0, moving = 0, lost = 0, told = 0, lastT = S.cls.t, wait = GRACE;
 const wiping = () => $('wipe').classList.contains('on'), keep = all => { if (saveOff) return; S.cls.t = Date.now(); since = 0; if (all) { sync = 0; save('cls', S.cls) } else rawSave(keyOf('cls'), S.cls) };
+const need = () => S.cls.g || SET.e * 60; function inClass() { return phase === 'on' }
+// 새로 접속했는지 본다. 저장된 시각보다 기기 시계가 뒤처져 있으면(다른 기기에서 온 기록) 쉰 것으로 치지 않는다
+function hello5(t) { const c = S.cls, on = c.e === undefined && !c.g || t - lastT > REST && t - (c.e || 0) > SET.e * 60000; lastT = t; if (on) { Object.assign(c, { g: Math.round(rnd(120, 240)), u: 0, l: 0, at: null, e: c.e || 0 }); wait = GRACE; keep(1) } }
+// 노는 중에 다른 기기에서 더 새로운 기록이 왔다(acct.js의 live). 그대로 두면 그 기기에서 논 시간을 잃는다
+function clLive() { const c = load('cls', null); if (phase || !c || !((c.t || 0) > S.cls.t)) return; Object.assign(S.cls, { at: null, g: 0 }, c); lastT = S.cls.t }
 const inPlay = () => !['town', 'home'].includes(mode) || !!(busy || M.cur || edit || RC || CALL || P.ride) || !['panel', 'draw', 'piano', 'phone'].every(i => $(i).hidden);
 
 function tick() {
   const t = Date.now(), dt = clamp((t - at) / 1000, 0, 2), c = S.cls; at = t; if (!started || document.hidden || ptParent() || !$('bye').hidden || phase === 'go' || phase === 'end') return;
-  if (SET.off || oldOf(N.me ?? 0)) { if (phase === 'on') finish(1); return } if ((since += dt) > 5) keep((sync += since) > 120);
+  if (SET.off || oldOf(N.me ?? 0)) { if (phase === 'on') finish(1); return } if (!phase) hello5(t); if ((since += dt) > 5) keep((sync += since) > 120);
   if (phase === 'on') {
     c.l = Math.max(0, c.l - dt); age += dt; clock(); if (c.l <= 0) return finish(); if (c.l <= 60 && !told) { told = 1; if (c.m > 1) say('이제 한 조각 남았어!', { keep: 1, must: 1 }) }
     lost = mode === 'mini' || wiping() ? 0 : lost + 1; if (!moving && !wiping() && (lost > 2 || (age > 150 && pid === null))) nextPlay(); return;
   }
-  up++; if (!(c.l > 0)) { c.u += dt; if (c.u < SET.e * 60) return; Object.assign(c, { l: SET.m * 60, m: SET.m, at: null }); late = 0; keep(1) }
+  up++; if (!(c.l > 0)) { c.u += dt; if (c.u < need()) return; wait = c.g ? Math.max(30, 300 - c.g) : GRACE; Object.assign(c, { l: SET.m * 60, m: SET.m, at: null }); late = 0; keep(1) }
   if (up < 5 || tmLeft() <= 180 || wiping()) return; // 곧 잘 시간이면 다음에 놀 때 간다
-  if (mode === 'bus' && late++ < GRACE * 2) return; // 버스는 곧 내린다. 카드를 안 찍고 앉아만 있으면 데리고 간다
-  if (inPlay() && late++ < GRACE) { if (late === 2 && !busy) { snd.star(); say('이것만 하고 학교 가자!', { keep: 1, must: 1 }); talk('이것만 하고 학교 가자!', 1) } return } // 하던 놀이는 2분까지 마저 한다
+  if (mode === 'bus' && late++ < (c.g ? wait : GRACE * 2)) return; // 버스는 곧 내린다. 카드를 안 찍고 앉아만 있으면 데리고 간다
+  if (inPlay() && late++ < wait) { if (late === 2 && !busy) { snd.star(); say('이것만 하고 학교 가자!', { keep: 1, must: 1 }); talk('이것만 하고 학교 가자!', 1) } return } // 하던 놀이는 2분까지 마저 한다
   call();
 }
 const bell = () => [[659, 0], [523, .42], [587, .84], [392, 1.26], [392, 1.9], [587, 2.32], [659, 2.74], [523, 3.16]].forEach(([f, t]) => { tone(f, f, t, .7, 'triangle', .13); tone(f * 2, f * 2, t, .4, 'sine', .04) });
@@ -57,7 +63,7 @@ function nextPlay(first) {
 
 /* ---------- 끝 ---------- */
 function finish(early) {
-  const c = S.cls, a = c.at; phase = 'end'; Object.assign(c, { u: 0, l: 0, at: null, n: c.n + (early ? 0 : 1) }); keep(1); miniEnd = stHook = null; hush(); if (!early) bell();
+  const c = S.cls, a = c.at; phase = 'end'; Object.assign(c, { u: 0, l: 0, g: 0, e: Date.now(), at: null, n: c.n + (early ? 0 : 1) }); keep(1); miniEnd = stHook = null; hush(); if (!early) bell();
   wipe(() => {
     const k = a?.h && (a.h === 'home' || HOUSES[a.h]) ? a.h : ''; busy = null; MINI?.stop?.(); hideHow(); MINI = null; pid = null; $('minibar').hidden = $('numq').hidden = true; $('minibar').className = ''; $('clock5').hidden = $('b-clpar').hidden = true; document.body.classList.remove('cls');
     if (k) { useHome(k === 'home' ? undefined : k); lastTown = HOUSES[k] ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18] } setMode(k ? 'home' : 'town'); scene().add(kid.g); kid.g.visible = true; kid.g.scale.setScalar(1); kid.wear(S.wear); kid.pose = 'stand'; place(...(k ? inHome(a.x, a.z) : a ? [a.x, a.z] : TOWNS.main.at), 0); petHome(); phase = ''; up = 0;
@@ -79,11 +85,11 @@ addEventListener('pagehide', () => started && keep()); document.addEventListener
 
 /* ---------- 부모님 설정 ---------- */
 function clPart(b) {
-  const c = S.cls, me = N.me === null ? '' : whoIs(N.me), m = Math.max(1, Math.ceil(SET.e - c.u / 60)), now1 = SET.off ? '꺼져 있어서 학교에 가지 않아요.' : !me ? '' : oldOf(N.me) ? `${iga(me)} 어른이라서 학교에 가지 않아요.` : c.l > 0 ? `${iga(me)} 곧 학교에 가요.` : `${iga(me)} ${m}분 더 놀면 학교에 가요.`;
-  return `<section><h3>학교 시간</h3><div class="ptrow">${b('cx', 0, !SET.off, '켜기')}${b('cx', 1, SET.off, '끄기')}</div>${SET.off ? '' : `<p>몇 분 놀고 갈까요?</p><div class="ptrow">${[15, 20, 30, 40, 60].map(v => b('ce', v, SET.e === v, v + '분')).join('')}</div><p>몇 분 공부할까요?</p><div class="ptrow">${[3, 5, 7, 10].map(v => b('cm', v, SET.m === v, v + '분')).join('')}</div>${started && me && !oldOf(N.me) ? `<div class="ptrow">${b('cg', 1, 0, '지금 학교 보내기')}</div>` : ''}`}<p>${now1} 아이 캐릭터는 모두 학교에 가고, 하던 놀이는 2분까지 마저 해요. 공부는 여러 과목이 무작위로 나오고, 끝나면 있던 자리로 돌아와요. 수업 중에는 오른쪽 위의 부모님 단추를 누르고 곱셈을 풀면 바로 나갈 수 있어요. 이 설정은 이 기기에만 적용돼요.</p></section>`;
+  const c = S.cls, me = N.me === null ? '' : whoIs(N.me), m = Math.max(1, Math.ceil((need() - c.u) / 60)), now1 = SET.off ? '꺼져 있어서 학교에 가지 않아요.' : !me ? '' : oldOf(N.me) ? `${iga(me)} 어른이라서 학교에 가지 않아요.` : c.l > 0 ? `${iga(me)} 곧 학교에 가요.` : c.g ? `${iga(me)} 접속하고 2~5분 사이에 학교에 가요.` : `${iga(me)} ${m}분 더 놀면 학교에 가요.`;
+  return `<section><h3>학교 시간</h3><div class="ptrow">${b('cx', 0, !SET.off, '켜기')}${b('cx', 1, SET.off, '끄기')}</div>${SET.off ? '' : `<p>접속하면 2~5분 사이에 먼저 한 번 가요. 그다음은 몇 분마다 갈까요?</p><div class="ptrow">${[15, 20, 30, 40, 60].map(v => b('ce', v, SET.e === v, v + '분')).join('')}</div><p>몇 분 공부할까요?</p><div class="ptrow">${[3, 5, 7, 10].map(v => b('cm', v, SET.m === v, v + '분')).join('')}</div>${started && me && !oldOf(N.me) ? `<div class="ptrow">${b('cg', 1, 0, '지금 학교 보내기')}</div>` : ''}`}<p>${now1} 아이 캐릭터는 모두 학교에 가고, 하던 놀이는 2분까지 마저 해요. 학교에 다녀온 지 얼마 안 됐으면 다시 접속해도 바로 또 가지 않아요. 공부는 여러 과목이 무작위로 나오고, 끝나면 있던 자리로 돌아와요. 수업 중에는 오른쪽 위의 부모님 단추를 누르고 곱셈을 풀면 바로 나갈 수 있어요. 이 설정은 이 기기에만 적용돼요.</p></section>`;
 }
 function clSet(k, v) { // 부모님 설정 화면의 단추. 화면을 닫아야 하면 true
-  const c = S.cls; if (k === 'cg') { Object.assign(c, { l: SET.m * 60, m: SET.m, at: null }); late = GRACE; up = 9; keep(1); return true }
+  const c = S.cls; if (k === 'cg') { Object.assign(c, { l: SET.m * 60, m: SET.m, at: null }); wait = late = GRACE; up = 9; keep(1); return true }
   SET[{ cx: 'off', ce: 'e', cm: 'm' }[k]] = v; rawSave('clset', SET); if (SET.off && c.l > 0) { c.l = c.u = 0; c.at = null; keep(1) }
 }
 })();

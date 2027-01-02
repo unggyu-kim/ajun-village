@@ -1,12 +1,13 @@
 // 놀이 시계: 내 집 앞의 큰 자명종에서 몇 분 놀지 정하고 시작하면 거꾸로 센다. 10분, 5분, 3분 남았을 때 말해 주고, 다 되면 parent.js가 해를 지우고 끝낸다
 /* 시작은 누구나 하고, 끄거나 시간을 더하는 것은 부모님만 한다(부모님 설정). 이 기기에서 노는 모든 캐릭터에 함께 센다. 게임을 하고 있을 때만 줄어든다
    ptimer = { d: 날짜, m: 정한 분, l: 남은 초, s: 어디까지 말했는지 }. 하루가 바뀌면(새벽 4시) 저절로 없어진다
-   plog = { 날짜: 그날 논 초 }. 시계를 쓰지 않아도 늘 적는다. 시간을 막지는 않는다. 가장 오래된 것부터 지워 400일을 남긴다 */
+   plog = { 날짜: 그날 논 초 }. 시계를 쓰지 않아도 늘 적는다. 시간을 막지는 않는다. 가장 오래된 것부터 지워 400일을 남긴다
+   slog = { 날짜: { 캐릭터: 학교 시간(bell.js)에 공부한 초 } }. plog에는 들어가지 않고, 그동안 놀이 시계도 멈춘다 */
 (() => {
-share({ tmDay, tmLeft, tmOver, tmAdd, tmOff, tmPlay, tmSave, tmInit, tmPart, openTimer });
+share({ tmDay, tmLeft, tmOver, tmAdd, tmOff, tmPlay, tmStudy, tmSave, tmInit, tmPart, openTimer });
 Object.assign(IC, { minus: '<path d="M9 24h30" stroke="#ff7a59" stroke-width="8"/>' });
 const TELL = [10, 5, 3], TMAX = 60, dayKey = t => { const d = new Date(t - 144e5); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }; function tmDay() { return dayKey(Date.now()) }
-let TM = raw('ptimer'), LOG = raw('plog'), pick5 = 20, week = 0, ring = 0;
+let TM = raw('ptimer'), LOG = raw('plog'), STU = raw('slog', {}), pick5 = 20, week = 0, ring = 0;
 if (!LOG || typeof LOG !== 'object') { const o = raw('ptime', {}); LOG = o.d === tmDay() && o.u > 0 ? { [o.d]: o.u } : {} } // 예전 "하루 놀이 시간"이 오늘 센 것은 이어받고, 그 제한은 더 쓰지 않는다
 if (!(TM?.l >= 0 && TM.m > 0)) TM = null;
 const fresh = () => { if (TM && TM.d !== tmDay()) { TM = null; rawSave('ptimer', null) } return TM };
@@ -19,6 +20,10 @@ function tmOff() { TM = null; tmSave(); show() }
 function tmPlay(dt) { // 놀고 있을 때 1초마다(parent.js의 ptTick)
   const d = tmDay(), was = LOG[d] || 0; LOG[d] = was + dt; if (fresh() && TM.l > 0) { TM.l = Math.max(0, TM.l - dt); const s = said(TM.l); if (s < TM.s && TM.l > 0) { TM.s = s; tell(s); tmSave() } } if (Math.floor(was / 5) !== Math.floor(LOG[d] / 5)) tmSave(); show();
 }
+function tmStudy(dt) { // 학교 시간에 1초마다(parent.js의 ptTick)
+  const d = STU[tmDay()] ??= {}, n = N.me ?? 0, was = d[n] || 0; d[n] = was + dt; if (Math.floor(was / 5) !== Math.floor(d[n] / 5)) stuSave();
+}
+function stuSave() { const k = Object.keys(STU); for (const d of k.slice(0, Math.max(0, k.length - 400))) delete STU[d]; rawSave('slog', Object.fromEntries(Object.entries(STU).map(([d, o]) => [d, Object.fromEntries(Object.entries(o).map(([n, s]) => [n, Math.round(s)]))]))) }
 function tell(m) { // 어떤 놀이를 하고 있어도 위에 시계 그림이 뜨고 꼭 말해 준다
   const b = $('tmtell'); b.innerHTML = dial(m, 1) + `<b>${m}분 남았습니다.</b>`; b.hidden = false; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(tell.t); tell.t = setTimeout(() => b.hidden = true, 6000);
   ring = 2.2; bell(); say(`${m}분 남았습니다.`, { keep: 1, must: 1 });
@@ -69,9 +74,11 @@ function tmInit() {
 /* ---------- 부모님 설정: 시계와 하루하루 논 시간 ---------- */
 const hm = s => { const m = s > 0 ? Math.max(1, Math.round(s / 60)) : 0; return m < 60 ? m + '분' : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` };
 function tmPart(b, go = 0) {
-  const first = Object.keys(LOG).map(d => new Date(...d.split('-').map((n, i) => n - (i === 1)))).reduce((a, d) => d < a ? d : a, new Date()); if (!go) week = 0; week = Math.max(0, week + go);
-  const now = new Date(Date.now() - 144e5), days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - week * 7 - 6 + i)), val = days.map(d => LOG[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || 0), top = Math.max(1800, ...val), sum = val.reduce((a, s) => a + s, 0), n = val.filter(s => s > 0).length, today = LOG[tmDay()] || 0;
+  const first = [...Object.keys(LOG), ...Object.keys(STU)].map(d => new Date(...d.split('-').map((n, i) => n - (i === 1)))).reduce((a, d) => d < a ? d : a, new Date()); if (!go) week = 0; week = Math.max(0, week + go);
+  const now = new Date(Date.now() - 144e5), days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - week * 7 - 6 + i)), key = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, val = days.map(d => LOG[key(d)] || 0), top = Math.max(1800, ...val), sum = val.reduce((a, s) => a + s, 0), n = val.filter(s => s > 0).length, today = LOG[tmDay()] || 0;
   const t = fresh() ? TM.l > 0 ? [`${TM.m}분 가운데 ${minLeft()}분 남았어요. 게임을 하고 있을 때만 줄어들어요.`, b('ta', 5, 0, '5분 더') + b('ta', 10, 0, '10분 더') + b('t0', 0, 0, '시계 끄기')] : ['정한 시간이 다 됐어요. 그대로 두면 새벽 4시에 다시 열려요.', b('ta', 10, 0, '10분 더') + b('ta', 20, 0, '20분 더') + b('t0', 0, 0, '시계 없이 계속 놀기')] : ['우리 집 앞 놀이 시계에서 몇 분 놀지 정하고 시작해요. 10분, 5분, 3분 남았을 때 말해 주고, 시간이 다 되면 해가 지고 끝나요. 시계를 켜지 않으면 시간을 막지 않아요.', ''];
-  return `<section><h3>놀이 시계</h3><p>${t[0]}</p>${t[1] ? `<div class="ptrow">${t[1]}</div>` : ''}</section><section><h3>하루에 논 시간</h3><p>오늘 ${today ? hm(today) + ' 놀았어요.' : '아직 기록이 없어요.'}${n ? ` ${week ? '이때' : '최근'} 7일은 모두 ${hm(sum)}, 논 날만 세면 하루 평균 ${hm(sum / n)}이에요.` : ''}</p><div class="tmlog">${days.map((d, i) => `<div><b>${val[i] ? hm(val[i]) : '-'}</b><i style="height:calc((100% - 66px) * ${val[i] ? Math.max(.03, val[i] / top).toFixed(3) : 0})"></i><span>${!week && i === 6 ? '오늘' : '일월화수목금토'[d.getDay()]}<small>${d.getMonth() + 1}/${d.getDate()}</small></span></div>`).join('')}</div><div class="ptrow">${days[0] > first ? b('tw', 1, 0, '그 전 7일') : ''}${week ? b('tw', -1, 0, '다음 7일') : ''}</div><p>이 기기에서 게임을 한 시간이에요. 모든 캐릭터를 더하고, 새벽 4시에 새 하루가 시작돼요.</p></section>`;
+  // 공부한 시간: 한 줄에 아이 한 명. 놀이 기록과 같은 7일을 본다
+  const stu = days.map(d => STU[key(d)] || {}), kids = [...new Set(stu.flatMap(o => Object.keys(o)))].map(n => [whoIs(/^\d$/.test(n) ? +n : n), stu.map(o => o[n] || 0)]), todayS = Object.entries(STU[tmDay()] || {}).map(([n, s]) => `${whoIs(/^\d$/.test(n) ? +n : n)} ${hm(s)}`), stuT = `<h3>학교에서 공부한 시간</h3><p>오늘 ${todayS.length ? todayS.join(', ') + ' 공부했어요.' : '아직 기록이 없어요.'}</p>${kids.length ? `<table class="stlog"><tr><th></th>${days.map((d, i) => `<th>${!week && i === 6 ? '오늘' : '일월화수목금토'[d.getDay()]}</th>`).join('')}</tr>${kids.map(([n, l]) => `<tr><th>${n}</th>${l.map(s => `<td>${s ? hm(s) : '-'}</td>`).join('')}</tr>`).join('')}</table>` : ''}<p>학교 시간에 공부한 시간만 적어요. 논 시간에는 들어가지 않고, 그동안 놀이 시계도 멈춰요. 아이가 스스로 학교나 유치원에 가서 논 것은 논 시간으로 세요.</p>`;
+  return `<section><h3>놀이 시계</h3><p>${t[0]}</p>${t[1] ? `<div class="ptrow">${t[1]}</div>` : ''}</section><section><h3>하루에 논 시간</h3><p>오늘 ${today ? hm(today) + ' 놀았어요.' : '아직 기록이 없어요.'}${n ? ` ${week ? '이때' : '최근'} 7일은 모두 ${hm(sum)}, 논 날만 세면 하루 평균 ${hm(sum / n)}이에요.` : ''}</p><div class="tmlog">${days.map((d, i) => `<div><b>${val[i] ? hm(val[i]) : '-'}</b><i style="height:calc((100% - 66px) * ${val[i] ? Math.max(.03, val[i] / top).toFixed(3) : 0})"></i><span>${!week && i === 6 ? '오늘' : '일월화수목금토'[d.getDay()]}<small>${d.getMonth() + 1}/${d.getDate()}</small></span></div>`).join('')}</div><p>이 기기에서 게임을 한 시간이에요. 모든 캐릭터를 더하고, 새벽 4시에 새 하루가 시작돼요.</p>${stuT}<div class="ptrow">${days[0] > first ? b('tw', 1, 0, '그 전 7일') : ''}${week ? b('tw', -1, 0, '다음 7일') : ''}</div></section>`;
 }
 })();
