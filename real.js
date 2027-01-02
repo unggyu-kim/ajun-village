@@ -19,7 +19,7 @@ addEventListener('pointerdown', () => { hideHow(); rest = 0 }, true);
 /* 놀이가 m.how = () => 점들 을 두면, 시작할 때 한 번, 그리고 한참 가만히 있을 때마다 지금 할 일을 손가락이 보여 준다.
    점은 [x, y, z]나 화면의 단추. 보여 줄 것이 없을 때는 빈 값을 돌려준다 */
 let rest = 0, last = null;
-setInterval(() => { const m = MINI; if (m !== last) { if (last?.how) hideHow(); last = m; rest = 4.5 } if (!m?.how || document.hidden || pid !== null) return; if ((rest += .5) < 7 || how) return; const p = (m.how() || []).filter(Boolean); if (p.length) { rest = -2; showHow(p, 2) } }, 500);
+setInterval(() => { const m = MINI; if (m !== last) { if (last?.how) hideHow(); last = m; rest = 4.5 } if (!m?.how || document.hidden || pid !== null || pullOn()) return; if ((rest += .5) < 7 || how) return; const p = (m.how() || []).filter(Boolean); if (p.length) { rest = -2; showHow(p, 2) } }, 500);
 // 아래 단추 가운데 하나: 골라야 할 때
 const barBtn = (q = '') => $('minibar').hidden ? null : [...$('minibar').querySelectorAll('button' + q)].find(b => b.offsetWidth);
 share({ barBtn });
