@@ -16,7 +16,7 @@ Object.assign(IC, {
 const OUTK = new Set(['seat', 'table', 'light', 'plant', 'toy', 'deco', 'water', 'music', 'tree']);
 const putCan = k => !!FURN[k] && !FURN[k][3] && !HANG.has(k) && (!!prop(k).out || OUTK.has(prop(k).k)) && FURN[k][1] > 0;
 const radOf = (k, s = 1) => Math.max(.6, FURN[k][1] * SIZE[s]), ids = () => [N.uid, ACCT?.g].filter(Boolean);
-/* 놀이공원이 다리로 걸어올 수 있게 가까이 옮겨 왔다(1.139.0). 서버와 기기에는 옮기기 전 자리로 적어 두어서, 전에 놓은 것이 그대로 있고 아직 새 버전이 아닌 기기에도 맞게 보인다.
+/* 놀이공원이 다리로 걸어올 수 있게 가까이 옮겨 왔다(1.141.0). 서버와 기기에는 옮기기 전 자리로 적어 두어서, 전에 놓은 것이 그대로 있고 아직 새 버전이 아닌 기기에도 맞게 보인다.
    old0: 옮기기 전 놀이공원 가운데. 예전 자리와 새 자리가 조금 겹치므로 읽을 때와 적을 때를 꼭 나누어 쓴다 */
 const old0 = { x: -178, z: 0 }, r2 = v => Math.round(v * 100) / 100, inOld = (x, z) => Math.hypot(x - old0.x, z - old0.z) < PKC.r + 1;
 const putIns = c => inOld(c.x, c.z) ? { ...c, x: r2(c.x + PKC.x - old0.x), z: r2(c.z + PKC.z - old0.z) } : c, putOuts = c => onPark(c.x, c.z) ? { ...c, x: r2(c.x - PKC.x + old0.x), z: r2(c.z - PKC.z + old0.z) } : c;
