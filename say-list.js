@@ -2973,6 +2973,7 @@ const SAY_LIST = `
 0qc7jz2
 0qccxgs
 0qcwu7a
+0qdetmf
 0qdnfbq
 0qdw3s2
 0qean1a

@@ -67,7 +67,7 @@
 :root #hud #b-home{background:#cdeaf6}:root #hud #b-out{background:#a9dcbc}:root #hud #b-tmap{background:#ffe7a3}:root #hud #b-miss{background:#ffd3c8}:root #hud #b-net{background:#d5efc9}:root #hud #b-menu{background:#e6dcf7}:root #hud .left #b-mail{background:#fbe0e6}:root #hud .left #b-bag{background:#ffe3c2}:root #hud .left :is(#b-tl,#b-tr){background:#e0ecf7}
 :root #hud .low>button{background:var(--paper);border:3px solid var(--line);border-radius:50%;box-shadow:var(--soft)}:root #heartn{border:2.5px solid var(--line);box-shadow:var(--soft)}
 :root #tmnow,:root #chip,:root .bar,:root #b-mic,:root #b-msg,:root #mini-x,:root #mini-info,:root #minibar{background:var(--paper);border:2.5px solid var(--line);color:var(--ink);box-shadow:var(--soft)}
-:root #b-go{background:var(--go);border:4px solid #fff;border-radius:99px;box-shadow:0 4px 0 #d9982c,0 8px 18px #6a4a3640}
+:root :is(#b-go,#b-go2,#b-go3){background:var(--go);border:4px solid #fff;border-radius:99px;box-shadow:0 4px 0 #d9982c,0 8px 18px #6a4a3640}
 :root #netn,:root #b-mail i{background:var(--red)}
 /* 판: 마을 위에 종이 한 장 */
 :root:root #panel{background:#b9dcc4;background-image:linear-gradient(#a9d8d0,#cfe6b4);isolation:isolate}
