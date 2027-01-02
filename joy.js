@@ -39,7 +39,7 @@ let lx = 0, lz = 0, also = []; const GOS = ['b-go', 'b-go2', 'b-go3'];
 function nearList() {
   if (SH.t) return [{ key: SH, name: SH.t.n || NTFRUIT[SH.t.f][0] + ' 나무', v: '그만하기', i: 'x', run: () => shStop(1) }];
   if (Math.hypot(P.x - sx, P.z - sz) > .04) { sx = P.x; sz = P.z; st = now } const jump = Math.hypot(P.x - lx, P.z - lz) > 1.5; lx = P.x; lz = P.z;
-  if (!started || busy || SEA.f || CO?.held || GD.sit || edit || selfie || tag || TGO || N.tag || RC || RAID?.on || (mode !== 'town' && mode !== 'home')) return []; const held = putNear(); if (held !== undefined) return held ? [held] : []; const o = P.ride, l = [], one = n => n ? [n] : [];
+  if (!started || busy || SEA.f || CO?.held || edit || selfie || tag || TGO || N.tag || RC || RAID?.on || (mode !== 'town' && mode !== 'home')) return []; const held = sitNear() ?? putNear(); if (held !== undefined) return [held].flat().filter(Boolean); const o = P.ride, l = [], one = n => n ? [n] : [];
   const pin = k => jump ? 0 : k === nearBy?.key ? .5 : also.some(n => n.key === k) ? .25 : 0;
   // 첫째는 near 안에 있을 때만, 나머지는 첫째가 있을 때 조금 더 멀리 있어도
   const pick = (near, more) => { l.sort((a, b) => a.q - b.q); const k = l.findIndex(n => n.d < near); if (k < 0) return []; const r = l.splice(k, 1); for (const n of l) if (r.length < 3 && n.d < more && !r.some(m => m.name === n.name && m.v === n.v)) r.push(n); return r }; // 똑같은 꽃이나 나무가 여럿이면 가장 가까운 하나만

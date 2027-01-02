@@ -365,7 +365,22 @@ async function main() {
   const K = await g0.page.evaluate(() => { const ks = Object.keys(FURN).filter(k => !FURN[k][3]), no = ks.filter(k => !prop(k).k || !HOMEACT[k]), use = k => ks.filter(t => prop(t).k === k); return { no, lazy: [...use('bed'), ...use('seat'), ...use('rug')].filter(t => !LFU[t] && !prop(t).own), all: [...use('bed').map(t => [t, 'sleep']), ...[...use('seat'), ...use('rug')].map(t => [t, 'sit'])], table: use('table') } });
   for (const l of chunk(K.all, 9)) jobs.push(['kinds:' + l.map(q => q[0]).join('·'), async g => {
     if (K.no.length) throw Error('종류나 하는 일이 없는 가구(props.js): ' + K.no); if (K.lazy.length) throw Error('가족이 쓰지 못하는 가구: ' + K.lazy); await g.page.evaluate(() => enterHouse()); await g.run(2000);
-    for (const [t, pose] of l) { const r = await g.page.evaluate(t => { const L = H.data(); L.items = [[t, 2, 0, 0, 0]]; H.open(L); const o = H.items.find(o => o.t === t); HOMEACT[t](o); if (!$('panel').hidden) document.querySelectorAll('#pbody [data-fp]')[1]?.click(); return [kid.pose, kid.g.parent === o.m] }, t); if (r[0] !== pose || !r[1]) throw Error(`${t}: 자세가 ${pose}가 아님 (${r})`); await g.run(7000); if (await g.page.evaluate(() => kid.g.parent !== H.sc || !!busy)) throw Error(t + '에서 일어나지 못함') }
+    for (const [t, pose] of l) { const r = await g.page.evaluate(t => { const L = H.data(); L.items = [[t, 2, 0, 0, 0]]; H.open(L); const o = H.items.find(o => o.t === t); HOMEACT[t](o); if (!$('panel').hidden) document.querySelectorAll('#pbody [data-fp]')[1]?.click(); return [kid.pose, kid.g.parent === o.m] }, t); if (r[0] !== pose || !r[1]) throw Error(`${t}: 자세가 ${pose}가 아님 (${r})`); await g.run(7000);
+      if (pose === 'sit') { // 저절로 일어나지 않고, 일어나기 단추를 눌러야 일어난다
+        if (!await g.page.evaluate(() => kid.pose === 'sit' && kid.g.parent !== H.sc && P.y > 0)) throw Error(t + '에서 저절로 일어남'); if (!await g.page.evaluate(() => { const b = $('b-go'); if (b.hidden || !/일어나기/.test(b.textContent)) return false; b.click(); return true })) throw Error(t + ': 일어나기 단추가 없음'); await g.run(200) }
+      if (await g.page.evaluate(() => kid.g.parent !== H.sc || !!busy || kid.pose === 'sit' || P.y || kid.g.scale.x !== 1)) throw Error(t + '에서 일어나지 못함') }
+  }]);
+
+  jobs.push(['sit:', async g => { // 앉아 있다가 일어나는 여러 길(sit.js): 걷기, 다른 가구 누르기, 꾸미기, 집 나가기, 가구가 사라질 때, 마을 의자와 꽃동산 의자
+    await g.page.evaluate(() => enterHouse()); await g.run(2500); const ok = (why, f) => g.page.evaluate(f).then(r => { if (!r) throw Error(why) }), sit = async () => { await g.page.evaluate(() => { const L = H.data(); L.items = [['sofa', 2, 0, 0, 0], ['teddy', -3, 0, 0, 0]]; H.open(L); place(...inHome(2, 2), 0); HOMEACT.sofa(H.items.find(o => o.t === 'sofa')) }); await g.run(4000); await ok('앉아 있지 않음', () => kid.pose === 'sit' && kid.g.parent === H.items.find(o => o.t === 'sofa').m) };
+    const up = () => kid.pose !== 'sit' && kid.g.parent === scene() && kid.g.scale.x === 1 && P.y === 0;
+    await sit(); await g.page.evaluate(() => cheer(1)); await g.run(1600); await ok('만세를 하고 나서 선 자세로 앉아 있음', () => kid.pose === 'sit');
+    await g.page.evaluate(() => { JOY.on = 1; JOY.x = 0; JOY.y = 1; JOY.m = 1 }); await g.run(300); await g.page.evaluate(() => { JOY.on = 0; P.tx = null }); await ok('걸어도 일어나지 않음', up);
+    await sit(); await g.page.evaluate(() => { window.HUG = 0; const f = HOMEACT.teddy, o = H.items.find(o => o.t === 'teddy'); HOMEACT.teddy = q => { HOMEACT.teddy = f; HUG = 1; f(q) }; const [x, z] = back(o); go(x, z, { run: () => HOMEACT.teddy(o), r: .7 }) }); await g.run(4000); await ok('앉아 있다가 다른 가구로 가지 못함', () => HUG && P.y === 0 && kid.g.parent === H.sc);
+    await sit(); await g.page.evaluate(() => startEdit()); await g.run(400); await ok('꾸미기를 열어도 일어나지 않음', up); await g.page.evaluate(() => endEdit()); await g.run(400);
+    await sit(); await g.page.evaluate(() => { const L = H.data(); L.items = []; H.open(L) }); await g.run(400); await ok('가구가 사라지자 아이도 사라짐', up);
+    await sit(); await g.page.evaluate(() => exitHouse()); await g.run(2000); await ok('앉은 채로 집을 나가면 이상함', () => mode === 'town' && kid.g.parent === V.sc && kid.g.scale.x === 1 && P.y === 0 && kid.pose !== 'sit');
+    await g.page.evaluate(() => { const b = V.acts.find(a => a.name === '긴 의자' && a.v === '앉아 쉬기'); place(b.x, b.z, 0); b.run() }); await g.run(3000); await ok('꽃동산 의자에 일어나기 단추가 없음', () => GD.sit && !$('b-go').hidden && /일어나기/.test($('b-go').textContent)); await g.page.evaluate(() => $('b-go').click()); await g.run(300); await ok('꽃동산 의자에서 일어나지 못함', () => !GD.sit && kid.pose === 'stand'); await back(g);
   }]);
 
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다 (곤충은 경계를 몇 걸음 넘어 다니므로 태어난 자리로 본다)

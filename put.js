@@ -142,6 +142,7 @@ function stand() {
   const q = PUT.sit; if (!q) return; PUT.sit = null; if (q.o.sway) q.o.sway.rotation.x = 0; if (kid.g.parent !== q.par) return; const moved = mode !== 'town' || Math.hypot(P.x - q.x, P.z - q.z) > 1.5, x = P.x, z = P.z; scene().add(kid.g); kid.g.scale.setScalar(1); kid.pose = 'stand'; kid.g.rotation.set(0, P.h, 0); if (moved) { P.y = 0; kid.g.position.set(x, 0, z); return }
   const o = q.o, d = o.rad + .75; P.x = o.x + Math.sin(o.g.rotation.y) * d; P.z = o.z + Math.cos(o.g.rotation.y) * d; P.y = 0; kid.g.position.set(P.x, 0, P.z);
 }
+PUT.stand = stand;
 function push() { const q = PUT.sit; if (!q?.o.sway) return; q.a = Math.min(1.05, q.a + .16); snd.whoosh(); if (q.a > .95 && !q.top) { q.top = 1; snd.yay(); kid.feel('joy', 3); burst(V.sc, q.o.x, 4.4, q.o.z, undefined, 30, 5); talk('슝! 슝! 높이 올라간다!') } else kid.feel('joy', 1.2) }
 const drops = (o, y, n = 24) => burst(V.sc, o.x, y, o.z, ['#8fd6ff', '#cdeeff', '#fff'], n, 4);
 function use(o) {
