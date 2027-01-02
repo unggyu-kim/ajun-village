@@ -521,6 +521,19 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     }
   }]);
 
+  // 어른 캐릭터로 게시판을 열면 패치 노트가 나온다: 모든 버전을 눌러서 열고, 읽어 주지 않고, 아이로 돌아오면 전처럼 그림 소식이 나온다
+  jobs.push(['news:어른', async g => {
+    const r = await g.page.evaluate(() => {
+      const me = N.me, c = 4, kid = 0, out = []; if (!oldOf(c) || oldOf(kid)) return '어른과 아이 캐릭터 번호가 바뀜';
+      try {
+        N.me = c; hush(); openNews(); const l = [...document.querySelectorAll('.ntl [data-note]')]; if (l.length !== Object.keys(NOTES).length || document.querySelector('[data-news]')) return '어른에게 패치 노트 목록이 안 나옴';
+        for (const v of Object.keys(NOTES)) { document.querySelector(`.ntl [data-note="${v}"]`).click(); if (document.querySelectorAll('.ntp li').length !== NOTES[v].length - 2 || !document.querySelector('.ntp h2').textContent) out.push(v); document.querySelector('.ntnav [data-note="list"]').click() }
+        if (out.length) return '줄이 빠진 버전(줄 맨 앞은 + ~ ! @ 가운데 하나): ' + out; if (!$('b-read').hidden || saying.length) return '패치 노트를 읽어 줌';
+        N.me = kid; openNews(); return document.querySelector('.news [data-news]') && !document.querySelector('[data-note]') ? '' : '아이에게 그림 소식이 안 나옴';
+      } finally { N.me = me; closePanel(true) }
+    }); if (r) throw Error(r);
+  }]);
+
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {

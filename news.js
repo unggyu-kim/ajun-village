@@ -194,6 +194,7 @@ function newsList(top = 0) {
   panel('새 소식', `<div class="news">${NEWS.map(([v, d, l], i) => `<section${i ? '' : ' class="new"'}><h3 data-noread>${i ? '' : '<i>새 소식</i>'}<b>${nwDay(d)}</b><small>버전 ${v}</small></h3><div>${l.map(([p, t], j) => `<button data-news="${i},${j}">${nwPic(p)}<span>${nwTitle(t)}</span>${ico('hand')}</button>`).join('')}</div></section>`).join('')}</div>`, 'newsp'); panelClose = nwStop; $('pbody').scrollTop = top;
 }
 function openNews() {
+  if (oldOf(N.me ?? 0)) { rawSave('newsv', NEWS[0][0]); NT.top = 0; return noteList() }
   const first = unread(); rawSave('newsv', NEWS[0][0]); newsList(); if (first) snd.star();
   const me = nwOn = {}, l = [...$('pbody').querySelectorAll('.new [data-news]')], go = i => { for (const b of l) b.classList.toggle('on', nwOn === me && b === l[i]); if (nwOn !== me || !l[i]) return; l[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (l[i + 1]) sayReady(l[i + 1].textContent); say(l[i].textContent, { must: 1, done: ok => setTimeout(() => { if (nwOn !== me) return; if (!ok) nwOn = null; go(i + 1) }, 250) }) }; go(0);
 }
@@ -205,6 +206,19 @@ function newsPage(n) {
   panel(name, `<div class="nwg"><div class="nwpic">${nwPic(pic)}${hand ? `<i class="nwhand ${hand}">${ico('hand')}</i>` : ''}</div><div class="nwtxt"><p>${text}</p>${l.length > 1 ? `<div class="nwdots" aria-hidden="true">${l.map((_, i) => `<i class="${i === NW.n ? 'on' : i < NW.n ? 'did' : ''}">${i + 1}</i>`).join('')}</div>` : ''}<div class="nwbtn"><button data-nws="${NW.n - 1}" aria-label="${NW.n ? '이전 그림' : '게시판으로'}">${ico(NW.n ? 'back' : 'news')}</button><button data-nws="${NW.n}" aria-label="다시 듣기">${ico('ear')}</button>${!end ? `<button class="nx" data-nws="${NW.n + 1}"><b>다음</b>${ico('back')}</button>` : to ? `<button class="go" data-nwgo="${to}"><b>해 보러 가기</b></button>` : ''}</div></div></div>`, 'newsp one'); panelClose = nwStop;
   if (l[NW.n + 1]) sayReady(l[NW.n + 1][1]); const b = $('pbody').querySelector('.nx,.go'); say(text, { must: 1, done: () => b?.classList.add('now') }); // 다 읽으면 다음 단추가 통통 뛴다
 }
+/* ---------- 어른 캐릭터: 버전마다 정리한 패치 노트(notes.js). 읽어 주지 않는다 ---------- */
+const NT = { top: 0 }, NKIND = { '+': ['새로 생긴 것', 'add'], '~': ['바뀐 것', 'chg'], '!': ['고친 것', 'fix'], '@': ['알아 두세요', 'tip'] };
+function noteList() {
+  panel('패치 노트', `<div class="ntl">${Object.entries(NOTES).map(([v, [d, t]], i) => `<button data-note="${v}"${i ? '' : ' class="new"'}><b>${v}</b><span>${t}</span><small>${i ? nwDay(d) : '최신'}</small></button>`).join('')}</div>`, 'newsp notes'); $('pbody').scrollTop = NT.top;
+}
+function notePage(v) {
+  const all = Object.keys(NOTES), i = all.indexOf(v), [d, t, ...l] = NOTES[v], go = (NEWS.find(n => n[0] === v)?.[2] || []).map(q => HOW[q[1]]).filter(h => h?.[2]);
+  panel(`버전 ${v}`, `<div class="ntp"><h2>${t}</h2><p class="ntd">${d.split('-')[0]}년 ${nwDay(d)}</p>${Object.entries(NKIND).map(([k, [name, c]]) => { const q = l.filter(s => s[0] === k); return q.length ? `<section class="${c}"><h3>${name}</h3><ul>${q.map(s => `<li>${s.slice(2)}</li>`).join('')}</ul></section>` : '' }).join('')}${go.length ? `<div class="ntgo"><h3>해 보러 가기</h3>${go.map(h => `<button data-nwgo="${h[2]}">${h[0]}</button>`).join('')}</div>` : ''}<div class="ntnav"><button data-note="${all[i + 1] || ''}"${all[i + 1] ? '' : ' disabled'}>이전 버전</button><button data-note="list">목록</button><button data-note="${all[i - 1] || ''}"${i ? '' : ' disabled'}>다음 버전</button></div></div>`, 'newsp notes'); $('pbody').scrollTop = 0;
+}
+$('pbody').addEventListener('click', e => {
+  const b = e.target.closest('[data-note]'), v = b?.dataset.note; if (!v) return; snd.tap(); if (v === 'list') return noteList(); if (b.closest('.ntl')) NT.top = $('pbody').scrollTop; notePage(v);
+});
+
 // 소식에서 그 놀이나 그 자리로 바로 간다
 function newsGo(s) {
   const [k, v] = s.split(':'), wait = f => { closePanel(true); f() }; if (k !== 'map' && k !== 'bag' && noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!');
