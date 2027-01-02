@@ -163,3 +163,7 @@
 @media(prefers-reduced-motion:reduce){
 :root #panel:not([hidden]),:root #panel:not([hidden]) #pbody,:root .ask>div,:root #phone:not([hidden]),:root #phone:not([hidden]) .body{animation:none}
 }
+:root .craft .cards u{display:grid;place-items:center;text-decoration:none}:root .craft .cards u svg{width:34px;height:34px}
+@media(max-height:500px) and (orientation:landscape){
+:root #minibar button:not(.ok):has(>img){white-space:normal;line-height:1.1;font-size:12.5px;word-break:keep-all}
+}
