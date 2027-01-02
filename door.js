@@ -2,7 +2,7 @@
 /* 현관의 자리 L.en은 글자 하나와 번호: f3 앞벽의 왼쪽에서 네 번째 칸, b3 뒷벽, s12 옆벽(walls.js의 바깥벽 창문 ow와 같은 번호: 줄 * 9 + 칸).
    en이 없거나 그 벽이 없어지면 처음 자리(앞벽 한가운데)라서 현관이 없는 집은 없다. 1.155.0까지의 기기는 en을 모르므로, 거기서 꾸미고 저장하면 처음 자리로 돌아간다 */
 (() => {
-share({ entryMid, entryOk, entryBuild, entryStep, entrySpot, entryNear, entryTap, entryPush, entryGap, entryKeep, entryDown, entryMove, entryUp, entryMarks });
+share({ entryMid, entryOk, entryBuild, entryStep, entrySpot, entryNear, entryTap, entryPush, entryGap, entryKeep, entryDown, entryMove, entryUp, entryMarks, entryOf });
 const first = p => 'f' + ((p[2] ? 2 : p.findIndex(Boolean)) * 3 + 1), part = k => [k[0], +k.slice(1)];
 function entryOk(k, p) { if (typeof k !== 'string' || !/^[fbs]\d{1,2}$/.test(k)) return false; const [w, n] = part(k); return w === 's' ? n < 5 * WZ && outSide(p, n) : n < WNX && p[n / 3 | 0] > 0 }
 const outSide = (p, n) => { const b = n / WZ | 0, r = n % WZ; return tileOn(p, b * 3 - 1, r) !== tileOn(p, b * 3, r) };
@@ -12,7 +12,7 @@ const all = p => { const l = []; for (let i = 0; i < WNX; i++) l.push('f' + i, '
 // 문에서 본 자리: v는 문에서 집 안으로 들어온 만큼, u는 옆으로
 const uv = (d, x, z) => { const a = x - d.x, b = z - d.z; return [a * d.n[1] - b * d.n[0], a * d.n[0] + b * d.n[1]] }, xz = (d, u, v) => [d.x + d.n[0] * v + d.n[1] * u, d.z + d.n[1] * v - d.n[0] * u];
 
-const entryOf = L => entryOk(L.en, L.p[0]) ? L.en : first(L.p[0]);
+function entryOf(L) { return entryOk(L.en, L.p[0]) ? L.en : first(L.p[0]) }
 function entryMid(L) { const [w, n] = part(entryOf(L)); return w === 'f' && n % 3 === 1 ? n / 3 | 0 : -1 } // 현관이 앞벽 한가운데에 있는 방. 없으면 -1
 
 /* ---------- 그리기 ---------- */
@@ -56,7 +56,7 @@ function leave() {
 
 /* ---------- 문 앞 비워 두기 ---------- */
 const DW = 1.1, DV = 1.9, hits = (d, x, z, r) => { const [u, v] = uv(d, x, z); return v > -1 && Math.hypot(Math.max(0, Math.abs(u) - DW), Math.max(0, v - DV)) < r };
-const onWall = (k, o) => { const [w] = part(k), d = at(k, H.L.p[0]); return w === 'b' ? !o.w && Math.abs(o.x - d.x) < 1.4 + o.rad * .85 : w === 's' && o.w === (d.n[0] > 0 ? 'l' : 'r') && Math.abs(o.x - d.x) < .5 && Math.abs(o.z - d.z) < 1.3 + o.rad * .85 };
+const onWall = (k, o) => { const [w] = part(k), d = at(k, H.L.p[0]); return w === 'b' ? !o.w && Math.abs(o.x - d.x) < 1.4 + o.rad * .85 : w === 'f' ? o.w === 'f' && Math.abs(o.x - d.x) < 1.4 + o.rad * .85 : w === 's' && o.w === (d.n[0] > 0 ? 'l' : 'r') && Math.abs(o.x - d.x) < .5 && Math.abs(o.z - d.z) < 1.3 + o.rad * .85 };
 // 새 물건의 빈자리를 찾을 때(H.free) 현관 자리인지
 function entryGap(h, fl, hang, x, z, rad) { const d = !fl && h.door; return !!d && (hang ? d.k[0] === 'b' && Math.abs(x - d.x) < 1.4 + rad * .85 : hits(d, x, z, rad * .85)) }
 // 가구를 문 앞에 내려놓으면 가장 가까운 옆자리로 비켜 놓는다. 비켰으면 참

@@ -489,11 +489,31 @@ async function main() {
     await g.page.evaluate(() => enterHouse()); await g.run(2000);
     const r = await g.page.evaluate(() => {
       const out = [], L = H.data(), a = wallArr(''); for (const r of [0, 1]) a[5 * WZ + r] = 1; a[WV + WNX + 3] = 1; L.p = [[0, 1, 1, 0], [0, 0, 0, 0]]; L.wl = [wallStr(a), '']; L.ow = ['', '']; L.items = [['window', 0, 4.4, 0, 1]]; H.open(L, 1); place(4, 2, 0); startEdit(); deco('hang');
-      for (let i = 0; i < 3; i++) { $('e-tilt').click(); putNew('wallclock', 0); for (const g of H.wallG[0].children) g.scale.y = 1 } const w = () => H.items.filter(o => o.w).map(o => o.w).join(''); out.push(w());
+      for (let i = 0; i < 4; i++) { $('e-tilt').click(); putNew('wallclock', 0); for (const g of H.wallG[0].children) g.scale.y = 1 } const w = () => H.items.filter(o => o.w).map(o => o.w).join(''); out.push(w());
       const s = JSON.stringify(H.data()); H.open(JSON.parse(s)); out.push(JSON.stringify(H.data()) === s); const o = H.items.find(o => o.w === 'r'), b = back(o); out.push(b[0] < o.x - 1);
       const bad = JSON.parse(s); bad.items = [['wallclock', 0, 3, 0, 0, 1, 0, 0, 'l900.00'], ['wallclock', -40, 3, 0, 0, 1, 0, 0, 'r3.00'], ['wallclock', -5, 3, 0, 0]]; H.open(bad); out.push(w() === '' && H.items.every(o => o.x > -9 && o.z === WALLZ)); H.open(JSON.parse(s)); startEdit();
       const n = H.L.st.reduce((n, i) => n + i[3], 0); H.L.wl[0] = ''; H.build(); hangOff(); out.push(w(), H.L.st.reduce((n, i) => n + i[3], 0) - n); endEdit(); return out.join();
-    }); if (!/^(lrh),true,true,true,r,2$/.test(r)) throw Error('옆벽에 걸기가 다르게 움직임 ' + r); await g.run(1000);
+    }); if (!/^(lfrh),true,true,true,fr,2$/.test(r)) throw Error('옆벽에 걸기가 다르게 움직임 ' + r); await g.run(1000);
+  }]);
+  // 현관 쪽 앞벽에 걸기: 단추로도 두 손가락으로도 한 바퀴 돌고, 그 벽에 걸리고, 현관과 겹치지 않고, 그려진 창문을 누르면 진짜 창문이 되고, 저장한 그대로 다시 열린다
+  jobs.push(['deco:front', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(async () => {
+      const wait = async n => { const t = now + n / 1000; while (now < t) await new Promise(ok => setTimeout(ok, 20)) }, out = [], ok = (n, v) => v || out.push(n), ev = (t, x, y, id = 11) => gl.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 11 })), home = H.data(), its = () => H.items.filter(o => o.t !== 'gframe') /* 꽃동산 액자는 저절로 걸린다 */;
+      const px = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight] }, draw = async () => { window.SHOT = 1; await wait(150); window.SHOT = 0 }, face = () => { const a = Math.atan2(cam.position.x - camAt.x, cam.position.z - camAt.z); return Math.abs(a) < .4 ? '뒤' : Math.abs(a) > 2.7 ? '앞' : a > 0 ? '왼' : '오' };
+      const drag = async (a, b) => { await draw(); const q = px(...a), e = px(...b); ev('pointerdown', ...q); for (let k = 1; k < 9; k++) { ev('pointermove', lerp(q[0], e[0], k / 8), lerp(q[1], e[1], k / 8)); await wait(60) } ev('pointerup', ...e); await wait(300) }, tap = async (...a) => { await draw(); const q = px(...a); ev('pointerdown', ...q); await wait(60); ev('pointerup', ...q); await wait(300) };
+      const L = H.data(); delete L.en; delete L.fw; L.p = [[0, 1, 2, 0], [0, 0, 0, 0]]; L.wl = L.ow = ['', '']; L.items = []; H.open(L); viewTurn(0, 1); place(-4, 2, 0); startEdit(); deco('hang'); await wait(2500); let way = face(); for (const b of ['e-tl', 'e-tr']) for (let i = 0; i < 4; i++) { $(b).click(); await wait(2200); way += face() } ok('단추로 한 바퀴 ' + way, way === '뒤왼앞오뒤오앞왼뒤');
+      way = ''; for (let i = 0; i < 40; i++) { const t = a => [[500 - 90 * Math.cos(a), 200 - 90 * Math.sin(a)], [500 + 90 * Math.cos(a), 200 + 90 * Math.sin(a)]], [a, b] = t(0); ev('pointerdown', ...a); ev('pointerdown', ...b, 12); for (let k = 1; k < 9; k++) { const [c, d] = t(-k * .08); ev('pointermove', ...c); ev('pointermove', ...d, 12) } ev('pointerup', ...a); ev('pointerup', ...b, 12); await wait(900); const f = face(); if (!way.endsWith(f)) way += f; if (way.length > 4) break } ok('두 손가락으로 한 바퀴 ' + way, '뒤왼앞오뒤오앞왼뒤'.includes(way.slice(0, 4)) && way.length > 4);
+      deco('item'); viewTurn(Math.PI, 1); await wait(1500); deco('hang'); await wait(2000); ok('뒤에서 보다 열면 앞벽', face() === '앞');
+      const o = putNew('window', 2); ok('앞벽에 걸림 ' + [o.w, o.z], o.w === 'f' && Math.abs(o.z - (RZ0 + RD - .09)) < .02); ok('그려진 창문을 비켜 감', Math.abs(o.x + 4.5) > 2); await wait(1500); ok('보임', o.g.visible);
+      await drag([o.x, o.y, o.z], [-4.5, 3.6, o.z]); await wait(200); ok('끌어 옮김 ' + o.x, Math.abs(o.x + 4.5) < .6 && o.w === 'f'); ok('겹친 그려진 창문은 숨음', !H.trim[0].find(t => t.f && t.c === 1).win.visible);
+      pickItem(null); await drag([o.x + 2.5, 1, o.z], [o.x + 6, 1, o.z]); ok('화면 밀기 ' + H.data().items.join(';'), its().length === 1);
+      const d = H.door, hit = () => H.items.some(o => o.w === 'f' && Math.abs(o.x - d.x) < 1.5 + o.rad * .5); for (let i = 0; i < 6; i++) putNew('wallclock', 0, 1, 0, d.x); ok('현관과 겹치지 않음', d.k === 'f7' && !hit()); 
+      const S = JSON.stringify(H.data()); H.open(JSON.parse(S)); ok('저장', JSON.stringify(H.data()) === S); H.L.p[0] = [0, 3, 2, 0]; H.build(); hangOff(); ok('방을 넓히면 따라감', H.items.filter(o => o.x < 0 && o.w === 'f').every(o => Math.abs(o.z - (RZ0 + RD * 3 - .09)) < .02) && H.all.length === JSON.parse(S).items.length); H.open(JSON.parse(S));
+      H.all.slice().forEach(H.del); deco('item'); deco('hang'); await wait(2000); await tap(-4.5, 4.4, RZ0 + RD - .1); const w = its()[0]; ok('그려진 창문을 고름', w?.w === 'f' && w.t === 'window' && H.L.fw === 2 && !$('itemtools').hidden); $('i-del').click(); await wait(200); ok('뗌', !its().length && !H.trim[0].find(t => t.f && t.c === 1).win); $('e-undo').click(); $('e-undo').click(); ok('되돌림 ' + [H.L.fw, H.data().items.join(';')], !H.L.fw && !its().length && !!H.trim[0].find(t => t.f && t.c === 1).win);
+      deco('build'); viewTurn(Math.PI, 1); wallPick(3); await wait(2500); await tap(-7.2, 4, RZ0 + RD - .1); ok('벽 칸에서 창문 ' + H.items.map(o => o.w), its()[0]?.w === 'f'); const bad = H.data(); bad.fw = 'x'; bad.items = [['window', -40, 4, 0, 1, 1, 0, 0, 'f900.00'], ['window', d.x, 4, 0, 1, 1, 0, 0, 'f16.71']]; H.open(bad); ok('이상한 기록 ' + H.data().items.join(';') + H.L.fw, !('fw' in H.data()) && its().every(o => o.x > -9) && its()[1].w === '');
+      viewTurn(0, 1); endEdit(); H.open(home); H.save(); return out.join(' / ');
+    }); if (r) throw Error('앞벽: ' + r); await g.run(1000);
   }]);
   // 집 돌리기: 어느 쪽에서 봐도 조이스틱은 화면 방향대로 가고, 가구는 손가락을 따라온다. 카메라 쪽 바깥벽은 낮아지고, 들어올 때는 앞에서 본다
   jobs.push(['deco:turn', async g => {
