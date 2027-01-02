@@ -409,6 +409,7 @@ async function main() {
   }]);
   // 계단: 옆으로 샜다가 돌아오지 않는다. 오르는 동안 높이가 줄지 않고, 첫 칸을 지나쳐 나가지 않는다
   jobs.push(['deco:stairs', async g => {
+    await g.page.evaluate(() => { closePanel(true); shStop(); shStart(V.trees.find(t => t.fr)); if (!SH.t) throw Error('나무 흔들기가 시작되지 않음') }); // 나무를 흔들다가 들어가도 집 안의 단추가 나와야 한다
     await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { window.home0 = H.data(); const L = H.data(); L.p = [[2, 2, 0, 0], [1, 1, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['stairs', -4, 1, 0, 2], ['stairdn', -4, 0, 0, 2, 1, 1]]; H.open(L) });
     for (const [fl, x, z] of [[0, -4, 2.9], [0, -7.2, 1], [1, -6.5, 0], [1, -4, 2]]) {
       await g.page.evaluate(([f, x, z]) => { H.go(f); place(x, z, 0) }, [fl, x, z]); await g.run(400); await g.page.evaluate(() => { if ($('b-go').hidden) throw Error('계단 단추가 없음'); $('b-go').click() }); let min = 9, y = 0, slip = 0;

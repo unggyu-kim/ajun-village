@@ -31,7 +31,7 @@ function wipe(fn, door) {
   const w = $('wipe'), id = ++wipeN, off = () => { if (id === wipeN) w.classList.remove('on') }; w.classList.toggle('door', !!door); w.classList.add('on'); // 겹쳐 부르면 마지막 것이 걷는다
   setTimeout(() => { try { fn(); snapCam() } finally { requestAnimationFrame(() => requestAnimationFrame(off)); setTimeout(off, 500) } }, 340);
 }
-setMode = function (m) { JOY.end(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() };
+setMode = function (m) { JOY.end(); shStop(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() };
 
 function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? claimable() ? '빈집이야! 우리 집으로 할까?' : '빈집이야!' : houseName(who || 'home') + '에 놀러 왔다!') }, 1) }
 function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }, H.who !== 'moon') }
