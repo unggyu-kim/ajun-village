@@ -260,5 +260,5 @@ function parkStep(dt) {
   if (mode !== 'town' || !started) return; if (PK.re && !$('wipe').classList.contains('on')) { PK.re = 0; gather() } if (PK.bar) gateShow();
   if (has('t-car') && !S.park.ref && !busy && !M.cur && $('panel').hidden && (refT += dt) > 9) { S.park.ref = 1; pkSave(); S.stars += 40; stars(0); starFly(40); snd.star(); talk('회전목마가 놀이공원으로 이사 갔어! 별 마흔 개를 돌려받았어!') }
 }
-share({ pkCode, pkTicket, PK });
+share({ pkCode, pkTicket, pkIn, giveTicket, PK });
 })();

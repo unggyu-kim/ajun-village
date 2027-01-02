@@ -89,7 +89,7 @@ function goNew(n) {
 }
 function goRect(b, W, H) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < 8; i++) { gV.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); const x = (gV.x + 1) / 2 * W, y = (1 - gV.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } return [x0, y0, x1, y1] }
 const goLap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-const GOHIT = '#hud>.left,#hud>.right,#hud .low button,#chip,.bar,#b-mic,#b-msg,#msgbox,#tmnow,#toast.on,#b-wish,#autochip,#racehud';
+const GOHIT = '#hud>.left,#hud>.right,#hud .low button,#chip,.bar,#b-mic,#b-msg,#msgbox,#tmnow,#toast.on,#b-wish,#autochip,#hdchip,#racehud';
 function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
   const main = $('b-go'); if (main.hidden || !nearBy || SH.t || !main.offsetWidth) { GO.on.clear(); GO.t = 0; return } if (GO.down) return;
   const W = innerWidth, H = innerHeight, sub = [$('b-put'), $('b-pick')].find(e => e?.offsetWidth), L = [nearBy, ...also].map((n, i) => ({ n, i, b: $(GOS[i]) }));

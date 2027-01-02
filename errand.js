@@ -1,6 +1,6 @@
-// 가족 심부름: 가족이 전화로 부탁하면 가게에 가서 숫자만큼 담아 와 가져다준다. 접속한 가족이 없어도 된다. 접속한 부모님은 친구 단추 줄에서 직접 부탁할 수 있다
+// 가족 심부름: 가족이 전화로 부탁하면 가게에 가서 숫자만큼 담아 와 가져다준다. 접속한 가족이 없어도 된다
 (() => {
-share({ erRing, openErAsk, erGot });
+share({ erRing, erGot });
 Object.assign(IC, { basket: '<path d="M12 20Q24-4 36 20" fill="none" stroke="#a5673f" stroke-width="4.500"/><path d="M5 19h38l-5 23H10z" fill="#e0a45e"/><path d="M9 27h30M10 34h28M18 20l2 21M30 20l-2 21" stroke="#a5673f" stroke-width="2.500"/><circle cx="19" cy="15" r="6" fill="#ff4b3e"/><circle cx="29" cy="15" r="6" fill="#ffd93b"/>' });
 S.errand = load('errand', { n: 0 }); // n: 끝낸 심부름 수. 많이 할수록 큰 수를 부탁한다
 const ER = { q: null, got: 0, away: 0, last: '' };
@@ -107,13 +107,8 @@ function erDone() {
   const t = $('erthx'); t.innerHTML = `<div><img alt="" src="${erFace(q)}"><i>${ico('heart')}</i><b>고마워!</b></div>`; t.hidden = false; clearTimeout(erDone.t); erDone.t = setTimeout(() => t.hidden = true, 4200);
 }
 
-/* ---------- 부모님이 직접 부탁하기: 가까이 있는 친구의 단추 줄에서 ---------- */
-let erRq = null;
-NB.push(['err', 'basket', '심부름 부탁']);
-function openErAsk(id) { erRq = { id }; panel('무엇을 부탁할까요?', `<div class="cards">${ERKEY.map(k => `<button data-erq="${k}" style="background:${ERJ[k]?.[2] || '#fff3e0'}"><img alt="" src="${erPic(k)}"><b>${ERI[k]?.[0] || ERJ[k][0]}</b></button>`).join('')}</div>`, 'miss'); say('무엇을 부탁할까?') }
-const erSend = () => { const { id, k, n } = erRq, r = N.R[id]; closePanel(true); if (!r) return talk('친구가 나갔나 봐!'); emote(1000 + ERKEY.indexOf(k) * 20 + n, id); snd.star(); talk('부탁을 보냈어!') };
-$('pbody').addEventListener('click', e => { const b = e.target.closest('[data-erq],[data-ern]'); if (!b || !erRq) return; snd.tap(); if (b.dataset.ern) { erRq.n = +b.dataset.ern; return erSend() } const k = erRq.k = b.dataset.erq; erRq.n = 0; if (!ERI[k]) return erSend(); panel(`${ERI[k][0]} 몇 개?`, `<div class="erns">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-ern="${n}">${n}</button>`).join('')}</div>`, 'miss'); say('몇 개?') });
-// 다른 기기에서 온 신호: 21 가져다줬다, 22 다음에, 23 좋아, 1000부터 부탁. 처리했으면 true
+/* ---------- 기기끼리 주고받기 ---------- */
+// 다른 기기에서 온 신호: 21 가져다줬다, 22 다음에, 23 좋아, 1000부터 부탁(아직 새로 고치지 않은 기기에서만 온다). 처리했으면 true
 function erGot(r, k) {
   if (k === 21) { snd.yay(); burst(V.sc, P.x, 3, P.z, ['#ff5a80', '#ff9cc6'], 26, 4, 3); talk(iga(nmOf(r.d)) + ' 심부름을 해 줬어!', true); say('심부름을 해 줬어!'); return true } if (k === 22) { talk('다음에 한대!'); return true } if (k === 23) { snd.star(); talk('심부름을 간대!'); return true }
   if (!(k >= 1000 && k < 1000 + ERKEY.length * 20)) return false; const key = ERKEY[(k - 1000) / 20 | 0], n = (k - 1000) % 20; if (ERI[key] ? n < 1 || n > 10 : n) return true; if (!started || M.cur || RC || CALL || onStage() || boatRide() || atSea() || !$('invite').hidden || !$('draw').hidden) { emote(22, r.id); return true } if (!$('panel').hidden) closePanel(true); if (!$('phone').hidden) closePhone(); erRing({ k: key, n, who: r.d.n, id: r.id }); return true;

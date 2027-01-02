@@ -1,7 +1,7 @@
 // 둘이 함께하는 미션: 아주 큰 물건을 둘이 같이 머리 위로 들어 옮기고, 동그라미를 하나씩 밟는다. 접속한 가족이나 친구와 하고, 아무도 없으면 로봇 친구가 돕는다
 let CO = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ coAsk, coGot });
+share({ coGot });
 Object.assign(IC, { lift: '<path d="M8 6h32v15H8z" fill="#ff9cc6"/><path d="M21 6h6v15h-6z" fill="#ff5a48"/><circle cx="13" cy="29" r="5" fill="#ff9a3d"/><circle cx="35" cy="29" r="5" fill="#3f9df5"/><path d="M6 44q0-9 7-9t7 9zM28 44q0-9 7-9t7 9z" fill="#5a6bd8"/>' });
  // { k: 물건 번호, id: 같이 하는 기기(없으면 로봇), x, z, y: 물건 자리, held: 들고 있는지 }
 const melonM = g => { add(g, ball(1.7, 36), '#3fae67', 0, 1.35, 0, { s: [1.25, .8, 1] }); for (let i = 0; i < 7; i++) add(g, torus(1.7, .09), '#23774a', 0, 1.35, 0, { r: [0, i * .449, 0], s: [1.25 - Math.abs(Math.sin(i * .449)) * .24, .81, 1], flat: 1 }); add(g, capsule(.09, .4), '#7a5a30', 0, 2.85, 0, { r: [0, 0, .5] }) };
@@ -49,7 +49,6 @@ function coStep(dt) {
 }
 
 /* ---------- 다른 기기와 맞추기: 2000부터 같이 하자, 2100부터 좋아, 2200 끝, 2201 내려놓음, 2202 들었음, 2203 그만함 ---------- */
-NB.push(['co', 'lift', '같이 들기']);
 function coAsk(id) { const k = Math.random() * COS.length | 0; closeBar(); if (mode !== 'town') return talk('밖에 나가서 하자!'); emote(2000 + k, id); snd.tap(); talk('같이 하자고 물어볼게!') }
 $('pbody').addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (!b) return; snd.tap(); closePanel(true); if (b.dataset.co) coAsk(b.dataset.co); else coStart(Math.random() * COS.length | 0, null) });
 function coGot(r, k) {

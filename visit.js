@@ -2,7 +2,7 @@
 /* ---------- 동물 이웃의 방 ----------
    구경만 하는 방이다. 1.70.0까지는 방을 꾸며 줄 수 있었고, 그때 꾸민 모양(S.nt.rm[이웃]: house.js의 L을 글자로)은 그대로 보여 준다 */
 (() => {
-share({ enterNb, tapHost, visitHud, gstOut, visitStep, visitInit });
+share({ nbHome, enterNb, tapHost, visitHud, gstOut, visitStep, visitInit });
 S.nt.rm = S.nt.rm || {};
 const NBK = Object.keys(ANIM), NBHI = ['놀러 와 줘서 고마워!', '오늘도 신나게 놀자!'];
 const nbRoom0 = { v: 2, p: [[0, 2, 0, 0], [0, 0, 0, 0]], w: [6, 6, 6, 6], f: [1, 1, 1, 1], items: [['window', -4.5, 4.4, 0, 2], ['shelf', -7.4, -2.9, 0, 7], ['logseat', -2, 1.5, 0, 0], ['rug', -4.5, 5.6, 0, 3]] };
