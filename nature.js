@@ -169,7 +169,7 @@ function ntWish() {
 { const b = document.createElement('button'); b.id = 'b-wish'; b.hidden = true; b.innerHTML = ico('wish') + '<b>소원 빌기</b>'; b.onclick = () => { snd.tap(); ntWish() }; document.body.append(b) }
 function ntNight(dt) {
   const b = $('b-wish'), ok = started && weather === 'night' && !farOff() && !onPu() && !P.ride && !busy && !M.cur && !RC && !tag && !N.tag && !CALL && !edit && !GD.sit; if (!ok) { b.hidden = true; if (weather !== 'night') NT.wishT = Math.min(NT.wishT, 14); return }
-  if ((NT.wishT -= dt) < 0) { NT.wishT = rnd(45, 80); NT.wishOn = 12; b.hidden = false; tone(1500, 2400, 0, .4, 'sine', .08); ntMeteor(V.sc, P.x - 12, 8, P.z - 13, 13, -2.4); if (!CHAT.on && !$('toast').classList.contains('on')) talk('별똥별이다! 소원 빌기를 눌러 봐!') } if (!b.hidden && (NT.wishOn -= dt) < 0) b.hidden = true;
+  if ((NT.wishT -= dt) < 0) { NT.wishT = rnd(45, 80); NT.wishOn = 12; b.hidden = false; tone(1500, 2400, 0, .4, 'sine', .08); ntMeteor(V.sc, P.x - 12, 8, P.z - 13, 13, -2.4); if (!CHAT.on && !sayOn()) talk('별똥별이다! 소원 빌기를 눌러 봐!') } if (!b.hidden && (NT.wishOn -= dt) < 0) b.hidden = true;
 }
 
 /* ---------- 박물관 건물. 안은 museum.js ---------- */

@@ -1,7 +1,7 @@
 // 말하기: 미리 만들어 둔 AI 목소리(say/*.mp3)를 틀어 준다. 대사 목록은 say-list.js, 만드는 방법은 tools/voice/README.md
 let saying = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
-share({ asks, sayNote, sayLv, sayPlan, sayCan, sayFile, sayReady, hush, sayYield, say, sayWarm, sayNo, sayAt });
+share({ asks, sayOn, sayNote, sayLv, sayPlan, sayCan, sayFile, sayReady, hush, sayYield, say, sayWarm, sayNo, sayAt });
 const sayKey = t => { let h = 2166136261; for (const c of new TextEncoder().encode(t)) h = Math.imul(h ^ c, 16777619) >>> 0; return h.toString(36).padStart(7, '0') };
 const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0;
 const topic = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는'); // 받침에 맞춰 은/는
@@ -41,6 +41,7 @@ function sayLoad(k) {
 let cur = null, line = [], tickT = 0, sayCnt = 0, sayT = -1e9, pressT = -1e9;
 addEventListener('click', e => { if (e.target.closest?.('button')) pressT = performance.now() }, true); // 단추를 누르면 하던 말을 바로 끊어도 된다
 function sayNo() { return sayCnt } function sayAt() { return sayT }
+function sayOn() { return !!cur || $('toast').classList.contains('on') } // 지금 말하는 중인가(글이 나오지 않는 말도)
 function end(ok) { const c = cur; cur = null; if (!c) return; clearTimeout(c.t1); c.el?.classList.remove('saying'); if (c.cap) capEnd(); c.o.done?.(ok) }
 /* ---------- 아래 글씨(#toast) ----------
    할 일, 하는 법, 물어보는 말처럼 아이가 무언가 해야 하는 말만 화면 아래에 대화창과 같은 모양으로 작게 나온다. 감탄, 칭찬, 숫자 세기는 목소리로만 한다

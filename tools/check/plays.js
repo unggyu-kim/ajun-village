@@ -88,11 +88,11 @@ async function main() {
   }]);
   jobs.push(['cap:', async g => { // 아래 글씨(say.js): 해야 할 일과 물어보는 말만 아래에 작게 나오고, 미션이나 대화창과 겹치지 않고, 소리를 꺼도 나온다
     const p = g.page, st = () => p.evaluate(() => { const b = $('toast'), r = b.getBoundingClientRect(); return { on: b.classList.contains('on'), t: b.textContent, pe: getComputedStyle(b).pointerEvents, low: r.top > innerHeight * .6 && r.bottom < innerHeight, h: r.height } }), must = (ok, m) => { if (!ok) throw Error('아래 글씨: ' + m) };
-    for (const on of [true, false]) { const w = on ? '' : '(소리 끔) ', T = '별이 모자라! 조금 더 모아 보자!';
+    for (const on of [true, false]) for (let go = 1; go <= 3; go++) try { const w = on ? '' : '(소리 끔) ', T = '별이 모자라! 조금 더 모아 보자!';
       await p.evaluate(([on, T]) => { hush(); soundOn = on; talk(T) }, [on, T]); await g.run(500); let q = await st(); must(q.on && q.t === T && q.pe === 'none' && q.low && q.h < 90, w + JSON.stringify(q)); await g.run(9000); q = await st(); must(!q.on, w + '말이 끝났는데 남아 있음');
       for (const f of [() => talk('우와! 나비가 훨훨 날아간다!'), () => say('하나!')]) { await p.evaluate(() => hush()); await p.evaluate(f); await g.run(300); must(!(await st()).on, w + '지나가는 말까지 글로 나옴') }
-      await p.evaluate(() => { hush(); talk('고양이는 어디에 있을까?', false, '○○○는 어디에 있을까?') }); let m; for (let i = 0; i < 20; i++) { await g.run(300); m = await st(); if (m.on && m.t === '○○○는 어디에 있을까?') break } must(m.on && m.t === '○○○는 어디에 있을까?', w + '가린 글이 나오지 않음: ' + m.t); // 편지 소식 같은 꼭 듣는 말이 먼저 나오는 중일 수 있다
-      await p.evaluate(() => { hush(); $('toast').classList.remove('on') }) }
+      await p.evaluate(() => { hush(); talk('고양이는 어디에 있을까?', false, '○○○는 어디에 있을까?') }); await g.run(300); const m = await st(); must(m.on && m.t === '○○○는 어디에 있을까?', w + '가린 글이 나오지 않음: ' + m.t);
+      await p.evaluate(() => { hush(); $('toast').classList.remove('on') }); break } catch (e) { if (go === 3) throw e; await g.run(8000) } // 편지나 공룡 소식이 마침 나오는 중이면 다시 한다
     await p.evaluate(() => { soundOn = true; startMission('fire') }); for (let i = 0; i < 6; i++) { await g.run(500); must(await p.evaluate(() => !$('toast').classList.contains('on') || $('toast').textContent !== $('chiptext').textContent), '미션 글이 아래에 또 나옴') } await p.evaluate(() => { endMission(); hush() });
     await p.evaluate(() => chat(byMe(), '같이 놀자!')); await g.run(400); must(await p.evaluate(() => CHAT.on) && !(await st()).on, '대화창과 같은 글이 또 나옴'); await p.evaluate(() => { chatOff(); hush() });
   }]);
