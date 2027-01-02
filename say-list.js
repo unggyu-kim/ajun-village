@@ -3665,6 +3665,7 @@ const SAY_LIST = `
 0n6gdnk
 0n6odaf
 0n6yydy
+0n7kdhm
 0n7knh2
 0n7nexa
 0n7wban
@@ -7259,6 +7260,7 @@ const SAY_LIST = `
 19j3lxs
 19j60af
 19jnzh8
+19jvglq
 19k2de9
 19kjyae
 19kqglw

@@ -38,7 +38,7 @@ const hereTown = () => mode === 'home' ? (H.who && HOUSES[H.who] ? townAt(HOUSES
 const noTrip = () => busy || RC || TGO || N.tag || (M.cur && !['errand', 'lunch'].includes(M.cur));
 function goTown(k) {
   if (noTrip() || (P.ride && P.y > .3)) return; const t = TOWNS[k], [x, z] = t.at, land = () => { P.h = 0; kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800); gather(); hud(); snd.yay(); burst(V.sc, x, 4, z, undefined, 30, 6, 6); talk(t.hi) };
-  closePal(5); closePet(); if (mode === 'home') { lastTown = [x, z]; exitHouse(); return void setTimeout(land, 620) } snd.door(); wipe(() => { if (P.ride) boatRide() ? ashore() : dismount(); setMode('town'); place(x, z, 0); land() });
+  autoStop(); /* 지도로 걸어가던 길은 그만둔다. 안 그러면 도착하자마자 되돌아 걸어간다 */ closePal(5); closePet(); if (mode === 'home') { lastTown = [x, z]; exitHouse(); return void setTimeout(land, 620) } snd.door(); wipe(() => { if (P.ride) boatRide() ? ashore() : dismount(); setMode('town'); place(x, z, 0); land() });
 }
 
 /* ---------- 햇살마을: 찻길 안팎에 집 다섯 채와 광장, 풍차, 등대가 있는 동네. 피자 가게, 숨바꼭질 꽃밭, 바닷가는 sunny.js ---------- */
