@@ -51,7 +51,7 @@ function woodSwap(t, k) { t.g.parent.remove(t.g); t.g = grp(V.sc, t.x, 0, t.z); 
 function fruits(t) { const k = t.kind + t.fr; if (!FM[k]) { const g = mk(g => { for (const p of t.at.slice(0, t.fr)) { const q = grp(g, ...p); q.scale.setScalar(1.15); FR(t.f)[1](q) } }); bake([g]); g.traverse(o => o.castShadow = false); FM[k] = g } return FM[k].clone() }
 const hangOn = t => { for (const m of t.m) m.parent?.remove(m); t.m = []; if (t.fr && t.at.length) { const g = fruits(t); t.g.add(g); t.m = [g] } };
 function slotFor(t) {
-  let s = SLOT.find(q => !q.t); if (!s) { s = { g: grp(V.sc) }; const hit = add(s.g, cyl(1.5, 1.1, 4, 8), new T.MeshBasicMaterial({ visible: false }), 0, 2, 0, { flat: 1 }); hit.castShadow = hit.receiveShadow = false; s.a = V.act(s.g, '', 0, 0, 1.9, () => s.t && shStart(s.t), 4); s.a.v = '흔들기'; s.a.calm = 1; s.a.rest = () => !!s.t && s.t.fr > 0; s.g.userData.still3 = 1; SLOT.push(s) }
+  let s = SLOT.find(q => !q.t); if (!s) { s = { g: grp(V.sc) }; const hit = add(s.g, cyl(1.5, 1.1, 4, 8), new T.MeshBasicMaterial({ visible: false }), 0, 2, 0, { flat: 1 }); hit.castShadow = hit.receiveShadow = false; s.a = V.act(s.g, '', 0, 0, 1.9, () => s.t && shStart(s.t), 4); s.a.v = '흔들기'; s.a.calm = 1; s.a.poke = () => shPoke(s.t); s.a.rest = () => !!s.t && s.t.fr > 0; s.g.userData.still3 = 1; SLOT.push(s) }
   s.t = t; t.g = s.g; s.g.visible = true; s.g.position.set(t.x, 0, t.z); s.g.scale.setScalar(t.s); s.g.rotation.z = 0; s.a.name = t.n; s.a.x = t.x; s.a.z = t.z; s.a.still = undefined; hangOn(t);
 }
 const free = s => { for (const m of s.t.m) s.g.remove(m); s.t.m = []; s.t.g = null; s.t = null; s.g.visible = false; s.g.position.x = s.a.x = 1e5 };

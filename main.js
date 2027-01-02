@@ -40,22 +40,22 @@ function openCloset() { if (P.ride) dismount(); snd.door(); stageFrom = mode; co
 function closeCloset() { snd.tap(); wipe(() => { setMode(stageFrom[0]); scene().add(kid.g); place(stageFrom[1][0], stageFrom[1][1], 0); cheer(); talk('멋지다!') }) }
 
 /* ---------- 탈것 ---------- */
-mount = function (o) {
+mount = function (o) { // 탈 때는 부릉, 크앙 같은 소리만 낸다. 말은 하지 않는다(o.hello는 이제 쓰지 않는다)
   if (P.ride) return; P.ride = o; attach(o.b || o.g.children[0], ...o.seat, 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); o.v = 0; P.x = o.x; P.z = o.z; P.h = o.h; P.tx = null; P.act = null; P.air = 0;
-  ({ car: o.siren ? snd.siren : snd.engine, truck: snd.siren, amb: snd.siren, plane: snd.plane, dino: snd.roar, pet: snd.roar, rex: o.cry }[o.kind] || snd.yay)(); closePet(); jelly(o.b || o.g.children[0], .9); talk(o.hello); hud(); if (o.kind === 'rex') { $('b-horn').classList.add('hint'); setTimeout(() => $('b-horn').classList.remove('hint'), 6000); setTimeout(() => P.ride === o && !M.cur && o.n < 3 && talk('단추를 누르면 크게 으르렁해!'), 4200) }
+  ({ car: o.siren ? snd.siren : snd.engine, truck: snd.siren, amb: snd.siren, plane: snd.plane, dino: snd.roar, pet: snd.roar, rex: o.cry }[o.kind] || snd.yay)(); closePet(); jelly(o.b || o.g.children[0], .9); hud(); if (o.kind === 'rex') { $('b-horn').classList.add('hint'); setTimeout(() => $('b-horn').classList.remove('hint'), 6000); setTimeout(() => P.ride === o && !M.cur && o.n < 3 && talk('단추를 누르면 크게 으르렁해!'), 4200) }
 };
 function dismount(cb) {
   const o = P.ride; if (!o || busy) return; if (boatRide()) return seaOff(o, cb); if (o.kind === 'guest' && P.y > .5) return talk('친구가 땅에 내리면 내리자!');
   const off = () => { P.ride = null; P.y = 0; rideAway(o); o.x = P.x; o.z = P.z; o.h = P.h; o.v = 0; const s = o.kind === 'plane' ? 5.4 : o.kind === 'rex' ? 3.6 : 2.6; const c = [[Math.cos(P.h) * s, -Math.sin(P.h) * s], [-Math.cos(P.h) * s, Math.sin(P.h) * s]].map(d => [P.x + d[0], P.z + d[1]]).sort((a, b) => o.kind === 'plane' || Math.abs(a[1] - b[1]) < 1 ? Math.hypot(...a) - Math.hypot(...b) : b[1] - a[1])[0]; detach(...c, 0); o.act.x = o.x; o.act.z = o.z; collide(.6); kid.bounce(.16); hud(); cb?.() };
   if (o.kind !== 'plane' || P.y < .3) return off();
-  talk('착륙합니다!'); snd.plane(); const x = P.x, y = P.y, z = P.z, far = clamp(Math.hypot(x - 44, z - 30) / 16, 1.6, 6); let px = x, pz = z;
+  snd.plane(); const x = P.x, y = P.y, z = P.z, far = clamp(Math.hypot(x - 44, z - 30) / 16, 1.6, 6); let px = x, pz = z;
   if (o.ufo) { const cx = o.x0, cz = o.z0; return anim(far + 1.5, k => { const a = Math.min(1, k / .65), e = a * a * (3 - 2 * a), q = Math.max(0, (k - .65) / .35); P.x = lerp(x, cx, e); P.z = lerp(z, cz, e); P.y = lerp(y, 0, q * q * (3 - 2 * q)); o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h += .03; o.b.rotation.set(0, 0, 0) }, () => { busy = null; P.h = Math.PI; o.g.rotation.y = P.h; off() }) }
   const c = new T.CatmullRomCurve3([[x, y, z], [x + Math.sin(P.h) * 12, y, z + Math.cos(P.h) * 12], [lerp(x, 44, .7), y * .9, 52], [44, 5, 40], [44, .4, 26], [44, 0, 17]].map(p => new T.Vector3(...p)));
   anim(far + 2.5, k => { const q = c.getPointAt(1 - (1 - k) ** 1.4), w = Math.atan2(q.x - px, q.z - pz); if (Math.hypot(q.x - px, q.z - pz) > .02) P.h += Math.atan2(Math.sin(w - P.h), Math.cos(w - P.h)) * .12; px = q.x; pz = q.z; P.x = q.x; P.y = q.y; P.z = q.z; if (k > .96) P.h = lerp(P.h, P.h > 0 ? Math.PI : -Math.PI, .2); o.g.position.set(P.x, P.y, P.z); o.g.rotation.y = P.h; o.b.rotation.z *= .94 }, () => { busy = null; P.h = Math.PI; o.g.rotation.y = P.h; o.b.rotation.set(0, 0, 0); off() });
 }
 function special() {
   const o = P.ride; if (!o) return; const f = (o.kind === 'truck' && aimWater()) || [Math.sin(P.h), Math.cos(P.h)];
-  if (o.kind === 'boat') { tone(150, 150, 0, .8, 'sawtooth', .1); tone(190, 190, 0, .8, 'sawtooth', .07); talk('뿌우우!') } if (o.kind === 'amb') snd.siren(); if (o.kind === 'art') { snd.yay(); burst(V.sc, P.x, 4, P.z, undefined, 30, 6) } if (o.kind === 'car') { o.siren ? snd.siren() : snd.horn(); burst(V.sc, P.x + f[0] * 2, 2, P.z + f[1] * 2, ['#ffd93b', '#fff'], 10, 5) }
+  if (o.kind === 'boat') { tone(150, 150, 0, .8, 'sawtooth', .1); tone(190, 190, 0, .8, 'sawtooth', .07); } if (o.kind === 'amb') snd.siren(); if (o.kind === 'art') { snd.yay(); burst(V.sc, P.x, 4, P.z, undefined, 30, 6) } if (o.kind === 'car') { o.siren ? snd.siren() : snd.horn(); burst(V.sc, P.x + f[0] * 2, 2, P.z + f[1] * 2, ['#ffd93b', '#fff'], 10, 5) }
   if (o.kind === 'truck') { snd.water(); for (let i = 0; i < 8; i++) setTimeout(() => { for (let j = 0; j < 7; j++) { const m = add(V.sc, ball(.16, 8), '#8fe3ff', P.x + f[0] * 2, 2.8, P.z + f[1] * 2, { flat: 1 }); m.v = new T.Vector3(f[0] * 13 + rnd(-1.2, 1.2), rnd(5, 7), f[1] * 13 + rnd(-1.2, 1.2)); m.life = 1.3; m.g = 12; bits.push(m) } }, i * 90) }
   if (o.kind === 'plane') { snd.yay(); burst(V.sc, P.x, P.y + 1, P.z, undefined, 46, 8, 5) }
   if (o.kind === 'rex') o.cry();
@@ -129,7 +129,7 @@ function tapAt() {
 }
 function tapDo() {
   if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks.filter(g => g.visible), 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); if (stairGo(o)) return; const [x, z] = stairAt(o) || back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
-  else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } const n = sayNo(); go(a.x, a.z, a); if (sayNo() === n) say(a.name, { soft: 1 }); return } } else signTap() }
+  else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } a.poke?.(); go(a.x, a.z, a); return } } else signTap() }
 }
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
 function tapSmall(hit) {
