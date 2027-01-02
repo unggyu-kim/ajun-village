@@ -21,7 +21,7 @@ async function send() {
     await netUp(); const { k, c: all } = L, id = k === 'dev' ? N.uid : k, inc = firebase.database.ServerValue.increment, TS = firebase.database.ServerValue.TIMESTAMP;
     for (const c in all) {
       const q = all[c], v = q.v, d = Object.entries(q.d).map(([x, s]) => [x, Math.floor(s)]).filter(x => x[1] > 0); if (!v && !d.length) continue;
-      const ref = N.db.ref(`log/${id}/${c}`), was = HAD[id + c] ??= (await ref.once('value')).val() || {}, u = { n: whoIs(/^\d$/.test(c) ? +c : c), g: k === 'dev' ? 0 : 1, t: TS, v: inc(v), s: inc(d.reduce((a, x) => a + x[1], 0)) }, old = dkey(Date.now() - KEEP * 864e5);
+      const ref = N.db.ref(`log/${id}/${c}`), was = HAD[id + c] ??= (await ref.once('value')).val() || {}, u = { n: whoIs(/^\d$/.test(c) ? +c : c).slice(0, 12), g: k === 'dev' ? 0 : 1, t: TS, v: inc(v), s: inc(d.reduce((a, x) => a + x[1], 0)) }, old = dkey(Date.now() - KEEP * 864e5);
       if (!was.a) u.a = TS; for (const x in was.d) if (x < old) { u['d/' + x] = null; delete was.d[x] } for (const [x, s] of d) if (x >= old) u['d/' + x] = inc(s);
       await ref.update(u); was.a ||= 1; q.v -= v; for (const [x, s] of d) if ((q.d[x] -= s) < 1 && x !== dkey()) delete q.d[x]; if (L.c === all) keep();
     }
