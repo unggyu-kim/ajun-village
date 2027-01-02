@@ -782,6 +782,19 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     } finally { await g.page.evaluate(() => { delete document.hidden; setWeather('sun') }) }
   }]);
 
+  // 낚시: 당기는 단추를 마구 두드리다 물고기가 올라와도, 그 자리에 나온 단추(그만하기, 낚싯대, 내리기)가 이어서 눌리지 않는다. 손가락을 쉬었다 누르면 눌린다(mash.js)
+  for (const boat of [0, 1]) jobs.push(['fish:' + (boat ? '배' : '선착장'), async g => {
+    const p = g.page, ph = () => p.evaluate(() => SEA.f ? SEA.f.ph : P.ride ? 'boat' : 'land'), mid = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, s);
+    const was = await p.evaluate(boat => { const w = JSON.stringify(S.sea); WX.hold = 1e15; if (P.ride) boatRide() ? ashore() : dismount(); if (boat) { mount(V.boat); P.z = 110 } else V.acts.find(a => a.v === '낚시하기').run(); return w }, boat); await g.run(1500); if (boat) await p.mouse.click(...await mid('#b-fish'));
+    for (let i = 0; i < 200 && await ph() !== 'bite'; i++) await g.run(200); if (await ph() !== 'bite') throw Error('물고기가 물지 않음');
+    if (!await p.evaluate(() => document.querySelector('#now svg') && !document.querySelector('#now').innerText.trim())) throw Error('큰 단추가 그림이 아님');
+    const at = await mid('#now'), seq = []; let left = 20;
+    for (let i = 0; i < 150 && left; i++) { const q = await ph(); if (seq.at(-1) !== q) seq.push(q); let to = at; if (q === 'boat' || q === 'land') { left--; if (boat) to = await mid('#b-fish') } await p.mouse.click(...to); await g.run(150) }
+    if (seq.join() !== 'bite,pull,show,' + (boat ? 'boat' : 'land')) throw Error('두드리던 손가락이 다른 단추를 누름: ' + seq);
+    if (boat) { await g.run(1000); await p.mouse.click(...await mid('#b-fish')); await g.run(300); if (await ph() !== 'go') throw Error('쉬었다 눌러도 낚싯대를 던지지 못함') }
+    await p.evaluate(w => { stopFish(); if (P.ride) ashore(); S.sea = JSON.parse(w); seaSave() }, was); await g.run(1500);
+  }]);
+
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
   const W = await g0.page.evaluate(() => { const t = NEWS.flatMap((n, i) => n[2].map((q, j) => [q[1], i + ',' + j, q[0]])), at = Object.fromEntries(t); return { lost: Object.keys(HOW).filter(k => !at[k]), pic: [...t.map(q => q[2]), ...Object.values(HOW).flatMap(h => h[1].map(q => q[0]))].filter(p => typeof p === 'string' && !p.includes(':') && !IC[p]), all: Object.keys(HOW).filter(k => at[k]).map(k => [HOW[k][0], at[k], HOW[k][1].length, HOW[k][2]]) } });
   for (const l of chunk(W.all, 5)) jobs.push(['news:' + l.map(q => q[0]).join('·'), async g => {
