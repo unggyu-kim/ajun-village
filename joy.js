@@ -2,6 +2,7 @@
 let nearBy = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ nearStep, goStep });
+const KEY = { on: new Set(), go: 0 }; // 컴퓨터의 방향키. on: 누르고 있는 키, go: 지금 방향키로 걷는 중
 const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null, stop: -1e4 }; // stop: 밀다가 손을 뗀 때, x: 오른쪽, y: 화면 아래쪽(-1~1), m: 민 세기, press: 새로 밀기 시작했는지(전투용), tap: 콕 누른 것인지 가리는 중
 {
   const el = $('joy'), knob = el.firstElementChild; let cx = 0, cy = 0, r = 50;
@@ -11,8 +12,19 @@ const JOY = { on: 0, x: 0, y: 0, m: 0, id: null, press: 0, tap: null, stop: -1e4
     let x = e.clientX - cx, y = e.clientY - cy, d = Math.hypot(x, y); if (d > r * 1.5) { const k = (d - r * 1.5) / d; cx += x * k; cy += y * k; put(); x -= x * k; y -= y * k; d = r * 1.5 } // 손가락이 멀리 가면 동그라미가 따라온다
     const m = Math.min(1, d / r), k = d ? m * r / d : 0; knob.style.transform = `translate(${x * k}px,${y * k}px)`; const on = m > .24 ? 1 : 0; if (on && JOY.tap) { JOY.tap = null; JOY.press = 1; JOY.used = 1; el.classList.remove('teach') } if (JOY.on && !on) halt(); JOY.on = on; if (on) { JOY.x = x / d; JOY.y = y / d; JOY.m = .45 + m * .55 }
   };
-  JOY.end = () => { if (JOY.id === null) return null; if (JOY.on) halt(); const t = JOY.tap, n = performance.now(); if (!t) JOY.stop = n; JOY.id = null; JOY.on = 0; JOY.tap = null; el.classList.remove('on'); knob.style.transform = ''; return t && !t.no && n - t.t < 600 ? t : null };
+  JOY.end = () => { if (JOY.id === null) { if (KEY.go) { halt(); KEY.go = JOY.on = 0 } return null } if (JOY.on) halt(); const t = JOY.tap, n = performance.now(); if (!t) JOY.stop = n; JOY.id = null; JOY.on = 0; JOY.tap = null; el.classList.remove('on'); knob.style.transform = ''; return t && !t.no && n - t.t < 600 ? t : null };
   addEventListener('blur', JOY.end); document.addEventListener('visibilitychange', () => { if (document.hidden) JOY.end() });
+  /* 방향키: 조이스틱을 그쪽으로 끝까지 민 것과 똑같다. 그래서 집 안, 탈것, 헤엄, 싸움에서도 따로 할 일이 없다. 조이스틱이 나오지 않는 때(글씨 쓰기, 창이 덮을 때, 꾸미기, 낚시, 나무 흔들기)에는 쉰다 */
+  const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, typing = () => document.activeElement?.matches('input,textarea,select,[contenteditable]');
+  const bare = () => [[.5, .5], [.25, .4], [.75, .4]].some(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y) === gl); // 손가락이 게임 화면에 닿을 수 있는지
+  const keyOk = () => started && JOY.id === null && !busy && !edit && !typing() && (mode === 'mini' ? !$('fight').hidden || MINI?.joy : (mode === 'town' || mode === 'home') && !SH.t && !SEA.f && P.ride?.kind !== 'guest') && bare();
+  addEventListener('keydown', e => { if (!ARROW[e.key]) return; if (e.ctrlKey || e.metaKey || e.altKey) return KEY.on.clear(); if (typing()) return; KEY.on.add(e.key); if (keyOk()) e.preventDefault() });
+  addEventListener('keyup', e => { if (e.key === 'Meta') KEY.on.clear(); /* 맥은 command를 누른 동안 뗀 키를 알려 주지 않는다 */ KEY.on.delete(e.key) });
+  addEventListener('blur', () => KEY.on.clear()); document.addEventListener('visibilitychange', () => { if (document.hidden) KEY.on.clear() });
+  JOY.keys = () => { // 장면마다 걷기 전에 부른다(main.js)
+    if (!KEY.on.size && !KEY.go) return; let x = 0, y = 0; for (const k of KEY.on) { x += ARROW[k][0]; y += ARROW[k][1] } const d = Math.hypot(x, y);
+    if (!d || !keyOk()) { if (JOY.id === null) JOY.end(); KEY.go = 0; return } if (!KEY.go) { KEY.go = JOY.press = JOY.used = 1; el.classList.remove('teach'); $('skies').hidden = true } JOY.on = 1; JOY.x = x / d; JOY.y = y / d; JOY.m = 1
+  };
   JOY.hint = () => { if (JOY.used) return; el.style.left = el.style.top = ''; el.classList.add('teach'); setTimeout(() => el.classList.remove('teach'), 12000) }; // 처음에는 어떻게 움직이는지 잠깐 보여 준다
 }
 // 조이스틱으로 갈 방향: 배에서는 화면이 배를 따라 돌기 때문에 보이는 쪽을 기준으로 삼는다
