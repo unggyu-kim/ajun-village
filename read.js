@@ -1,12 +1,13 @@
 // 글씨 읽어 주기: 글씨를 못 읽는 아이도 놀 수 있게, 화면에 나온 글씨를 읽어 준다
 /* 새 화면을 만들 때 따로 할 일은 없다. 게임이 그 자리에서 say나 talk로 말하지 않았을 때만 여기서 읽는다.
    1) panel()로 연 화면은 제목과 안내(.note)를 읽고, 위의 스피커 단추를 누르면 글씨를 차례로 읽는다
-   2) 글씨나 글씨가 있는 단추를 누르면 그 글씨를 읽는다   3) 미션 글(#chip)이 바뀌면 읽는다   4) 가까이 가면 뜨는 단추(#b-go)는 잠깐 서 있으면 읽는다
+   2) 글씨나 글씨가 있는 단추를 누르면 그 글씨를 읽는다   3) 미션 글(#chip)이 바뀌면 읽는다
+   물건 옆에 뜨는 단추(타기, 흔들기, 들어가기)는 그림으로 알아보므로 읽지 않는다. 늘 하는 일마다 목소리가 나오면 시끄럽다
    부모님이 보는 화면(.par, .acct)과 패치 노트(.notes), 꽃동산(.gpics)은 읽지 않는다. data-noread를 붙인 곳도 읽지 않는다
    목소리 파일이 없는 글은 기기의 기계 음성으로 읽는다. 목소리 만들기는 tools/voice/README.md */
 (() => {
 share({ readText, readAll, signTap });
-const RNO = '.par,.notes,.acct,.gpics,#login,[data-noread],input,#chat,#now,#keys,#joy,#ver', HAN = /[가-힣]/, RSTAR = 'M24 4l6 13 14 2', RICON = '#hud,.bar,#editbar,#itemtools,#skies,#panel,#introrow';
+const RNO = '.par,.notes,.acct,.gpics,#login,[data-noread],input,#chat,#now,#keys,#joy,#ver,#b-go,#b-go2,#b-go3,#b-put,#b-pick', HAN = /[가-힣]/, RSTAR = 'M24 4l6 13 14 2', RICON = '#hud,.bar,#editbar,#itemtools,#skies,#panel,#introrow';
 const gone = e => { if (e.hidden) return true; const c = getComputedStyle(e); return c.display === 'none' || c.visibility === 'hidden' };
 function raw1(n) { // 보이는 글자만 모은다. 따로 떨어진 글은 줄을 나눈다
   let s = ''; for (const c of n.childNodes) {
@@ -66,7 +67,4 @@ watch('chip', () => { const t = chipT(); if (t === cT) return; cT = t; cAt = per
 // 미션을 받고 한참 그대로면 잊지 않게 다시 읽어 준다(두 번까지)
 setInterval(() => { if (!cT || cN > 1 || mode !== 'town' || document.hidden || performance.now() - Math.max(cAt, sayAt()) < 40000 || document.body.classList.contains('cover')) return; cN++; say(cT, { soft: 1, on: $('chip') }) }, 3000);
 watch('mini-info', () => { const t = readText($('mini-info')); if (mode === 'mini' && HAN.test(t) && !/\d/.test(t) && quiet()) say(t, { soft: 1, on: $('mini-info') }) });
-// 가까이 가면 뜨는 단추: 지나갈 때는 조용하고, 잠깐 서 있으면 무엇인지 읽어 준다. 같은 것은 1분 반에 한 번
-let goT = 0; const goAt = new Map();
-watch('b-go', () => { clearTimeout(goT); const b = $('b-go'), t = b.hidden ? '' : readText(b), n = performance.now(); if (!t || n - (goAt.get(t) ?? -1e9) < 90000) return; goT = setTimeout(() => { if (b.hidden || readText(b) !== t || gone(b)) return; say(t, { soft: 1, on: b, done: ok => ok && goAt.set(t, performance.now()) }) }, 700) });
 })();

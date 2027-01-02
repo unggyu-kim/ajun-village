@@ -26,7 +26,7 @@ function needStars(n, go) {
   const l = V.stars.filter(s => s.visible && !s.air && onSun(s.position.x, s.position.z) === onSun() && Math.hypot(s.position.x - P.x, s.position.z - P.z) < 90).sort((a, b) => Math.hypot(a.position.x - P.x, a.position.z - P.z) - Math.hypot(b.position.x - P.x, b.position.z - P.z))[0];
   if (!l || mode !== 'town') return talk('별이 더 있어야 해! 미션을 해 보자!'); if (go) return autoGo({ x: l.position.x, z: l.position.z, pic: starPic(), say: '별을 주우러 가자!', run: () => talk('별을 주웠다! 또 찾아보자!') });
 }
-/* askPay({ name: 이름, pic: 그림 주소, n: 값, q: '탈까?', then: 내겠다고 했을 때, act: 마을에 놓인 그것(없으면 at이나 이름으로 가까운 것을 찾는다), say: [별이 있을 때 할 말, 모자랄 때 할 말] })
+/* askPay({ name: 이름, pic: 그림 주소, n: 값, q: '탈까?', then: 내겠다고 했을 때, act: 마을에 놓인 그것(없으면 at이나 이름으로 가까운 것을 찾는다), say: [별이 있을 때 할 말, 모자랄 때 할 말], mute: 1이면 별이 있을 때는 말없이 그림으로만 묻는다 })
    마을이 그대로 보이게, 그 물건 바로 옆에 작은 말풍선으로 묻는다. 걸어서 멀어지거나 다른 일이 시작되면 저절로 닫힌다.
    잘못 눌러 별을 쓰지 않게: 뜨고 나서 0.5초 동안 누른 것과, 말풍선 위에서 밀기 시작한 것은 대답으로 치지 않는다 */
 let ASK = null; function askOn() { return !!ASK } const askB = $('askbox'), AWAY = 2.2;
@@ -35,7 +35,7 @@ function askPay(o) {
   const ok = S.stars >= o.n, a = o.act || V.acts.filter(a => a.name === (o.at || o.name) && Math.hypot(a.x - P.x, a.z - P.z) < 12).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
   P.tx = null; ASK = { ...o, x: P.x, z: P.z, t: now, was: M.cur, g: null, key: a || {}, obj: o.obj || a?.obj };
   askB.innerHTML = `<img alt="" src="${o.pic}"><div class="pr"><small>${o.name}</small>${starTag(o.n)}${ok ? '' : `<small>별이 ${o.n - S.stars}개 더 필요해요</small>`}</div><button data-pay="no" aria-label="안 할래요">${ico('x')}</button>${ok ? `<button data-pay="yes" class="ok" aria-label="좋아요">${ico('check')}</button>` : `<button data-pay="star" class="ok" aria-label="별 주우러 가기"><img alt="" src="${starPic()}"></button>`}`;
-  askB.hidden = false; askB.style.animation = 'none'; askB.offsetWidth; askB.style.animation = ''; askStep(0); say(o.say ? o.say[ok ? 0 : 1] : `${o.name}! 별 ${o.n}개! ${ok ? o.q : '별이 모자라! 별을 주우러 갈까?'}`, { must: 1 });
+  askB.hidden = false; askB.style.animation = 'none'; askB.offsetWidth; askB.style.animation = ''; askStep(0); if (!ok || !o.mute) say(o.say ? o.say[ok ? 0 : 1] : `${o.name}! 별 ${o.n}개! ${ok ? o.q : '별이 모자라! 별을 주우러 갈까?'}`, { must: 1 });
 }
 function askStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
   const o = ASK; if (!o) return; if (mode !== 'town' || busy || P.ride || edit || TGO || RC || RAID?.on || M.cur !== o.was || document.body.matches('.cover,.putting') || Math.hypot(P.x - o.x, P.z - o.z) > AWAY) return askShut();
@@ -53,7 +53,7 @@ function costOf(a) { const o = V.rides.find(r => r.act === a); return o ? fare(o
 const ridePic = o => thumb('fare' + o.name, () => { const u = []; o.g.traverse(q => { u.push([q, q.userData]); q.userData = {} }); const c = o.g.clone(); for (const [q, d] of u) q.userData = d; c.position.set(0, 0, 0); c.rotation.set(0, .5, 0); return c }, null, 440);
 const mount0 = mount; mount = o => {
   const n = P.ride ? 0 : fare(o); if (!n) return mount0(o);
-  askPay({ name: o.name, act: o.act, obj: o.g, pic: ridePic(o), n, q: '탈까?', then: () => { if (P.ride || busy || mode !== 'town') return; mount0(o); o.paid = now; pay(n, () => [P.x, P.y + 2.4, P.z]) } });
+  askPay({ name: o.name, act: o.act, obj: o.g, pic: ridePic(o), n, q: '탈까?', mute: 1, then: () => { if (P.ride || busy || mode !== 'town') return; mount0(o); o.paid = now; pay(n, () => [P.x, P.y + 2.4, P.z]) } });
 };
 
 /* ---------- 놀이 함께 쓰는 것 ---------- */

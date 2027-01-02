@@ -83,24 +83,23 @@ const NTKIND = ['apple', 'orange', 'peach', 'pear', 'cherry'];
 // 나무에 달린 열매 자리: 둥근 나무, 뾰족한 나무. 마을마다 다른 나무는 woods.js
 const HANGAT = [[[.75, 2.35, 1.22], [-.8, 2.45, 1.08]], [[.95, 1.7, .75], [-.75, 1.95, .95]]];
 function ntHang(t) { t.fr = 2; t.m = (t.at || HANGAT[t.k ? 1 : 0]).map(p => { const g = grp(t.g, ...p); (WMAT[t.f] || NTFRUIT[t.f])[1](g); g.traverse(o => o.castShadow = false); g.scale.setScalar(.01); g.to = (t.k ? 1 : 1.15) / t.s; return g }) }
-const FELL = { apple: '사과가 떨어졌다! 주워 보자!', orange: '귤이 떨어졌다! 주워 보자!', peach: '복숭아가 떨어졌다! 주워 보자!', pear: '배가 떨어졌다! 주워 보자!', cherry: '체리가 떨어졌다! 주워 보자!', cone: '솔방울이 떨어졌다! 주워 보자!', rbow: '무지개 열매가 떨어졌다! 주워 보자!', lemon: '레몬이 떨어졌다! 주워 보자!', coco: '코코넛이 떨어졌다! 주워 보자!', amber: '꿀보석이 떨어졌다! 주워 보자!', popcorn: '팝콘이 떨어졌다! 주워 보자!', gum: '알사탕이 떨어졌다! 주워 보자!' };
 // 한 번 흔들 때마다 열매가 하나씩 떨어진다. 두 개를 다 떨어뜨리면 5~7분 뒤에 다시 열린다. 가지와 잎은 가끔 함께 떨어진다
 function ntShake(t) {
   const ta = Math.atan2(P.x - t.x, P.z - t.z), top = (t.tall || 3) * t.s, fall = (g, k, a, r, y) => { g.scale.setScalar(1.25); g.position.set(t.x, y, t.z); V.sc.add(g); ntDrop(g, k, t.x + Math.sin(a) * r, t.z + Math.cos(a) * r, WMAT[k] || NTFRUIT[k] ? t : null) };
   t.sh = 1; P.h = Math.atan2(t.x - P.x, t.z - P.z); kid.pose = 'work'; snd.step(); for (const d of [0, .18, .36]) noise(d, .16, 2600, .14, 1500);
-  burst(V.sc, t.x, top, t.z, weather === 'snow' ? ['#fff', '#e6f4ff'] : { rbow: undefined, lemon: ['#c8e24a', '#ffe13d'], popcorn: ['#fff6da', '#ffe28a'], gum: ['#ff9cc8', '#fff3f8'] }[t.kind] || ['#54c274', '#7bdc90', '#3fae67'], 14, 3); talk('흔들흔들!');
-  chain([.75], [.01, () => {
+  burst(V.sc, t.x, top, t.z, weather === 'snow' ? ['#fff', '#e6f4ff'] : { rbow: undefined, lemon: ['#c8e24a', '#ffe13d'], popcorn: ['#fff6da', '#ffe28a'], gum: ['#ff9cc8', '#fff3f8'] }[t.kind] || ['#54c274', '#7bdc90', '#3fae67'], 14, 3);
+  chain([.2], [.01, () => {
     kid.pose = 'stand'; const n = t.fr; if (n) { const g = t.far ? 0 : t.m.pop(); t.fr--; if (!t.fr) t.grow = (t.far ? now : 0) + rnd(300, 420); let y = top; if (t.far) { y = t.at[t.fr] ? t.at[t.fr][1] * t.s : top; woodHang(t) } else if (g) { g.getWorldPosition(v3); y = v3.y; g.parent?.remove(g) } const f = mk((WMAT[t.f] || NTFRUIT[t.f])[1]); fall(f, t.f, ta + pick([-1, 1]) * rnd(.7, 1.2), rnd(2.2, 2.8), y); if (Math.random() < .35) fall(mk(woodM), 'wood', ta + 1.9, 2.1, top * .8); if (Math.random() < .35) fall(mk(leafM), 'leaf', ta - 1.8, 2.1, top * .9) }
     const q = Math.random(), a = ta + pick([-1, 1]) * 1.2, x = t.x + Math.sin(a) * 2.2, z = t.z + Math.cos(a) * 2.2, l = BUGS.map((b, i) => i).filter(i => BUGS[i][1] === 'tree' && bugIn(i, townAt(t.x, t.z)));
     if (l.length && (q < (n ? .2 : .08) || (n && !l.some(i => S.nt.bug[i]) && q < .45))) { ntPut(ntPickOf(l), x, z, top); setTimeout(() => talk('나무에서 곤충이 떨어졌어! 살금살금 가 보자!'), 500) }
     else if (n && q > .94) { const g = mk(giftM); fall(g, 'gift', a, 2.2, top); g.scale.setScalar(.34); setTimeout(() => talk('우와, 선물 상자도 떨어졌어!'), 500) }
-    else talk(n ? FELL[t.f] : '열매가 자라고 있어! 조금만 기다리자!')
+    else if (!n) talk('열매가 자라고 있어! 조금만 기다리자!')
   }]);
 }
 function ntDrop(g, k, x, z, t) { const q = { x, z }; ntFree(q, .5); NT.drops.push({ g, k, t, x0: g.position.x, y0: g.position.y, z0: g.position.z, x: q.x, z: q.z, a: 0, life: 120 }) }
-function ntTake(d) {
+function ntTake(d) { // 줍는 것은 늘 하는 일이라 소리와 그림만 낸다
   V.sc.remove(d.g); NT.drops.splice(NT.drops.indexOf(d), 1); burst(V.sc, d.x, .8, d.z, ['#ffd93b', '#fff3b8'], 10, 4); if (d.k === 'gift') { snd.yay(); cheer(); stars(2); return talk('선물이다! 별 두 개!') }
-  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); bagFly(gItPic(d.k), [d.x, .8, d.z]); if (!d.t) return talk(d.k === 'leaf' ? '나뭇잎을 주웠다!' : '나뭇가지를 주웠다!'); if ((d.t.got = (d.t.got || 0) + 1) < 2) return say((WMAT[d.k] || NTFRUIT[d.k])[0] + '!'); d.t.got = 0; stars(1); cheer(); talk('다 주웠어! 별 한 개!');
+  S.nt.it[d.k] = (S.nt.it[d.k] || 0) + 1; ntSave(); snd.star(); bagFly(gItPic(d.k), [d.x, .8, d.z]); if (!d.t || (d.t.got = (d.t.got || 0) + 1) < 2) return; d.t.got = 0; stars(1); cheer();
 }
 
 /* ---------- 곤충 잡기 ---------- */
@@ -186,7 +185,7 @@ STOPS.museum = ['박물관', '#ffe9c7', MUS.x, MUS.z + 7.4, () => thumb('bmus', 
 function natureInit() {
   const g = makeMuseum(); g.position.set(MUS.x, 0, MUS.z); V.sc.add(g); V.obs.push({ x: MUS.x, z: MUS.z, w: 5.9, d: 4 }); V.act(g, '박물관', MUS.x, MUS.z + 6.3, 1.4, () => openMuseum(), 9.5).door = 1; V.tall.push({ g, w: 8, d: 3.6 });
   add(V.sc, rbox(13, .06, 2.4, .03), '#f3e3bd', .3, .03, MUS.z + 6.3, { flat: 1 });
-  V.trees.forEach((t, i) => { t.f = t.k ? 'cone' : NTKIND[i % 5]; t.sh = 0; if (townAt(t.x, t.z) === 'dino') woodSwap(t, 'amber'); ntHang(t); const a = V.act(t.g, t.n || NTFRUIT[t.f][0] + ' 나무', t.x, t.z, 1.9, () => shStart(t), 4); a.v = '흔들기'; a.calm = 1; a.rest = () => t.fr > 0 }); woodInit(); shInit();
+  V.trees.forEach((t, i) => { t.f = t.k ? 'cone' : NTKIND[i % 5]; t.sh = 0; if (townAt(t.x, t.z) === 'dino') woodSwap(t, 'amber'); ntHang(t); const a = V.act(t.g, t.n || NTFRUIT[t.f][0] + ' 나무', t.x, t.z, 1.9, () => shStart(t), 4); a.v = '흔들기'; a.calm = 1; a.poke = () => shPoke(t); a.rest = () => t.fr > 0 }); woodInit(); shInit();
   ntSpots(); V.steps.push(ntStep);
 }
 function ntStep(dt) {

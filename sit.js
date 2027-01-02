@@ -13,7 +13,7 @@ function sitHome(o) { // 빈자리 가운데 내게 가까운 곳에 앉는다
   const s = p.s.filter(s => propPut(o, s) && !lfSits(o, s) && !pals().some(r => near(o, s, r.d.x, r.d.z))).sort((a, b) => far(a) - far(b))[0];
   if (!s) { snd.tap(); hop(o); return talk(rug ? '폭신폭신한 깔개야!' : '친구가 앉아 있어! 조금 기다리자!') }
   attach(o.m, ...s, 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); sitFx(o.g, rug || /신/.test(p.say)); const [x, z] = spot(o, s); P.x = x; P.z = z; P.y = Math.max(.02, o.y + s[1] * SIZE[o.s]); P.h = angle(o.r); P.tx = null; P.act = null; P.way = null;
-  SIT = { o, s, x, z, rug, par: o.m, key: { obj: o.m } }; talk(rug ? '폭신폭신한 깔개야!' : p.say || '의자에 앉았다!');
+  SIT = { o, s, x, z, rug, par: o.m, key: { obj: o.m } };
 }
 // 일어나서 가구 앞에 선다. 가려던 곳(P.tx)은 그대로 둔다
 function sitUp() {

@@ -440,6 +440,17 @@ async function main() {
     await g.page.evaluate(() => { const b = V.acts.find(a => a.name === '긴 의자' && a.v === '앉아 쉬기'); place(b.x, b.z, 0); b.run() }); await g.run(3000); await ok('꽃동산 의자에 일어나기 단추가 없음', () => GD.sit && !$('b-go').hidden && /일어나기/.test($('b-go').textContent)); await g.page.evaluate(() => $('b-go').click()); await g.run(300); await ok('꽃동산 의자에서 일어나지 못함', () => !GD.sit && kid.pose === 'stand'); await back(g);
   }]);
 
+  // 나무 앞에 멈추면 바로 단추가 뜨고, 누르자마자 흔들린다. 흔들기, 줍기, 타기는 말없이 한다
+  jobs.push(['quiet:tree', async g => {
+    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { goTown('rain') }); await g.run(3000); await E(() => { const t = WOOD.find(t => t.town === 'rain' && t.fr && openAt(t.x, t.z + 3.4)); place(t.x, t.z + 3.4, 0) }); await g.run(1500);
+    await E(() => place(P.x + .3, P.z, 0)); await g.run(200); if (!await E(() => { window.TT = WSLOT.find(s => s.a === nearBy?.key)?.t; return !!TT && !$('b-go').hidden })) no('멈춰 섰는데 나무 단추가 바로 뜨지 않음');
+    const n = await E(() => { window.C0 = sayNo(); $('b-go').click(); return TT.sh }); if (!(n > .4)) no('누르자마자 나무가 흔들리지 않음'); await g.run(900); if (!await E(() => SH.t === TT && SH.g > 0 || SH.t === TT && SH.tot > 0)) no('흔들기가 시작되지 않음');
+    await E(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(400); if (await E(() => TT.fr) !== 1) no('게이지가 찼는데 열매가 바로 떨어지지 않음'); await E(() => { for (const b of [...NT.bugs]) b.t = 0 }); const said = await E(() => sayNo() - C0); if (said) no('흔들 때 말이 나옴 ' + said); await back(g);
+  }]);
+  jobs.push(['quiet:ride', async g => {
+    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { S.stars = 50; goTown('main') }); await g.run(2500); await E(() => { const a = V.rides.find(r => r.name === '초록 공룡').act; place(a.x, a.z + 2.5, 0) }); await g.run(1500); await E(() => { hush(); window.C0 = sayNo(); V.rides.find(r => r.name === '초록 공룡').act.run() }); await g.run(900);
+    if (!await E(() => askOn())) no('탈지 묻는 말풍선이 없음'); await E(() => document.querySelector('[data-pay=yes]').click()); await g.run(1200); const r = await E(() => [P.ride?.name, sayNo() - C0 - /^편지가 왔어/.test($('toast').textContent)]); /* 처음 타면 오는 편지 소식은 괜찮다 */ if (r.join() !== '초록 공룡,0') no('말없이 타지 못함: ' + r); await back(g);
+  }]);
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다 (곤충은 경계를 몇 걸음 넘어 다니므로 태어난 자리로 본다)
   for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
     await g.page.evaluate(k => goTown(k), k); await g.run(2600); const f = await g.page.evaluate(k => { const own = Object.keys(WMAT).find(f => WMAT[f][3] === k && f !== 'coco'), t = [...WOOD, ...V.trees].find(t => t.f === own && townAt(t.x, t.z) === k); if (!t) return ''; const [x, z] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [t.x + Math.sin(i * .785) * 2.6, t.z + Math.cos(i * .785) * 2.6]).find(([x, z]) => openAt(x, z)) || [t.x, t.z + 2.6]; S.nt.it = {}; place(x, z, 0); window.TT = t; return own }, k); if (!f) throw Error('이 마을에만 있는 나무가 없음'); await g.run(1200);
