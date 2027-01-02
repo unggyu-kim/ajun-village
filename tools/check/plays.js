@@ -442,14 +442,14 @@ async function main() {
 
   // 나무 앞에 멈추면 바로 단추가 뜨고, 누르자마자 흔들린다. 흔들기, 줍기, 타기는 말없이 한다
   jobs.push(['quiet:tree', async g => {
-    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { goTown('rain') }); await g.run(3000); await E(() => { const t = WOOD.find(t => t.town === 'rain' && t.fr && openAt(t.x, t.z + 3.4)); place(t.x, t.z + 3.4, 0) }); await g.run(1500);
-    await E(() => place(P.x + .3, P.z, 0)); await g.run(200); if (!await E(() => { window.TT = WSLOT.find(s => s.a === nearBy?.key)?.t; return !!TT && !$('b-go').hidden })) no('멈춰 섰는데 나무 단추가 바로 뜨지 않음');
-    const n = await E(() => { window.C0 = sayNo(); $('b-go').click(); return TT.sh }); if (!(n > .4)) no('누르자마자 나무가 흔들리지 않음'); await g.run(900); if (!await E(() => SH.t === TT && SH.g > 0 || SH.t === TT && SH.tot > 0)) no('흔들기가 시작되지 않음');
-    await E(() => { for (let n = 0; n < 40 && SH.t; n++) shTap() }); await g.run(400); if (await E(() => TT.fr) !== 1) no('게이지가 찼는데 열매가 바로 떨어지지 않음'); await E(() => { for (const b of [...NT.bugs]) b.t = 0 }); const said = await E(() => sayNo() - C0); if (said) no('흔들 때 말이 나옴 ' + said); await back(g);
+    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { goTown('rain') }); await g.run(3000); await E(() => { const t = WOOD.find(t => t.town === 'rain' && t.fr && openAt(t.x, t.z + 3.4) && V.acts.every(a => !a.obj?.visible || a.small || a.rest || Math.hypot(a.x - t.x, a.z - t.z - 3.4) > a.r + 3)); place(t.x, t.z + 3.4, 0) }); await g.run(1500);
+    await E(() => place(P.x + .3, P.z, 0)); await g.run(200); if (!await E(() => { /* 곤충이나 꽃이 더 가까우면 나무는 작은 단추로 뜬다 */ const l = [nearBy, ...goAlso()], i = l.findIndex(n => n && WSLOT.some(s => s.a === n.key)); window.TB = $(['b-go', 'b-go2', 'b-go3'][i]); window.TT = WSLOT.find(s => s.a === l[i]?.key)?.t; return !!TT && !TB.hidden })) no('멈춰 섰는데 나무 단추가 바로 뜨지 않음');
+    /* 말은 누른 바로 그때만 센다. 시간을 두고 세면 마을에서 저절로 나오는 다른 말까지 세게 된다 */ const [n, s1] = await E(() => { const c = sayNo(); TB.click(); return [TT.sh, sayNo() - c] }); if (!(n > .4)) no('누르자마자 나무가 흔들리지 않음'); await g.run(900); if (!await E(() => SH.t === TT && SH.g > 0 || SH.t === TT && SH.tot > 0)) no('흔들기가 시작되지 않음');
+    const s2 = await E(() => { const c = sayNo(), t = TT; shStop(); shStart(t); for (let n = 0; n < 40 && SH.t; n++) shTap(); return sayNo() - c }); if (s1 + s2) no('흔들 때 말이 나옴 ' + [s1, s2]); await g.run(400); if (await E(() => TT.fr) !== 1) no('게이지가 찼는데 열매가 바로 떨어지지 않음'); await back(g);
   }]);
   jobs.push(['quiet:ride', async g => {
-    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { S.stars = 50; goTown('main') }); await g.run(2500); await E(() => { const a = V.rides.find(r => r.name === '초록 공룡').act; place(a.x, a.z + 2.5, 0) }); await g.run(1500); await E(() => { hush(); window.C0 = sayNo(); V.rides.find(r => r.name === '초록 공룡').act.run() }); await g.run(900);
-    if (!await E(() => askOn())) no('탈지 묻는 말풍선이 없음'); await E(() => document.querySelector('[data-pay=yes]').click()); await g.run(1200); const r = await E(() => [P.ride?.name, sayNo() - C0 - /^편지가 왔어/.test($('toast').textContent)]); /* 처음 타면 오는 편지 소식은 괜찮다 */ if (r.join() !== '초록 공룡,0') no('말없이 타지 못함: ' + r); await back(g);
+    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { S.stars = 50; goTown('main') }); await g.run(2500); await E(() => { const a = V.rides.find(r => r.name === '초록 공룡').act; place(a.x, a.z + 2.5, 0) }); await g.run(1500); const s1 = await E(() => { const c = sayNo(); V.rides.find(r => r.name === '초록 공룡').act.run(); return sayNo() - c }); await g.run(900);
+    if (!await E(() => askOn())) no('탈지 묻는 말풍선이 없음'); const r = await E(() => { const c = sayNo(); document.querySelector('[data-pay=yes]').click(); return [P.ride?.name, sayNo() - c] }); if (r.join() !== '초록 공룡,0' || s1) no('말없이 타지 못함: ' + [s1, ...r]); await g.run(1200); await back(g);
   }]);
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다 (곤충은 경계를 몇 걸음 넘어 다니므로 태어난 자리로 본다)
   for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
