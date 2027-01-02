@@ -150,14 +150,13 @@ const DIGAT = [[-20.5, -30.2], [30, -36], [-39, -34], [18, 6], [-38, 28], [-23, 
 const ntDay = () => { const t = today(); if (S.nt.d !== t) { S.nt.d = t; S.nt.dug = [] } let h = +t.replace(/-/g, ''); const l = DIGAT.map((_, i) => i), o = []; for (let i = 0; i < 3; i++) o.push(l.splice(Math.floor(wxRand(h * 7 + i) * l.length), 1)[0]); return o };
 function ntCrack() { const g = grp(), m = mat('#6b4a2c', { roughness: 1 }); add(g, cyl(1.05, 1.05, .04, 26), '#c99b62', 0, .05, 0, { flat: 1 }); for (let i = 0; i < 5; i++) add(g, rbox(.17, .05, 1.5, .02), m, Math.sin(i * 1.2566) * .42, .08, Math.cos(i * 1.2566) * .42, { r: [0, i * 1.2566, 0], s: [1, 1, .6], flat: 1 }); g.sp = [0, 1, 2].map(i => add(g, starGeo(.16, .06), glow('#ffe27a', 1), 0, .5, 0, { flat: 1 })); return g }
 function ntSpots() { for (const s of NT.spots) { V.sc.remove(s.g); V.acts.splice(V.acts.indexOf(s.a), 1); V.picks.splice(V.picks.indexOf(s.g), 1) } NT.day = today(); NT.spots = ntDay().filter(i => !S.nt.dug.includes(i)).map(i => { const [x, z] = DIGAT[i], q = { x, z }; ntFree(q, 1.6); const g = ntCrack(); g.position.set(q.x, 0, q.z); V.sc.add(g); const s = { i, g }; s.a = V.act(g, '반짝이는 땅', q.x, q.z, 1.2, () => ntDig(s), 2.4); s.a.v = '파 보기'; s.a.small = 1; return s }) }
-function ntShovel() { if (!NT.sv) { const g = NT.sv = grp(null, 0, -.45, 0); add(g, cyl(.04, .04, 1, 8), '#d99a5b', 0, -.4); add(g, rbox(.36, .5, .08, .06), '#aab2d0', 0, -1.08, 0); add(g, rbox(.34, .08, .08, .03), '#ff5a48', 0, .1, 0) } kid.arms[1].add(NT.sv); NT.sv.visible = true }
 function ntDig(s) {
-  if (!NT.spots.includes(s)) return; const { x, z } = s.a; P.h = Math.atan2(x - P.x, z - P.z); ntShovel(); kid.pose = 'work'; talk('영차, 영차! 파 보자!'); for (const t of [0, .4, .8, 1.2]) noise(t, .16, 900, .2);
-  chain([1.6, () => { if (Math.random() < .3) burst(V.sc, x, .4, z, ['#c99b62', '#8a6238'], 3, 4) }], [.01, () => {
-    NT.sv.visible = false; kid.pose = 'stand'; S.nt.dug.push(s.i); const l = FOSSILS.map((_, i) => i), nw = l.filter(i => !S.nt.fos[i]), i = pick(nw.length ? nw : l), n = S.nt.fos[i] || 0; S.nt.fos[i] = n + 1; if (!n) S.nt.nw.push('f' + i); ntSave(); did('fos'); ntSpots();
+  if (!NT.spots.includes(s)) return; const { x, z } = s.a, l = FOSSILS.map((_, i) => i), nw = l.filter(i => !S.nt.fos[i]), i = pick(nw.length ? nw : l); P.h = Math.atan2(x - P.x, z - P.z);
+  digPlay(FOSSILS[i][1], () => {
+    if (!NT.spots.includes(s)) return; S.nt.dug.push(s.i); const n = S.nt.fos[i] || 0; S.nt.fos[i] = n + 1; if (!n) S.nt.nw.push('f' + i); ntSave(); did('fos'); ntSpots();
     snd.yay(); cheer(2.4); burst(V.sc, x, 1.4, z, ['#ffd93b', '#fff3b8', '#c99b62'], 30, 7); stars(n ? 1 : 2); ntCard(ntFosPic(i), FOSSILS[i][0], !n, [x, 1.4, z]); if (Math.random() < .7) { gGet('gem'); setTimeout(() => { bagFly(gItPic('gem'), [x, 1, z]); talk('반짝이는 보석도 나왔다!') }, n ? 2600 : 7000) } say(`${FOSSILS[i][0]}! 화석을 찾았다!`);
     if (!n) (i < 5 ? S.nt.ar ? 0 : [0, 1, 2, 3, 4].every(q => S.nt.fos[q]) && (S.nt.ar = 1, ntSave(), setTimeout(() => { stars(5); snd.yay(); talk('티라노 뼈를 다 모았어! 박물관에 가 보자! 별 다섯 개!') }, 3000), 1) : 0) || ntTell();
-  }]);
+  });
 }
 
 /* ---------- 밤: 별똥별 소원 ---------- */
