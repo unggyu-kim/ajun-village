@@ -3803,6 +3803,7 @@ const SAY_LIST = `
 0p0f7f8
 0p0m91f
 0p0r6j9
+0p11xcl
 0p1brae
 0p1dx87
 0p1huwc
@@ -6730,6 +6731,7 @@ const SAY_LIST = `
 17xvyki
 17y6a8v
 17y796e
+17z6zvi
 180cip5
 181f13j
 181qllj
@@ -6905,6 +6907,7 @@ const SAY_LIST = `
 198o6xy
 198prk0
 198r0qr
+1990ql7
 199ppyk
 199v1a7
 19aihbx
@@ -9136,6 +9139,7 @@ const SAY_LIST = `
 1ogevka
 1ogfs8h
 1oghpvr
+1ogqbb4
 1ogrf0a
 1ogu8o4
 1oh25mh

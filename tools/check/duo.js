@@ -1,6 +1,6 @@
-// 숨바꼭질, 축구, 과자 기차, 버스를 친구와 같이 하는지 두세 화면으로 확인한다. 서버 없이, 한 화면이 보내는 것을 다른 화면에 그대로 건네준다(park.js와 같은 방법)
+// 마을 놀이(duo.js의 P2)를 친구와 같이 하는지 두세 화면으로 확인한다. 서버 없이, 한 화면이 보내는 것을 다른 화면에 그대로 건네준다(park.js와 같은 방법)
 // 쓰는 법: node duo.js [hide|hide3|kick|train|bus|pizza|ice|doc|fire|sick|mon|museum|tank|fire2|swing|sand|no ...]   SHOT=폴더를 주면 사진도 찍는다(BIG=1이면 크게)
-const { serve, launch, open } = require('./game.js'), path = require('path'), SHOT = process.env.SHOT, BIG = process.env.BIG, only = process.argv.slice(2);
+const { serve, launch, open } = require('./game.js'), path = require('path'), SHOT = process.env.SHOT, BIG = process.env.BIG, args = process.argv.slice(2), half = args.find(a => /^\d\/\d$/.test(a))?.split('/').map(Number), only = args.filter(a => !a.includes('/')); // 1/2는 반만(GitHub에서 둘로 나눠 돌린다)
 const must = (ok, t, x = '') => { if (!ok) throw Error(t + ' ' + JSON.stringify(x)); console.log('✓ ' + t) };
 const join = (g, id) => g.page.evaluate(id => {
   window.firebase = { database: { ServerValue: { TIMESTAMP: 'now' } } }; window.OUT = {}; N.solo = 0; N.uid = id; N.on = 1; N.last = {}; N.mineRef = { update: async u => { for (const k of ['s', 'r', 'ek', 'et', 'x', 'y', 'z']) if (u[k] != null && !Number.isFinite(u[k])) throw Error('규칙에 막힘 ' + k); for (const k in u) u[k] === null ? delete OUT[k] : OUT[k] = u[k] }, remove: async () => { } };
@@ -106,6 +106,6 @@ const press = (g, x, y) => g.page.evaluate(([x, y]) => { ptr.set(x, y); pid = 1;
     async no() { const [A, B, two] = await pair('main', 5, 27); await A.page.evaluate(() => { openBus(); document.querySelector('[data-stop="home"]').click() }); await till(two, B, v => v.inv, '초대장', 60); await yes(B, 0); let p; for (let i = 0; i < 90; i++) { await link(two, 200); p = await A.page.evaluate(() => peekBus()); if (p.t > 3) break } must(p.t > 3 && p.n === 0, '버스: 다음에 탄다고 하면 혼자 출발', p); must(!(await see(B)).inv, '거절한 초대장은 다시 안 뜸'); await A.page.evaluate(() => 0); await till(two, A, v => v.mode === 'town', '내리기', 120) },
     async solo() { const A = await dev(0, 'aaa', 'main', 5, 27); await A.page.evaluate(() => { openBus(); document.querySelector('[data-stop="home"]').click() }); await A.run(3500); const p = await A.page.evaluate(() => peekBus()); must(!p.at, '버스: 친구가 없으면 기다리지 않음', p); for (let i = 0; i < 60 && (await see(A)).mode === 'bus'; i++) await A.run(1000); must((await see(A)).mode === 'town', '버스: 혼자 도착') }
   };
-  const l = Object.keys(PARTS).filter(k => !only.length || only.includes(k)), fail = []; let i = 0; await Promise.all([...Array(3)].map(async () => { while (i < l.length) { const k = l[i++]; await PARTS[k]().catch(e => fail.push(k + ': ' + e.message)) } })); if (fail.length || !l.length) throw Error(fail.join('\n') || '그런 묶음이 없음');
+  const l = Object.keys(PARTS).filter((k, i) => (!only.length || only.includes(k)) && (!half || i % half[1] === half[0] - 1)), fail = []; let i = 0; await Promise.all([...Array(3)].map(async () => { while (i < l.length) { const k = l[i++]; await PARTS[k]().catch(e => fail.push(k + ': ' + e.message)) } })); if (fail.length || !l.length) throw Error(fail.join('\n') || '그런 묶음이 없음');
   const bad = [...new Set(all.flatMap(g => g.bad))]; if (bad.length) throw Error(bad.join('\n')); await br.close(); srv.close(); console.log('\n친구와 함께 하는 놀이 검사 모두 좋음');
 })().catch(e => { console.log('✗ ' + e.message); process.exit(1) });
