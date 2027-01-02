@@ -33,7 +33,7 @@ function hdGot(r, k) { // 처리했으면 true
 }
 // 친구가 내가 따라갈 수 없는 곳에 있는지: 놀이 화면, 바닷속, 달나라, 놀이기구 위. 푸의 꽃동산은 부모님 확인이 있어야 가는 곳이라 따라 들어가지 않는다
 const houseOf = m => { const k = MPM[m % 20], n = NBK[m % 20 - 10]; return k ? () => useHome(k === 'home' ? undefined : k) : n ? () => nbHome(n) : null };
-const away = r => r.d.m ? !houseOf(r.d.m) : r.d.r > 20 || onPu(r.px, r.pz);
+const inCafe = () => mode === 'mini' && MINI?.nm === CAFEM, away = r => r.d.m ? r.d.m !== CAFEM && !houseOf(r.d.m) : r.d.r > 20 || onPu(r.px, r.pz);
 // 친구 옆자리. 친구가 보는 쪽의 왼쪽과 오른쪽 가운데 내게 가까운 쪽이라, 친구가 돌아서도 자리를 바꾸지 않는다. 화면 옆쪽으로 걸을 때는 서로 가리지 않게 비스듬히 뒤에서 따라간다
 function beside(r) { const a = Math.cos(r.h), b = -Math.sin(r.h), s = (P.x - r.px) * a + (P.z - r.pz) * b < 0 ? -1 : 1, t = b * b * 1.05, c = Math.cos(t) * s * SIDE, k = Math.sin(t) * SIDE; return [r.px + a * c - Math.sin(r.h) * k, r.pz + b * c - Math.cos(r.h) * k] }
 // 따라가는 걸음. move()가 묻고, 따라가는 중이 아니면 null
@@ -47,19 +47,24 @@ function hdMove(dt) {
 }
 // 친구 곁으로 옮겨 간다: 집에 드나들 때, 다른 마을로 갔을 때, 길이 막혔을 때
 function jump(r) {
-  const h = HD, m = r.d.m; h.go = now + 2.5; snd.door(); closePet(); closePal(5); if (!$('panel').hidden) closePanel(true);
+  const h = HD, m = r.d.m; h.go = now + 2.5; if (m === CAFEM) { closePet(); closePal(5); [P.x, P.z] = CAFEAT; return openCafe([1.6, 5.2, 1]) } snd.door(); closePet(); closePal(5); if (!$('panel').hidden) closePanel(true);
   wipe(() => {
     if (HD !== h || !N.R[h.id] || r.d.m !== m) { h.go = 0; return } if (mode === 'home' && H.who === 'moon') kid.wear(S.wear); const in0 = mode === 'home';
     if (m) { const [x, z] = palAt(r); lastTown = [x, z]; houseOf(m)(); if (m >= 20) H.go(1); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false } else { setMode('town'); V.sc.add(kid.g) }
     kid.pose = 'stand'; const [x, z] = beside(r); if (m) place(...inHome(x, z), r.h); else { place(x, z, r.h); collide(.6) } if (m || in0) petHome(); gather(); hud(); h.at = where(); h.x = P.x; h.z = P.z; h.jam = 0; h.go = 0;
   }, !!m);
 }
+// 키즈카페에는 같이 들어가서 저마다 마음껏 놀고, 앞장선 친구가 마을로 나가면 하던 것을 마치고 따라 나간다
+function cafeStep(h, r) {
+  h.in = 1; h.x = null; if (still() || r.d.m === 4 || r.d.m === CAFEM || !MINI.free()) { h.t = 0; return } if ((h.t += 1) < 20) return; // 잠깐 어긋난 소식으로 나가지 않게
+  h.in = 0; h.t = 0; h.at = 0; h.go = now + 2.5; closeMini(...MINI.home.slice(0, 2), '친구랑 같이 나왔어!');
+}
 function hdStep(dt) {
   if (ASK.id && (ASK.t -= dt) < 0) { ASK.id = null; talk('친구가 지금은 바쁜가 봐!') }
   const h = HD; if (!h) return; const r = N.R[h.id]; if (!r) return end(); if (RC || N.tag || tag || TGO) return hdOff();
   const walk = ['town', 'home'].includes(mode), together = walk && r.d.m === where() && !P.ride && !r.ro && !r.att && r.g.visible && gap(r) < 2.3 && kid.g.parent === scene();
   const arm = (a, x, z) => { const d = Math.hypot(x, z) || 1, u = (x * Math.cos(a) - z * Math.sin(a)) / d, w = (x * Math.sin(a) + z * Math.cos(a)) / d, s = u < 0 ? -1 : 1; return [s, -w * .95, s * (.25 + Math.abs(u) * .85)] }; kid.hand = together ? arm(P.h, r.px - P.x, r.pz - P.z) : 0; r.k.hand = together ? arm(r.h, P.x - r.px, P.z - r.pz) : 0; // 안쪽 손을 서로에게 뻗는다: [어느 팔, 앞뒤, 옆] (models.js)
-  if (h.lead) return; if (!walk || busy || edit) { h.x = null; return } if (still()) return;
+  if (h.lead) return; if (inCafe()) return cafeStep(h, r); if (!walk || busy || edit) { h.x = null; return } if (still()) return; if (h.in) return hdOff(); // 키즈카페에서 나 혼자 먼저 나왔다
   if (!r.d.m && where() === 0 && onPark(r.px, r.pz) && pkIn(r.px, r.pz) && !pkTicket()) giveTicket('친구랑 손잡고 와서 공짜야! 문이 열렸어!');
   if (P.ride) { if (P.ride.from !== h.id) return hdOff(); h.rid = 1; h.at = where(); h.x = null; return }
   if (h.rid) { h.rid = 0; if (r.ro) return hdOff() } // 친구는 타고 있는데 내가 먼저 내렸다

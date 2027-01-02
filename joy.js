@@ -39,7 +39,7 @@ let lx = 0, lz = 0, also = []; const GOS = ['b-go', 'b-go2', 'b-go3'];
 function nearList() {
   if (SH.t) return [{ key: SH, name: SH.t.n || NTFRUIT[SH.t.f][0] + ' 나무', v: '그만하기', i: 'x', run: () => shStop(1) }];
   if (Math.hypot(P.x - sx, P.z - sz) > .04) { sx = P.x; sz = P.z; st = now } const jump = Math.hypot(P.x - lx, P.z - lz) > 1.5; lx = P.x; lz = P.z;
-  if (!started || busy || SEA.f || CO?.held || edit || selfie || tag || TGO || N.tag || RC || RAID?.on || (mode !== 'town' && mode !== 'home')) return []; const held = sitNear() ?? putNear(); if (held !== undefined) return [held].flat().filter(Boolean); const o = P.ride, l = [], one = n => n ? [n] : [];
+  if (!started || busy || askOn() || SEA.f || CO?.held || edit || selfie || tag || TGO || N.tag || RC || RAID?.on || (mode !== 'town' && mode !== 'home')) return []; const held = sitNear() ?? putNear(); if (held !== undefined) return [held].flat().filter(Boolean); const o = P.ride, l = [], one = n => n ? [n] : [];
   const pin = k => jump ? 0 : k === nearBy?.key ? .5 : also.some(n => n.key === k) ? .25 : 0;
   // 첫째는 near 안에 있을 때만, 나머지는 첫째가 있을 때 조금 더 멀리 있어도
   const pick = (near, more) => { l.sort((a, b) => a.q - b.q); const k = l.findIndex(n => n.d < near); if (k < 0) return []; const r = l.splice(k, 1); for (const n of l) if (r.length < 3 && n.d < more && !r.some(m => m.name === n.name && m.v === n.v)) r.push(n); return r }; // 똑같은 꽃이나 나무가 여럿이면 가장 가까운 하나만
@@ -114,11 +114,22 @@ function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
     const s = { R: 'r', L: 'l', D: 'd' }[g.side] || g.side; if (b.dataset.s !== s) b.dataset.s = s; b.style.setProperty('--tp', Math.round(s === 'r' || s === 'l' ? clamp(cy - Y, h * .4, h * .6) : clamp((A[0] + A[2]) / 2 - X, 30, w - 30)) + 'px') // 꼬리는 물건을 가리킨다
   }
 }
+/* 값을 묻는 말풍선(pay.js)의 자리: 단추와 같은 방법으로 물건 옆에 놓는다. 한번 고른 쪽은 닫힐 때까지 지켜서, 누르려는 단추가 손가락 밑에서 달아나지 않는다 */
+function goAside(b, n, g) {
+  const W = innerWidth, H = innerHeight, w = b.offsetWidth, h = b.offsetHeight, fresh = !g; if (!w) return g; g ??= goNew(n);
+  gB.min.set(P.x - .6, P.y, P.z - .3); gB.max.set(P.x + .6, P.y + 2.1, P.z + .3); const K = goRect(gB, W, H); let A = K; if (g.o) { g.at.copy(g.o.getWorldPosition(gV)); gB.copy(g.box).translate(gV.copy(g.at).sub(g.off)); A = goRect(gB, W, H) }
+  if (fresh) { const c = getComputedStyle(b); g.in = [c.scrollMarginLeft, c.scrollMarginTop, c.scrollMarginRight, c.scrollMarginBottom].map(parseFloat); for (const e of document.querySelectorAll('#hud>.left,#hud>.right')) if (e.offsetWidth) g.in[1] = Math.max(g.in[1], e.getBoundingClientRect().bottom + 8); g.hit = [...document.querySelectorAll(GOHIT)].filter(e => e.offsetWidth && !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top - 8, r.right + 8, r.bottom + 8] }) }
+  const m = 16, cy = (A[1] + A[3]) / 2, cx = (A[0] + A[2]) / 2, AT = { r: [A[2] + m, cy - h / 2], l: [A[0] - m - w, cy - h / 2], u: [cx - w / 2, A[1] - m - h], R: [Math.max(A[2], K[2]) + m, cy - h / 2], L: [Math.min(A[0], K[0]) - m - w, cy - h / 2], d: [cx - w / 2, Math.max(A[3], K[3]) + m] };
+  const fit = s => [clamp(AT[s][0], g.in[0], W - g.in[2] - w), clamp(AT[s][1], g.in[1], H - g.in[3] - h)];
+  if (fresh) { let bc = 1e9; for (const s in AT) { const [x, y] = fit(s), r = [x, y, x + w, y + h], q = w * h; let c = goLap(r, K) / q * 12 + goLap(r, A) / q * 4 + Math.hypot(x - AT[s][0], y - AT[s][1]) / 220 + { r: 0, l: .05, u: .1, R: .2, L: .25, d: .4 }[s]; for (const o of g.hit) c += goLap(r, o) / q * 8; if (c < bc) { bc = c; g.side = s } } }
+  const [x, y] = fit(g.side), s = g.side.toLowerCase(); b.style.translate = `${Math.round(x * 2) / 2}px ${Math.round(y * 2) / 2}px`; b.dataset.s = s; b.style.setProperty('--tp', Math.round(s === 'r' || s === 'l' ? clamp(cy - y, 26, h - 26) : clamp(cx - x, 30, w - 30)) + 'px'); return g;
+}
 // 단추 위에서 밀기 시작하면 걷는 것으로 보고 조이스틱에 넘긴다. 단추가 화면 가운데에 떠도 걷기를 막지 않는다
 {
-  const end = () => { GO.down = 0; GO.id = null }; for (const b of GOS.map($)) { b.addEventListener('pointerdown', e => { GO.down = 1; GO.drag = 0; GO.id = e.pointerId; GO.px = e.clientX; GO.py = e.clientY });
+  const end = () => { GO.down = 0; GO.id = null }; for (const b of [...GOS, 'askbox'].map($)) { b.addEventListener('pointerdown', e => { GO.down = 1; GO.drag = 0; GO.id = e.pointerId; GO.px = e.clientX; GO.py = e.clientY });
   b.addEventListener('pointermove', e => { if (GO.id !== e.pointerId || Math.hypot(e.clientX - GO.px, e.clientY - GO.py) < 26) return; GO.drag = 1; end(); gl.dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: GO.px, clientY: GO.py, button: 0, buttons: 1, bubbles: true })); gl.dispatchEvent(new PointerEvent('pointermove', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, buttons: 1, bubbles: true })) }) }
   for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, end);
+  addEventListener('pointerup', () => setTimeout(() => { if (!GO.down) GO.drag = 0 }, 60)); // 손을 뗀 뒤에 오는 click까지만 막는다
 }
-share({ JOY, joyWay, GO, goShot, goAlso: () => also });
+share({ JOY, joyWay, GO, goShot, goAside, goAlso: () => also });
 })();
