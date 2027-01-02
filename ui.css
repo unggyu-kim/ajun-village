@@ -178,3 +178,25 @@
 .gopic>img{display:block;width:calc(var(--g)*.92);height:calc(var(--g)*.92);object-fit:contain}
 :is(#b-go2,#b-go3) .gopic{--g:clamp(46px,7vh,60px);margin:-2px 0 -2px -4px}
 @media(max-height:500px) and (orientation:landscape){.gopic{--g:54px}:is(#b-go2,#b-go3) .gopic{--g:46px}}
+/* ===== 나가기와 뒤로: 어디서나 오른쪽 아래의 문 단추 하나 =====
+   새 화면도 id가 -x로 끝나는 단추에 data-i="exit"를 주고 아래 목록(--exit)에 더한다. 안쪽 화면의 뒤로는 단추를 따로 그리지 않고 data-back hidden 단추를 두면 문이 대신 누른다.
+   작은 X는 나가기가 아니라 하던 일 하나를 그만두는 것(할 일 글, 경주, 놓기, 물어보는 창)에만 쓴다 */
+:root{--door:clamp(60px,12vh,92px);--dr:calc(10px + var(--sr)*.3);--db:calc(8px + var(--sb)*.5);--dw:calc(var(--dr) + var(--door) + 12px)}
+:root :is(#mini-x,#panel-x,#phone-x,#d-x,#tpl-x,#p-x,#lab-x,#cs-x,#b-out,#b-off):not(#\0){position:fixed;right:var(--dr);bottom:var(--db);left:auto;top:auto;z-index:1;width:var(--door);height:var(--door);margin:0;padding:calc(var(--door)*.13) calc(var(--door)*.1) calc(var(--door)*.13) calc(var(--door)*.16);border-radius:30%;background:#cdebd3;border:3px solid #fff;box-shadow:0 0 0 2.5px #7fc7a0,0 5px 0 2px #6aa98a,0 9px 16px #33483a44}
+:root :is(#mini-x,#panel-x,#phone-x,#d-x,#tpl-x,#p-x,#lab-x,#cs-x,#b-out,#b-off):not(#\0):active{transform:translateY(4px);box-shadow:0 0 0 2.5px #7fc7a0,0 1px 0 2px #6aa98a}
+:root :is(#mini-x,#panel-x,#phone-x,#d-x,#tpl-x,#p-x,#lab-x,#cs-x,#b-out,#b-off):not(#\0)>svg{width:100%;height:100%;display:block}
+:root :is(#b-out,#b-off)[hidden]:not(#\0),[data-back][hidden]{display:none!important}
+.chat #hud .low :is(#b-out,#b-off){visibility:visible}
+/* 문 자리를 비켜 준다 */
+#hud .low:has(:is(#b-out,#b-off):not([hidden])){right:var(--dw)}
+body[data-mode=mini]:not(.cls) :is(#minibar.sider,#minibar.mus,#fight,#hopj,#b-dig){right:var(--dw)}
+@media(max-height:500px) and (orientation:landscape){body[data-mode=mini]:not(.cls) #minibar:not(.side):not(:has(button~button~button)){right:var(--dw)}}
+@media(orientation:portrait){body[data-mode=mini]:not(.cls) :is(#minibar,#fight,#hopj,#b-dig){bottom:calc(var(--db) + var(--door) + 16px)}}
+:root:root #panel{padding-right:max(calc(20px + var(--sr)),var(--dw))}
+:root #piano{padding-right:max(calc(14px + var(--sr)),var(--dw))}
+:root #pencils{padding-right:var(--dw)}
+:root #lab .wearrow,:root #cs-pay{margin-right:max(0px,calc(var(--dw) - 14px - var(--sr)))}:root #lab .wearrow{justify-content:flex-end}
+:root #tpls{padding-right:calc(var(--dw) - 8px)}
+@media(min-height:501px){:root #phone:has(#screen.cam) .body{margin-right:var(--dw)}}
+/* 칼은 연달아 누르니 문에서 조금 더 떨어뜨린다 */
+body[data-mode=mini]:not(.cls) #fight{right:calc(var(--dw) + 14px)}

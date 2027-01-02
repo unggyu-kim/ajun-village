@@ -32,7 +32,7 @@ const whereLines = () => [...new Set([...Object.entries(FROM).flatMap(([k, l]) =
 let last = null;
 function whereOpen(k, back) {
   const l = whereOf(k); if (!l.length) return say(`${GIT[k][0]}! ${GIT[k][2]}`); last = { k, l, back };
-  panel(GIT[k][0], `<div class="wh"><div><img class="it" alt="" src="${gItPic(k)}">${back ? `<button class="whb" data-whb="1" aria-label="뒤로">${ico('wback')}</button>` : ''}</div><div class="whl">${l.map((s, i) => `<button data-wh="${i}" style="background:${s.t === 'sea' ? '#bfe9fb' : TOWNS[s.t].c}" aria-label="${isle(s.t)}"><i><img alt="" src="${HOW[s.w].pic(s.f)}">${s.t === 'sea' ? '' : `<img class="tw" alt="" src="${TOWNS[s.t].pic()}">`}</i><b>${isle(s.t)}</b><em>${ico('goto')}</em></button>`).join('')}</div></div>`, 'craftp'); say(line(k, l[0]));
+  panel(GIT[k][0], `<div class="wh"><div><img class="it" alt="" src="${gItPic(k)}">${back ? `<button data-whb="1" data-back hidden></button>` : ''}</div><div class="whl">${l.map((s, i) => `<button data-wh="${i}" style="background:${s.t === 'sea' ? '#bfe9fb' : TOWNS[s.t].c}" aria-label="${isle(s.t)}"><i><img alt="" src="${HOW[s.w].pic(s.f)}">${s.t === 'sea' ? '' : `<img class="tw" alt="" src="${TOWNS[s.t].pic()}">`}</i><b>${isle(s.t)}</b><em>${ico('goto')}</em></button>`).join('')}</div></div>`, 'craftp'); say(line(k, l[0]));
 }
 let wait = 0;
 function whereGo(k, s) {

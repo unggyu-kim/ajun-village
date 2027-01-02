@@ -7,7 +7,7 @@ Object.assign(IC, {
   hanger: '<path d="M24 19v-3a5 5 0 1 0-5-5" fill="none" stroke="#5a6bd8" stroke-width="4"/><path d="M24 19L5 33q-2 5 3 5h32q5 0 3-5z" fill="#fff" stroke="#5a6bd8" stroke-width="4"/>'
 });
 const CS = { on: 0, tab: 'top', k: null, face: 0, base: null, clerk: null, q: [] }, CTAB = { top: ['윗옷', 'bear'], pants: ['바지', 'pinksk'], shoes: ['신발', 'duckboot'], hat: ['모자', 'frogh'], acc: ['소품', 'butter'] };
-document.body.insertAdjacentHTML('beforeend', `<div id="cshop"><div id="cs-tabs"></div><div id="cs-list"></div><div id="cs-pay"><button id="cs-x" aria-label="밖으로 나가기">${ico('out')}</button><div id="cs-cost"></div><button id="cs-buy" aria-label="별로 사기">${ico('shopbag')}</button></div></div><div id="cs-stars">${ico('star')}<b></b></div>`);
+document.body.insertAdjacentHTML('beforeend', `<div id="cshop"><div id="cs-tabs"></div><div id="cs-list"></div><div id="cs-pay"><button id="cs-x" aria-label="나가기">${ico('exit')}</button><div id="cs-cost"></div><button id="cs-buy" aria-label="별로 사기">${ico('shopbag')}</button></div></div><div id="cs-stars">${ico('star')}<b></b></div>`);
 
 /* ---------- 가게 안 ---------- */
 function makeShopRoom() {

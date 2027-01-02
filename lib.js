@@ -120,6 +120,7 @@ const IC = {
   sound: '<path d="M7 18h9l12-10v32L16 30H7z" fill="#5a6bd8"/><path class="on" d="M34 17q6 7 0 14M38 12q10 12 0 24" fill="none" stroke="#5a6bd8" stroke-width="3.500"/><path class="off" d="M34 18l10 12m0-12L34 30" stroke="#e8482c" stroke-width="4"/>',
   house: '<path d="M10 22h28v20H10z" fill="#fff1c9"/><path d="M4 24L24 6l20 18z" fill="#e8482c"/><path d="M20 29h9v13h-9z" fill="#3f7df0"/>',
   town: '<circle cx="14" cy="18" r="9" fill="#5ccf76"/><path d="M12 24h4v18h-4z" fill="#a06a43"/><path d="M24 24h18v18H24z" fill="#ffd93b"/><path d="M21 25l12-11 12 11z" fill="#3f7df0"/>',
+  exit: '<path d="M5 43V7q0-3 3-3h21q3 0 3 3v36z" fill="#8a5632"/><path d="M9 43V8h19v35z" fill="#fff3c4"/><path d="M9 8l11 5v34L9 43z" fill="#c98649"/><circle cx="17" cy="29" r="1.900" fill="#ffd93b"/><path d="M24 21h9v-7.500L46 25 33 36.500V29h-9z" fill="#3fb765" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/>',
   out: '<path d="M8 6h20v36H8z" fill="#a06a43"/><circle cx="23" cy="25" r="2" fill="#ffd93b"/><path d="M30 20h7v-7l9 11-9 11v-7h-7z" fill="#5ccf76"/>',
   horn: '<path d="M6 19h10L36 8v32L16 29H6z" fill="#ffb01f"/><path d="M12 29h6l3 12h-6z" fill="#a06a43"/><path d="M41 17v14" stroke="#ffb01f" stroke-width="4"/>',
   roller: '<rect x="7" y="7" width="28" height="13" rx="4" fill="#58a6ff"/><path d="M35 13h7v13H25v6" fill="none" stroke="#6b6f86" stroke-width="3.500"/><rect x="21" y="31" width="8" height="13" rx="3" fill="#ff7a59"/>',
