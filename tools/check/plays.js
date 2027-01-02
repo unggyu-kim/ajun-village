@@ -528,10 +528,14 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
       try {
         N.me = c; hush(); openNews(); const l = [...document.querySelectorAll('.ntl [data-note]')]; if (l.length !== Object.keys(NOTES).length || document.querySelector('[data-news]')) return '어른에게 패치 노트 목록이 안 나옴';
         for (const v of Object.keys(NOTES)) { document.querySelector(`.ntl [data-note="${v}"]`).click(); if (document.querySelectorAll('.ntp li').length !== NOTES[v].length - 2 || !document.querySelector('.ntp h2').textContent) out.push(v); document.querySelector('.ntnav [data-note="list"]').click() }
-        if (out.length) return '줄이 빠진 버전(줄 맨 앞은 + ~ ! @ 가운데 하나): ' + out; if (!$('b-read').hidden || saying.length) return '패치 노트를 읽어 줌';
+        if (out.length) return '줄이 빠진 버전(줄 맨 앞은 + ~ ! @ 가운데 하나): ' + out;
         N.me = kid; openNews(); return document.querySelector('.news [data-news]') && !document.querySelector('[data-note]') ? '' : '아이에게 그림 소식이 안 나옴';
       } finally { N.me = me; closePanel(true) }
     }); if (r) throw Error(r);
+    await g.run(12000); // 처음에 나오는 걷기 안내 말이 끝난 다음에 본다
+    await g.page.evaluate(() => { window.me0 = N.me; N.me = 4; hush(); openNews() }); await g.run(1500); // 화면이 바뀐 것은 조금 뒤에 알아차려 읽는다
+    const loud = await g.page.evaluate(() => { document.querySelector('.ntl [data-note]').click(); return !$('b-read').hidden || saying.length }); await g.run(1500);
+    const loud2 = await g.page.evaluate(() => { const r = !$('b-read').hidden || saying.length; N.me = window.me0; closePanel(true); return r }); if (loud || loud2) throw Error('패치 노트를 읽어 줌');
   }]);
 
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
