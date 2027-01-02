@@ -529,3 +529,5 @@ body[data-mode=mini] #numq:not([hidden])~#toast{--ct:calc(clamp(92px,17vh,140px)
 
 /* 그림을 집어서 끌 수 있는 단추: 들고 있는 동안 빈자리처럼 흐려진다(drag.js) */
 #minibar button{touch-action:none}#minibar .lent img{opacity:.3}#mubag button,#tklist button{touch-action:pan-x}
+body[data-mode=mini]:not(.cover) #netbar.sea:not([hidden]){display:flex}
+.seafr{position:fixed;top:44%;translate:0 -50%;z-index:5;width:clamp(68px,12.5vh,100px);height:clamp(68px,12.5vh,100px);padding:5px;border-radius:50%;background:var(--paper);border:5px solid #fff;box-shadow:0 7px 0 #0002,0 12px 26px #2f355040;animation:gopop .28s}.seafr.l{left:calc(22px + var(--sl))}.seafr.r{right:calc(30px + var(--btn) + var(--sr))}.seafr img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}.seafr i{position:absolute;inset:0;pointer-events:none}.seafr i:after{content:'';position:absolute;right:-22px;top:50%;translate:0 -50%;border:13px solid transparent;border-left:18px solid #ffb01f;border-right:0}.seafr[hidden],.cover .seafr,body:not([data-mode=mini]) .seafr{display:none}
