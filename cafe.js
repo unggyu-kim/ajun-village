@@ -22,7 +22,7 @@ function cafeTown() {
 /* ---------- 안: 한 번 만들어 두고 다시 열 때 그대로 쓴다 ---------- */
 function build() {
   const all = grp(), g = grp(all), t = floorTex(['#ffe0b0', 'check']); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(7, 2.2);
-  add(g, rbox(X1 * 2, 9.6, .4, .05), '#dff3ff', 0, 4.8, ZB - .3); add(g, rbox(X1 * 2, 2.2, .14, .05), '#ffd7e6', 0, 1.1, ZB - .06); add(g, rbox(X1 * 2, .22, .24, .06), W, 0, 2.25, ZB - .04); add(g, rbox(X1 * 2, .4, .3, .1), W, 0, 8.6, ZB); for (const s of [-1, 1]) { add(g, rbox(.5, 9.6, 15, .05), s < 0 ? '#d6f3cf' : '#e6dcff', s * (X1 + .2), 4.8, 0); add(g, rbox(.3, .5, 14.6, .06), W, s * X1, .25, 0) }
+  add(g, rbox(X1 * 2, 9.6, .4, .05), '#bfe4ff', 0, 4.8, ZB - .3); add(g, rbox(X1 * 2, 2.2, .14, .05), '#ffd7e6', 0, 1.1, ZB - .06); add(g, rbox(X1 * 2, .22, .24, .06), W, 0, 2.25, ZB - .04); add(g, rbox(X1 * 2, .4, .3, .1), W, 0, 8.6, ZB); for (const s of [-1, 1]) { add(g, rbox(.5, 9.6, 15, .05), s < 0 ? '#d6f3cf' : '#e6dcff', s * (X1 + .2), 4.8, 0); add(g, rbox(.3, .5, 14.6, .06), W, s * X1, .25, 0) }
   for (let i = 0; i < 26; i++) add(g, G('bunt', () => new T.ConeGeometry(.42, .8, 3)), COL[i % 6], -23.5 + i * 1.88, 7.9 - Math.abs(Math.sin(i * .6)) * .35, ZB + .1, { r: [Math.PI, 0, 0], s: [1, 1, .3] });
   for (const [x, y, s] of [[-21, 5.6, 1], [-12.8, 6.4, .8], [13, 6.2, .9], [21.4, 5.4, 1]]) for (const [a, b, r] of [[0, 0, .9], [-.9, -.2, .65], [.9, -.2, .7], [.35, .4, .6]]) add(g, ball(r * s, 18), W, x + a * s, y + b * s, ZB - .05, { s: [1, .8, .12] });
   for (let q = -12; q < 13; q++) if (Math.abs(q) > 1) { add(g, cyl(.13, .16, .9, 12), W, q * 2, .45, ZF + .2); add(g, ball(.2, 12), COL[(q + 12) % 6], q * 2, .98, ZF + .2) } for (const s of [-1, 1]) add(g, rbox(21.4, .18, .14, .06), '#ff9cc6', s * 14.5, .62, ZF + .2);
@@ -85,7 +85,7 @@ openCafe = function (from) {
   const pop1 = b => { b.on = 0; b.g.visible = false; popN++; snd.pop(); noise(0, .07, 1800, .2); const p = b.g.position; burst(sc, p.x, p.y, p.z, undefined, 18, 5); info(); if (popN === 7) { back = 5; snd.yay(); talk('풍선을 모두 터뜨렸어!'); if (!prize2) { prize2 = 1; stars(2) } } else if (popN === 1) talk('펑! 더 높이 뛰어 보자!') };
 
   /* 인형 뽑기 기계, 흔들 오리, 일하는 밤톨이와 놀러 온 친구들 */
-  const C = clawM(sc, .2, -5.1), prizeG = { g: null }, H = { bar: () => bar(), hand: () => [k.x, k.y + 3.1, k.z + .1], give: g => { prizeG.g = g; kid.pose = g ? 'lift' : 'stand'; if (g) kid.feel('joy', 3); info() } };
+  const C = clawM(sc, .2, -5.1), prizeG = { g: null }, H = { bar: () => bar(), hand: () => [k.x, k.y + 2.85, k.z + .1], give: g => { prizeG.g = g; kid.pose = g ? 'lift' : 'stand'; if (g) kid.feel('joy', 3); info() } };
   const rk = grp(sc, DX, .1, DZ), rd = grp(rk); { const q = duckM(rd); q.scale.setScalar(2); q.position.y = .35; for (const s of [-1, 1]) add(rd, tube([[s * .5, .55, -1.5], [s * .5, .14, -.8], [s * .5, .02, 0], [s * .5, .14, .8], [s * .5, .55, 1.5]], [.1, .1, .1, .1, .1], 20, 10), '#ff7a59'); add(rd, rbox(1.1, .16, .9, .08), '#ff9cc6', 0, 1.55, -.15); bake([rd]) } let ra = 0, rv = 0, rhit = 0;
   const bam = snPal('bam', 2.5), vis = [['chum', 2.3, [[3, 2], [9, 3.6], [8, -3], [3, 4]]], ['gil', 2.4, [[-3, 4], [-7, 2], [-11, 3.6], [-2, 1]]]].map(([n, h, l], i) => { const o = snPal(n, h); return Object.assign(o, { x: l[0][0], z: l[0][1], l, i: 0, w: 2 + i * 3, h: 0 }) }); bam.g.position.set(5.6, 0, 6.2); bam.g.rotation.y = 0; for (const o of [bam, ...vis]) { sc.add(o.g); o.g.userData.cf = o } sc.add(bam.g); bam.g.position.set(7.6, 0, 5); bam.g.rotation.y = -.3;
 

@@ -37,7 +37,7 @@ let cabM = null;
 // 장식장 가까이 보기: 장난감을 누르면 앞으로 나와서 크게 보여 준다
 function openCabinet(o) {
   if (H.mine) { const d = both(o.d, mineD()); if (d !== o.d) { o.d = d; cabFill(o.m, d) } H.save() }
-  const D = o.d || '', got = (D.replace(/[a-z]/g, '').match(/[12]/g) || []).length, all = GR.reduce((n, s) => n + SET(s).length, 0), mine = H.mine; const m = cameFrom({ sc: new T.Scene(), cam: funCam(7.4, 3.1, 2.55, 9), lum: [2.3, 1.8, [3, 8, 11], 9], bar: 1, tune: 'play' }, 0, 0, ''), sc = m.sc; funRoom(sc, '#e6dcff', ['#dba877', 'wood'], '#f2ecff'); m.house = 1;
+  const D = o.d || '', got = (D.replace(/[a-z]/g, '').match(/[12]/g) || []).length, all = GR.reduce((n, s) => n + SET(s).length, 0), mine = H.mine; const m = cameFrom({ sc: new T.Scene(), cam: funCam(8.4, 3.5, 2.95, 10.4), lum: [2.3, 1.8, [3, 8, 11], 9], bar: 1, tune: 'play' }, 0, 0, ''), sc = m.sc; funRoom(sc, '#e6dcff', ['#dba877', 'wood'], '#f2ecff'); m.house = 1;
   const g = furnOf(o.t, o.c, o.c2), list = []; cabFill(g, D, .07); g.position.set(0, 0, -1.4); sc.add(g); for (const t of g.userData.toys.children) if (t.userData.fig) { list.push(t) }
   let cur = null; const bars = () => { const b = $('minibar'); b.innerHTML = cur && mine ? `<button data-cab="put" class="ok" aria-label="집에 놓기">${ico('house')}</button>` : ''; b.hidden = !b.innerHTML };
   const drop = () => { if (!cur) return; sc.remove(cur.g); cur.t.visible = true; cur = null; bars() };
