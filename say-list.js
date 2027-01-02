@@ -727,6 +727,7 @@ const SAY_LIST = `
 04pdr2b
 04pgxzd
 04poi72
+04puku2
 04pz0fx
 04q00yx
 04q7fk6
