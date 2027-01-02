@@ -195,7 +195,7 @@ const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-so
 
 let last = 0, dtMax = .05;
 function frame(ts) {
-  requestAnimationFrame(frame); size(); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; lastDt = dt; now += dt; if (document.body.classList.contains('cover')) return; feelPre();
+  requestAnimationFrame(frame); size(); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; lastDt = dt; now += dt; if (document.body.classList.contains('cover')) return; feelPre(); JOY.keys();
   let sp = 0; if (busy) { const b = busy; b.t += dt; const k = Math.min(1, b.t / b.dur); b.fn?.(k); if (k >= 1 && busy === b) { busy = null; b.done?.() } if (!P.ride && kid.g.parent === scene()) sp = kid.pose === 'stand' ? 5 : 0; if (P.ride) sp = 10 } else if (started && !edit && !onStage()) sp = move(dt);
   if (mode === 'mini') sp = MINI.sp ?? sp; if (!P.ride && kid.g.parent === scene() && !onStage()) { kid.g.position.set(P.x, P.y, P.z); if (!busy) kid.g.rotation.y += angle(P.h - kid.g.rotation.y) * Math.min(1, dt * 14) ; if (selfie) kid.g.rotation.y = P.h = 0 }
   if (mode === 'stage') { if (CS.on) { csPics(); CS.clerk.step(dt) } spin += spinV * dt; spinV *= .94; kid.g.rotation.y = spin; if (CS.on && !drag && Math.abs(spinV) < 3) spin = CS.face + angle(spin - CS.face) * (1 - Math.min(1, dt * 4)); else if (!drag && Math.abs(spinV) < .3) { spin = angle(spin); spin = lerp(spin, 0, dt * .8) } }
