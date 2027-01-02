@@ -543,6 +543,18 @@ async function main() {
       $('e-undo').click(); out.push(see(1, true)); const S = JSON.parse(JSON.stringify(H.data())); H.open(S); out.push(see(0, false) + ' ' + see(0, true)); viewTurn(0, 1); endEdit(); H.open(home); H.save(); return out.join(', ');
     }); if (r !== '1/2 5/6, 8/2 1/2, 8/2 1/9, 5/6 10/6, 5/6, 8/2 1/9') throw Error('벽지가 벽마다 따로 바뀌지 않음 ' + r); await g.run(1000);
   }]);
+  // 옆벽 벽지: 처음에는 크림색이고, 누른 방의 누른 벽만 바뀐다. 창문이 있어도 발라지고, 되돌려지고, 저장된다
+  jobs.push(['deco:side-paper', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(async () => {
+      const wait = async n => { const t = now + n / 1000; while (now < t) await new Promise(ok => setTimeout(ok, 20)) }, ev = (t, x, y) => gl.dispatchEvent(new PointerEvent(t, { pointerId: 11, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true })), out = [], home = H.data(), pick = i => document.querySelector(`#decolist [data-i="${i}"]`).click();
+      const tap = async (x, y, z) => { window.SHOT = 1; await wait(150); window.SHOT = 0; v3.set(x, y, z).project(cam); const q = [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; ev('pointerdown', ...q); await wait(60); ev('pointerup', ...q); await wait(1500) };
+      const see = () => { const m = new Map(WALLS.map((w, i) => [G('wm' + i, () => texMat(wallTex(w))), i])), l = new Set(); for (const g of H.wallG[H.fl].children) g.traverse(o => { if (m.has(o.material)) { const p = o.getWorldPosition(new THREE.Vector3()); l.add((p.x < 0 ? '왼' : '오') + Math.floor((p.z - RZ0) / RD) + ':' + m.get(o.material)) } }); return [...l].sort().join(' ') || '없음' }, other = () => JSON.stringify([H.L.w, H.L.wf]);
+      const L = H.data(); delete L.ws; L.p = [[0, 2, 2, 0], [0, 1, 1, 0]]; L.wl = ['', '']; const ow = outArr(''); ow[3 * WZ + 1] = 3; L.ow = [wallStr(ow), '']; L.items = []; H.open(L); out.push(see()); const was = other(); startEdit(); H.go(0); deco('wall'); await wait(2500);
+      viewTurn(Math.PI / 4, 1); await wait(2500); await tap(RX0 + RW + .1, 3, rowZ(0)); pick(4); out.push(see()); viewTurn(-Math.PI / 4, 1); await wait(2500); await tap(RX0 + RW * 3 - .1, 1, rowZ(0)); pick(2); out.push(see()); await tap(RX0 + RW * 3 - .1, 3, rowZ(1)); pick(5); out.push(see());
+      out.push(other() === was); $('e-undo').click(); out.push(see()); H.open(JSON.parse(JSON.stringify(H.data()))); out.push(see()); viewTurn(0, 1); await wait(1500); await tap(colX(1), 4, -3.9); pick(8); out.push(other() !== was); H.go(1); out.push(see()); endEdit(); H.open(home); H.save(); return out.join(', ');
+    }); if (r !== '없음, 왼0:4, 오0:2 왼0:4, 오0:2 오1:5 왼0:4, true, 오0:2 왼0:4, 오0:2 왼0:4, true, 없음') throw Error('옆벽 벽지가 다르게 움직임 ' + r); await g.run(1000);
+  }]);
   // 계단: 옆으로 샜다가 돌아오지 않는다. 오르는 동안 높이가 줄지 않고, 첫 칸을 지나쳐 나가지 않는다
   // 문 색 동그라미는 제 색으로 보이고, 창고에서 지우면 그것만 없어지고 되돌릴 수 있다
   jobs.push(['deco:store', async g => {
@@ -555,6 +567,29 @@ async function main() {
       $('e-undo').click(); must(st() === 'bed1', '되돌리기 ' + st()); must(load('home', null) ? load('home', null).st.length === 1 : 1, '저장 안 됨'); must(JSON.stringify(S.own) === own, '가진 가구가 바뀜');
       tab('store'); const n = H.items.length; q('[data-st="0"]').click(); must(H.items.length === n + 1 && st() === '', '꺼내기 ' + st()); endEdit(); H.open(was, 1); H.save(); return bad.join(' / ');
     }); if (r) throw Error(r); await g.run(1000);
+  }]);
+  // 현관: 벽을 눌러 옮기고, 물건이 있는 자리에는 놓이지 않고, 저장한 그대로 다시 열리고, 옮긴 문으로 들어오고 나간다. 스치기만 해서는 나가지 않는다
+  jobs.push(['deco:entry', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(async () => {
+      const wait = async n => { const t = now + n / 1000; while (now < t) await new Promise(ok => setTimeout(ok, 20)) }, out = [], ok = (n, v) => v || out.push(n), ev = (t, x, y) => gl.dispatchEvent(new PointerEvent(t, { pointerId: 11, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
+      const tap = async (x, y, z) => { window.SHOT = 1; await wait(150); window.SHOT = 0; v3.set(x, y, z).project(cam); const q = [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; ev('pointerdown', ...q); await wait(60); ev('pointerup', ...q); await wait(900) };
+      window.home0 = H.data(); const L = H.data(); delete L.en; L.p = [[0, 2, 1, 0], [0, 0, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['sofa', 4.5, -2.5, 0, 1], ['window', -4.5, 4.4, 0, 1]]; H.open(L); ok('처음 자리', H.door.k === 'f7' && !('en' in H.data()));
+      startEdit(); deco('build'); wallPick(4); await wait(2500);
+      await tap(-4.5, 3, -3.9); ok('창문 자리', H.door.k === 'f7'); await tap(4.5, 1, -3.9); ok('소파 자리', H.door.k === 'f7'); await tap(-1.5, 2, -3.9); ok('뒷벽', H.door.k === 'b5');
+      $('e-undo').click(); ok('되돌리기', H.door.k === 'f7'); await wait(300); await tap(-1.5, 2, -3.9); ok('다시 뒷벽', H.door.k === 'b5');
+      deco('item'); await wait(1500); const s = putNew('sofa', 1, 1, 0, -1.5, -2.6); ok('새 가구가 문 앞에', Math.abs(s.x + 1.5) > 1.1 || s.z > -1.5); stash(s); pickItem(null); const w = H.free('window', -1.5, 3.8); ok('벽걸이가 문 위에', Math.abs(w[0] + 1.5) > 1.4);
+      const o = H.items.find(o => o.t === 'sofa'); pickItem(o); await wait(1500); window.SHOT = 1; await wait(150); window.SHOT = 0; const px = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight] }, a = px(o.x, .9, o.z), b = px(-1.5, .9, -2.4); ev('pointerdown', ...a); for (let k = 1; k < 9; k++) { ev('pointermove', lerp(a[0], b[0], k / 8), lerp(a[1], b[1], k / 8)); await wait(60) } ev('pointerup', ...b); await wait(400); ok('끌어 놓은 가구가 문 앞에 ' + [o.x, o.z], o.x < 4 && (Math.abs(o.x + 1.5) > 1.8 || o.z > -1));
+      endEdit(); const S = JSON.stringify(H.data()); H.open(JSON.parse(S)); ok('저장', JSON.parse(S).en === 'b5' && H.door.k === 'b5');
+      const T = JSON.parse(S); T.p[0] = [0, 0, 1, 0]; T.items = []; H.open(T); ok('벽이 없어지면', H.door.k === 'f7' && !('en' in H.data())); for (const bad of ['s99', 'x1', 7, 'f0', 's', null]) { T.en = bad; H.open(T); ok('잘못된 자리 ' + bad, H.door.k === 'f7') }
+      H.open(JSON.parse(S)); H.L.items = []; return out.join();
+    }); if (r) throw Error('현관 옮기기: ' + r);
+    const key = async (k, ms) => { await g.page.keyboard.down(k); await g.run(ms); await g.page.keyboard.up(k) }, where = () => g.page.evaluate(() => mode), put = (x, z) => g.page.evaluate(([x, z]) => { closePal(5); busy = null; place(x, z, 0) }, [x, z]);
+    await g.run(2500); await g.page.evaluate(() => exitHouse()); await g.run(1500); await g.page.evaluate(() => enterHouse()); await g.run(1500); const at = await g.page.evaluate(() => [P.x, P.z]); if (Math.hypot(at[0] + 1.5, at[1] + 2) > 1.7) throw Error('옮긴 현관 앞에서 시작하지 않음 ' + at);
+    await put(-5, -3); await key('ArrowRight', 1600); if (await where() !== 'home') throw Error('문 앞을 지나가기만 했는데 나감'); await put(-1.5, -2.9); await g.run(200); await key('ArrowUp', 250); await g.run(2000); if (await where() !== 'home') throw Error('문을 스치기만 했는데 나감');
+    await key('ArrowUp', 1200); await g.run(2500); if (await where() !== 'town') throw Error('문으로 걸어가도 나가지 않음'); const v = await g.page.evaluate(() => Math.hypot(P.x + 14, P.z + 18)); if (v > 2) throw Error('집 앞으로 나오지 않음 ' + v);
+    await g.page.evaluate(() => enterHouse()); await g.run(2500); await put(-1.5, -2); await g.run(600); await g.page.evaluate(() => { const b = ['b-go', 'b-go2', 'b-go3'].map($).find(b => !b.hidden && b.textContent.includes('나가기')); if (!b) throw Error('나가기 단추가 없음'); b.click() }); await g.run(3000); if (await where() !== 'town') throw Error('단추를 눌러도 나가지 않음');
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { H.open(home0); H.save() });
   }]);
   jobs.push(['deco:stairs', async g => {
     await g.page.evaluate(() => { closePanel(true); shStop(); shStart(V.trees.find(t => t.fr)); if (!SH.t) throw Error('나무 흔들기가 시작되지 않음') }); // 나무를 흔들다가 들어가도 집 안의 단추가 나와야 한다
