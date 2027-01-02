@@ -854,6 +854,7 @@ const SAY_LIST = `
 07laze4
 07mhfz0
 07mma9m
+07n4e6e
 07ne8uk
 07nt654
 07ntopu

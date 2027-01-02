@@ -114,7 +114,7 @@ gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 let tapping = 0;
 function tapAt() {
   { const r = gl.getBoundingClientRect(); tapRing(r.left + (v2.x + 1) / 2 * r.width, r.top + (1 - v2.y) / 2 * r.height) }
-  tapping = 1; try { tapDo() } finally { tapping = 0 }
+  tapping = 1; swiftSee(); try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
   if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks.filter(g => g.visible), 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); if (stairGo(o)) return; const [x, z] = stairAt(o) || back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
@@ -185,7 +185,7 @@ function camera(k) {
   if (eye) { cam.position.lerp(eye.p, eye.w); cam.quaternion.slerp(eye.q, eye.w) } // 놀이가 m.eye = { w, p, q }를 주면 w(0~1)만큼 1인칭 눈으로 옮겨 간다
 }
 let sw = 0, sh = 0; // 아이폰은 화면을 돌린 직후 크기를 늦게 알려 주므로 매 순간 실제 크기를 확인한다
-function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
+function size() { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h || (w === sw && h === sh)) return; sw = w; sh = h; R.setPixelRatio(swiftNow(0)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } addEventListener('resize', size);
 
 hud = function () {
   const t = mode === 'town', o = P.ride; const pu = t && onPu(); $('b-home').hidden = !t || !!o || pu; $('b-out').hidden = mode !== 'home' && !pu; $('b-deco').hidden = !atMine() || !H.p; $('b-tl').hidden = $('b-tr').hidden = mode !== 'home' || !H.p; if (V.hs && typeof GST !== 'undefined') visitHud(); $('b-claim').hidden = !claimable(); $('b-miss').hidden = pu || !t && mode !== 'home'; $('b-net').hidden = !t && mode !== 'home'; $('b-mail').hidden = pu || !t && mode !== 'home'; $('b-tmap').hidden = pu || !t && mode !== 'home'; $('b-sky').hidden = !t; $('skies').hidden = true; $('chip').hidden = !t || !(M.cur || ntOn()); $('b-off').hidden = !o; $('b-horn').hidden = !o || !!boatRide(); $('b-map').hidden = o?.kind !== 'boat'; $('b-row').hidden = !boatRide(); $('b-fish').hidden = !boatRide() && !SEA.f; if (o) $('b-horn').innerHTML = ico(['plane', 'art'].includes(o.kind) ? 'star' : o.kind === 'truck' ? 'water' : ['dino', 'pet', 'rex'].includes(o.kind) ? 'roar' : 'horn'), $('b-horn').setAttribute('aria-label', ['dino', 'pet', 'rex'].includes(o.kind) ? '으르렁' : '빵빵'); document.body.dataset.ride = boatRide() ? 'boat' : o ? o.kind : '';
@@ -195,7 +195,7 @@ const showSound = () => $('b-sound').classList.toggle('mute', !soundOn); $('b-so
 
 let last = 0, dtMax = .05;
 function frame(ts) {
-  requestAnimationFrame(frame); size(); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; lastDt = dt; now += dt; if (document.body.classList.contains('cover')) return; feelPre();
+  requestAnimationFrame(frame); size(); swiftNow(ts - last); const dt = Math.min(dtMax, (ts - last) / 1000 || .016); last = ts; lastDt = dt; now += dt; if (document.body.classList.contains('cover')) return; feelPre();
   let sp = 0; if (busy) { const b = busy; b.t += dt; const k = Math.min(1, b.t / b.dur); b.fn?.(k); if (k >= 1 && busy === b) { busy = null; b.done?.() } if (!P.ride && kid.g.parent === scene()) sp = kid.pose === 'stand' ? 5 : 0; if (P.ride) sp = 10 } else if (started && !edit && !onStage()) sp = move(dt);
   if (mode === 'mini') sp = MINI.sp ?? sp; if (!P.ride && kid.g.parent === scene() && !onStage()) { kid.g.position.set(P.x, P.y, P.z); if (!busy) kid.g.rotation.y += angle(P.h - kid.g.rotation.y) * Math.min(1, dt * 14) ; if (selfie) kid.g.rotation.y = P.h = 0 }
   if (mode === 'stage') { if (CS.on) { csPics(); CS.clerk.step(dt) } spin += spinV * dt; spinV *= .94; kid.g.rotation.y = spin; if (CS.on && !drag && Math.abs(spinV) < 3) spin = CS.face + angle(spin - CS.face) * (1 - Math.min(1, dt * 4)); else if (!drag && Math.abs(spinV) < .3) { spin = angle(spin); spin = lerp(spin, 0, dt * .8) } }
@@ -205,7 +205,7 @@ function frame(ts) {
   if (JOY.id !== null && JOY.id !== pid) JOY.end(); townStep(); parkStep(dt); autoStep(dt); nearStep(); heroBack(); playStep(dt); friendStep(dt); leadStep(dt); familyStep(dt); visitStep(dt); busStep(dt); raceStep(dt); netStep(dt); seatStep(); putStep(dt); moonStep(dt); seaStep(dt); eventStep(dt); raidStep(dt); weatherStep(); if (mode === 'mini') { pullStep(dt); MINI.step?.(dt) } if (P.ride?.pet) P.ride.step(dt, sp);
   speakStep(dt); stepBits(dt); feelPost(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2))); goStep(dt);
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { const z = edit && decoTab === 'out' ? OZ : (H.deep?.[H.fl] || 1) > 1 ? camAt.z : 0; L.position.set(camAt.x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(camAt.x, 0, z); if (edit) decoStep(dt) }
-  lightSnap(L); LOOK.t.value = now; R.render(scene(), cam); phoneFrame?.();
+  lightSnap(L); LOOK.t.value = now; swiftDraw(scene(), cam); phoneFrame?.();
 }
 async function boot() {
   for (const b of document.querySelectorAll('[data-i]')) b.insertAdjacentHTML('afterbegin', ico(b.dataset.i)); showSound();

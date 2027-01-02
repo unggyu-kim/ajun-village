@@ -9,6 +9,7 @@ node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌�
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것을 가리는지. 일부만: node cover.js big:pal work:
 node speed.js      # 1분. 곳마다 얼마나 무거운지
+node same.js      # 1분. 화면 밖 물건을 건너뛰고 그린 그림(swift.js)이 다 그린 그림과 똑같은지. 일부만: node same.js west park
 node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
 node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습용 Firebase가 켜져 있을 때만)
@@ -89,6 +90,14 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 나무 `tree`, `pine`, `palm`, 덤불 `shrub(묶음, x, y, z, 크기, 색)`, 기와지붕 `roofTiles`, 벽돌 길 색 `pave('#f3e3bd')`, 풀밭 `V.ground[0].material`. 나무를 여러 그루 심을 때는 `makeTrees`.
 - `mat(색).color`를 바꿔 색을 바꾸는 방법은 합친 물건에는 듣지 않는다.
 - three.js를 새 판으로 바꾸면 고칠 자리를 못 찾을 때 look.js가 바로 오류를 낸다.
+
+### 화면 밖 건너뛰기와 느린 기기 (swift.js)
+
+- 마을에서는 `V.sc` 바로 아래의 묶음마다 크기를 재어 두고, 물건과 그림자가 모두 화면 밖이면 그리는 동안만 숨긴다. 큰 묶음이나 안에서 돌아다니는 것이 있는 묶음은 안쪽을 따로 본다. 새 물건에 따로 할 일은 없다.
+- 셰이더로 자리를 옮기거나 화면 어디에나 나오는 것은 `frustumCulled = false`를 준다. 그러면 건너뛰지 않는다.
+- 화면 밖 물건의 `matrixWorld`는 지난 자리일 수 있다. 자리는 `getWorldPosition`으로 읽고, 직접 읽을 때는 먼저 `swiftSee()`를 부른다.
+- 초당 42장면이 안 되면 `SWIFT.i`가 0에서 3까지 오르며 그림자와 선명도를 낮춘다. 기기에 `tt-swift`로 적힌다. 지우면 처음부터 다시 본다.
+- `speed.js`의 묶음 수에는 그림자를 그리는 몫이 들어 있지 않다.
 
 ## 손맛과 표정 (feel.js, models.js의 makeKid)
 
