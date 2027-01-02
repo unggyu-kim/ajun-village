@@ -89,9 +89,9 @@ const moveOn = (k, mv, d) => { limp(k); let t = 0; k.dance = dt => { t += dt; if
 const mkTeacher = () => { const k = makeKid({ ...WEAR0, hat: 'none', acc: 'none', pants: 'jean', hair: 'black' }, 9); dressUp(k, ['#a877ee', '#ffffff', 'button'], '#fff3dd', '#ff7a59'); k.tuft.visible = false; return k };
 // 단추 그림은 선생님이 보여 준 모습 그대로. 모두 같은 틀에 넣어서 높이와 크기가 다른 것도 보인다
 const MVBOX = new T.Box3(new T.Vector3(-1.2, .05, -.5), new T.Vector3(1.2, 2.75, .5)), movePic = k => thumb('mv' + k, () => {
-  const g = grp(), q = mkTeacher(), C = '#ff6a3d'; q.calm = 1; for (let i = 0; i < 12; i++) q.step(.05); g.add(q.g); add(g, cyl(.95, .95, .05, 28), '#8b93b8', 0, 0, 0);
+  const g = grp(), q = mkTeacher(), C = '#ff6a3d'; q.calm = 1; for (let i = 0; i < 12; i++) q.step(.05); g.add(q.g); if (k === 'plane') q.g.position.x = -.3; add(g, cyl(.95, .95, .05, 28), '#8b93b8', 0, 0, 0);
   if (k === 'turn') { armTo(q, .95, 0, .3, 1); q.b.rotation.y = 2.5; for (const s of [0, 3.1416]) { const r = grp(g, 0, 1, 0); r.rotation.y = s; add(r, torus(1.28, .1, 2.3), C, 0, 0, 0, { r: [1.57, 0, 0] }); add(r, cyl(.01, .3, .5, 14), C, 1.28, 0, -.2, { r: [-1.57, 0, 0] }) } }
-  else if (k === 'jump') { MVD.jump[2](q, 1, .25, 1); q.b.position.y = .62; for (const x of [-1.05, 1.05]) { add(g, cyl(.1, .1, .6, 12), C, x, .5, .2); add(g, cyl(.01, .28, .4, 14), C, x, .98, .2) } }
+  else if (k === 'jump') { MVD.jump[2](q, 1, .25, 1); q.b.position.y = .55; for (const x of [-1.05, 1.05]) { add(g, cyl(.1, .1, .6, 12), C, x, .5, .2); add(g, cyl(.01, .28, .4, 14), C, x, .98, .2) } }
   else MVD[k][2](q, 1, 0, 1); if (k === 'cheer' || k === 'plane') for (const a of q.arms) { a.scale.set(1.5, 2.1, 1.5); if (k === 'cheer') a.rotation.z = a.s * 2.62 } return g // 작은 그림에서도 팔이 먼저 보이게
 }, MVBOX);
 Object.assign(IC, { eye: '<path d="M3 24q21-27 42 0-21 27-42 0z" fill="#fff" stroke="#5b3a2a" stroke-width="3.500"/><circle cx="24" cy="24" r="8.500" fill="#3f9df5"/><circle cx="24" cy="24" r="4" fill="#2f3550"/><circle cx="27" cy="21" r="2" fill="#fff"/>' });

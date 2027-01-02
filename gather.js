@@ -9,7 +9,7 @@ const bar = () => $('fgauge'), pic = document.createElement('img'); pic.alt = ''
 function shPoke(t) { if (busy || SH.t || P.ride || !t) return; t.sh = Math.max(t.sh, .9); noise(0, .14, 2600, .12, 1500) }
 function shStart(t) {
   if (busy || SH.t || P.ride) return; if (!t.fr) { t.sh = .5; snd.tap(); return talk('열매가 자라고 있어! 조금만 기다리자!') }
-  Object.assign(SH, { t, g: 0, gs: 0, idle: 0, tot: 0, x: null, dir: 0, way: 1, run: 0, px: P.x, pz: P.z }); P.tx = null; P.act = null; P.h = Math.atan2(t.x - P.x, t.z - P.z); kid.pose = 'work'; document.body.classList.add('shaking');
+  autoStop(); /* 데려다주던 중이면 멈춘다. 아니면 흔드는 동안 저절로 걸어가서 게이지가 꺼진다 */ Object.assign(SH, { t, g: 0, gs: 0, idle: 0, tot: 0, x: null, dir: 0, way: 1, run: 0, px: P.x, pz: P.z }); P.tx = null; P.act = null; P.h = Math.atan2(t.x - P.x, t.z - P.z); kid.pose = 'work'; document.body.classList.add('shaking');
   const b = $('now'); b.innerHTML = '흔들어!'; b.classList.remove('hit'); b.classList.add('pull'); b.hidden = false; pic.src = gItPic(t.f); bar().className = 'n2'; bar().hidden = false; draw(); $('toast').classList.remove('on'); hit(); hud(); // 누른 것이 첫 번째 흔들기가 된다. 어떻게 하는지는 3초 동안 가만히 있을 때만 말한다
 }
 function shStop() {
