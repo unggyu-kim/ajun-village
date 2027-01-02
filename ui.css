@@ -1,165 +1,165 @@
-/* 새 화면 꾸밈. html[data-ui=book] 동화책, html[data-ui=jelly] 젤리 장난감. 고르기 전까지는 주소 뒤에 ?ui=book, ?ui=jelly를 붙여야 보인다 */
-@font-face{font-family:Bagel;src:url(font/bagel.woff2) format("woff2");font-display:swap}
-
-/* ===== 둘이 함께 쓰는 자리 배치: 한 화면에 더 보이고, 누를 자리는 44px보다 크게 ===== */
-:root[data-ui]{
-  @media(max-height:500px) and (orientation:landscape){--btn:46px}
-  #hud>div{gap:7px}
-  #panel{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb)*.4)}
-  #panel>header{min-height:48px;gap:10px;font-size:clamp(24px,3.4vw,38px)}
-  #pbody{padding:8px 4px}
-  /* 메뉴: 네 칸씩 두 줄이라 넘기지 않고 다 보인다 */
-  #pbody .menu{width:100%;max-width:900px;gap:10px}
-  .mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .mgrid button{padding:12px 6px 10px;gap:4px;font-size:clamp(16px,2vw,24px);align-content:center;min-height:clamp(104px,29vh,190px)}
-  .mgrid i{width:clamp(52px,15vh,96px)}
-  .mpar span{display:none}.mpar button{min-height:44px;font-size:17px;padding:4px 20px 4px 12px}
-  /* 뚝딱: 종류를 한 줄로, 재료도 얇은 한 줄로 */
-  .craft{gap:8px;margin:0}
-  .gtabs{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none;gap:8px;padding:5px 6px 7px;margin:-5px -4px 0}
-  .gtabs button{flex:0 0 auto;width:clamp(48px,6vw,76px);height:clamp(48px,6vw,76px);padding:5px}
-  .craft .bag{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;padding:2px 16px;font-size:18px;gap:12px}
-  .craft .bag span{flex:none}.craft .bag img{width:32px;height:32px}
-  .craft .cards{gap:12px;padding:4px}
-  .craft .cards button{width:clamp(128px,17.4vw,210px);padding:8px 6px 10px;font-size:clamp(15px,1.9vw,22px);gap:3px}
-  .craft .cards button>img{max-height:clamp(84px,23vh,190px);width:auto;max-width:92%;aspect-ratio:1}
-  .craft .cards span{gap:3px;font-size:15px}.craft .cards span i{padding:1px 5px 1px 3px}.craft .cards span i img{width:24px;height:24px}
-  .craft.one{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:10px 48px;margin:auto}.craft.one>img{grid-row:1/3;height:min(52vh,340px)}.craft.one>.ok{width:150px;border-radius:99px;height:72px;padding:12px}.craft .need{gap:18px}.craft .need .tw{width:42px;height:42px}
-  .craft .cards span{flex-wrap:wrap}
-  /* 가방 */
-  .bagw{gap:12px}.bagt{flex-basis:clamp(88px,12vw,150px);gap:8px}.bagt img{max-height:62%;height:42px}.bagt button{font-size:clamp(15px,1.7vw,22px);opacity:1;padding:3px}
-  .bagl{grid-template-columns:repeat(auto-fill,minmax(clamp(84px,11.4vw,128px),1fr));gap:12px;padding:14px}
-  .bagl i{right:4px;bottom:4px;min-width:28px;height:28px;font-size:17px;line-height:24px;border-width:2px;padding:0 6px}
-  /* 게임 속 핸드폰: 가운데에 크게, 닫기는 오른쪽 위 */
-  #phone{inset:0;right:0;translate:none;align-items:center;justify-content:center;background:#1b204066}
-  #phone .body{position:relative}
-  #phone-x{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));--btn:52px}
-  @media(max-height:500px) and (orientation:landscape){
-    #phone .body{width:min(74vw,590px);height:calc(100vh - 24px)}
-    #screen{padding:12px 18px}
-    #screen header{min-height:44px;font-size:21px}#screen header button{background:#fff8;border-radius:50%}
-    #screen.main{gap:20px}.clock{font-size:60px;flex:1}.apps{flex:1.35;gap:10px 18px;padding:0}.apps i{width:96px;padding:22px}.apps button{font-size:19px;gap:4px}
-    /* 전화: 글을 몰라도 얼굴을 눌러 걸게 친구를 크게 */
-    #screen.keys{grid-template:44px 1fr 24px 60px/1.12fr 1fr;gap:3px 22px;align-content:stretch}
-    #screen.keys .friends{grid-template-columns:repeat(2,86px)!important;grid-auto-rows:86px;gap:8px 24px;align-content:center;justify-content:center;overflow-y:auto;min-height:0;padding:7px;margin:-6px 0}#screen.keys .friends:has(button:nth-of-type(5)){grid-template-columns:repeat(3,80px)!important;grid-auto-rows:80px;gap:8px 10px;align-content:start}
-    #screen.keys .friends button{width:100%;height:100%}
-    #screen.keys #dial{font-size:24px;height:28px;line-height:28px}#screen.keys #dial small{font-size:14px;letter-spacing:0}
-    #screen.keys .pad{grid-area:1/2/5/3;gap:9px}#screen.keys .pad button{min-height:0;font-size:30px}
-    #screen.keys .padrow{padding:0;grid-auto-columns:auto;justify-content:center;gap:16px}#screen.keys .padrow>span{display:none}#screen.keys .padrow .green{width:120px;height:60px;border-radius:99px}#screen.keys .padrow svg{width:34px;margin:auto}#screen.keys .padrow [data-del]{width:60px;height:60px}
-    .songs button{min-height:62px;font-size:20px}#screen .modes button{min-height:44px;min-width:58px}
-  }
-  /* 작게 뜨는 창 */
-  .ask>div{padding:16px 30px 20px;gap:4px;font-size:24px}.ask img{width:min(30vh,200px);min-height:0}.bagask p{display:none}
-  .askrow{gap:14px;padding-top:8px;align-items:center}.bagask .askrow button[data-bga]{display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 22px 6px 14px;white-space:nowrap;width:auto!important}.bagask [data-bga] i{width:40px;height:40px}
-  /* 부드러운 움직임 */
-  #panel:not([hidden]){animation:uiin .2s ease-out}#panel:not([hidden]) #pbody{animation:uiup .28s cubic-bezier(.2,1.3,.5,1)}
-  .ask>div{animation:uipop .26s cubic-bezier(.2,1.5,.5,1)}#phone:not([hidden]){animation:uiin .18s}#phone:not([hidden]) .body{animation:uirise .32s cubic-bezier(.2,1.25,.4,1)}
-  button{transition:transform .16s cubic-bezier(.3,1.8,.5,1),box-shadow .12s,filter .12s}
+/* 크림색 종이 화면 꾸밈(1.98.0). style.css 다음에 읽어서, 자리와 크기는 style.css가 정하고 색과 테두리와 움직임은 여기서 덮는다.
+   새 화면을 만들 때: 종이는 var(--paper), 글씨는 var(--ink), 테두리는 2.5px solid var(--line), 그림자는 var(--soft). 꼭 눌러야 하는 단추는 노란색 var(--go)와 var(--gos)(.ok가 이 모양). 글을 모르는 아이도 노란 단추를 찾으면 된다 */
+:root{--go:linear-gradient(#ffdc77,#ffc641);--gos:inset 0 0 0 2.5px #fff9,0 4px 0 #d9982c,0 8px 14px #6a4a3626;--ink:#6a4a36;--paper:#fffaeb;--line:#e6d3ae;--red:#ee7f68;--sun:#f9cb5c;--soft:0 2px 0 #c9a87455,0 6px 14px #6a4a3622;--dots:radial-gradient(#ecd9b3 1.6px,transparent 1.9px) 0 0/20px 20px;}
+@media(max-height:500px) and (orientation:landscape){
+:root{--btn:46px}
 }
+:root #hud>div{gap:7px}
+:root #panel{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb)*.4)}
+:root #panel>header{min-height:48px;gap:10px;font-size:clamp(24px,3.4vw,38px)}
+:root #pbody{padding:8px 4px}
+/* 메뉴: 네 칸씩 두 줄이라 넘기지 않고 다 보인다 */
+:root #pbody .menu{width:100%;max-width:900px;gap:10px}
+:root .mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+:root .mgrid button{padding:12px 6px 10px;gap:4px;font-size:clamp(16px,2vw,24px);align-content:center;min-height:clamp(104px,29vh,190px)}
+:root .mgrid i{width:clamp(52px,15vh,96px)}
+:root .mpar span{display:none}:root .mpar button{min-height:44px;font-size:17px;padding:4px 20px 4px 12px}
+/* 뚝딱: 종류를 한 줄로, 재료도 얇은 한 줄로 */
+:root .craft{gap:8px;margin:0}
+:root .gtabs{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none;gap:8px;padding:5px 6px 7px;margin:-5px -4px 0}
+:root .gtabs button{flex:0 0 auto;width:clamp(48px,6vw,76px);height:clamp(48px,6vw,76px);padding:5px}
+:root .craft .bag{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;padding:2px 16px;font-size:18px;gap:12px}
+:root .craft .bag span{flex:none}:root .craft .bag img{width:32px;height:32px}
+:root .craft .cards{gap:12px;padding:4px}
+:root .craft .cards button{width:clamp(128px,17.4vw,210px);padding:8px 6px 10px;font-size:clamp(15px,1.9vw,22px);gap:3px}
+:root .craft .cards button>img{max-height:clamp(84px,23vh,190px);width:auto;max-width:92%;aspect-ratio:1}
+:root .craft .cards span{gap:3px;font-size:15px}:root .craft .cards span i{padding:1px 5px 1px 3px}:root .craft .cards span i img{width:24px;height:24px}
+:root .craft.one{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:10px 48px;margin:auto}:root .craft.one>img{grid-row:1/3;height:min(52vh,340px)}:root .craft.one>.ok{width:150px;border-radius:99px;height:72px;padding:12px}:root .craft .need{gap:18px}:root .craft .need .tw{width:42px;height:42px}
+:root .craft .cards span{flex-wrap:wrap}
+/* 가방 */
+:root .bagw{gap:12px}:root .bagt{flex-basis:clamp(88px,12vw,150px);gap:8px}:root .bagt img{max-height:62%;height:42px}:root .bagt button{font-size:clamp(15px,1.7vw,22px);opacity:1;padding:3px}
+:root .bagl{grid-template-columns:repeat(auto-fill,minmax(clamp(84px,11.4vw,128px),1fr));gap:12px;padding:14px}
+:root .bagl i{right:4px;bottom:4px;min-width:28px;height:28px;font-size:17px;line-height:24px;border-width:2px;padding:0 6px}
+/* 게임 속 핸드폰: 가운데에 크게, 닫기는 오른쪽 위 */
+:root #phone{inset:0;right:0;translate:none;align-items:center;justify-content:center;background:#1b204066}
+:root #phone .body{position:relative}
+:root #phone-x{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));--btn:52px}
+@media(max-height:500px) and (orientation:landscape){
+:root #phone .body{width:min(74vw,590px);height:calc(100vh - 24px)}
+:root #screen{padding:12px 18px}
+:root #screen header{min-height:44px;font-size:21px}:root #screen header button{background:#fff8;border-radius:50%}
+:root #screen.main{gap:20px}:root .clock{font-size:60px;flex:1}:root .apps{flex:1.35;gap:10px 18px;padding:0}:root .apps i{width:96px;padding:22px}:root .apps button{font-size:19px;gap:4px}
+/* 전화: 글을 몰라도 얼굴을 눌러 걸게 친구를 크게 */
+:root #screen.keys{grid-template:44px 1fr 24px 60px/1.12fr 1fr;gap:3px 22px;align-content:stretch}
+:root #screen.keys .friends{grid-template-columns:repeat(2,86px)!important;grid-auto-rows:86px;gap:8px 24px;align-content:center;justify-content:center;overflow-y:auto;min-height:0;padding:7px;margin:-6px 0}:root #screen.keys .friends:has(button:nth-of-type(5)){grid-template-columns:repeat(3,80px)!important;grid-auto-rows:80px;gap:8px 10px;align-content:start}
+:root #screen.keys .friends button{width:100%;height:100%}
+:root #screen.keys #dial{font-size:24px;height:28px;line-height:28px}:root #screen.keys #dial small{font-size:14px;letter-spacing:0}
+:root #screen.keys .pad{grid-area:1/2/5/3;gap:9px}:root #screen.keys .pad button{min-height:0;font-size:30px}
+:root #screen.keys .padrow{padding:0;grid-auto-columns:auto;justify-content:center;gap:16px}:root #screen.keys .padrow>span{display:none}:root #screen.keys .padrow .green{width:120px;height:60px;border-radius:99px}:root #screen.keys .padrow svg{width:34px;margin:auto}:root #screen.keys .padrow [data-del]{width:60px;height:60px}
+:root .songs button{min-height:62px;font-size:20px}:root #screen .modes button{min-height:44px;min-width:58px}
+}
+/* 작게 뜨는 창 */
+:root .ask>div{padding:16px 30px 20px;gap:4px;font-size:24px}:root .ask img{width:min(30vh,200px);min-height:0}:root .bagask p{display:none}
+:root .askrow{gap:14px;padding-top:8px;align-items:center}:root .bagask .askrow button[data-bga]{display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 22px 6px 14px;white-space:nowrap;width:auto!important}:root .bagask [data-bga] i{width:40px;height:40px}
+/* 부드러운 움직임 */
+:root #panel:not([hidden]){animation:uiin .2s ease-out}:root #panel:not([hidden]) #pbody{animation:uiup .28s cubic-bezier(.2,1.3,.5,1)}
+:root .ask>div{animation:uipop .26s cubic-bezier(.2,1.5,.5,1)}:root #phone:not([hidden]){animation:uiin .18s}:root #phone:not([hidden]) .body{animation:uirise .32s cubic-bezier(.2,1.25,.4,1)}
+:root button{transition:transform .16s cubic-bezier(.3,1.8,.5,1),box-shadow .12s,filter .12s}
 @keyframes uiin{from{opacity:0}}@keyframes uiup{from{transform:translateY(16px)}}@keyframes uipop{from{transform:scale(.8);opacity:0}}@keyframes uirise{from{transform:translateY(60px) scale(.94)}}
-
-/* ===== 1. 동화책: 크림색 종이, 갈색 글씨, 얇은 테두리, 잔잔한 색 ===== */
-:root[data-ui=book]{
-  --ink:#6a4a36;--paper:#fffaeb;--line:#e6d3ae;--red:#ee7f68;--sun:#f9cb5c;--soft:0 2px 0 #c9a87455,0 6px 14px #6a4a3622;
-  --dots:radial-gradient(#ecd9b3 1.6px,transparent 1.9px) 0 0/20px 20px;
-  /* 마을 */
-  #hud>.left,#hud>.right{gap:2px;background:var(--paper);border:2.5px solid var(--line);border-radius:99px;padding:2px 8px;box-shadow:var(--soft)}
-  #hud #starbox{background:none;box-shadow:none;padding:0 10px 0 2px}
-  #hud :is(.left,.right)>button{background:none;box-shadow:none;border:0;border-radius:50%;padding:7px}
-  #hud .left #b-mail,#hud .left #b-bag,#hud .left :is(#b-tl,#b-tr){border:0;border-radius:50%;padding:6px}
-  #hud :is(.left,.right)>button:active{background:#f6e6c3}
-  #tmnow,#chip,.bar,#b-mic,#b-msg,#mini-x,#mini-info,#minibar{background:var(--paper);border:2.5px solid var(--line);color:var(--ink);box-shadow:var(--soft)}
-  #b-go{background:var(--paper);border:3px solid #f0b948;border-radius:99px;box-shadow:var(--soft)}
-  #netn,#b-mail i{background:var(--red)}
-  /* 판: 마을 위에 종이 한 장 */
-  #panel,#panel.craftp,#panel.bagp,#panel.miss,#panel.shop,#panel.mart,#panel.cook{background:#b9dcc4;background-image:linear-gradient(#a9d8d0,#cfe6b4);isolation:isolate}
-  #panel::before{content:"";position:absolute;z-index:-1;inset:calc(6px + var(--st)) calc(var(--sl)*.62 + 8px) 6px;border-radius:30px;background:var(--dots),var(--paper);border:3px solid #fff;outline:2.5px solid var(--line);box-shadow:0 8px 24px #4b6b5a44}
-  #panel{padding-left:calc(20px + var(--sl));padding-right:calc(20px + var(--sr));padding-top:calc(12px + var(--st));padding-bottom:16px}
-  #panel>header{color:var(--ink)}
-  #ptitle{display:flex}#ptitle::before{content:"";width:10px;height:1.05em;border-radius:9px;background:#7fc7a0;margin:.12em 10px 0 2px}
-  #panel-x,#b-read,#phone-x{width:46px;height:46px;border-radius:50%;background:#fff;border:2.5px solid var(--line);box-shadow:none;padding:11px}
-  #panel-x path,#phone-x path{stroke:#c98a6a}
-  .mgrid button{background:#fff!important;border:2.5px solid var(--line);border-radius:24px;box-shadow:var(--soft);position:relative}
-  .mgrid button i{display:grid;place-items:center;border-radius:50%;padding:11px;width:clamp(64px,18.5vh,112px);background:#fdeccb}
-  .mgrid button:nth-child(4n+1) i{background:#dff0f3}.mgrid button:nth-child(4n+2) i{background:#fde3da}.mgrid button:nth-child(4n+3) i{background:#fdeebf}.mgrid button:nth-child(4n) i{background:#e9e2f4}
-  .mpar button{background:#fff;border:2.5px solid var(--line)}
-  .gtabs button{background:none;box-shadow:none;border-radius:18px;border:2.5px solid #0000}
-  .gtabs [aria-pressed=true]{background:#fff;border-color:#7fc7a0;box-shadow:var(--soft)}
-  .craft .bag{background:#f6ebcf;border-radius:99px;color:var(--ink)}
-  .craft .cards button{background:#fff;border:2.5px solid var(--line);border-radius:24px;box-shadow:var(--soft)}
-  .craft .cards .can{border-color:#f0b948;box-shadow:0 0 0 3px #fbe2a2,var(--soft)}
-  .craft .cards .got{background:#eef7e6;border-color:#bcdcae}
-  .craft .cards span i{background:#f8f0dc;color:#9a7654}.craft .cards span i.ok{background:#e3f3dc!important;color:#4b8f5c}
-  .craft.one>.ok{background:#a9dcbc!important;border:2.5px solid #7fc7a0;box-shadow:var(--soft)}.craft .need button{background:#fff;border:2.5px solid var(--line);box-shadow:var(--soft)}
-  .bagt button{background:#f3e6c8!important;border-radius:18px 0 0 18px;margin-right:-12px;color:#9a7654}
-  .bagt [aria-pressed=true]{background:#fff!important;box-shadow:none;border:2.5px solid var(--line);border-right:0;margin-right:-14.5px;z-index:1;color:var(--ink)}
-  .bagl{background:#fff!important;border:2.5px solid var(--line);border-radius:24px}
-  .bagl button{background:#fcf4e0;border-radius:20px;box-shadow:inset 0 0 0 2px #f0e2c2}
-  .bagl i{background:#fff;color:var(--ink);border:2px solid var(--line)}
-  .ask{background:#4a352a77}.ask>div{background:var(--dots),var(--paper);border:3px solid #fff;outline:2.5px solid var(--line);border-radius:32px}
-  .askrow button{width:60px;height:60px;border-radius:50%;background:#fff;border:2.5px solid var(--line);padding:16px}.askrow button path{stroke-linecap:round}
-  .bagask .askrow button[data-bga]{border-radius:99px;background:#a9dcbc;border-color:#7fc7a0;color:#2f5f45}
-  /* 핸드폰 */
-  .body{background:#8fcfae;box-shadow:inset 0 0 0 4px #b9e4cb,0 5px 0 #6aa98a,0 18px 40px #33483a66;border-radius:40px;padding:12px}
-  #screen,#screen.keys,#screen.album,#screen.main{background:var(--dots),var(--paper);border-radius:30px;color:var(--ink)}
-  #screen header,.clock,.apps button{color:var(--ink)}#screen header path{stroke:var(--ink)}#screen header button{background:#f6ebcf}#screen.cam{background:#5d4636}#screen.cam header b{color:#fff}#screen .modes button{color:#fff}#screen .modes [aria-pressed=true]{color:var(--ink)}.songs button{border:2.5px solid var(--line);box-shadow:var(--soft)}
-  .apps i{border-radius:50%;box-shadow:var(--soft);border:4px solid #fff}
-  .apps button:nth-child(1) i{background:#8fd0a4!important}.apps button:nth-child(2) i{background:#a7cfe6!important}.apps button:nth-child(3) i{background:#f6c06a!important}.apps button:nth-child(4) i{background:#f09c9c!important}
-  .pad button{background:#fff;border:2.5px solid var(--line);border-radius:20px;box-shadow:0 2px 0 #c9a87455}
-  .friends button{border:4px solid #fff;box-shadow:var(--soft)}
-  #screen .green{background:#7cc596}.padrow [data-del]{background:#f6ebcf}
+/* 마을 */
+:root #hud>.left,:root #hud>.right{gap:2px;background:var(--paper);border:2.5px solid var(--line);border-radius:99px;padding:2px 8px;box-shadow:var(--soft)}
+:root #hud #starbox{background:none;box-shadow:none;padding:0 10px 0 2px}
+:root #hud :is(.left,.right)>button{background:none;box-shadow:none;border:0;border-radius:50%;padding:7px}
+:root #hud .left #b-mail,:root #hud .left #b-bag,:root #hud .left :is(#b-tl,#b-tr){border:0;border-radius:50%;padding:6px}
+:root #hud :is(.left,.right)>button:active{filter:brightness(.93)}
+/* 마을 위쪽 단추는 저마다 색이 달라서 색으로도 찾는다 */
+:root #hud>:is(.left,.right){gap:5px;padding:3px 5px}
+:root #hud #b-home{background:#cdeaf6}:root #hud #b-out{background:#a9dcbc}:root #hud #b-tmap{background:#ffe7a3}:root #hud #b-miss{background:#ffd3c8}:root #hud #b-net{background:#d5efc9}:root #hud #b-menu{background:#e6dcf7}:root #hud .left #b-mail{background:#fbe0e6}:root #hud .left #b-bag{background:#ffe3c2}:root #hud .left :is(#b-tl,#b-tr){background:#e0ecf7}
+:root #hud .low>button{background:var(--paper);border:3px solid var(--line);border-radius:50%;box-shadow:var(--soft)}:root #heartn{border:2.5px solid var(--line);box-shadow:var(--soft)}
+:root #tmnow,:root #chip,:root .bar,:root #b-mic,:root #b-msg,:root #mini-x,:root #mini-info,:root #minibar{background:var(--paper);border:2.5px solid var(--line);color:var(--ink);box-shadow:var(--soft)}
+:root #b-go{background:var(--go);border:4px solid #fff;border-radius:99px;box-shadow:0 4px 0 #d9982c,0 8px 18px #6a4a3640}
+:root #netn,:root #b-mail i{background:var(--red)}
+/* 판: 마을 위에 종이 한 장 */
+:root:root #panel{background:#b9dcc4;background-image:linear-gradient(#a9d8d0,#cfe6b4);isolation:isolate}
+:root #panel::before{content:"";position:absolute;z-index:-1;inset:calc(6px + var(--st)) calc(var(--sl)*.62 + 8px) 6px;border-radius:30px;background:var(--dots),var(--paper);border:3px solid #fff;outline:2.5px solid var(--line);box-shadow:0 8px 24px #4b6b5a44}
+:root #panel{padding-left:calc(20px + var(--sl));padding-right:calc(20px + var(--sr));padding-top:calc(12px + var(--st));padding-bottom:16px}
+:root #panel>header{color:var(--ink)}
+:root #ptitle{display:flex}:root #ptitle::before{content:"";width:10px;height:1.05em;border-radius:9px;background:#7fc7a0;margin:.12em 10px 0 2px}
+:root #panel-x,:root #b-read,:root #phone-x{width:46px;height:46px;border-radius:50%;background:#fff;border:2.5px solid var(--line);box-shadow:none;padding:11px}
+:root #panel-x path,:root #phone-x path{stroke:#c98a6a}
+:root .mgrid button{background:#fff!important;border:2.5px solid var(--line);border-radius:24px;box-shadow:var(--soft);position:relative}
+:root .mgrid button i{display:grid;place-items:center;border-radius:50%;padding:11px;width:clamp(64px,18.5vh,112px);background:#fdeccb}
+:root .mgrid button:nth-child(4n+1) i{background:#dff0f3}:root .mgrid button:nth-child(4n+2) i{background:#fde3da}:root .mgrid button:nth-child(4n+3) i{background:#fdeebf}:root .mgrid button:nth-child(4n) i{background:#e9e2f4}
+:root .mpar button{background:#fff;border:2.5px solid var(--line)}
+:root .gtabs button{background:none;box-shadow:none;border-radius:18px;border:2.5px solid #0000}
+:root .gtabs [aria-pressed=true]{background:#fff;border-color:#7fc7a0;box-shadow:var(--soft)}
+:root .craft .bag{background:#f6ebcf;border-radius:99px;color:var(--ink)}
+:root .craft .cards button{background:#fff;border:2.5px solid var(--line);border-radius:24px;box-shadow:var(--soft)}
+:root .craft .cards .can{border-color:#f0b948;box-shadow:0 0 0 3px #fbe2a2,var(--soft)}
+:root .craft .cards .got{background:#eef7e6;border-color:#bcdcae}
+:root .craft .cards span i{background:#f8f0dc;color:#9a7654}:root .craft .cards span i.ok{background:#e3f3dc!important;color:#4b8f5c}
+:root .craft.one>.ok{background:#a9dcbc!important;border:2.5px solid #7fc7a0;box-shadow:var(--soft)}:root .craft .need button{background:#fff;border:2.5px solid var(--line);box-shadow:var(--soft)}
+:root .bagt button{background:#f3e6c8!important;border-radius:18px 0 0 18px;margin-right:-12px;color:#9a7654}
+:root .bagt [aria-pressed=true]{background:#fff!important;box-shadow:none;border:2.5px solid var(--line);border-right:0;margin-right:-14.5px;z-index:1;color:var(--ink)}
+:root .bagl{background:#fff!important;border:2.5px solid var(--line);border-radius:24px}
+:root .bagl button{background:#fcf4e0;border-radius:20px;box-shadow:inset 0 0 0 2px #f0e2c2}
+:root .bagl i{background:#fff;color:var(--ink);border:2px solid var(--line)}
+:root .ask{background:#4a352a77}:root .ask>div{background:var(--dots),var(--paper);border:3px solid #fff;outline:2.5px solid var(--line);border-radius:32px}
+:root .askrow button{width:60px;height:60px;border-radius:50%;background:#fff;border:2.5px solid var(--line);padding:16px}:root .askrow button path{stroke-linecap:round}
+:root .bagask .askrow button[data-bga]{border-radius:99px;background:#a9dcbc;border-color:#7fc7a0;color:#2f5f45}
+/* 핸드폰 */
+:root .body{background:#8fcfae;box-shadow:inset 0 0 0 4px #b9e4cb,0 5px 0 #6aa98a,0 18px 40px #33483a66;border-radius:40px;padding:12px}
+:root #screen,:root #screen.keys,:root #screen.album,:root #screen.main{background:var(--dots),var(--paper);border-radius:30px;color:var(--ink)}
+:root #screen header,:root .clock,:root .apps button{color:var(--ink)}:root #screen header path{stroke:var(--ink)}:root #screen header button{background:#f6ebcf}:root #screen.cam{background:#5d4636}:root #screen.cam header b{color:#fff}:root #screen .modes button{color:#fff}:root #screen .modes [aria-pressed=true]{color:var(--ink)}:root .songs button{border:2.5px solid var(--line);box-shadow:var(--soft)}
+:root .apps i{border-radius:50%;box-shadow:var(--soft);border:4px solid #fff}
+:root .apps button:nth-child(1) i{background:#8fd0a4!important}:root .apps button:nth-child(2) i{background:#a7cfe6!important}:root .apps button:nth-child(3) i{background:#f6c06a!important}:root .apps button:nth-child(4) i{background:#f09c9c!important}
+:root .pad button{background:#fff;border:2.5px solid var(--line);border-radius:20px;box-shadow:0 2px 0 #c9a87455}
+:root .friends button{border:4px solid #fff;box-shadow:var(--soft)}
+:root #screen .green{background:#7cc596}:root .padrow [data-del]{background:#f6ebcf}
+/* ===== 판 안: 종이 위의 글씨는 갈색, 카드는 흰 바탕에 테두리 ===== */
+:root #panel :is(.note,.mem,.waiting,.podium div,.lead,.tmn,.tmb,.mpar,.seeme h2,.seeme .line,.rgs small,.kshelf,.kt.small h3,.craft .cards p,.ear){color:var(--ink)}
+:root #pstar{border:2.5px solid var(--line);font-size:24px;padding:2px 16px 2px 8px}:root #pstar svg{width:32px}
+:root #b-read svg,:root #panel-x svg{width:100%;height:100%}
+:root .cards button{border:3px solid #fff;outline:2.5px solid var(--line);outline-offset:-1px;border-radius:26px;box-shadow:var(--soft)}
+:root .craft .cards button{outline:0}
+:root :is(.goods,.gr,.invl,.lbf) button{border:2.5px solid var(--line);border-radius:22px;box-shadow:var(--soft)}:root .goods span{background:#fdeebf}:root .goods .got{background:#eef7e6}
+:root .shelf button{background:#fff;border:2.5px solid var(--line);border-bottom:10px solid #d9b382;border-radius:18px 18px 6px 6px}
+:root .fi{background:#f6ebcf}:root .fi.on{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root .fi span{color:#9a7654}
+:root :is(.netrow,.again,.waiting,.near,.duo,.ptrow,.opts,.tabs2) button{background:#fff;border:2.5px solid var(--line);color:var(--ink)}
+:root :is(.netrow,.ptrow) .bad{background:#fde3da;border-color:#f0b5a4;color:#b3402e}
+:root :is(.ptrow,.tabs2) [aria-pressed=true]{background:#ffe08a;border-color:#eebb4e}:root .opts button[aria-pressed=true]{background:#fff3cd;border:4px solid #f0b948}
+:root :is(.ptset section,.news section,.duo,.edl,.me,.code span,.pics button,.seeme .pic,.nwpic,.nwtxt p,.lbf,.putask>img){background:#fff;border:2.5px solid var(--line)}:root .ptset p{color:#8a6b53}
+:root .ptset section{border-radius:24px}:root .news .new{box-shadow:0 0 0 3px #fbe2a2;border-color:#f0b948}
+:root :is(.near img,.seeme .line svg,.mem img){background:#f8eed3}:root .famask>img{background:#f8eed3}:root .kshelf{background:#f6ebcf}
+:root .nwdots i{background:#f3e6c8}:root .nwdots .on{background:var(--red)}:root .nwbtn button{border:2.5px solid var(--line);box-shadow:var(--soft)}
+:root .gp :is(textarea,input:not([type=file])),:root .edl input{background:#fff;border:3px solid var(--line)}
+:root .mtabs button,:root .bagt button{opacity:1}:root .mtabs [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #f0b948}
+:root .mpl b{-webkit-text-stroke-color:#fffaeb}
+:root .askrow button{width:60px;height:60px}:root .payask .pr .stag,:root .far1 .stag{border:2.5px solid var(--line)}
+:root #invite>div,:root #ring>div,:root #tpls{background:var(--dots),var(--paper);border:3px solid #fff;outline:2.5px solid var(--line);border-radius:32px;color:var(--ink)}:root :is(#invite,#ring){background:#4a352a88}
+/* ===== 꼭 누를 단추는 어디서나 노란색 ===== */
+:root .ok:not(span i),:root .tada button,:root .nwbtn :is(.nx,.go),:root .tmgo,:root #start:not(:disabled),:root .me .ok,:root .netrow .ok,:root .craft.one>.ok,:root .bagask .askrow button[data-bga]{background:var(--go)!important;border:0;box-shadow:var(--gos);color:var(--ink)}
+:root .nwbtn .go svg,:root .tmgo svg{filter:none}
+:root .wearrow button:not(.ok),:root #itemtools button,:root #editbar button,:root #tools button,:root #tools2 button,:root #p-x,:root #tpl-x{background:var(--paper);border:2.5px solid var(--line);box-shadow:var(--soft)}
+/* ===== 옷장, 공작소, 집 꾸미기, 옷가게 ===== */
+:root :is(#closet,#lab,#deco,#cshop){background:var(--dots),var(--paper);border:3px solid #fff;box-shadow:0 0 0 2.5px var(--line),0 8px 30px #6a4a3644}
+:root :is(#tabs,#labtabs,#decotabs,#labkind) button{background:#f6ebcf;color:#8a6b53}:root :is(#tabs,#labtabs,#decotabs,#labkind) [aria-pressed=true]{background:#8fcfae;color:#fff;text-shadow:0 1px 2px #3a7a5a}:root #labtabs .done:not([aria-pressed=true]){background:#dff0d6}
+:root :is(#clothes,#labparts,#decolist,#cs-list) button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root :is(#clothes,#labparts,#decolist,#cs-list) [aria-pressed=true]{box-shadow:inset 0 0 0 5px #f0b948}
+/* ===== 놀이 화면 ===== */
+:root #minibar button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root #minibar button.ok{box-shadow:var(--gos)}:root #minibar .did{background:#e3f3dc}
+:root .bar button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root .bar .did{background:#fde3ea}
+:root #numq,:root #skies,:root #msgbox,:root #swatch{background:var(--paper);border:2.5px solid var(--line);box-shadow:var(--soft)}:root #skies button{background:#fff}
+:root #chip #chip-x{background:#f6e6c3}:root #chip{padding-left:18px}:root #chiptext::after{filter:brightness(0) opacity(.45)}
+:root #racehud{background:#6a4a36e6}
+/* ===== 첫 화면, 피아노, 그림판 ===== */
+:root #introrow button,:root #who button{border:2.5px solid #fff;box-shadow:var(--soft)}
+:root #piano{background:#b98a5e}:root #psongs button{background:var(--go);box-shadow:var(--gos)}:root #draw{background:#dcb583}:root #pencils{background:#c0915f}
+/* ===== 다듬기 ===== */
+:root .mapp #ptitle{display:none}
+:root #hud #b-bag:has(~#b-tl:not([hidden])),:root #hud #b-tr{border-radius:50%}
+:root .tmgo svg *{fill:var(--ink)}
+:root #screen b{font-weight:400}:root #screen .callrow .green{border:2.5px solid var(--line)}:root #saying{background:#fff;border:2.5px solid var(--line)}
+/* 사진기를 켜면 조이스틱으로 걸어 다니며 찍게 왼쪽을 비우고 뒤를 어둡게 하지 않는다 */
+:root #phone{pointer-events:none}:root #phone>*{pointer-events:auto}:root #phone:has(#screen.cam){background:none;justify-content:flex-start}
+@media(max-height:500px) and (orientation:landscape){
+:root #phone:has(#screen.cam) .body{width:min(62vw,480px);margin-right:calc(70px + var(--sr))}
 }
-
-/* ===== 2. 젤리 장난감: 반짝이는 단추, 진한 색, 흰 테두리 글씨 ===== */
-:root[data-ui=jelly]{
-  --ink:#2b3a78;--paper:#fff;--red:#ff5470;--sun:#ffc928;
-  --gloss:inset 0 3px 0 #ffffffa6,inset 0 -5px 0 #00000024;--drop:0 4px 0 #1f3a7a40,0 8px 16px #1f3a7a33;
-  --num:-1.5px -1.5px 0 #2b4ba8,1.5px -1.5px 0 #2b4ba8,-1.5px 1.5px 0 #2b4ba8,1.5px 1.5px 0 #2b4ba8,0 -2px 0 #2b4ba8,0 2px 0 #2b4ba8,2px 0 0 #2b4ba8,-2px 0 0 #2b4ba8,0 4px 0 #2b4ba8;
-  --stick:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 1px #1f3a7a44);
-  /* 마을 */
-  #hud>:is(.left,.right){gap:8px}
-  #hud #starbox{background:#2b3a78d9;color:#fff;font:24px/1 Bagel,Jua,sans-serif;padding:0 16px 0 34px;height:36px;margin-left:10px;border:3px solid #fff;box-shadow:0 4px 0 #1f3a7a40;position:relative}#starbox svg{position:absolute;left:-14px;width:46px;filter:var(--stick)}
-  #hud :is(.left,.right,.low)>button,#b-mic,#b-msg,#mini-x{width:var(--btn);height:var(--btn);border:3px solid #fff;border-radius:50%;background:linear-gradient(#8fe0ff,#3fb0f7);box-shadow:var(--gloss),var(--drop);padding:5px}
-  #hud :is(.left,.right)>button svg{filter:var(--stick)}
-  #hud #b-mail{background:linear-gradient(#ffb3d0,#ff7fae)}#hud #b-mail svg{filter:var(--stick);opacity:1}#hud #b-bag{background:linear-gradient(#ffe58a,#ffc02e);border-left:3px solid #fff;border-radius:50%}#hud #b-mail{border-left:3px solid #fff;border-radius:50%}
-  #hud #b-home{background:linear-gradient(#8fe0ff,#3fb0f7)}#hud #b-tmap{background:linear-gradient(#ffe58a,#ffc02e)}#hud #b-miss{background:linear-gradient(#b6f08a,#62cf52)}#hud #b-net{background:linear-gradient(#ffc39a,#ff9250)}#hud #b-menu{background:linear-gradient(#d0b3ff,#9a72f5)}
-  #b-go{background:linear-gradient(#b6f08a,#58c84a);border:4px solid #fff;border-radius:99px;box-shadow:var(--gloss),var(--drop)}
-  /* 판 */
-  #panel,#panel.craftp,#panel.bagp,#panel.miss{--a:#5cc4ff;--b:#2f8ff0;background:repeating-conic-gradient(from 0deg at 50% -20%,#ffffff17 0 9deg,#0000 9deg 18deg),linear-gradient(var(--a),var(--b))}
-  #panel.craftp{--a:#ffc04d;--b:#ff8a3d}#panel.bagp{--a:#c39bff;--b:#8a63ee}
-  #panel>header{font-size:clamp(28px,3.8vw,44px)}#panel>header b{-webkit-text-stroke:7px var(--dark);paint-order:stroke fill;filter:drop-shadow(0 3px 0 var(--dark));padding-left:4px}
-  #panel{--dark:#1f5fb8}
-  #panel.craftp{--dark:#b4501c}#panel.bagp{--dark:#5a37b8}
-  #panel-x,#b-read,#phone-x{width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:var(--gloss),var(--drop);padding:10px;background:linear-gradient(#8fe0ff,#3fb0f7)}
-  #panel-x,#phone-x{background:linear-gradient(#ff8b9c,#f43f5e)}#panel-x path,#phone-x path{stroke:#fff}#b-read path{stroke:#fff}#b-read path[fill]:not([fill=none]){fill:#fff;stroke:none}
-  .mgrid button{--c1:#8fe0ff;--c2:#3fb0f7;background:linear-gradient(var(--c1),var(--c2))!important;border:4px solid #fff;border-radius:28px;box-shadow:var(--gloss),0 6px 0 #1f3a7a55,0 12px 20px #1f3a7a33;color:#fff;text-shadow:0 2px 0 #0005,0 0 4px #0004;font-size:clamp(18px,2.3vw,27px)}
-  .mgrid button:nth-child(2){--c1:#ffb0c8;--c2:#ff6f9c}.mgrid button:nth-child(3){--c1:#ffe17a;--c2:#ffb41f}.mgrid button:nth-child(4){--c1:#cdb0ff;--c2:#946bf2}.mgrid button:nth-child(5){--c1:#8ff0d8;--c2:#2cc4a8}.mgrid button:nth-child(6){--c1:#b6f08a;--c2:#5cc94c}.mgrid button:nth-child(7){--c1:#ffc39a;--c2:#ff8a47}.mgrid button:nth-child(8){--c1:#a9b8ff;--c2:#6c7ff2}
-  .mgrid i{width:clamp(60px,17vh,104px);filter:var(--stick)}
-  .mpar button{background:#2b3a7899;color:#fff;border:2.5px solid #fff9}
-  .gtabs button{background:#fff;border-radius:50%;box-shadow:0 4px 0 #a8481a55;padding:8px}
-  .gtabs [aria-pressed=true]{background:#fff6c9;box-shadow:0 0 0 4px #fff,0 0 0 8px #ff5470}
-  .craft .bag{background:#8a3a1466;color:#fff;font-family:Bagel,Jua,sans-serif;border-radius:99px}
-  .craft .cards button{background:linear-gradient(#fff 62%,#fff1d6);border:4px solid #fff;border-radius:26px;box-shadow:0 6px 0 #a8481a66}
-  .craft .cards .can{border-color:#ffe14d;background:linear-gradient(#fffbe0,#ffeb9a);box-shadow:0 6px 0 #a8481a66,0 0 20px #fff59acc}
-  .craft .cards span i{background:#ffe3c4;color:#b0561f;border-radius:99px}.craft .cards span i.ok{background:#5cc94c!important;color:#fff}
-  .craft.one>.ok{background:linear-gradient(#a8ee7e,#4fc23f)!important;border:4px solid #fff;box-shadow:var(--gloss),var(--drop)}.craft.one>.ok svg{filter:var(--stick)}.craft .need button{background:#fff;border:4px solid #fff;box-shadow:0 6px 0 #a8481a66}
-  .bagt button{background:#ffffff38!important;color:#fff;border-radius:22px;border:3px solid #ffffff55;text-shadow:0 2px 0 #4f2fa8aa}
-  .bagt [aria-pressed=true]{background:linear-gradient(#ffe58a,#ffc02e)!important;border-color:#fff;box-shadow:var(--gloss),0 5px 0 #4f2fa888;color:#7a4a00;text-shadow:none}
-  .bagl{background:#5a37b866!important;border-radius:28px;box-shadow:inset 0 4px 0 #3a1f8a44}
-  .bagl button{background:linear-gradient(#fff,#efe8ff);border:3px solid #fff;border-radius:22px;box-shadow:0 5px 0 #4f2fa877}
-  .bagl i{background:#ff5470;color:#fff;border:2.5px solid #fff;font-family:Bagel,Jua,sans-serif}
-  .ask{background:#241a5cb0}.ask>div{background:linear-gradient(#fff,#eef4ff);border:5px solid #fff;border-radius:36px;box-shadow:0 0 0 5px #8a63ee,0 12px 0 5px #5a37b8}
-  .askrow button{width:64px;height:64px;border-radius:50%;background:linear-gradient(#ff8b9c,#f43f5e);border:3px solid #fff;box-shadow:var(--gloss),var(--drop);padding:15px}.askrow [data-bgx] path{stroke:#fff}
-  .bagask .askrow button[data-bga]{border-radius:99px;background:linear-gradient(#a8ee7e,#4fc23f);color:#fff;text-shadow:0 2px 0 #2a7a20;font-size:23px}.bagask [data-bga] i{filter:var(--stick)}.bagask [data-bga] b{font-size:23px}
-  /* 핸드폰 */
-  .body{background:linear-gradient(#ff8fbe,#f2589a);border-radius:44px;padding:14px;box-shadow:inset 0 4px 0 #ffffff99,inset 0 -6px 0 #0000002b,0 0 0 4px #fff,0 9px 0 4px #b93a73,0 24px 44px #1b204088}
-  #screen{border-radius:30px;box-shadow:inset 0 0 0 4px #2b3a7833}
-  #screen.main{background:radial-gradient(circle at 20% 112%,#8be36b 0 30%,#0000 30.5%),radial-gradient(circle at 78% 126%,#6fd454 0 42%,#0000 42.5%),linear-gradient(#4db9ff,#b8ecff)}
-  #screen.keys{background:linear-gradient(#e6f5ff,#fff)}
-  .clock{font-family:Bagel,Jua,sans-serif;text-shadow:var(--num)}
-  .apps i{border-radius:30%;border:4px solid #fff;box-shadow:var(--gloss),var(--drop);background-image:linear-gradient(#fff6,#fff0 60%)!important}.apps button{text-shadow:0 2px 0 #1f5f9a,0 0 4px #1f5f9a}
-  .apps button:nth-child(1) i{background-color:#3ecb62!important}.apps button:nth-child(2) i{background-color:#7d8cf5!important}.apps button:nth-child(3) i{background-color:#ff9a2e!important}.apps button:nth-child(4) i{background-color:#ff5480!important}
-  .pad button{font-family:Bagel,Jua,sans-serif;color:#fff;border:3px solid #fff;border-radius:22px;background:linear-gradient(#8fd8ff,#3f9ff5);box-shadow:var(--gloss),var(--drop);text-shadow:0 2px 0 #1f5fb0}
-  .friends button{border:4px solid #fff;box-shadow:0 0 0 3px #3fb0f7,0 6px 0 3px #1f3a7a33}
-  #screen .green{background:linear-gradient(#a8ee7e,#4fc23f);border:3px solid #fff;box-shadow:var(--gloss),var(--drop)}.padrow [data-del]{background:#fff;box-shadow:var(--drop)}
+@media(min-height:501px){
+:root #phone .body{height:min(88vh,760px)}
+}
+:root .craft .cards span svg{width:28px;height:28px}
+:root :is(#panel-x,#b-read,#phone-x){width:clamp(46px,7.4vh,64px);height:clamp(46px,7.4vh,64px)}
+:root #screen header button{border-radius:50%}:root #cart{background:#c79c6b;box-shadow:inset 0 0 0 6px #a97f50}:root #list{border:2.5px solid var(--line)}
+@media(prefers-reduced-motion:reduce){
+:root #panel:not([hidden]),:root #panel:not([hidden]) #pbody,:root .ask>div,:root #phone:not([hidden]),:root #phone:not([hidden]) .body{animation:none}
 }
