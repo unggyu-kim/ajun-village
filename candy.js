@@ -171,7 +171,7 @@ function cityStep(dt) {
 }
 // 도착하면: 처음이면 반장이 재료를 선물하고, 그 사이 가족이 더 지었으면 알려 준다
 function cityHi() {
-  CD.hi = -1e9; const { n } = cdAt(), me = S.candy; if (!me.gift) { me.gift = 1; for (const [k, v] of [['wood', 6], ['leaf', 6]]) S.nt.it[k] = (S.nt.it[k] || 0) + v; ntSave(); me.seen = n; cdSave(); snd.star(); CD.boss.joy = 2; return chat(byBoss(), '여기에 과자 도시를 지을 거야! 나뭇가지랑 나뭇잎을 줄게. 우리 같이 짓자!', { next: () => { chatOff(); autoGo({ x: X + 9.6, z: Z + 36.7, pic: thumb('cdboss', () => gingerM().g, [1.5, 2.6]), name: '과자 공장' }) } }) }
+  CD.hi = -1e9; const { n } = cdAt(), me = S.candy; if (!me.gift) { me.gift = 1; for (const [k, v] of [['wood', 6], ['leaf', 6]]) S.nt.it[k] = (S.nt.it[k] || 0) + v; ntSave(); me.seen = n; cdSave(); snd.star(); CD.boss.joy = 2; return chat(byBoss(), '여기에 과자 도시를 지을 거야! 나뭇가지랑 나뭇잎을 줄게. 우리 같이 짓자!', { next: () => { chatOff(); const lead = () => SH.t ? setTimeout(lead, 800) : onCity() && autoGo({ x: X + 9.6, z: Z + 36.7, pic: thumb('cdboss', () => gingerM().g, [1.5, 2.6]), name: '과자 공장' }); lead() } }) } // 나무를 흔드는 중이면 끝난 다음에 데려간다
   if (n > me.seen) { me.seen = n; cdSave(); snd.yay(); chat(byBoss(), '와! 우리 가족이 도시를 더 지어 놓았어!') }
 }
 const onCity = (x = P.x, z = P.z) => townAt(x, z) === 'candy';
