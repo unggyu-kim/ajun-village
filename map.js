@@ -49,7 +49,8 @@ const MPG = { // 땅과 길 그림
 /* ---------- 친구와 내가 있는 자리 ---------- */
 // 집 안에 있으면 그 집 자리. 놀이 안에 들어가 있으면 마지막으로 마을에 있던 자리(net.js가 lt에 적어 둔다)
 const MPM = { 1: 'home', 2: 'haechan', 3: 'juwoo', 6: 'aunt', 7: 'mimi', 8: 'north1', 9: 'north2', 14: 'aunt2', 15: 'rain1', 16: 'rain2', 17: 'rain3' };
-function palAt(r) { const d = r.d, m = d.m % 20, h = MPM[m], n = ANIM[NBK[m - 10]]; return m === 0 ? [d.x, d.z] : h === 'home' ? [-14, -18.6] : h ? [HOUSES[h].x, HOUSES[h].z + 5.4] : n ? [n[2][0] - 2, n[2][1] + 2] : r.lt || [1, -18.3] }
+const SHORE = [24, 61]; // 잠수한 친구는 지도에서 바닷가에 나온다. 누르면 바닷가로 가서 잠수한다
+function palAt(r) { const d = r.d, m = d.m % 20, h = MPM[m], n = ANIM[NBK[m - 10]]; return m === 0 ? [d.x, d.z] : d.m === SEAM ? SHORE :  h === 'home' ? [-14, -18.6] : h ? [HOUSES[h].x, HOUSES[h].z + 5.4] : n ? [n[2][0] - 2, n[2][1] + 2] : r.lt || [1, -18.3] }
 const mpMe = () => mode === 'home' ? lastTown : [P.x, P.z];
 // 걸어서 이어진 땅: land(아준이네 마을, 다리, 무지개마을, 선착장), sun(햇살마을), park(놀이공원), candy(과자 도시). 바다와 다른 섬은 null
 const mpLand = (x, z) => onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(x, z) ? 'sun' : Math.hypot(x, z) < 68.5 || nextGround(x, z) || (Math.abs(x - PIER.x) < 3 && z > 0 && z < PIER.z1 + 1) ? 'land' : null;
@@ -83,7 +84,7 @@ $('b-tmap').onclick = () => { snd.tap(); openMap() };
 $('pbody').addEventListener('click', e => {
   const d = e.target.closest('[data-mt],[data-mp],[data-mpal],[data-mgo],[data-mbox]')?.dataset; if (!d) return; snd.tap(); if (d.mgo) { if (noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); closePanel(true); return goTown(d.mgo) } if (d.mt) return d.mt !== MP.k && (openMap(d.mt), say(TOWNS[d.mt].name + '!'));
   if (d.mp) { const [n, x, z, cz, pic] = MPL[MP.k][d.mp]; closePanel(true); return autoGo({ x, z, face: cz, pic: (pic || (() => housePic(n)))(), name: mpName(n) }) }
-  if (d.mpal) { const r = N.R[d.mpal]; if (!r) return; if (palFar(r)) return talk('친구가 바다나 하늘에 있어! 조금 기다려 보자!'); closePanel(true); const [x, z] = palAt(r); return autoGo({ x, z, pal: r.id, pic: remoteFace(r), name: nmOf(r.d) }) }
+  if (d.mpal) { const r = N.R[d.mpal]; if (!r) return; if (palFar(r)) return talk('친구가 바다나 하늘에 있어! 조금 기다려 보자!'); closePanel(true); const [x, z] = palAt(r); if (r.d.m === SEAM) return autoGo({ x, z, pic: remoteFace(r), name: nmOf(r.d), say: '친구가 바닷속에 있어! 잠수하러 가자!', run: () => openDive() }); return autoGo({ x, z, pal: r.id, pic: remoteFace(r), name: nmOf(r.d) }) }
   const b = e.target.closest('.mbox').getBoundingClientRect(), q = [e.clientX, e.clientY], v = MPV[MP.k]; let x = v[0] + (q[0] - b.left) / b.width * v[2], z = v[1] + (q[1] - b.top) / b.height * v[3]; const c = { rain: N2, sun: N3, park: PKC, candy: CDC }[MP.k] || { x: 0, z: 0, r: 67 }, k = Math.hypot(x - c.x, z - c.z); if (k > c.r - 4) { x = c.x + (x - c.x) / k * (c.r - 4); z = c.z + (z - c.z) / k * (c.r - 4) } closePanel(true); autoGo({ x, z });
 });
 
