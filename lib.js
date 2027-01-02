@@ -19,7 +19,7 @@ const load = (k, d) => raw(keyOf(k), d), save = (k, v) => { if (saveOff) return 
 soundOn = load('sound', true);
 // 아이폰: 무음 스위치가 켜져 있어도 소리가 나게 하고, 음성 안내나 다른 앱 때문에 끊긴 소리는 손을 뗄 때 되살린다
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch { }
-const ac = () => { AC ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (AC.state !== 'running') AC.resume().catch(() => { }); return AC };
+const ac = () => { AC ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (AC.state !== 'running' && !document.hidden) AC.resume().catch(() => { }); return AC }; // 화면 밖에서는 다시 켜지 않는다
 const out = c => { if (!c.out) { c.out = c.createGain(); c.out.gain.value = gameVol; c.out.connect(c.destination) } return c.out };  // 게임 소리는 모두 여기를 지나고, 친구와 말할 때 작아진다(voice.js)
 let quietEl = null, badT = 0;
 function wake() {
@@ -30,9 +30,11 @@ function wake() {
   } catch { }
 }
 for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden) quietEl?.pause(); else if (AC) AC.resume().catch(() => { }) });
+// 홈으로 나가거나 다른 앱으로 가면 소리 장치를 통째로 멈춘다. 'playback'이라 그냥 두면 아이폰이 화면 밖에서도 계속 틀어 준다(빗소리가 백색 소음처럼 남았다). 돌아오면 멈춘 곳부터 이어진다
+document.addEventListener('visibilitychange', () => { if (document.hidden) { quietEl?.pause(); hush(); AC?.suspend().catch(() => { }) } else if (AC) AC.resume().catch(() => { }) });
+addEventListener('pagehide', () => { quietEl?.pause(); AC?.suspend().catch(() => { }) }); addEventListener('pageshow', () => { if (AC && !document.hidden) AC.resume().catch(() => { }) });
 function tone(f, to = f, at = 0, len = .2, type = 'sine', vol = .16) {
-  sndAt = performance.now(); if (!soundOn) return;
+  sndAt = performance.now(); if (!soundOn || document.hidden) return; // 화면 밖에서 난 소리는 쌓아 두었다가 한꺼번에 내지 않고 버린다
   try {
     const c = ac(), o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
     o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + len);
@@ -41,7 +43,7 @@ function tone(f, to = f, at = 0, len = .2, type = 'sine', vol = .16) {
   } catch { }
 }
 function noise(at = 0, len = .5, freq = 900, vol = .15, to = freq) {
-  sndAt = performance.now(); if (!soundOn) return;
+  sndAt = performance.now(); if (!soundOn || document.hidden) return;
   try {
     const c = ac(), b = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = b.getChannelData(0), s = c.currentTime + at;
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

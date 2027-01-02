@@ -85,11 +85,11 @@ function say(t, o = {}) {
   start(t, o);
 }
 function start(t, o) {
-  stop(); if (!o.raw) t = mine(t); cur = { t, o }; capSay(t, o); const id = sayId; if (!soundOn) return void (cur.t1 = setTimeout(() => { if (id === sayId) end(1) }, capRead(t))); // 소리를 껐을 때는 읽을 만큼 글만 보인다
+  stop(); if (!o.raw) t = mine(t); cur = { t, o }; capSay(t, o); const id = sayId; if (!soundOn || document.hidden) return void (cur.t1 = setTimeout(() => { if (id === sayId) end(1) }, capRead(t))); // 소리를 껐거나 화면 밖이면 읽을 만큼 글만 보인다
   const t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = o.raw ? null : planOf(t); if (!l) { if (!o.raw) console.warn('목소리 없음:', t); return robotSay(t, id) } // raw: 사람이 쓴 글(msg.js). 바꾸지 않고 기기 목소리로 읽는다
   cur.t1 = setTimeout(() => { if (id === sayId) { sayId++; end(0) } }, max + 500);
   Promise.all(l.map(sayLoad)).then(bs => {
-    if (id !== sayId) return; if (!soundOn || Date.now() - t0 > max) return end(0); // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
+    if (id !== sayId) return; if (!soundOn || document.hidden || Date.now() - t0 > max) return end(0); // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
     const c = ac(), g = c.createGain(); g.gain.value = inCall() && !mustHear() ? o.must ? .85 : .5 : 1; g.connect(c.destination); if (!c.ear) { c.ear = c.createAnalyser(); c.ear.fftSize = 512 } g.connect(c.ear); let at = c.currentTime + .02; const a0 = at;
     saying = bs.map(b => { const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(at); at += b.duration + .06; return s }); const fin = () => { if (id === sayId) { saying = []; end(1) } }; saying.at(-1).onended = fin; clearTimeout(cur.t1); cur.t1 = setTimeout(fin, (at - a0) * 1000 + 1500);
   }).catch(() => { if (id !== sayId) return; if (Date.now() - t0 < max) robotSay(t, id); else end(0) });
