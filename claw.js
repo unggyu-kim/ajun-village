@@ -98,6 +98,17 @@ function bodyM(g, s, P1, P2) {
   const w = add(g, new T.PlaneGeometry(5.1, 3.95), texMat(wallTex()), 0, 3.52, -1.6, { flat: 1 }); w.material.emissive.set('#fff'); w.material.emissiveMap = w.material.map; w.material.emissiveIntensity = .22; w.raycast = () => { }; add(g, rbox(4.9, .05, 2.9, .02), glow('#fff6d8', .9), 0, 5.53, 0, { flat: 1 }).raycast = () => { };
 }
 
+/* 화면의 조이스틱과 그 위의 화살표 넷. 가운데에서 누른 쪽으로 집게가 간다. 똑바로에 가까우면 딱 그쪽으로만 가서, 진짜 기계처럼 왼쪽, 오른쪽, 위, 아래로 맞추기 쉽다.
+   기계의 손잡이(stick)도 같이 기울고, 화면의 다른 곳을 밀어도(JOY) 이 조이스틱이 함께 움직인다 */
+const STK = (() => {
+  const el = document.createElement('div'), o = { el, id: null, x: 0, y: 0 }; el.id = 'clstk'; el.hidden = true; el.setAttribute('aria-label', '조이스틱'); el.dataset.noread = '1'; el.innerHTML = ['up', 'down', 'left', 'right'].map(k => `<b class="c-${k}"></b>`).join('') + '<s></s><i></i>'; document.body.append(el); const ball = el.lastChild, at = k => el.querySelector('.c-' + k);
+  const aim = e => { const b = el.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left - r) / r, y = (e.clientY - b.top - r) / r, d = Math.hypot(x, y); if (d < .16) return void (o.x = o.y = 0); const m = Math.min(1, .35 + d * .75), a = Math.atan2(y, x), q = Math.round(a / 1.5708) * 1.5708, w = Math.abs(a - q) < .42 ? q : a; o.x = Math.cos(w) * m; o.y = Math.sin(w) * m };
+  const off = e => { if (e && e.pointerId !== o.id) return; o.id = null; o.x = o.y = 0 }; o.off = () => off();
+  el.addEventListener('pointerdown', e => { if (o.id !== null) return; e.preventDefault(); o.id = e.pointerId; try { el.setPointerCapture(e.pointerId) } catch { } hideHow(); aim(e); tone(260, 320, 0, .05, 'square', .04) }); el.addEventListener('pointermove', e => { if (e.pointerId === o.id) aim(e) }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, off); addEventListener('blur', () => off());
+  o.show = v => { if (el.hidden === !v) return; el.hidden = !v; document.body.classList.toggle('clawing', !!v); if (!v) off() };
+  o.look = (x, y) => { ball.style.transform = `translate(${(x * 34).toFixed(0)}%,${(y * 34).toFixed(0)}%)`; for (const [k, v] of [['left', -x], ['right', x], ['up', -y], ['down', y]]) at(k).classList.toggle('on', v > .3) }; o.way = (x, y) => at(Math.abs(x) > Math.abs(y) ? x < 0 ? 'left' : 'right' : y < 0 ? 'up' : 'down'); return o;
+})();
+
 /* 기계 하나. at은 놓인 자리. 놀이(cafe.js)가 on으로 시작하고 매 장면 step을 부른다
    ph: pay 별 넣기, move 집게 움직이기, down 내려가기, grip 오므리기, up 올라오기, carry 구멍으로, fall 떨어지기, take 문에서 꺼내기, show 품에 안기, end */
 function clawM(par, X, Z) {
@@ -125,11 +136,11 @@ function clawM(par, X, Z) {
   const topAt = (px, pz, R = .3) => { let h = bed(pz); for (let k = 0; k < N0 * 4; k++) if (P.D[k >> 2].on && Math.hypot(P.x[k] - px, P.z[k] - pz) < R) h = Math.max(h, P.y[k] + P.r[k]); return h };
   const say1 = (a, s) => { hint = 0; talk(a, false, s ?? a) };
   o.price = PRICE; o.ready = () => S.pay.claw > 0;
-  o.view = a => o.ph === 'take' || o.ph === 'fall' ? [-.5, 2, Math.max(8.2, 5.4 / .65 / a)] : o.ph === 'show' || o.ph === 'end' || o.ph === 'pay' ? [1.5, 3.2, Math.max(11.4, 9.4 / .65 / a)] : [1.5, 3.25, Math.max(9.9, 10 / .65 / a)];
+  o.view = a => o.ph === 'take' || o.ph === 'fall' ? [-.5, 2, Math.max(8.2, 5.4 / .65 / a)] : o.ph === 'show' || o.ph === 'end' || o.ph === 'pay' ? [1.5, 3.2, Math.max(11.4, 9.4 / .65 / a)] : [.85, 3.1, Math.max(10.2, 11.4 / .65 / a)];
   o.on = h => { on = h; hint = 0; o.fails = 0; cx = .1; cz = .3; if (o.ready()) go(); else { o.ph = 'pay'; say1('별 세 개를 넣으면 시작해!') } };
   const loose = () => { P.hold = null; hold = null; slip = 0; P.wake(2) }, clear = () => { if (got) { got.removeFromParent(); got = null } };
-  o.off = () => { if (won) { if (!won.paid) count(won); bye(won); won = null } on = null; o.ph = ''; loose(); P.hit = []; tg = grab = null; clear(); y = UP };
-  const go = () => { o.ph = 'move'; open = 1; on?.bar(); say1('손가락으로 밀어서 집게를 움직여 봐!') };
+  o.off = () => { if (won) { if (!won.paid) count(won); bye(won); won = null } on = null; o.ph = ''; STK.show(0); loose(); P.hit = []; tg = grab = null; clear(); y = UP };
+  const go = () => { o.ph = 'move'; open = 1; on?.bar(); say1('조이스틱으로 집게를 움직여 봐!') };
   o.coin = () => { if (o.ph !== 'pay' && o.ph !== 'end') return; if (S.stars < PRICE) { snd.no(); return say1('별이 모자라! 별을 더 모아서 오자!') } if (got) { clear(); on.give(null) } o.ph = 'x'; on.bar(); const v = [X - .35, .8, Z + 2.1]; pay(PRICE, v, () => { if (on) { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i * .08, .12, 'square', .05)); jelly(slot); go() } }); S.pay.claw = 1; save('pay', S.pay) };
   o.drop = () => { if (o.ph !== 'move') return false; o.ph = 'down'; t = 0; hint = 0; tg = under(); snd.tap(); btn.dn = .25; on.bar(); tone(520, 180, 0, .7, 'sawtooth', .05); return true };
   const count = q => { q.paid = 1; S.pay.fig['k' + q.i] = have(q.i) + 1; S.pay.claw = 0; save('pay', S.pay); o.fails = 0 };
@@ -143,10 +154,11 @@ function clawM(par, X, Z) {
   const letGo = a => { const q = hold.q; loose(); q.w = .2; tone(760, 260, 0, .25, 'sine', .09); miss(a) };
   const motor = (f, v = .018) => { if ((mot -= 1) < 0) { mot = 6; tone(f, f * 1.1, 0, .13, 'sawtooth', v) } };
   o.step = (dt, jx, jz) => {
+    STK.show(on && o.ph === 'move'); if (STK.id !== null) { jx = STK.x; jz = STK.y } if (!STK.el.hidden) STK.look(jx, jz);
     const v = Math.hypot(jx, jz), mv = o.ph === 'move' && v > .05; lamps.forEach((l, i) => { l.material = (cheer > 0 ? (now * 10 | 0) % 2 === i % 2 : on ? (now * 7 + i | 0) % 3 === 0 : (now * 1.5 + i | 0) % 4 === 0) ? lampOn : lampOff }); cheer = Math.max(0, cheer - dt); led.emissive.setHSL((now * (cheer ? 1.4 : on ? .12 : .05)) % 1, .9, .62); slot.material = o.ph === 'pay' && now * 3 % 2 < 1 ? lampOn : lampOff; if (o.ph === 'pay' || o.ph === 'end') slot.rotation.y = 1.57 + Math.sin(now * 3) * .5;
     if (!P.D[0].g && !P.D[0].back) stock(); for (const q of P.D) if (q.back > 0 && (q.back -= dt) <= 0) { const i = fresh(); q.back = 0; P.put(q, i, have(i) > 0, rnd(-.4, 1.6), TOP - .7, rnd(-.9, -.3), rnd(-.6, .6), .4, rnd(-.6, .6)); if (on) tone(900, 300, 0, .3, 'sine', .05) }
     let ty = UP, tx = 0, tz = 0; const u = o.ph === 'move' ? under() : null, aim = !!u && u.d < .42;
-    if (o.ph === 'move') { if (mv) { tx = jx * 2.5; tz = jz * 2.1; hint = 0; motor(150) } else hint += dt; if (aim && u.q.n !== last) { last = u.q.n; u.q.w = .35; tone(700, 900, 0, .07, 'sine', .07) } if (!aim) last = -1; if (hint > 9) { hint = 0; say1(u ? '빨간 단추를 눌러서 집게를 내려 봐!' : '인형 위로 집게를 움직여 봐!') } }
+    if (o.ph === 'move') { if (mv) { tx = jx * 2.5; tz = jz * 2.1; hint = 0; motor(150) } else hint += dt; if (aim && u.q.n !== last) { last = u.q.n; u.q.w = .35; tone(700, 900, 0, .07, 'sine', .07) } if (!aim) last = -1; if (hint > 9) { hint = 0; say1(u ? '잡기 단추를 눌러 봐!' : '인형 위로 집게를 움직여 봐!') } }
     stick.rotation.set(mv ? jz * .45 : 0, 0, mv ? -jx * .45 : 0); btn.dn = Math.max(0, (btn.dn || 0) - dt); btn.position.y = 1.68 - (btn.dn > 0 ? .1 : 0);
     const firm = tg && tg.d < .36 + o.fails * .1, tp = tg && P.at(tg.q, tg.j), tr = tg ? P.r[tg.q.n * 4 + tg.j] : 0;
     if (o.ph === 'down') { ty = tg ? Math.max(bed(cz) + .9, tp[1] + GY + (firm ? 0 : tr * .75)) : Math.max(bed(cz) + .95, topAt(cx, cz) + .5); if (tg) { tx = clamp((tp[0] - cx) * 2, -.5, .5) * (firm ? 1 : 0); tz = clamp((tp[2] - cz) * 2, -.5, .5) * (firm ? 1 : 0) } motor(230, .014); if (y - ty < .03 || (t += dt) > 3) { o.ph = 'grip'; t = 0; slip = 0; noise(0, .08, 900, .14); tone(300, 180, 0, .08, 'square', .05); P.wake(2) } }
@@ -171,7 +183,7 @@ function clawM(par, X, Z) {
     flapV += (-(flapA + (grab ? 1.5 : 0)) * 60 - flapV * 5) * dt; flapA = clamp(flapA + flapV * dt, -1.9, .25); flap.rotation.x = flapA; pit.visible = o.ph === 'take' && !grab; pit.material.opacity = .22 + Math.sin(now * 6) * .16;
   };
   const gripAt = () => [head.position.x + Math.sin(th[0]) * GY, head.position.y - GY * Math.cos(th[0]), head.position.z + Math.sin(th[1]) * GY], qz = new T.Quaternion(), ez = new T.Euler();
-  o.how = () => o.ph === 'pay' || o.ph === 'end' ? [barBtn('.ok')] : o.ph === 'take' && !grab ? [[X + CHX, .8, Z + 2.1], [X + CHX + .9, 1.5, Z + 2.9]] : o.ph === 'move' ? under(cx, cz, .36) ? [barBtn('.ok')] : (() => { const l = P.D.filter(q => q.on && !q.won).map(q => P.at(q, 0)).sort((a, b) => Math.hypot(a[0] - cx, a[2] - cz) - Math.hypot(b[0] - cx, b[2] - cz))[0]; return l && [[X + cx, 3.2, Z + cz + 1.6], [X + l[0], 3.2 - (l[2] - cz) * .6, Z + cz + 1.6]] })() : null;
+  o.how = () => o.ph === 'pay' || o.ph === 'end' ? [barBtn('.ok')] : o.ph === 'take' && !grab ? [[X + CHX, .8, Z + 2.1], [X + CHX + .9, 1.5, Z + 2.9]] : o.ph === 'move' ? under(cx, cz, .36) ? [barBtn('.ok')] : (() => { const l = P.D.filter(q => q.on && !q.won).map(q => P.at(q, 0)).sort((a, b) => Math.hypot(a[0] - cx, a[2] - cz) - Math.hypot(b[0] - cx, b[2] - cz))[0]; return l && [STK.el, STK.way(l[0] - cx, l[2] - cz)] })() : null;
   o.peek = () => ({ cx, cz, y, P, hold, won, got, grab, pull, L: P.D, under, th, fails: o.fails, set: (a, b) => { cx = a; cz = b; vx = vz = 0 } }); return o;
 }
 share({ clawM, DOLLS, clLines: () => [...DOLLS.flatMap(([n]) => [n + '! 내가 뽑았다!', `황금 ${n}!`]), ...['두', '세', '네'].map(n => `오리 ${n} 마리!`), ...[['모은 인형', DOLLS.length], ['숨은 오리', 5], ['풍선', 7]].flatMap(([t, n]) => Array.from({ length: n + 1 }, (_, i) => `${t} ${n}개 중에서 ${i}개`))] });
