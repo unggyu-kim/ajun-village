@@ -40,8 +40,30 @@ const OZ = -300; let outG = null, outM = null, oCat = -1;
 function outShow() { // 집 안 장면의 먼 곳에 집을 세워 두고 본다
   if (!outG) { outG = grp(null, 0, 0, OZ); add(outG, cyl(11, 11.4, .5, 60), '#8fd68a', 0, -.25, 0, { flat: 1 }); add(outG, rbox(2.2, .06, 5.5, .02), '#f3e3bd', 0, .02, 6, { flat: 1 }) } if (outG.parent !== H.sc) H.sc.add(outG); const k = H.who || 'home'; if (outM) outG.remove(outM); outM = houseOut(k, H.L); outM.userData.resign(houseName(k)); outG.add(outM); H.sc.background.set('#bfe9ff');
 }
-function outHide() { if (!outG?.parent) return; outG.parent.remove(outG); oCat = -1; H.go(H.fl) }
-const outCam = (k, tall) => { const up = H.p[1].some(v => v); if (up) k *= 1.3; want.set(0, 9 * k * 1.05, OZ + 23 * k); look.set(0, up ? 5 : 3.2, OZ + 1); outG.rotation.y += angle(oRot - outG.rotation.y) * .2; for (const q of outM.userData.spin) q.rotation.z += .05 };
+function outHide() { if (!outG?.parent) return; outG.parent.remove(outG); oCat = -1; OV.x = OV.y = 0; outSee(1, 0); H.go(H.fl) }
+/* 바깥을 크게, 작게, 위에서, 아래에서 보기. d: 거리 배수, p: 더 기울인 각, x y: 크게 볼 때 가운데에서 벗어난 만큼(화면의 오른쪽, 위쪽), b: 원래 각, D: 원래 거리 */
+const OV = { d: 1, p: 0, x: 0, y: 0, b: .3, D: 24 }, OPMIN = .04, OPMAX = 1.4;
+function outSee(d, p) { OV.d = clamp(d, .35, 2); OV.p = clamp(p, OPMIN - OV.b, OPMAX - OV.b); const t = clamp((1 - OV.d) * 2, 0, 1); OV.x = clamp(OV.x, -8 * t, 8 * t); OV.y = clamp(OV.y, -6 * t, 6 * t) }
+const outMoved = () => Math.abs(OV.d - 1) > .04 || Math.abs(OV.p) > .03;
+// 손가락 사이에 있던 곳이 그 자리에서 커진다. x, y: 보이는 곳의 한가운데에서 잰 점
+function outZoom(s, x, y) { const d = clamp(OV.d * s, .35, 2), q = .65 * OV.D / gl.clientHeight * (OV.d - d); OV.x += x * q; OV.y -= y * q; outSee(d, OV.p) }
+// 두 손가락: 벌리고 오므리면 확대, 함께 위아래로 밀면 기울기, 옆으로 밀거나 비틀면 돌리기. 집 안(view.js)과 같다. g: 처음 닿은 자리, q: 지금 자리
+function outTwo(g, q, mx, my) {
+  const ya = q.f[0][1] - g.f[0][1], yb = q.f[1][1] - g.f[1][1], xa = q.f[0][0] - g.f[0][0], xb = q.f[1][0] - g.f[1][0], x = (xa + xb) / 2, y = (ya + yb) / 2, both = (a, b) => a * b > 0 && Math.min(Math.abs(a), Math.abs(b)) > 8, r = yawNear(q.r - g.r);
+  if (g.oz) { outZoom(g.oz / q.s, q.m[0] - mx, q.m[1] - my); g.oz = q.s } else if (Math.abs(q.s - g.s) > (g.ot != null ? 60 : 16)) g.oz = q.s;
+  if (g.ot != null) { outSee(OV.d, OV.p + (y - g.ot) / gl.clientHeight * 2.2); g.ot = y } else if (both(ya, yb) && Math.abs(y) > Math.abs(x) && Math.abs(y) > (g.oz || g.oh != null ? 60 : 14)) g.ot = y;
+  if (g.oh != null) { oRot += (x - g.oh) * .01; g.oh = x } else if (both(xa, xb) && Math.abs(x) > Math.abs(y) && Math.abs(x) > (g.oz || g.ot != null ? 60 : 14)) g.oh = x;
+  if (g.ow != null) { oRot -= yawNear(r - g.ow); g.ow = r } else if (g.oh == null && Math.abs(r) > .24) g.ow = r;
+}
+// 한 손가락: 옆으로 밀면 돌아가고, 위아래로 밀면 기울어진다
+function outDrag(g, e) { oRot = g.r + (e.clientX - g.rot) * .01; const y = e.clientY - g.y; if (g.v == null && Math.abs(y) > 14 && Math.abs(y) > Math.abs(e.clientX - g.rot)) g.v = y; if (g.v != null) { outSee(OV.d, OV.p + (y - g.v) / gl.clientHeight * 2.2); g.v = y } }
+// 단추: 보통, 위에서, 옆에서 / 집 전체, 원래대로
+function outTilt() { const i = OV.p > .3 ? 2 : OV.p < -.1 ? 0 : 1; outSee(OV.d, [0, 1.15 - OV.b, .06 - OV.b][i]); say(['원래대로!', '위에서 보기!', '옆에서 보기!'][i]) }
+function outFit() { if (outMoved()) { outSee(1, 0); say('원래대로!') } else outSee(1.6, 0) }
+const outCam = (k, tall, f) => { // f: 아래 판이 가린 만큼. 처음에는 판 위로 집이 다 보이는 거리에서 시작한다
+  const up = H.p[1].some(v => v); if (up) k *= 1.3; want.set(0, 9 * k * 1.05, OZ + 23 * k); look.set(0, up ? 5 : 3.2, OZ + 1); const v = v3.subVectors(want, look); OV.b = Math.asin(v.y / v.length()); OV.D = Math.max(v.length(), (up ? 17 : 13) / .65 / (1 - f));
+  const p = clamp(OV.b + OV.p, OPMIN, OPMAX), s = Math.sin(p), c = Math.cos(p), d = OV.D * OV.d; look.x = OV.x; look.y += OV.y * c; look.z -= OV.y * s; want.set(look.x, Math.max(.7, look.y + s * d), look.z + c * d); outG.rotation.y += angle(oRot - outG.rotation.y) * .2; for (const q of outM.userData.spin) q.rotation.z += .05
+};
 function outList() {
   if (oCat < 0) return OCAT.map(([n, s, l], i) => `<button data-oc="${i}">${s ? `<svg viewBox="0 0 48 48">${s}</svg>` : `<img alt="" src="${oPic(i, i === 4 ? 1 : i === 3 ? 1 : i - 4)}">`}<span>${n}</span></button>`).join('');
   const [n, , l] = OCAT[oCat], on = H.L.o[oCat]; return `<button data-oc="-1" aria-label="뒤로">${ico('back')}<span>뒤로</span></button>` + l.map((c, i) => `<button data-ov="${i}" aria-label="${n} ${i}" aria-pressed="${on === i}">${oCat < 3 ? `<i style="background:${c || [houseBase(H.who || 'home').roof, houseBase(H.who || 'home').wall, houseBase(H.who || 'home').door][oCat]}"></i>` : i ? `<img alt="" src="${oPic(oCat, i)}">` : ico('x')}</button>`).join('');
@@ -51,5 +73,5 @@ function outTap(d) {
   if (d.oc != null) { oCat = +d.oc; snd.tap(); if (oCat >= 0) say(OCAT[oCat][0] + '!'); if (oCat > 4) oRot = oCat === 5 ? .45 : -.45; $('decolist').innerHTML = outList(); $('decolist').scrollLeft = 0; return }
   mark0(); H.L.o[oCat] = +d.ov; H.save(); outShow(); snd.star(); burst(H.sc, 0, 5, OZ + 6, undefined, 24, 6); for (const b of $('decolist').children) b.setAttribute('aria-pressed', b.dataset.ov === d.ov);
 }
-share({ OROOF, OWALL, ODOOR, post, OMAIL, OFENCE, OYARD, OZ, outCam });
+share({ OROOF, OWALL, ODOOR, post, OMAIL, OFENCE, OYARD, OZ, OV, outCam, outZoom, outTwo, outDrag, outTilt, outFit });
 })();

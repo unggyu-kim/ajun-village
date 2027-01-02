@@ -44,41 +44,57 @@ openPizza = function () {
   add(sc, rbox(30, 1, 3.6, .14), '#d99a5b', 0, .5, 1.6); add(sc, rbox(30, .2, 3.9, .08), '#fff3dd', 0, 1.05, 1.6);
   const pz = grp(sc), home = [0, 2.5, 1.6], tilt = .95; pz.position.set(...home); pz.rotation.x = tilt; const board = add(sc, cyl(2.25, 2.25, .14, 44), '#b5743f', 0, 2.37, 1.52, { r: [tilt, 0, 0] });
   const dough = new T.MeshStandardMaterial({ roughness: .75 }), crust = new T.MeshStandardMaterial({ roughness: .75 }), melt = new T.MeshStandardMaterial({ roughness: .6 }), D0 = ['#fbe6bd', '#f6d9a2', '#fff0b0'].map(c => new T.Color(c)), D1 = ['#eebf78', '#d99a4e', '#ffc94a'].map(c => new T.Color(c)), tint = k => [dough, crust, melt].forEach((q, i) => q.color.lerpColors(D0[i], D1[i], k));
-  const bub = grp(sc), pal = []; let ph = 'x', want = [], sel = '', cnt = {}, sauce = [], cheese = null, guest = null, n = 0, idle = 0, rubT = 0, hold = 0, say9 = ''; const ask = s => { say9 = s; idle = 0; talk(s) }, need = () => want.filter(k => (cnt[k] || 0) < 3), ks = () => shuf(['bam', 'chum', 'dubu', 'gil', 'rex', 'dino', 'pu']);
+  const bub = grp(sc); let ph = 'x', fin = 0, want = [], sel = '', cnt = {}, sauce = [], cheese = null, guest = null, n = 0, idle = 0, rubT = 0, hold = 0, say9 = '', my = {}, my0 = 0, pos = [8, 8]; const PK = Object.keys(PZT), ask = s => { say9 = s; idle = 0; talk(s) }, need = () => want.filter(k => (cnt[k] || 0) < 3);
   const line = () => want.map(k => PZT[k][0]).join(', ') + ', 올려 주세요!';
   const bubble = () => { bub.clear(); const w = want.length * 1.5 + .5; add(bub, rbox(w, 1.75, .2, .5), W, 0, 0, 0, { flat: 1 }); add(bub, ball(.2, 12), W, -w / 2 + .35, -1.05, 0, { flat: 1 }); want.forEach((k, i) => { const q = grp(bub, (i - (want.length - 1) / 2) * 1.5, .05, .2); q.rotation.x = 1.25; q.scale.setScalar(1.45); PZT[k][2](q); const c = grp(bub, q.position.x, .05, .45); c.visible = false; add(c, torus(.62, .09), '#2fb35a', 0, 0, 0, { flat: 1 }); q.ck = c; q.k = k; bub[i] = q }) };
   const mark = () => want.forEach((k, i) => bub[i].ck.visible = (cnt[k] || 0) >= 3), cards = () => snBar(Object.entries(PZT).map(([k, c]) => snCard(k, c[0], c[1], thumb('pzt' + k, () => mk(c[2])), k === sel ? 'hint2' : need().includes(k) ? 'want' : '')).join('') + (need().length ? '' : snOk));
   const next = () => {
+    run.clear(); if (guest) sc.remove(guest.g); my = {}; my0 = 0; fin = 0; n = D.R - 1; const f = D.rng(); kid.pose = n ? 'stand' : 'wave'; fire.material.emissiveIntensity = .7;
     pz.clear(); pz.position.set(...home); pz.scale.setScalar(1); cnt = {}; sauce = []; tint(0); add(pz, cyl(1.9, 1.95, .2, 48), dough, 0, .1); add(pz, torus(1.82, .2), crust, 0, .18, 0, { r: [1.57, 0, 0] }); pz.visible = board.visible = true; cheese = add(pz, snShape(9, 1.66, .07, .06), melt, 0, .2, 0, { r: [-1.57, 0, 0] }); cheese.visible = false;
     for (const [d, c] of [[0, 1], [.72, 6], [1.3, 11]]) for (let i = 0; i < c; i++) { const a = i / c * 6.283, s = add(pz, cyl(.44, .44, .03, 18), '#e0402a', Math.cos(a) * d, .205 + sauce.length % 4 * .003, Math.sin(a) * d, { flat: 1 }); s.visible = false; sauce.push(s) }
-    want = shuf(Object.keys(PZT)).slice(0, Math.min(3, 1 + n)); sel = ''; if (!pal.length) pal.push(...ks()); guest = snPal(pal.shift(), 2.6); sc.add(guest.g); guest.g.position.set(-10, 0, -1.6); guest.g.rotation.y = 1.5; guest.sp = 1; bub.visible = false; ph = 'come'; snBar('');
+    want = DUO.mix(PK, f).slice(0, Math.min(3, 1 + n)); sel = ''; guest = snPal(DUO.mix(['bam', 'chum', 'dubu', 'gil', 'rex', 'dino', 'pu'], D.rng(-7))[n % 7], 2.6); sc.add(guest.g); guest.g.position.set(-10, 0, -1.6); guest.g.rotation.y = 1.5; guest.sp = 1; bub.visible = false; ph = 'come'; snBar('');
     run.go(1.5, k => guest.g.position.x = lerp(-10, -4.4, k), () => { guest.sp = 0; guest.g.rotation.y = .5; bubble(); mark(); bub.visible = true; bub.scale.setScalar(.01); run.go(.35, k => bub.scale.setScalar(Math.max(.01, k * bub.k))); snd.star(); ask(line()); run.wait(1.9 + want.length * .7, () => { ph = 'sauce'; ask('먼저 소스를 쓱쓱 발라 보자!') }) });
   };
-  m.start = () => { snKid(m, -.5); $('mini-info').textContent = '피자 가게'; snBar(''); next() };
+  m.start = () => { snKid(m, -.5); $('mini-info').textContent = '피자 가게'; snBar(''); if (D.meet() && D.pals().some(r => DUO.read(r)[1] === 3)) D.up(); next() };
   const help = rubHelp(m, { part: () => sauce.filter(s => s.visible).length / (sauce.length - 2), left: () => sauce.filter(s => !s.visible).map(s => pz.localToWorld(s.position.clone().setY(.4)).toArray()), s: .9, c: '#ff6a4a' });
   const spread = () => {
-    if (ph !== 'sauce') return; ray.setFromCamera(ptr, cam); const h = ray.intersectObject(pz, true)[0]; if (!h) return; pz.worldToLocal(v3.copy(h.point)); let hit = 0; for (const s of sauce) if (!s.visible && Math.hypot(s.position.x - v3.x, s.position.z - v3.z) < .62) { s.visible = true; hit = 1 } if (hit) { idle = 0; if (now - rubT > .1) { rubT = now; noise(0, .12, 700, .12, 400) } }
-    if (sauce.filter(s => !s.visible).length < 3) { for (const s of sauce) s.visible = true; ph = 'x'; snd.star(); talk('치즈를 솔솔!'); cheese.visible = true; for (let i = 0; i < 26; i++) { const b = add(sc, ball(.1, 6), '#ffe27a', rnd(-1.4, 1.4), rnd(4.6, 6), rnd(1, 2.2), { flat: 1 }); b.v = new T.Vector3(0, -2, 0); b.g = 9; b.life = .75; bits.push(b) } run.go(.9, k => cheese.scale.set(Math.max(.01, k), Math.max(.01, k), 1), () => { ph = 'top'; sel = want[0]; cards(); ask(PZT[sel][0] + '! 피자를 콕콕 눌러 봐!') }) }
+    if (ph !== 'sauce') return; ray.setFromCamera(ptr, cam); const h = ray.intersectObject(pz, true)[0]; if (!h) return; pz.worldToLocal(v3.copy(h.point)); let hit = 0; for (const s of sauce) if (!s.visible && Math.hypot(s.position.x - v3.x, s.position.z - v3.z) < .62) { s.visible = true; my0 |= 1 << sauce.indexOf(s); hit = 1 } if (hit) { idle = 0; if (now - rubT > .1) { rubT = now; noise(0, .12, 700, .12, 400) } }
+    spread2();
+  };
+  const spread2 = all => {
+    if (ph === 'sauce' && (all || sauce.filter(s => !s.visible).length < 3)) { for (const s of sauce) s.visible = true; ph = 'x'; snd.star(); talk('치즈를 솔솔!'); cheese.visible = true; for (let i = 0; i < 26; i++) { const b = add(sc, ball(.1, 6), '#ffe27a', rnd(-1.4, 1.4), rnd(4.6, 6), rnd(1, 2.2), { flat: 1 }); b.v = new T.Vector3(0, -2, 0); b.g = 9; b.life = .75; bits.push(b) } run.go(.9, k => cheese.scale.set(Math.max(.01, k), Math.max(.01, k), 1), () => { ph = 'top'; sel = want[0]; cards(); ask(PZT[sel][0] + '! 피자를 콕콕 눌러 봐!') }) }
   };
   m.move = spread; m.down = () => { idle = 0; spread(); if (ph === 'top') lay() };
   const lay = () => {
     idle = 0; ray.setFromCamera(ptr, cam); const h = ray.intersectObject(pz, true)[0]; if (!h) return; pz.worldToLocal(v3.copy(h.point)); const r = Math.hypot(v3.x, v3.z), f = r > 1.5 ? 1.5 / r : 1; if (pz.children.length > 75) return talk('우와! 피자가 가득 찼어!');
-    const q = grp(pz, v3.x * f, .26, v3.z * f); q.rotation.y = rnd(0, 6); PZT[sel][2](q); q.pop = 1; cnt[sel] = (cnt[sel] || 0) + 1; tone(420 + cnt[sel] * 60, 640 + cnt[sel] * 60, 0, .12, 'triangle', .14); if (!want.includes(sel)) return;
-    if (cnt[sel] < 3) return say(NUMK[cnt[sel]] + '!'); if (cnt[sel] > 3) return; mark(); snd.star(); guest.joy = .8; const l = need(); if (l.length) { sel = l[0]; cards(); ask(`${PZT[sel][0]}도 올려 보자!`) } else { cards(); ask('다 됐다! 초록 단추를 눌러서 구워 보자!') }
+    pos = [v3.x * f, v3.z * f].map(v => clamp(Math.round((v + 1.5) * 5), 0, 15)); my[sel] = Math.min(7, (my[sel] || 0) + 1); top1(sel, v3.x * f, v3.z * f);
+  };
+  // 재료 하나가 올라갔다. 내가 올렸든 친구(pal)가 올렸든 여기로 온다
+  const top1 = (k, x, z, pal) => {
+    const q = grp(pz, x, .26, z); q.rotation.y = rnd(0, 6); PZT[k][2](q); q.pop = 1; cnt[k] = (cnt[k] || 0) + 1; tone(420 + cnt[k] * 60, 640 + cnt[k] * 60, 0, .12, 'triangle', pal ? .07 : .14); if (!want.includes(k)) return;
+    if (cnt[k] < 3) return pal || say(NUMK[cnt[k]] + '!'); if (cnt[k] > 3) return; mark(); snd.star(); guest.joy = .8; const l = need(); if (l.length) { if (need().includes(sel)) return cards(); sel = l[0]; cards(); ask(`${PZT[sel][0]}도 올려 보자!`) } else { cards(); ask('다 됐다! 초록 단추를 눌러서 구워 보자!') }
   };
   m.pull = ({ sn: k }) => ph === 'top' && PZT[k] ? { mk: () => { const g = mk(PZT[k][2]); g.rotation.x = .9; return g }, z: 2.4, s: 1.15, up: 0, take() { if (sel !== k) { sel = k; for (const b of $('minibar').children) b.classList.toggle('hint2', b.dataset.sn === k) } }, drop() { ray.setFromCamera(ptr, cam); return !!ray.intersectObject(pz, true)[0] && (lay(), true) } } : null;
   m.pick = k => { if (ph !== 'top' || pullOn()) return; if (PZT[k]) { snd.tap(); sel = k; cards(); idle = 0; return say(PZT[k][0] + '!') } if (k === 'ok' && !need().length) bakeIt() };
   const bakeIt = () => {
-    ph = 'x'; snBar(''); board.visible = false; snd.door(); talk('화덕에 쏙! 지글지글!'); const at = [0, 2.75, -.7];
+    ph = 'x'; fin = 1; snBar(''); board.visible = false; snd.door(); talk('화덕에 쏙! 지글지글!'); const at = [0, 2.75, -.7];
     run.go(1, k => { pz.position.set(0, lerp(home[1], at[1], k) + Math.sin(k * 3.14) * .8, lerp(home[2], at[2], k)); pz.scale.setScalar(lerp(1, .5, k)) }, () => { for (let i = 0; i < 9; i++) noise(i * .3, .28, 3200, .08, 2400); run.go(2.8, k => { tint(k); fire.material.emissiveIntensity = .7 + Math.sin(now * 18) * .4; if (Math.random() < .12) burst(sc, rnd(-.8, .8), 3.4, -1, ['#ffb01f', '#ff7a2e', '#fff'], 2, 3, 2) }, () => {
       fire.material.emissiveIntensity = .7; snd.star(); talk('땡! 피자가 다 구워졌다!'); run.go(1, k => { pz.position.set(0, lerp(at[1], home[1], k) + Math.sin(k * 3.14) * .8, lerp(at[2], home[2], k)); pz.scale.setScalar(lerp(.5, 1, k)) }, () => run.wait(.9, serve)) }) });
   };
-  const serve = () => { run.go(.9, k => { pz.position.set(lerp(0, -3.6, k), lerp(home[1], 2.2, k) + Math.sin(k * 3.14), lerp(home[2], .5, k)); pz.scale.setScalar(lerp(1, .42, k)) }, () => { guest.joy = 4; snd.bite(); bub.visible = false; talkAs(voPlay(guest.k), '냠냠! 정말 맛있다! 고마워!'); run.go(1.8, k => pz.scale.setScalar(Math.max(.01, .42 * (1 - k))), () => { pz.visible = false; n++; kid.pose = 'cheer'; snd.yay(); const big = n % 3 === 0; stars(big ? 2 : 1); did('pizza'); snParty(m, 4, 5, big ? 8 : 4); talk(big ? '최고의 피자 요리사야! 별 두 개!' : '손님이 좋아해! 별 한 개!'); run.wait(3, () => { const o = guest; o.sp = 1; o.g.rotation.y = -1.5; kid.pose = 'stand'; run.go(1.2, k => o.g.position.x = lerp(-4.4, -11, k), () => { sc.remove(o.g); next() }) }) }) }) };
+  const serve = () => { run.go(.9, k => { pz.position.set(lerp(0, -3.6, k), lerp(home[1], 2.2, k) + Math.sin(k * 3.14), lerp(home[2], .5, k)); pz.scale.setScalar(lerp(1, .42, k)) }, () => { guest.joy = 4; snd.bite(); bub.visible = false; talkAs(voPlay(guest.k), '냠냠! 정말 맛있다! 고마워!'); run.go(1.8, k => pz.scale.setScalar(Math.max(.01, .42 * (1 - k))), () => { pz.visible = false; n++; kid.pose = 'cheer'; snd.yay(); const big = n % 3 === 0; stars(big ? 2 : 1); did('pizza'); snParty(m, 4, 5, big ? 8 : 4); talk(big ? '최고의 피자 요리사야! 별 두 개!' : '손님이 좋아해! 별 한 개!'); run.wait(3, () => { const o = guest; o.sp = 1; o.g.rotation.y = -1.5; kid.pose = 'stand'; run.go(1.2, k => o.g.position.x = lerp(-4.4, -11, k), () => { sc.remove(o.g); D.up(); next() }) }) }) }) };
+  // 친구와 함께: 소스 바른 곳과 올린 재료를 합친다
+  const D = DUO.co('pizza', m, { ph: () => ({ sauce: 1, top: 2 })[ph] || (fin ? 3 : 0), free: () => ph === 'sauce' || ph === 'top', jump: () => next(), spot: i => cam.aspect > 1 ? [6 + i * 1.5, -.9, -.5] : [4.3 + i * .9, -1.6, -.5], pose: (r, q) => q.ph === 1 || q.ph === 2 ? 'work' : 'stand',
+    data: () => [ph === 'sauce' ? my0 : ph === 'top' ? PK.reduce((a, k) => a * 8 + (my[k] || 0), 0) : 0, ...pos],
+    same(q, o) {
+      if (ph === 'sauce') { if (q.ph > 1) return spread2(1); if (q.ph === 1) { let hit = 0; sauce.forEach((s, i) => { if (!s.visible && q.d[0] >> i & 1) { s.visible = true; hit = 1 } }); if (hit) { idle = 0; spread2() } } return }
+      if (ph !== 'top') return; if (q.ph === 3) { for (const k of need()) while (cnt[k] < 3 || !cnt[k]) top1(k, rnd(-1, 1), rnd(-1, 1), 1); return bakeIt() } if (q.ph !== 2) return;
+      DUO.open(q.d[0], PK.map(() => 8)).forEach((v, i) => { const k = PK[i]; for (let j = o[k] || 0; j < v; j++) { const x = q.d[1] / 5 - 1.5, z = q.d[2] / 5 - 1.5, last = j === v - 1; idle = 0; top1(k, last ? x : rnd(-1, 1), last ? z : rnd(-1, 1), 1) } o[k] = v });
+    } });
   m.step = dt => {
-    help(dt, ph === 'sauce'); run.step(dt); const w = cam.aspect > 1; kid.g.position.set(w ? 4.4 : 3.2, 0, w ? -.9 : -1.2); guest?.step(dt); if (guest) guest.g.position.y = guest.y; bub.k = w ? .8 : .7; bub.position.set(w ? [-4.3, -4.3, -3.9, -3.3][want.length] : -2.2, 4.25 + Math.sin(now * 2) * .05, -.3); for (const q of pz.children) if (q.pop) { q.pop = Math.max(0, q.pop - dt * 4); q.scale.setScalar(1 + Math.sin(q.pop * 6.28) * .4 * q.pop) } if (ph === 'sauce' || ph === 'top') { if ((idle += dt) > 9) ask(say9) } if (bub.visible) want.forEach((k, i) => bub[i].scale.setScalar(1.45 * (k === sel && (cnt[k] || 0) < 3 ? 1 + Math.sin(now * 6) * .09 : 1)));
+    help(dt, ph === 'sauce'); run.step(dt); D.step(); const w = cam.aspect > 1; kid.g.position.set(w ? 4.4 : 3.2, 0, w ? -.9 : -1.2); guest?.step(dt); if (guest) guest.g.position.y = guest.y; bub.k = w ? .8 : .7; bub.position.set(w ? [-4.3, -4.3, -3.9, -3.3][want.length] : -2.2, 4.25 + Math.sin(now * 2) * .05, -.3); for (const q of pz.children) if (q.pop) { q.pop = Math.max(0, q.pop - dt * 4); q.scale.setScalar(1 + Math.sin(q.pop * 6.28) * .4 * q.pop) } if (ph === 'sauce' || ph === 'top') { if ((idle += dt) > 9) ask(say9) } if (bub.visible) want.forEach((k, i) => bub[i].scale.setScalar(1.45 * (k === sel && (cnt[k] || 0) < 3 ? 1 + Math.sin(now * 6) * .09 : 1)));
   };
   m.how = () => ph === 'sauce' ? [[-1, 2.9, 1.8], [1, 2.9, 1.8], [-.8, 2.1, 2.3], [.9, 2.1, 2.3]] : ph === 'top' ? need().length ? [barBtn('.hint2'), [.4, 2.8, 1.9]] : [barBtn('.ok')] : ph === 'end' ? [barBtn()] : null;
-  m.peek = () => ({ ph, want, sel, cnt, n, left: sauce.filter(s => !s.visible).length }); m.air = 'kitchen'; snOpen(m);
+  m.peek = () => ({ R: D.R, seed: D.seed, who: guest?.k, ph, want, sel, cnt, n, left: sauce.filter(s => !s.visible).length }); m.air = 'kitchen'; snOpen(m);
 };
 
 /* ================= 2. 아이스크림 ================= */
@@ -95,12 +111,13 @@ openIce = function () {
   const MAXS = 6, m = cameFrom({ sc: new T.Scene(), lum: [2.4, 1.8, [5, 14, 12], 13] }, CT.a?.x ?? SNP.bell[0], (CT.a?.z ?? SNP.bell[1]) + 1, '아이스크림 또 먹자!'), sc = m.sc, run = snRun(); sc.background = V.sky.sun;
   add(sc, new T.PlaneGeometry(120, 60), '#93d279', 0, -.02, 0, { r: [-1.57, 0, 0], flat: 1 }); add(sc, cyl(3.4, 3.4, .06, 50), '#ffe9b8', 0, .02, .4, { flat: 1 }); for (const [x, z, s] of [[-12, -11, 1.4], [-17, -14, 1.5], [13, -11, 1.5], [18, -14, 1.3]]) tree(sc, x, z, s, '#62cf7d'); for (const [x, h] of [[-8.5, 2.4], [-7.2, 3], [8.2, 2.8], [9.6, 2.2]]) snFlower(sc, x, -5, h, .9); { const t = SNTRUCK(); t.g.position.set(0, 0, -6); t.g.rotation.y = 1.25; t.g.scale.setScalar(1.25); sc.add(t.g) }
   add(sc, cyl(1.15, 1.3, .5, 40), W, 0, .25, .6); add(sc, cyl(1.2, 1.2, .1, 40), '#ff9cc6', 0, .5, .6);
-  const ic = grp(sc, 0, .55, .6); let ph = 'x', base = 'cone', L = [], tops = [], idle = 0, say9 = '', view = 6, sw = 0, pal = null, pn = shuf(['bam', 'chum', 'dubu', 'gil']), made = 0; const ask = s => { say9 = s; idle = 0; talk(s) }, top = () => SNCUP[base][3] - .1 + L.length * 1.02;
+  const ic = grp(sc, 0, .55, .6); let ph = 'x', base = 'cone', L = [], tops = [], idle = 0, say9 = '', view = 6, sw = 0, pal = null, made = 0, pn = 0, cup = 0, myL = [], myT = [], bites = 0; const CK = Object.keys(SNCUP), FK = Object.keys(ICF), TK = Object.keys(ICT), ask = s => { say9 = s; idle = 0; talk(s) }, top = () => SNCUP[base][3] - .1 + L.length * 1.02;
   m.cam = a => { const H = Math.max(6.4, view), d = clamp(H / .65 * 1.3, clamp(9.5 / .65 / a, 11, 30), 36); return [0, H * .5 + .9, d, 0, H * .5 - H * .2, 0] };
-  const begin1 = () => { ic.clear(); L = []; tops = []; if (pal) { sc.remove(pal.g); pal = null } ph = 'base'; kid.pose = 'wave'; $('mini-info').textContent = '아이스크림'; snBar(Object.entries(SNCUP).map(([k, c]) => snCard(k, c[0], c[1], thumb('snb' + k, () => mk(c[2])))).join('')); ask('어디에 담을까?') };
+  // pn 단계(0 그릇, 1 쌓기, 2 올리기, 3 먹기, 4 다 먹음), cup, myL, myT, bites는 내가 고른 그릇, 쌓은 맛, 올린 것, 먹은 횟수
+  const begin1 = () => { run.clear(); pn = cup = bites = 0; myL = []; myT = []; ic.clear(); L = []; tops = []; if (pal) { sc.remove(pal.g); pal = null } ph = 'base'; kid.pose = 'wave'; $('mini-info').textContent = '아이스크림'; snBar(Object.entries(SNCUP).map(([k, c]) => snCard(k, c[0], c[1], thumb('snb' + k, () => mk(c[2])))).join('')); ask('어디에 담을까?') };
   const scoopBar = () => snBar(Object.entries(ICF).map(([k, c]) => snCard(k, c[0], '#fff6ee', thumb('sns' + k, () => snScoop(k)))).join('') + (L.length ? snOk : '')), topBar = () => snBar(Object.entries(ICT).map(([k, c]) => snCard(k, c[0], c[1], thumb('snt' + k, () => mk(c[2])))).join('') + snOk);
-  m.start = () => { snKid(m, .5); begin1() };
-  const landed = (g, y, k) => { g.pop = 1; sw = 1; tone(200 + L.length * 30, 120, 0, .14, 'sine', .25); burst(sc, 0, y + 1, 1.6, [ICF[k][1], '#fff'], 8, 3) }, said = k => { idle = 0; talk(ICF[k][0] + '! ' + NUMK[L.length] + '!'); if (L.length === 1 || L.length === MAXS) scoopBar() };
+  m.start = () => { snKid(m, .5); if (D.meet() && D.pals().every(r => DUO.read(r)[1] > 2)) D.up(); begin1() };
+  const landed = (g, y, k) => { g.pop = 1; sw = 1; tone(200 + L.length * 30, 120, 0, .14, 'sine', .25); burst(sc, 0, y + 1, 1.6, [ICF[k][1], '#fff'], 8, 3) }, said = k => { idle = 0; myL.push(FK.indexOf(k) + 1); talk(ICF[k][0] + '! ' + NUMK[L.length] + '!'); if (L.length === 1 || L.length === MAXS) scoopBar() };
   // 숟가락으로 떠서 얹기: 끌고 갈수록 동그랗게 커진다
   const spoonM = k => mk(g => { const b = grp(g); b.name = 'ball'; b.add(snScoop(k)); add(g, dome(.92, .5), '#c9cfe6', 0, .62, 0); add(g, cyl(.11, .13, 1.7, 14), '#ff7a59', .95, 1.5, 0, { r: [0, 0, -.75] }) });
   const bottleM = () => mk(g => { add(g, cyl(.42, .46, 1.1, 24), '#5a3522', 0, 1.15); add(g, cyl(.12, .4, .4, 20), '#ffd93b', 0, .42); add(g, cyl(.05, .12, .25, 14), '#ffd93b', 0, .12); add(g, rbox(.5, .5, .06, .03), '#fff3dd', 0, 1.2, .43) });
@@ -108,28 +125,43 @@ openIce = function () {
   m.pull = ({ sn: k }) => {
     if (run.n && ph !== 'scoop') return null;
     if (ph === 'scoop' && ICF[k] && L.length < MAXS) { let far = 0, last = null; return { mk: () => spoonM(k), z: 1, up: 0, take() { noise(0, .3, 900, .12, 400) }, tick(g) { const p = g.position; if (last) far += p.distanceTo(last); last = p.clone(); const b = g.getObjectByName('ball'), s = clamp(.3 + far / 3.2, .3, 1); if (Math.floor(s * 7) > Math.floor(b.scale.x * 7)) noise(0, .09, 800, .08, 500); b.scale.setScalar(s) }, drop(g) { const y = top(), p = g.position; if (Math.abs(p.x) > 1.7 || p.y < y - 1.7) return false; const q = snScoop(k), x = clamp(p.x * .2, -.2, .2), y1 = Math.max(p.y, y + .3) - .55, n = L.length; q.position.set(x, y1, 0); ic.add(q); L.push(q); run.go(.18, e => q.position.y = lerp(y1, y, e), () => landed(q, y, k)); said(k); return true } } }
-    if (ph === 'top' && k === 'syrup' && tops.length < 8) { let gs = null; return { mk: bottleM, z: 1.6, up: .25, take() { gs = grp(ic); gs.n = 0 }, tick() { if (gs.n < 60 && drip(gs)) { idle = 0; if (gs.n % 3 === 1) noise(0, .1, 420, .1, 260) } }, drop() { if (gs.n > 2) { tops.push(gs); say(ICT.syrup[0] + '!') } else ic.remove(gs); return false } } }
-    if (ph === 'top' && ICT[k] && tops.length < 8) return { mk: () => mk(ICT[k][2]), z: 1.2, up: 0, drop(g) { const p = g.position; if (Math.abs(p.x) > 1.3 || p.y < top() - 1.2) return false; topOn(k, clamp(p.x, -.45, .45)); return true } };
+    if (ph === 'top' && k === 'syrup' && tops.length < 8) { let gs = null; return { mk: bottleM, z: 1.6, up: .25, take() { gs = grp(ic); gs.n = 0 }, tick() { if (gs.n < 60 && drip(gs)) { idle = 0; if (gs.n % 3 === 1) noise(0, .1, 420, .1, 260) } }, drop() { if (gs.n > 2) { tops.push(gs); myT.push(TK.indexOf('syrup') + 1); say(ICT.syrup[0] + '!') } else ic.remove(gs); return false } } }
+    if (ph === 'top' && ICT[k] && tops.length < 8) return { mk: () => mk(ICT[k][2]), z: 1.2, up: 0, drop(g) { const p = g.position; if (Math.abs(p.x) > 1.3 || p.y < top() - 1.2) return false; topOn(k, clamp(p.x, -.45, .45)); myT.push(TK.indexOf(k) + 1); return true } };
     return null
   };
-  const topOn = (k, x = rnd(-.25, .25)) => { const g = grp(ic, k === 'syrup' ? 0 : x, top() + .2 - (k === 'syrup' ? 0 : x * x * .5), k === 'syrup' ? 0 : rnd(.05, .3)); ICT[k][2](g); g.pop = 1; tops.push(g); idle = 0; tone(700, 1000, 0, .12, 'triangle', .14); say(ICT[k][0] + '!') };
+  const topOn = (k, x = rnd(-.25, .25), pal) => { const g = grp(ic, k === 'syrup' ? 0 : x, top() + .2 - (k === 'syrup' ? 0 : x * x * .5), k === 'syrup' ? 0 : rnd(.05, .3)); ICT[k][2](g); g.pop = 1; tops.push(g); idle = 0; tone(700, 1000, 0, .12, 'triangle', .14); pal || say(ICT[k][0] + '!') };
+  // 친구가 해도 똑같이 일어나는 일들
+  const baseOn = k => { base = k; cup = CK.indexOf(k) + 1; snd.star(); const g = grp(ic); SNCUP[k][2](g); g.pop = 1; ph = 'scoop'; pn = 1; kid.pose = 'stand'; scoopBar(); ask('무슨 맛을 쌓아 볼까?') };
+  const fall = k => { const g = snScoop(k), y = top(); g.position.y = y + 3; ic.add(g); L.push(g); tone(600, 300, 0, .25, 'sine', .1); run.go(.35, q => g.position.y = y + 3 * (1 - q * q), () => landed(g, y, k)) };
+  const toTop = () => { if (pullOn()) pullEnd(); snd.star(); ph = 'top'; pn = 2; topBar(); ask('위에 무엇을 올릴까?') };
+  const served = () => { if (pullOn()) pullEnd(); snBar(''); ph = 'x'; pn = 3; snd.yay(); kid.pose = 'cheer'; pal = snPal(DUO.mix(['bam', 'chum', 'dubu', 'gil'], D.rng(-7))[D.R % 4], 2.5); sc.add(pal.g); pal.g.rotation.y = -1.4; pal.sp = 1; talk('완성! 친구랑 같이 먹자!'); run.go(1.6, q => pal.g.position.set(lerp(11, cam.aspect > 1 ? 3.6 : 2.5, q), 0, 1), () => { pal.sp = 0; pal.g.rotation.y = -.5; ph = 'eat'; kid.pose = 'stand'; ask('콕콕 눌러서 냠냠 먹자!') }) };
+  const list = (v, n) => { const o = []; for (; v > 0; v = Math.floor(v / n)) o.unshift(v % n - 1); return o }, num = (l, n) => l.reduce((a, v) => a * n + v, 0);
+  const D = DUO.co('ice', m, { ph: () => pn, free: () => ph === 'base' || ph === 'end', jump: begin1, spot: i => [(cam.aspect > 1 ? -5.1 : -3.9) - i * 1.5, 1, .5], pose: (r, q) => q.ph === 4 ? 'cheer' : q.ph === 3 ? 'work' : 'stand', data: () => [cup, num(myL.slice(0, 6), 8), num(myT.slice(0, 6), 5), bites],
+    same(q, o) {
+      const S = list(q.d[1], 8), T = list(q.d[2], 5); if (ph === 'base' && q.ph && q.d[0]) baseOn(CK[q.d[0] - 1]);
+      if (ph === 'scoop' || (ph === 'top' && !tops.length)) { for (let i = o.s || 0; i < S.length && L.length < MAXS; i++) { fall(FK[S[i]]); idle = 0; if (ph === 'scoop') scoopBar() } o.s = S.length; if (ph === 'scoop' && q.ph > 1 && L.length && !run.n) toTop() }
+      else if (ph === 'top') { for (let i = o.t || 0; i < T.length && tops.length < 8; i++) { topOn(TK[T[i]], undefined, 1) } o.t = T.length }
+      if (ph === 'top') { if (!tops.length && T.length) { topOn(TK[T[0]], undefined, 1); o.t = 1 } if (q.ph > 2 && !run.n) served() }
+      if (ph === 'eat' && !run.n && (q.d[3] > (o.b || 0) || q.ph > 3)) { o.b = (o.b || 0) + 1; eat() }
+    } });
   m.pick = k => {
-    if (pullOn()) return; if (ph === 'base' && SNCUP[k]) { base = k; snd.star(); const g = grp(ic); SNCUP[k][2](g); g.pop = 1; ph = 'scoop'; kid.pose = 'stand'; scoopBar(); ask('무슨 맛을 쌓아 볼까?') }
-    else if (ph === 'scoop' && ICF[k]) { if (L.length >= MAXS) return ask('우와! 정말 높다! 초록 단추를 눌러 봐!'); const g = snScoop(k), y = top(); g.position.y = y + 3; ic.add(g); L.push(g); tone(600, 300, 0, .25, 'sine', .1); run.go(.35, q => g.position.y = y + 3 * (1 - q * q), () => landed(g, y, k)); said(k) }
-    else if (ph === 'scoop' && k === 'ok' && L.length && !run.n) { snd.star(); ph = 'top'; topBar(); ask('위에 무엇을 올릴까?') }
-    else if (ph === 'top' && ICT[k]) { if (tops.length >= 8) return ask('다 됐다! 초록 단추를 눌러 봐!'); topOn(k) }
-    else if (ph === 'top' && k === 'ok') { snBar(''); ph = 'x'; snd.yay(); kid.pose = 'cheer'; if (!pn.length) pn = shuf(['bam', 'chum', 'dubu', 'gil']); pal = snPal(pn.pop(), 2.5); sc.add(pal.g); pal.g.rotation.y = -1.4; pal.sp = 1; talk('완성! 친구랑 같이 먹자!'); run.go(1.6, q => pal.g.position.set(lerp(11, cam.aspect > 1 ? 3.6 : 2.5, q), 0, 1), () => { pal.sp = 0; pal.g.rotation.y = -.5; ph = 'eat'; kid.pose = 'stand'; ask('콕콕 눌러서 냠냠 먹자!') }) }
-    else if (ph === 'end' && k === 'ok') begin1()
+    if (pullOn()) return; if (ph === 'base' && SNCUP[k]) baseOn(k)
+    else if (ph === 'scoop' && ICF[k]) { if (L.length >= MAXS) return ask('우와! 정말 높다! 초록 단추를 눌러 봐!'); fall(k); said(k) }
+    else if (ph === 'scoop' && k === 'ok' && L.length && !run.n) toTop()
+    else if (ph === 'top' && ICT[k]) { if (tops.length >= 8) return ask('다 됐다! 초록 단추를 눌러 봐!'); topOn(k); myT.push(TK.indexOf(k) + 1) }
+    else if (ph === 'top' && k === 'ok') served()
+    else if (ph === 'end' && k === 'ok') { D.up(); begin1() }
   };
-  m.down = () => {
-    if (ph !== 'eat' || run.n) return; idle = 0; const g = tops.length ? null : L.pop(); noise(0, .09, 2200, .22); noise(.16, .09, 2000, .18); pal.joy = .8; kid.pose = 'work';
+  m.down = () => { if (ph === 'eat' && !run.n) { bites = Math.min(7, bites + 1); eat() } };
+  const eat = () => {
+    idle = 0; const g = tops.length ? null : L.pop(); noise(0, .09, 2200, .22); noise(.16, .09, 2000, .18); pal.joy = .8; kid.pose = 'work';
     if (!g && tops.length) { for (const t of tops.splice(0)) run.go(.3, q => t.scale.setScalar(Math.max(.01, 1 - q)), () => ic.remove(t)); return say('냠냠!') }
     if (g) { const y = g.position.y; sw = .7; burst(sc, 0, y + 1.2, 1.5, ['#fff', '#ff9cc6'], 7, 3); run.go(.35, q => g.scale.setScalar(Math.max(.01, 1 - q)), () => ic.remove(g)); return say(pick(['냠냠!', '아이 시원해!', '달콤해!'])) }
-    ph = 'x'; run.go(.35, q => ic.children[0]?.scale.setScalar(Math.max(.01, 1 - q)), () => { ic.clear(); made++; stars(1); did('ice'); snd.yay(); kid.pose = 'cheer'; pal.joy = 4; snParty(m, 4, 4.5); talk('다 먹었다! 정말 맛있었어! 별 한 개!'); run.wait(3.6, () => { ph = 'end'; snBar(snOk); ask('또 만들어 볼까?') }) })
+    ph = 'x'; pn = 4; run.go(.35, q => ic.children[0]?.scale.setScalar(Math.max(.01, 1 - q)), () => { ic.clear(); made++; stars(1); did('ice'); snd.yay(); kid.pose = 'cheer'; pal.joy = 4; snParty(m, 4, 4.5); talk('다 먹었다! 정말 맛있었어! 별 한 개!'); run.wait(3.6, () => { ph = 'end'; snBar(snOk); ask('또 만들어 볼까?') }) })
   };
-  m.step = dt => { run.step(dt); pal?.step(dt); if (pal) pal.g.position.y = pal.y; const w = cam.aspect > 1; kid.g.position.set(w ? -3.4 : -2.5, 0, 1); view = lerp(view, top() + 3.2, Math.min(1, dt * 3)); sw = Math.max(0, sw - dt); ic.children.forEach((g, i) => { if (g.pop) { g.pop = Math.max(0, g.pop - dt * 3); const k = Math.sin(g.pop * 9) * g.pop * .16; g.scale.set(1 + k, 1 - k, 1 + k) } }); ic.rotation.z = Math.sin(now * 9) * sw * .035; if (['base', 'scoop', 'top', 'eat'].includes(ph) && (idle += dt) > 10) ask(say9) };
+  m.step = dt => { run.step(dt); D.step(); pal?.step(dt); if (pal) pal.g.position.y = pal.y; const w = cam.aspect > 1; kid.g.position.set(w ? -3.4 : -2.5, 0, 1); view = lerp(view, top() + 3.2, Math.min(1, dt * 3)); sw = Math.max(0, sw - dt); ic.children.forEach((g, i) => { if (g.pop) { g.pop = Math.max(0, g.pop - dt * 3); const k = Math.sin(g.pop * 9) * g.pop * .16; g.scale.set(1 + k, 1 - k, 1 + k) } }); ic.rotation.z = Math.sin(now * 9) * sw * .035; if (['base', 'scoop', 'top', 'eat'].includes(ph) && (idle += dt) > 10) ask(say9) };
   m.how = () => ph === 'base' || ph === 'end' ? [barBtn()] : ph === 'scoop' ? L.length > 3 ? [barBtn('.ok')] : [barBtn(), [0, top() + .9, 1]] : ph === 'top' ? tops.length > 2 ? [barBtn('.ok')] : [barBtn(tops.length ? '[data-sn=syrup]' : ''), [-.3, top() + .6, 1], [.3, top() + .6, 1]] : ph === 'eat' ? [[0, top(), 1]] : null;
-  m.peek = () => ({ ph, n: L.length, tops: tops.length, made, busy: run.n, top: top() }); m.air = 'field'; snOpen(m);
+  m.peek = () => ({ R: D.R, who: pal?.k, base, pn, ph, n: L.length, tops: tops.length, made, busy: run.n, top: top() }); m.air = 'field'; snOpen(m);
 };
 
 /* ---------- 마을을 도는 트럭. 가까이 가면 서고, 광장의 종을 치면 종 앞으로 온다 ---------- */

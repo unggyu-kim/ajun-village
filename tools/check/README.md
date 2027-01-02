@@ -19,7 +19,7 @@ node cafe.js       # 1분. 접속한 친구끼리 키즈카페 안에서 만나�
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node hand.js       # 1분. 친구 메뉴와 손잡고 같이 이동하기를 두 화면으로
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
-node duo.js        # 2분. 숨바꼭질, 축구, 과자 기차, 버스를 친구와 같이 하는지 두세 화면으로. 일부만: node duo.js hide bus
+node duo.js        # 3분. 숨바꼭질, 피자 가게, 몬스터 섬, 모래성 같은 마을 놀이를 친구와 같이 하는지 두세 화면으로. 일부만: node duo.js hide bus, 반만: node duo.js 1/2
 node park.js       # 1분. 놀이공원 놀이기구를 친구와 같이 타는지 두세 화면으로. 일부만: node park.js coaster bump
 node newver.js     # 1분 반. 옛날 버전이 열려 있던 아이패드와 갤럭시가 새 버전으로 바뀌는지, 노는 중에 끊지 않는지
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
@@ -171,9 +171,14 @@ if (stEnd('sci', it.이름, 틀린수, lv)) up = 1;                    // 문제
 ## 학교 시간 (bell.js)
 - 아이 캐릭터가 접속하면 2~5분 사이에, 그다음은 30분 놀 때마다 5분 동안 공부가 무작위로 이어진다. 시험할 때 30분 쪽을 보려면 `S.cls.g = 0`부터. 공부한 시간은 `slog`에 따로 적는다(timer.js). 새 공부 놀이는 bell.js의 `PLAYS`에 BIG의 이름을 더하면 나온다(고르는 화면 없이 바로 문제가 나오는 것만). 교실 문제는 school.js의 `MIXED`.
 - 놀이는 문제마다 `stEnd`만 부르면 된다. 학교 시간에는 `closeMini`가 마을로 나가지 않고 다음 공부로 간다.
-- 학교와 유치원에서 고르는 카드는 school.js의 `SGRP`, `KGRP` 한 곳에 과목별로 적는다. 첫 화면은 다섯 장까지, 과목 안은 세 장까지. 그림은 글을 몰라도 서로 헷갈리지 않게. 검사: `node plays.js class:`
+- 학교 공부 놀이(learn.js)는 `learnGame`으로 만든다. `m.how`가 손가락 도움말이자 검사의 길잡이이고, 도움말이 답을 안 알려 주는 단계는 `m.peek().to`에 놓을 곳을 적는다. 새 놀이는 `BIG`, `SGRP`(school.js), `PLAYS`의 맨 뒤(bell.js), `LEARN`(tools/check/plays.js)에 이름을 더한다. 검사: `node plays.js learn:`, 학교 시간의 차례는 `node plays.js bell:mixed`.
+- 학교와 유치원에서 고르는 카드는 school.js의 `SGRP`, `KGRP` 한 곳에 과목별로 적는다. 첫 화면은 다섯 장까지, 과목 안은 세 장까지(넷 이상이면 저절로 세 장씩 나누고 화살표를 붙인다). 그림은 글을 몰라도 서로 헷갈리지 않게. 검사: `node plays.js class:`
 - 그동안 오른쪽 위는 피자 시계 자리다. 공부 놀이의 만질 것을 그 아래에 두지 않는다.
 - 검사 도구로 연 게임은 학교 시간이 꺼져 있다(`tt-clset`). `node plays.js bell:`이 따로 켜서 본다.
+
+## 율동 시간 (school.js의 MOVES, MVD)
+- 동작은 글을 몰라도 한눈에 갈려야 한다. 새 동작은 `MOVES`에 이름, `MVD`에 [색, 음, 몸 모양]을 더하고, 단추 그림(`movePic`)을 나란히 놓아 윤곽이 서로 다른지 눈으로 본다.
+- 사람이 정해진 동작을 할 때는 `k.dance = dt => ...`(step 끝에서 몸을 잡는다)와 `k.calm = 1`(저 혼자 하는 깡충, 갸우뚱, 말할 때 손짓을 멈춘다)을 쓰고, 끝나면 둘 다 지운다. 검사: `node plays.js dance:`
 
 ## 과학관 놀이 (sci.js, think.js)
 - 물에 퐁당, 색 섞기, 자석 놀이, 씨앗 키우기, 로봇 길 만들기, 미로 찾기. 햇살마을 (156, 52)에 건물이 있고, `openLab()`이 고르는 화면을 연다.
