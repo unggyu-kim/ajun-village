@@ -222,7 +222,7 @@ if (stEnd('sci', it.이름, 틀린수, lv)) up = 1;                    // 문제
 
 ### 캠핑장의 영어 친구 (camp.js, camp2.js)
 
-- 손님은 `CAMPERS` 한 줄(이름, 머리, 살색, 옷, 캠핑카 색, 하고 싶은 놀이 셋). 집 자리는 `LOT`, 집 색은 `ROOF`, 목소리는 `voiceC`(남자아이 `boy`, 여자아이 `girl`, `tools/voice/vox.py`로 만든다).
+- 손님은 `CAMPERS` 한 줄(이름, 머리, 살색, 옷, 캠핑카 색, 하고 싶은 놀이 셋). 집 자리는 `LOT`, 집 색은 `ROOF`, 목소리는 `voiceC`(남자아이 `boy`, 여자아이 `girl`, `tools/voice/kid.py`로 만든다).
 - 놀이는 `campGame` 틀에 `CPLAY.이름`으로 만든다. 친구가 하는 영어는 모두 `camp.js`의 `campSay`에도 적는다(누구와든 놀 수 있어서 두 목소리로 다 만든다).
 - 저장은 `S.camp`. 손님 전용 집이라 사람이 고르는 빈집(town.js)과 섞이지 않는다.
 - 검사: `node plays.js camp:` (tools/check/camp.js). 놀이마다 세 단계를 `m.how`대로 끝까지 하고, `camp:friend`는 손님이 와서 이사 올 때까지 해 본다.

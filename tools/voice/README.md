@@ -14,6 +14,7 @@ python3 ../tools/voice/lines.py ..         # lines.json: 대사 전체. 이름/�
 python3 ../tools/voice/cast.py ..          # cast.json: 캐릭터마다 다른 목소리로 읽을 대사
 python3 ../tools/voice/plan.py ..          # clips.json: 필요한 조각 전체, new.json: 아직 파일이 없는 조각
 python3 ../tools/voice/gen.py 0 1 1 new.json # w1/*.wav (조각번호, 나눌 수, 씨앗, 목록). 새 조각만 만든다
+python3 ../tools/voice/kid.py new.json     # 아이 목소리(boy, girl)만. 아래 '아이 목소리' 참고
 python3 ../tools/voice/pack.py ..          # say/*.mp3, say-list.js
 ```
 
@@ -25,15 +26,12 @@ python3 ../tools/voice/pack.py ..          # say/*.mp3, say-list.js
 
 캐릭터가 하는 말은 그 캐릭터의 목소리로 나온다. 안내, 미션, 칭찬, 숫자는 전과 같은 `F1`이다. 글 채팅(`raw`)은 기기 목소리 그대로다.
 
+- 아이 목소리는 남자아이 `boy`와 여자아이 `girl` 둘이고, 규 님이 견본을 듣고 골랐다. 어른 목소리를 올려 만든 아이 목소리는 이상하게 들려서 쓰지 않는다. `kid.py`가 VoxCPM2(Apache 2.0)로 만들고, `kid/*.flac`에 맞춰 만들어서 늘 같은 아이로 들린다. 실제 아이 목소리를 본뜨지 않는다. 필요한 것은 `kid.py` 맨 위에 있고, 다시 확인할 말은 `kid-bad.json`에 남는다. 영어(캠핑장 손님, camp.js)는 같은 아이가 영어로 말한 `kid/*-en.flac`에 맞춘다. 한국어 견본에 맞추면 짧은 영어 넷 가운데 하나가 다른 말로 들렸다.
 - 누가 어떤 목소리인지는 `cast.js`(사람은 `voOf`, 나머지는 `voPlay`), 어떤 소리인지는 `cast.py`의 `VOICE`: 바탕 목소리, 몸집(아이와 작은 동물은 위로, 티라노는 아래로), 높이, 빠르기, 효과.
 - 파일 이름은 `목소리|글`로 만든 번호라서 같은 글도 목소리마다 따로 있다. 안내 목소리는 전처럼 글만으로 만든다.
 - 새 대사: `chat(byPal(f), '글')`, `chat(byKey('rex'), '글')`은 그대로 쓰면 된다. 대화창이 아닌 곳은 `talkAs('robot', '글', '이어서 안내가 할 말')`이나 `sayAs('robot', '글', { soft: 1 })`. 따옴표로 쓴 글은 `cast.py`가 저절로 모으고, 이름이나 숫자가 끼는 글만 `cast.py`에 적는다.
 - 그 캐릭터의 파일이 없으면 말 전체를 안내 목소리로 읽는다. 놀이는 멈추지 않는다.
 - 새 캐릭터: `cast.js`의 `VOKEYS`에 이름을, `cast.py`의 `VOICE`에 소리를 더한다. 한 캐릭터의 소리를 바꾸면 그 캐릭터의 파일을 지우고 다시 만든 다음 `say.js`의 `say-1`을 올린다.
-
-## 아이 목소리 boy, girl (vox.py)
-
-영어를 쓰는 캠핑 손님(camp.js)은 규 님이 고른 아이 목소리 둘로 말한다. `gen.py`가 아니라 `vox.py`로 만들고(준비와 쓰는 법은 파일 맨 위), 그다음은 똑같이 `pack.py`다. 영어는 영어로 말한 견본을 따라 하게 해야 또렷하다. 짧은 말은 가끔 다르게 들리니 받아쓰기(faster-whisper `small.en`)로 모두 확인하고, 다르게 들리면 씨앗을 바꿔 다시 만든다.
 
 ## 글씨 읽어 주기 (read.js)
 
