@@ -151,7 +151,7 @@ openDive = function (to) {
   const btn = $('b-dig');
   m.cam = a => { const d = a > 1 ? 17.5 : 24; return [cx, cy + .9, d, cx, cy, 0] };
   m.start = () => { if (boat) P.ride = null; $('b-dig').hidden = true; hud(); kid.wear(S.wear); me.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, 0, 0); kid.g.position.set(0, -1.15, 0); kid.pose = 'swim'; kid.lean = 0; suit(); info(); t0 = now; Y = 1.5; vy = -5; if (to && town) { X = 152; Y = dvFloor(X) + 4; vy = 0; cx = X; cy = Y } talk(to && town ? '바닷속 마을에 왔다!' : to ? '조개를 간지럼 태워서 진주를 세 개 모으자! 그러면 마을 문이 열려!' : got.length ? '잠수!' : '풍덩! 바닷속으로 내려가서 반짝이는 것을 캐 보자!'); snd.water(); burst(sc, X, -.3, .5, ['#fff', '#bfeeff'], 26, 6); JOY.hint() };
-  m.stop = () => { btn.hidden = true; tail?.off(); st?.off(); seaSide(); kid.up = 0; kid.lean = 0; kid.g.rotation.set(0, 0, 0); clearTimeout(SEA.ct); $('catch').hidden = true; if (boat) queueMicrotask(() => { const [bx, bz] = m.home; Object.assign(boat, { x: bx, z: bz }); mount(boat); P.h = boat.h; hud(); talk('배로 돌아왔다!') }) };
+  m.stop = () => { btn.hidden = true; town?.off(); tail?.off(); st?.off(); seaSide(); kid.up = 0; kid.lean = 0; kid.g.rotation.set(0, 0, 0); clearTimeout(SEA.ct); $('catch').hidden = true; if (boat) queueMicrotask(() => { const [bx, bz] = m.home; Object.assign(boat, { x: bx, z: bz }); mount(boat); P.h = boat.h; hud(); talk('배로 돌아왔다!') }) };
   const say1 = t => { talk(t) };
 
   /* ---------- 캐기 ---------- */
