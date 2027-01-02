@@ -19,13 +19,13 @@ function numPlan(t, v) {
   for (let i = 0; i < w.length;) { let j = w.length, k; while (j > i && !(k = clip(w.slice(i, j).join(' '), v))) j--; if (j === i) return null; l.push(k); i = j } return l;
 }
 // 그 캐릭터의 목소리 파일이 없으면 말 전체를 안내 목소리로 읽는다(한 말 안에서 목소리가 섞이지 않게)
-const planOf = (t, v) => (v && (sayPlan(t, v) || sayPlan(noName(t), v))) || sayPlan(t) || sayPlan(noName(t));
+const planOf = (t, v) => { const l = [...new Set([t, paRaw(t)])], f = v => { for (const q of l) { const p = sayPlan(q, v); if (p) return p } return sayPlan(noName(l.at(-1)), v) }; return (v && f(v)) || f() };
 // as: { v: 목소리, t: 그 캐릭터가 하는 말, head, tail: 앞뒤로 안내가 하는 말 }
 const planAs = (t, as) => { if (!as?.v) return planOf(t); const l = [as.head, as.t ?? t, as.tail].map((q, i) => q ? planOf(mine(q), i === 1 ? as.v : '') : []); return l.every(Boolean) ? l.flat() : planOf(t) };
-function sayCan(t, v) { return v ? !!(sayPlan(mine(t), v) || sayPlan(noName(mine(t)), v)) : !!planOf(mine(t)) } // 목소리 파일로 읽을 수 있는 글인지(tools/check/plays.js)
+function sayCan(t, v) { t = mine(t); const r = paRaw(t); return v ? !!(sayPlan(t, v) || sayPlan(r, v) || sayPlan(noName(r), v)) : !!planOf(t) } // 목소리 파일로 읽을 수 있는 글인지(tools/check/plays.js)
 // 직접 지은 이름은 목소리 파일이 없다. 부르는 말과 내 이름은 빼고, 다른 사람 이름은 '친구'로 바꿔 읽는다(글자에는 이름이 그대로 나온다)
 function noName(t) {
-  const me = typeof N.me === 'string' ? [ME().name, ME().call] : [], ks = Object.keys(TOWN), nm = [...new Set(ks.map(k => TOWN[k].nm))].sort((a, b) => b.length - a.length), call = new Set([...me, ...nm, ...ks.map(callOf)]);
+  const me = typeof N.me === 'string' ? [rawNm(N.me), callOf(N.me)] : [], ks = Object.keys(TOWN), nm = [...new Set(ks.map(k => TOWN[k].nm))].sort((a, b) => b.length - a.length), call = new Set([...me, ...nm, ...ks.map(callOf)]);
   return (t.match(/[^!?.]+[!?.]*/g) || []).map(s => s.split(',').filter(c => { const q = c.trim().replace(/[!?.]+$/, ''); return !call.has(q) && !me.some(n => q.includes(n)) && !nm.some(n => q.includes('나는 ' + n)) }).map(c => nm.reduce((x, n) => x.replace(new RegExp(n + '(이랑|랑|이네|이(?= )|가(?= ))?', 'g'), (m, j) => '친구' + (!j ? '' : j === '이네' ? '네' : j.endsWith('랑') ? '랑' : '가')), c).replace('친구네 집', '친구 집')).join(',').trim()).filter(s => /[가-힣]/.test(s)).join(' ');
 }
 async function sayFile(k) { // 한 번 받은 목소리는 기기에 두고 다시 받지 않는다

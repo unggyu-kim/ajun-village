@@ -16,6 +16,7 @@ node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습�
 node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node seen.js       # 20초. 접속한 친구가 자리가 지워져도 다시 보이는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node join.js       # 50초. 처음 로그인한 계정이 가족을 한꺼번에 만들고, 다른 계정이 들어가 제 캐릭터를 별과 함께 이어받는지(연습용 Firebase가 켜져 있을 때만)
+node seenlog.js    # 20초. 접속 기록이 쌓이는지, 운영자 번호를 넣은 계정만 보는지 규칙과 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node cafe.js       # 1분. 접속한 친구끼리 키즈카페 안에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node hand.js       # 1분. 친구 메뉴와 손잡고 같이 이동하기를 두 화면으로
@@ -28,7 +29,7 @@ node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 �
 
 PR을 올리거나 main이 바뀌면 GitHub Actions(`.github/workflows/check.yml`)가 모두 저절로 돌린다. **PR을 main의 최신 상태와 합친 다음, 검사가 모두 초록색일 때만 합친다.** main에 들어가면 바로 아이 기기에 나간다.
 
-연습용 Firebase: 빈 폴더에 `firebase.json`(`{"database":{"rules":"rules.json"},"emulators":{"auth":{"port":9099},"database":{"port":9000},"ui":{"enabled":false}}}`)과 `__PASSWORD__`를 `1234`로 바꾼 `rules.json`(`database.rules.json`의 사본)을 두고 `npx firebase-tools@14 emulators:start --project ajun-village`.
+연습용 Firebase: 빈 폴더에 `firebase.json`(`{"database":{"rules":"rules.json"},"emulators":{"auth":{"port":9099},"database":{"port":9000},"ui":{"enabled":false}}}`)과 `__PASSWORD__`를 `1234`로, `__ADMIN__`을 `24682468`로 바꾼 `rules.json`(`database.rules.json`의 사본)을 두고 `npx firebase-tools@14 emulators:start --project ajun-village`.
 
 진짜 기기의 속도는 게임 주소 뒤에 `?speed`를 붙여 열면 화면 왼쪽 아래에 나온다.
 
