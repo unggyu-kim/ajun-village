@@ -622,6 +622,19 @@ async function main() {
     const r = await g.page.evaluate(() => { const o = Object.fromEntries(Object.entries(PUT.all()).map(([k, c]) => [k, [c.x, c.z, PUT.live[k]?.x, PUT.live[k]?.z, PUT.live[k] ? PUT.why('parkbench', 1, PUT.live[k].x, PUT.live[k].z, 0, k) : '없음']])); N.uid = window.uid0; putIn({}); return o });
     for (const k in at) { const [o, x, z] = at[k], q = r[k], stay = k === 'kpmovedee'; if (!q || q[2] === undefined) throw Error(k + ' 사라짐 ' + q); const far = Math.hypot(q[2] - x, q[3] - z); if (stay ? far : q[4] || !far || far > 20) throw Error(k + ' 비켜 선 자리가 이상함 ' + q); if ((Math.hypot(q[0] - x, q[1] - z) > 0) !== (o === 'me' && !stay)) throw Error(k + ' 기록이 다름 ' + q) }
   }]);
+  jobs.push(['name:parents', async g => { // 부모 이름은 첫 아이 이름을 따른다. 적혀 있는 이름과 별은 그대로고, 직접 지은 이름은 바꾸지 않는다
+    const bad = await g.page.evaluate(() => {
+      const b = [], eq = (a, w, t) => a === w || b.push(`${t}: ${a}`), was = { ...TOWN }, me = N.me, mk = (k, nm, to, as, z = 'b', t = 1) => TOWN[k] = { o: 'x', h: '', t, nm, w: '0.0.0.0.0.0', s: 0, z, k: 1, to, as, lk: [], j: '' };
+      try {
+        eq(whoIs(3), '아준이 엄마', '처음부터 있던 엄마'); eq(whoIs(4), '아준이 아빠', '처음부터 있던 아빠'); eq(whoIs(0), '아준', '아준'); eq(whoIs(5), '이모', '이모');
+        mk('kzzzkid1', '지호', null, null); mk('kzzzkid2', '하늘', 'kzzzkid1', '동생'); mk('kzzzmom1', '엄마', 'kzzzkid1', '엄마', 'd'); mk('kzzzdad1', '아빠', 'kzzzmom1', '남편', 'e'); eq(whoIs('kzzzmom1'), '지호 엄마', '받침 없는 이름'); eq(whoIs('kzzzdad1'), '지호 아빠', '엄마의 남편');
+        TOWN.kzzzkid1.nm = '민준'; eq(whoIs('kzzzmom1'), '민준이 엄마', '아이 이름을 고친 다음'); TOWN.kzzzmom1.to = 'kzzzkid2'; eq(whoIs('kzzzmom1'), '민준이 엄마', '둘째에게 이어도 첫째 이름'); TOWN.kzzzdad1.nm = '김아빠'; eq(whoIs('kzzzdad1'), '김아빠', '직접 지은 이름'); TOWN.kzzzdad1.nm = '아빠';
+        mk('kzzzmom2', '엄마', null, null, 'd'); eq(whoIs('kzzzmom2'), '엄마', '아이가 없는 엄마'); mk('kzzzkid3', '유나', 'kzzzmom2', '딸', 'b', 5); mk('kzzzkid4', '해준', 'kzzzmom2', '아들', 'b', 9); eq(whoIs('kzzzmom2'), '유나 엄마', '딸이 둘째보다 먼저');
+        N.me = 0; eq(mine(`${nmOf({ n: 3 })}가 왔어!`), '엄마가 왔어!', '아준이가 부를 때'); eq(mine('민준이 엄마가 왔어!'), '민준이 엄마가 왔어!', '남의 엄마'); N.me = 'kzzzkid2'; eq(mine('민준이 엄마가 왔어!'), '엄마가 왔어!', '둘째가 부를 때'); eq(mine('아준이 엄마가 왔어!'), '아준이 엄마가 왔어!', '내 이름으로 바뀌지 않음'); eq(mine('아준이가 해냈어!'), '하늘이 해냈어!', '내 이름');
+        N.me = 'kzzzmom1'; eq(mine('아준아, 안녕!'), '엄마, 안녕!', '엄마를 부를 때'); eq(paRaw('민준이 아빠가 왔어!'), '아빠가 왔어!', '목소리 찾기'); if (!sayCan('유나 엄마가 놀러 왔어!')) b.push('목소리 없음'); N.me = 1; for (const t of ['아준이 엄마가 놀러 왔어!', '아준이 아빠한테 전화 왔어!']) if (!sayPlan(t)) b.push('목소리 파일 없음: ' + t);
+      } finally { for (const k in TOWN) if (!was[k]) delete TOWN[k]; N.me = me } return b });
+    if (bad.length) throw Error(bad.join(' / '));
+  }]);
   jobs.push(['walk:mart', async g => { // 마트 앞에 서 있는 엄마가 다음 갈 곳으로 지금 자리를 고르면 게임이 멈췄다
     const r = await g.page.evaluate(() => { const [x, z] = WALK.s3, f = { id: 3, old: 1, house: '', px: x, pz: z, off: [0, 0] }; for (let i = 0; i < 400; i++) { f.px = x; f.pz = z; f.node = 's3'; f.way = []; f.rest = 0; f.pw = now; palWalk(f, .1) } return f.way.length }); if (!r) throw Error('마트 앞에서 갈 곳을 고르지 못함');
   }]);
