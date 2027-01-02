@@ -125,7 +125,7 @@ function clawM(par, X, Z) {
   const topAt = (px, pz, R = .3) => { let h = bed(pz); for (let k = 0; k < N0 * 4; k++) if (P.D[k >> 2].on && Math.hypot(P.x[k] - px, P.z[k] - pz) < R) h = Math.max(h, P.y[k] + P.r[k]); return h };
   const say1 = (a, s) => { hint = 0; talk(a, false, s ?? a) };
   o.price = PRICE; o.ready = () => S.pay.claw > 0;
-  o.view = a => o.ph === 'take' || o.ph === 'fall' ? [-.5, 2, Math.max(8.2, 5.4 / .65 / a)] : o.ph === 'show' || o.ph === 'end' || o.ph === 'pay' ? [1.5, 3.2, Math.max(11.4, 9.4 / .65 / a)] : [1.5, 3.25, Math.max(9.9, 9.2 / .65 / a)];
+  o.view = a => o.ph === 'take' || o.ph === 'fall' ? [-.5, 2, Math.max(8.2, 5.4 / .65 / a)] : o.ph === 'show' || o.ph === 'end' || o.ph === 'pay' ? [1.5, 3.2, Math.max(11.4, 9.4 / .65 / a)] : [1.5, 3.25, Math.max(9.9, 10 / .65 / a)];
   o.on = h => { on = h; hint = 0; o.fails = 0; cx = .1; cz = .3; if (o.ready()) go(); else { o.ph = 'pay'; say1('별 세 개를 넣으면 시작해!') } };
   const loose = () => { P.hold = null; hold = null; slip = 0; P.wake(2) }, clear = () => { if (got) { got.removeFromParent(); got = null } };
   o.off = () => { if (won) { if (!won.paid) count(won); bye(won); won = null } on = null; o.ph = ''; loose(); P.hit = []; tg = grab = null; clear(); y = UP };
