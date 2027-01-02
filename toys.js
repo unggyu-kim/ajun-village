@@ -4,21 +4,40 @@
 (() => {
 const GR = [...Object.keys(FIG), 't'], TK = Object.keys(TOYS), SET = s => s === 't' ? TK.map(k => TOYS[k]) : FIG[s], cntOf = (s, i) => s === 't' ? S.toys.got[TK[i]] ? 1 : 0 : Math.min(2, S.pay.fig[s + i] || 0), STAND = ['#ff5a80', '#ffd93b', '#58a6ff', '#5ccf76', '#b98af0', '#ff9a3d'];
 /* 가벼운 장난감: 장난감 하나가 삼각형 만 개를 넘어서, 작은 칸으로 묶어 점을 줄이고 한 덩어리로 합친다. 높이 2에 칸 .07이면 집에서 보기에 똑같다 */
-const LITE = {}, LM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: 2 }), GM = new T.MeshStandardMaterial({ color: '#ffc52e', metalness: .35, roughness: .3, emissive: '#ff9d00', emissiveIntensity: .25, side: 2 });
+const LITE = {}, PM = plushM(.06), LM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: 2 }), GM = new T.MeshStandardMaterial({ color: '#ffc52e', metalness: .35, roughness: .3, emissive: '#ff9d00', emissiveIntensity: .25, side: 2 });
+/* 봉제 인형의 털: 점마다 밝기와 결을 조금씩 흩뜨리고 가장자리를 보송보송하게 밝힌다. 눈과 코처럼 까만 곳은 매끈하게 둔다. up: 기계 안 불빛처럼 더 밝게 */
+function plushM(up = 0) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: 2 });
+  m.onBeforeCompile = s => {
+    s.uniforms.plUp = { value: up }; s.vertexShader = 'varying vec3 vPl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPl = position;');
+    s.fragmentShader = `varying vec3 vPl; uniform float plUp;
+      float plH( vec3 p ) { p = fract( p * .3183 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+      float plN( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( plH( i ), plH( i + vec3( 1, 0, 0 ) ), f.x ), mix( plH( i + vec3( 0, 1, 0 ) ), plH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( plH( i + vec3( 0, 0, 1 ) ), plH( i + vec3( 1, 0, 1 ) ), f.x ), mix( plH( i + vec3( 0, 1, 1 ) ), plH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+      ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float plK = smoothstep( .035, .12, dot( diffuseColor.rgb, vec3( .33 ) ) ), plA = plN( vPl * vec3( 22., 13., 22. ) ), plB = plN( vPl * vec3( 41., 27., 41. ) + 7. );
+      diffuseColor.rgb *= mix( 1., .8 + .3 * ( plA * .6 + plB * .4 ), plK );`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal = normalize( normal + vec3( plA - .5, plB - .5, 0. ) * .55 * plK );`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb * plK * ( plUp + .42 * pow( 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 2.2 ) );`);
+  }; m.customProgramCacheKey = () => 'plush'; return m;
+}
+// 금색 봉제 인형: 금빛이지만 눈과 코는 까맣게, 배와 귀는 밝게 남겨서 누구인지 알아볼 수 있다
+const GK = new T.MeshStandardMaterial({ vertexColors: true, metalness: .3, roughness: .34, emissive: '#ff9d00', emissiveIntensity: .2, side: 2 });
+GK.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  float gkL = dot( diffuseColor.rgb, vec3( .33 ) ), gkK = smoothstep( .035, .1, gkL ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1., .52, .05 ) * ( .62 + .75 * gkL ) + vec3( .25 ) * smoothstep( .75, 1., gkL ), gkK );`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= gkK;') }; GK.customProgramCacheKey = () => 'goldK';
 function liteG(s, i, CELL = .07) {
   return LITE[s + i + CELL] ??= (() => {
     const o = SET(s)[i][1](); o.updateMatrixWorld(true); const b = new T.Box3().setFromObject(o), z = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3()), k = Math.min(2 / Math.max(z.x, z.z), 2 / z.y), v = new T.Vector3(), nv = new T.Vector3(), nm = new T.Matrix3(), ids = new Map(), P0 = [], N0 = [], C0 = [], W0 = [], I0 = [];
     o.traverse(m => {
-      if (!m.isMesh) return; for (let q = m; q; q = q.parent) if (!q.visible) return; if (m.material.transparent && m.material.opacity < .35) return; const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, vc = m.geometry.attributes.color, ix = m.geometry.index, col = m.material.color || new T.Color('#fff'), em = m.material.emissive, hex = col.getHexString(), to = []; nm.getNormalMatrix(m.matrixWorld);
-      for (let j = 0; j < p.count; j++) { v.fromBufferAttribute(p, j).applyMatrix4(m.matrixWorld); v.set((v.x - c.x) * k, (v.y - b.min.y) * k, (v.z - c.z) * k); nv.fromBufferAttribute(n, j).applyMatrix3(nm).normalize(); const key = [hex, vc ? vc.getX(j).toFixed(1) + vc.getY(j).toFixed(1) + vc.getZ(j).toFixed(1) : '', Math.round(v.x / CELL), Math.round(v.y / CELL), Math.round(v.z / CELL), nv.x > .3 ? 1 : nv.x < -.3 ? 2 : 0, nv.y > .3 ? 1 : nv.y < -.3 ? 2 : 0, nv.z > .3 ? 1 : nv.z < -.3 ? 2 : 0].join(); let q = ids.get(key); if (q == null) { q = W0.length; ids.set(key, q); P0.push(0, 0, 0); N0.push(0, 0, 0); W0.push(0); C0.push(col.r * (vc ? vc.getX(j) : 1), col.g * (vc ? vc.getY(j) : 1), col.b * (vc ? vc.getZ(j) : 1)) } W0[q]++; for (const [d, A] of [[0, 'x'], [1, 'y'], [2, 'z']]) { P0[q * 3 + d] += v[A]; N0[q * 3 + d] += nv[A] } to[j] = q }
+      if (!m.isMesh) return; for (let q = m; q; q = q.parent) if (!q.visible) return; if (m.material.transparent && m.material.opacity < .35) return; const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, vc = m.geometry.attributes.color, ix = m.geometry.index, col = m.material.color || new T.Color('#fff'), em = m.material.emissive, hex = col.getHexString(), cl = m.userData.fine ? .02 : CELL, to = []; /* fine: 바느질처럼 작아서 뭉개지면 안 되는 조각 */ nm.getNormalMatrix(m.matrixWorld);
+      for (let j = 0; j < p.count; j++) { v.fromBufferAttribute(p, j).applyMatrix4(m.matrixWorld); v.set((v.x - c.x) * k, (v.y - b.min.y) * k, (v.z - c.z) * k); nv.fromBufferAttribute(n, j).applyMatrix3(nm).normalize(); const key = [hex + (m.userData.fine ? 'f' : ''), vc ? vc.getX(j).toFixed(1) + vc.getY(j).toFixed(1) + vc.getZ(j).toFixed(1) : '', Math.round(v.x / cl), Math.round(v.y / cl), Math.round(v.z / cl), nv.x > .3 ? 1 : nv.x < -.3 ? 2 : 0, nv.y > .3 ? 1 : nv.y < -.3 ? 2 : 0, nv.z > .3 ? 1 : nv.z < -.3 ? 2 : 0].join(); let q = ids.get(key); if (q == null) { q = W0.length; ids.set(key, q); P0.push(0, 0, 0); N0.push(0, 0, 0); W0.push(0); C0.push(col.r * (vc ? vc.getX(j) : 1), col.g * (vc ? vc.getY(j) : 1), col.b * (vc ? vc.getZ(j) : 1)) } W0[q]++; for (const [d, A] of [[0, 'x'], [1, 'y'], [2, 'z']]) { P0[q * 3 + d] += v[A]; N0[q * 3 + d] += nv[A] } to[j] = q }
       const cnt = ix ? ix.count : p.count; for (let j = 0; j < cnt; j += 3) { const [a, d, e] = [0, 1, 2].map(h => to[ix ? ix.getX(j + h) : j + h]); if (a !== d && d !== e && a !== e) I0.push(a, d, e) }
     });
-    for (let j = 0; j < P0.length; j++) P0[j] /= W0[j / 3 | 0]; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P0, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N0, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C0, 3)); g.setIndex(I0); g.normalizeNormals(); g.computeBoundingBox(); return g;
+    for (let j = 0; j < P0.length; j++) P0[j] /= W0[j / 3 | 0]; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P0, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N0, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C0, 3)); g.setIndex(I0); g.normalizeNormals(); g.computeBoundingBox(); g.userData.fit = [k, c.x, b.min.y, c.z]; return g;
   })();
 }
-share({ openCabinet, toyStep, liteG, toyMats: { plain: LM, gold: GM } });
+share({ openCabinet, toyStep, liteG, toyMats: { plain: LM, gold: GM, plush: plushM(.2), goldK: GK } });
 // 받침 위의 장난감. 높이 2.2쯤
-function toyM(s, i, gold, cell) { const g = grp(), m = new T.Mesh(liteG(s, i, cell), gold ? GM : LM); m.castShadow = m.receiveShadow = true; m.position.y = .22; m.rotation.y = .5; g.add(m); add(g, cyl(.8, .88, .2, 26), gold ? '#fff3b8' : s === 't' ? '#fff3d6' : STAND[i % 6], 0, .1); if (s === 't') add(g, torus(.83, .05), '#ff9cc6', 0, .12, 0, { r: [Math.PI / 2, 0, 0] }); return g }
+function toyM(s, i, gold, cell) { const g = grp(), m = new T.Mesh(liteG(s, i, cell), gold ? s === 'k' ? GK : GM : s === 'k' ? PM : LM); m.castShadow = m.receiveShadow = true; m.position.y = .22; m.rotation.y = .5; g.add(m); add(g, cyl(.8, .88, .2, 26), gold ? '#fff3b8' : s === 't' ? '#fff3d6' : STAND[i % 6], 0, .1); if (s === 't') add(g, torus(.83, .05), '#ff9cc6', 0, .12, 0, { r: [Math.PI / 2, 0, 0] }); return g }
 const KEY = (s, i, gold) => s === 't' ? 'ft' + TK[i] : `fg${s}${i}${gold ? 'g' : ''}`;
 for (const s of GR) SET(s).forEach(([n], i) => { for (const gold of s === 't' ? [0] : [0, 1]) FURN[KEY(s, i, gold)] = [gold ? '황금 ' + n : n, .5, g => { const q = toyM(s, i, gold); q.scale.setScalar(.52); g.add(q) }, 0, { k: 'toy', toy: 1, small: 1, fig: 1, c: 0, c2: 0, from: s === 't' ? 'egg' : 'gacha', rare: gold, got: () => cntOf(s, i) > gold, say: gold ? `반짝반짝 황금 ${n}!` : n + '!' }] });
 
