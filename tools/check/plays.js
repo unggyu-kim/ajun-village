@@ -419,6 +419,17 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     if (saw < 8) throw Error('타는 모습이 안 보임 ' + saw); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500); const e = await g.page.evaluate(() => [mode, kid.g.visible, kid.pose, kid.g.parent === V.sc, kid.g.rotation.x, V.acts.find(a => a.name === '놀이터 알림판').obj.visible]); if (e.join() !== 'town,true,stand,true,0,true') throw Error('나온 뒤가 이상함 ' + e); await g.page.setViewportSize({ width: 1180, height: 820 });
   }]);
 
+  // 홈으로 나가면 소리 장치가 통째로 멈추고, 나가 있는 동안 무엇이 소리를 내려고 해도 다시 켜지지 않고, 돌아오면 다시 난다
+  jobs.push(['leave:sound', async g => {
+    await g.page.mouse.click(5, 5); await g.page.evaluate(() => { soundOn = true; setWeather('rain') }); await g.run(1500);
+    const st = async want => { for (let i = 0; i < 40; i++) { if (await g.page.evaluate(() => AC?.state) === want) return true; await g.page.waitForTimeout(50) } return false }, go = h => g.page.evaluate(h => { Object.defineProperty(document, 'hidden', { get: () => h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }, h);
+    try {
+      if (!await st('running')) throw Error('처음부터 소리가 안 남'); await g.page.evaluate(() => say('안녕!', { keep: 1 })); await go(true); if (!await st('suspended')) throw Error('나가도 소리가 안 멈춤');
+      await g.page.evaluate(() => { snd.star(); snd.step(); rainSound(); say('안녕!') }); await g.run(3000); await g.page.waitForTimeout(300); const r = await g.page.evaluate(() => [AC.state, saying.length, speechSynthesis.speaking]); if (r.join() !== 'suspended,0,false') throw Error('나가 있는 동안 소리가 다시 남: ' + r);
+      await go(false); if (!await st('running')) throw Error('돌아와도 소리가 안 남');
+    } finally { await g.page.evaluate(() => { delete document.hidden; setWeather('sun') }) }
+  }]);
+
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
   const W = await g0.page.evaluate(() => { const t = NEWS.flatMap((n, i) => n[2].map((q, j) => [q[1], i + ',' + j, q[0]])), at = Object.fromEntries(t); return { lost: Object.keys(HOW).filter(k => !at[k]), pic: [...t.map(q => q[2]), ...Object.values(HOW).flatMap(h => h[1].map(q => q[0]))].filter(p => typeof p === 'string' && !p.includes(':') && !IC[p]), all: Object.keys(HOW).filter(k => at[k]).map(k => [HOW[k][0], at[k], HOW[k][1].length, HOW[k][2]]) } });
   for (const l of chunk(W.all, 5)) jobs.push(['news:' + l.map(q => q[0]).join('·'), async g => {
