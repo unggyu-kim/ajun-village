@@ -263,7 +263,7 @@ async function main() {
     await p.evaluate(() => openMuseum()); await g.run(2500); const k0 = await p.evaluate(() => MINI.peek().k.x); await walk(['ArrowLeft'], 1500); const k1 = await p.evaluate(() => MINI.peek().k.x); if (!(k1 < k0 - 4)) no(`박물관: ${k0} -> ${k1}`);
   }]);
   jobs.push(['fly:', async g => { // 주운 것: 작은 그림이 가방 단추로 들어가고, 잇달아 주우면 숫자가 올라간다. 큰 창은 나오지 않는다
-    const p = g.page; const r = await p.evaluate(async () => { bagFly(gItPic('wood'), [P.x, 1, P.z]); bagFly(gItPic('wood')); const w = Math.max(...[...document.querySelectorAll('.fly')].map(e => e.offsetWidth)), c = $('catch').hidden; await new Promise(q => setTimeout(q, 1400)); return [w > 20 && w < 130, c, document.querySelectorAll('.fly').length, $('b-bag').querySelector('.got')?.textContent].join() }); if (r !== 'true,true,0,+2') throw Error('주운 것이 가방으로 들어가지 않음: ' + r);
+    const p = g.page; const r = await p.evaluate(async () => { document.querySelectorAll('.fly').forEach(e => e.classList.remove('fly')); /* 앞선 놀이에서 아직 날아가던 그림은 세지 않는다 */ bagFly(gItPic('wood'), [P.x, 1, P.z]); bagFly(gItPic('wood')); const w = Math.max(...[...document.querySelectorAll('.fly')].map(e => e.offsetWidth)), c = $('catch').hidden; await new Promise(q => setTimeout(q, 1400)); return [w > 20 && w < 130, c, document.querySelectorAll('.fly').length, $('b-bag').querySelector('.got')?.textContent].join() }); if (r !== 'true,true,0,+2') throw Error('주운 것이 가방으로 들어가지 않음: ' + r);
   }]);
 
   // 학교 시간: 아이는 30분 뒤 학교에 가고, 끝나면 있던 자리로 온다. 하던 놀이는 2분까지 기다리고, 껐다 켜도 이어지고, 부모님만 먼저 끝내고, 어른은 가지 않는다
