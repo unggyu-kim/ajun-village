@@ -1,14 +1,14 @@
 // 학교 시간: 아이 캐릭터로 접속하면 2~5분 사이에 학교에 가서 5분 공부하고 있던 자리로 돌아온다. 그다음은 30분 놀 때마다 간다. 공부는 고르지 않고 여러 과목이 무작위로 이어진다
 /* 모든 아이 캐릭터에 똑같이 적용되고, 어른은 가지 않는다(town.js의 oldOf). 시간은 게임을 하고 있을 때만 세고 캐릭터마다 따로 쌓인다.
-   cls = { u: 지난 학교 다음에 논 초, l: 아직 남은 공부 초(0이면 학교에 갈 때가 아님), m: 이번 공부 몇 분, at: 돌아올 자리, b: 아직 안 나온 놀이, n: 몇 번 다녀왔는지, t: 바뀐 때, g: 첫 학교까지 놀 초(0이면 e분), e: 마지막으로 학교를 마친 때 }
+   cls = { u: 지난 학교 다음에 논 초, l: 아직 남은 공부 초(0이면 학교에 갈 때가 아님), m: 이번 공부 몇 분, at: 돌아올 자리, b: 아직 안 나온 놀이, p: 최근에 나온 놀이, v: 아는 놀이 수, q: 최근에 나온 교실 문제, n: 몇 번 다녀왔는지, t: 바뀐 때, g: 첫 학교까지 놀 초(0이면 e분), e: 마지막으로 학교를 마친 때 }
    5분 넘게 쉬었다 들어왔고 마지막 학교가 e분보다 오래됐으면 새로 접속한 것으로 보고 g를 2~4분에서 고른다(hello5). 하던 놀이를 마저 해도 5분 안에는 간다. 새 버전으로 바뀌며 잠깐 새로 열린 것은 접속으로 치지 않는다
    l이 남아 있으면 게임을 금방 껐다 켜도 학교부터 간다. 그동안은 timer.js가 논 시간 대신 공부한 시간으로 적는다(inClass). clset = { off, e: 몇 분 놀고, m: 몇 분 공부 }는 이 기기의 부모님 설정.
    어떤 공부 놀이든 한 문제가 끝나면 stEnd(study.js)가 stHook을 부르므로, 몇 문제마다 다음 놀이로 넘긴다. 놀이가 스스로 끝내려고 하면 miniEnd(mini.js)가 받아서 다음 놀이로 간다 */
 (() => {
 share({ clPart, clSet, clLive, inClass });
 const SET = { off: 0, e: 30, m: 5, ...raw('clset', {}) }, GRACE = 120, REST = 300000; S.cls = { u: 0, l: 0, m: 5, at: null, b: [], n: 0, t: 0, g: 0, ...load('cls', {}) };
-const PLAYS = ['num', 'slice', 'keeper', 'float', 'mix', 'mag', 'seed', 'bot', 'maze', 'road', 'clock', 'bin', 'heart', 'pal']; // 교실 사이사이에 하나씩. 새 공부 놀이는 여기에 이름을 더한다(BIG에 있고, 고르는 화면 없이 바로 시작하는 것)
-let phase = '', at = Date.now(), late = 0, up = 0, since = 0, sync = 0, cnt = 0, goal = 3, age = 0, room = 0, moving = 0, lost = 0, told = 0, lastT = S.cls.t, wait = GRACE;
+const PLAYS = { num: 'n', slice: 'n', keeper: 'n', float: 's', mix: 's', mag: 's', seed: 's', bot: 't', maze: 't', road: 'l', clock: 'l', bin: 'l', heart: 'l', pal: 'e', hangul: 'h', dots: 'n', scale: 'n', first: 'h', tint: 'e', light: 's', hook: 'h', funny: 'e', melt: 's', dress: 'l', song: 't' }; // 교실 사이사이에 하나씩. 새 공부 놀이는 맨 뒤에 이름과 과목을 더한다(BIG에 있고, 고르는 화면 없이 바로 시작하는 것). 과목은 n 숫자, s 과학, t 생각, l 생활, e 영어, h 한글. 맨 뒤에 더한 것은 다음 학교에서 먼저 나온다
+let phase = '', at = Date.now(), late = 0, up = 0, since = 0, sync = 0, cnt = 0, goal = 2, age = 0, room = 0, moving = 0, lost = 0, told = 0, lastT = S.cls.t, wait = GRACE;
 const wiping = () => $('wipe').classList.contains('on'), keep = all => { if (saveOff) return; S.cls.t = Date.now(); since = 0; if (all) { sync = 0; save('cls', S.cls) } else rawSave(keyOf('cls'), S.cls) };
 const need = () => S.cls.g || SET.e * 60; function inClass() { return phase === 'on' }
 // 새로 접속했는지 본다. 저장된 시각보다 기기 시계가 뒤처져 있으면(다른 기기에서 온 기록) 쉰 것으로 치지 않는다
@@ -54,11 +54,16 @@ function enter() {
   setTimeout(() => { $('clgo').hidden = true; clock() }, 700);
 }
 
-/* ---------- 공부 이어 가기: 교실에서 세 문제, 다른 놀이 두 문제, 다시 교실 ---------- */
+/* ---------- 공부 이어 가기: 교실에서 두 문제, 다른 놀이 두 문제, 다시 교실 ---------- */
 function oneDone() { if (phase !== 'on' || moving || ++cnt < goal) return; moving = 1; const go = () => { if (phase !== 'on') return; if (ptParent()) return void setTimeout(go, 500); nextPlay() }; setTimeout(go, 2600) }
+// 다음 놀이. 주머니에서 하나씩 꺼내므로 모두 한 번씩 나오기 전에는 같은 것이 또 나오지 않는다. 주머니를 새로 채울 때도 최근 여덟 개는 뒤로 미루고, 같은 과목이 잇달아 나오지 않게 고른다
+function draw1() {
+  const c = S.cls, all = Object.keys(PLAYS), old = c.p || []; c.b = (c.b || []).filter(k => k in PLAYS); const add1 = all.slice(c.v ?? 14); if (add1.length) { c.b = [...c.b.filter(k => !add1.includes(k)), ...shuf(add1)]; c.v = all.length } if (!c.b.length) c.b = [...shuf(all.filter(k => old.includes(k))), ...shuf(all.filter(k => !old.includes(k)))];
+  const last = PLAYS[old.at(-1)]; let i = c.b.length - 1; for (let j = i; j >= Math.max(0, i - 7); j--) if (PLAYS[c.b[j]] !== last && !old.slice(-4).includes(c.b[j])) { i = j; break } const [k] = c.b.splice(i, 1); c.p = [...old, k].slice(-8); return k;
+}
 function nextPlay(first) {
   if (phase !== 'on') return; moving = 1; cnt = age = lost = 0; if (MINI) { busy = null; MINI.stop?.(); hideHow() } pid = null; kid.g.visible = true; kid.pose = 'stand'; kid.g.scale.setScalar(1); kid.g.rotation.set(0, 0, 0); $('minibar').innerHTML = ''; $('minibar').className = ''; $('numq').hidden = true;
-  room = !room; if (room) { goal = 3; openLesson(first) } else { const c = S.cls; goal = 2; if (!c.b.length) c.b = shuf(PLAYS); const k = c.b.pop(); k === 'num' ? openNum(1) : BIG[PLAYS.includes(k) ? k : 'float'][3]() } setTimeout(() => moving = 0, 900);
+  room = !room; if (room) { goal = 2; openLesson(first) } else { goal = 2; const k = draw1(); k === 'num' ? openNum(1) : k === 'hangul' ? openHangul(1) : BIG[k][3]() } setTimeout(() => moving = 0, 900);
 }
 
 /* ---------- 끝 ---------- */
