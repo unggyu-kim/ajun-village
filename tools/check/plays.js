@@ -490,13 +490,13 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
 
   // 미끄럼틀과 그네를 타는 동안 아이의 머리부터 발까지 화면 안에 보이고, 얼굴이 카메라를 보고, 앞을 가리는 것이 없다(옆으로 든 휴대폰 크기)
   for (const k of ['미끄럼틀', '그네']) jobs.push(['ride:' + k, async g => {
-    await g.page.setViewportSize({ width: 874, height: 402 }); await g.page.evaluate(k => V.acts.find(a => a.name === k).run(), k); await g.run(2500); let saw = 0;
+    await g.page.setViewportSize({ width: 874, height: 402 }); await g.page.evaluate(k => V.acts.find(a => a.name === k).run(), k); await g.run(2500); let saw = 0, rest = 0;
     const see = () => g.page.evaluate(() => {
       const on = kid.g.visible && kid.pose === 'sit' && MINI && !MINI.busy(); if (!on) return 0; V.sc.updateMatrixWorld(true); const v = new THREE.Vector3(), h = kid.head.getWorldPosition(new THREE.Vector3()), out = [[kid.head, .9], [kid.head, -.3], [kid.legs[0], -.5], [kid.legs[1], -.5]].map(([o, y]) => v.set(0, y, 0).applyMatrix4(o.matrixWorld).project(cam).toArray()).filter(q => Math.abs(q[0]) > 1 || Math.abs(q[1]) > 1);
       if (out.length) return '몸이 화면 밖으로 나감 ' + JSON.stringify(out); if (v.set(0, 0, 1).transformDirection(kid.head.matrixWorld).dot(cam.position.clone().sub(h).normalize()) < .3) return '얼굴이 안 보임';
       const r = new THREE.Raycaster(cam.position.clone(), h.clone().sub(cam.position).normalize(), .1, cam.position.distanceTo(h) - .9); r.camera = cam; const x = r.intersectObjects(V.sc.children.filter(o => o.visible && o !== kid.g), true).find(q => { for (let o = q.object; o; o = o.parent) if (!o.visible || o === kid.g) return 0; return q.object.isMesh && !q.object.isInstancedMesh && !q.object.material.transparent }); return x ? '무엇이 얼굴을 가림 ' + x.point.toArray().map(Math.round) : 1;
     });
-    for (let i = 0; i < 130 && saw < 12; i++) { await g.page.evaluate(k => { if (k === '그네' ? V.swings[0].rotation.x < .1 : 1) MINI.down?.() }, k); await g.run(k === '그네' ? 300 : 120); const r = await see(); if (typeof r === 'string') throw Error(r); saw += r }
+    for (let i = 0; i < 130 && saw < 12; i++) { await g.page.evaluate(k => { if (k === '그네' ? V.swings[0].rotation.x < .1 : 1) MINI.down?.() }, k); await g.run(k === '그네' ? 300 : 120); if (await g.page.evaluate(() => !!MINI?.busy())) { rest = 1; continue } if (rest) { rest = 0; await g.run(2500) } /* 잔치가 끝나면 카메라가 제자리로 돌아온 다음에 본다 */ const r = await see(); if (typeof r === 'string') throw Error(r); saw += r }
     if (saw < 8) throw Error('타는 모습이 안 보임 ' + saw); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500); const e = await g.page.evaluate(() => [mode, kid.g.visible, kid.pose, kid.g.parent === V.sc, kid.g.rotation.x, V.acts.find(a => a.name === '놀이터 알림판').obj.visible]); if (e.join() !== 'town,true,stand,true,0,true') throw Error('나온 뒤가 이상함 ' + e); await g.page.setViewportSize({ width: 1180, height: 820 });
   }]);
 
