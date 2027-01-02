@@ -776,10 +776,14 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const was = await p.evaluate(boat => { const w = JSON.stringify(S.sea); WX.hold = 1e15; if (P.ride) boatRide() ? ashore() : dismount(); if (boat) { mount(V.boat); P.z = 110 } else V.acts.find(a => a.v === '낚시하기').run(); return w }, boat); await g.run(1500); if (boat) await p.mouse.click(...await mid('#b-fish'));
     for (let i = 0; i < 200 && await ph() !== 'bite'; i++) await g.run(200); if (await ph() !== 'bite') throw Error('물고기가 물지 않음');
     if (!await p.evaluate(() => document.querySelector('#now svg') && !document.querySelector('#now').innerText.trim())) throw Error('큰 단추가 그림이 아님');
-    const at = await mid('#now'), seq = []; let left = 20;
-    for (let i = 0; i < 150 && left; i++) { const q = await ph(); if (seq.at(-1) !== q) seq.push(q); let to = at; if (q === 'boat' || q === 'land') { left--; if (boat) to = await mid('#b-fish') } await p.mouse.click(...to); await g.run(150) }
+    // 두드리기는 게임 안에서 한다: 밖에서 누르면 컴퓨터가 바쁠 때 사이가 벌어져서 손가락을 쉰 것이 된다
+    await p.evaluate(boat => {
+      const c = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, at = c('#now'), seq = window.SEQ = []; let left = 20; window.SEQON = 1;
+      const tap = ([x, y]) => { const e = document.elementFromPoint(x, y), o = { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 7, isPrimary: true }; if (!e) return; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })) };
+      const go = () => { const q = SEA.f ? SEA.f.ph : P.ride ? 'boat' : 'land', end = q === 'boat' || q === 'land'; if (seq.at(-1) !== q) seq.push(q); if (end && !left--) return window.SEQON = 0; tap(end && boat ? c('#b-fish') : at); setTimeout(go, 130) }; go();
+    }, boat); for (let i = 0; i < 100 && await p.evaluate(() => SEQON); i++) await g.run(250); const seq = await p.evaluate(() => SEQ);
     if (seq.join() !== 'bite,pull,show,' + (boat ? 'boat' : 'land')) throw Error('두드리던 손가락이 다른 단추를 누름: ' + seq);
-    if (boat) { await g.run(1000); await p.mouse.click(...await mid('#b-fish')); await g.run(300); if (await ph() !== 'go') throw Error('쉬었다 눌러도 낚싯대를 던지지 못함') }
+    if (boat) { await g.run(1000); await p.mouse.click(...await mid('#b-fish')); await g.run(300); if (await ph() !== 'go') throw Error('쉬었다 눌러도 낚싯대를 던지지 못함: ' + await p.evaluate(() => { const r = document.querySelector('#b-fish').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return JSON.stringify([SEA.f?.ph, busy, mode, P.ride?.kind, e?.id || e?.className || e?.tagName]) })) }
     await p.evaluate(w => { stopFish(); if (P.ride) ashore(); S.sea = JSON.parse(w); seaSave() }, was); await g.run(1500);
   }]);
 
