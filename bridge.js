@@ -11,9 +11,9 @@ const BRS = [
   { k: 'park', home: 'main', a: [-55, 1.6], b: [-95, .2], c: ['#ffb3cf', '#ffe08a', '#a8e6cf', '#a9d6ff'], rail: '#ff6f9f' },
   { k: 'candy', home: 'rain', a: [-54, -143], b: [-89, -155.6], c: ['#e3aa62', '#d4954c'], rail: '#ff9cc6' }
 ];
-const BW = 2.6, discs = { main: () => ({ x: 0, z: 0, r: 67 }), rain: () => N2, sun: () => N3, park: () => PKC, candy: () => CDC };
+const BW = 2.6;
 for (const b of BRS) { const dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1]; b.L = Math.hypot(dx, dz); b.ux = dx / b.L; b.uz = dz / b.L }
-const inDisc = (k, x, z, m = 0) => { const c = discs[k](); return Math.hypot(x - c.x, z - c.z) < c.r - m };
+const inDisc = (k, x, z, m = 0) => onIsle(LAND[k], x, z, -m);
 // 다리 길 위의 자리 { b: 다리, t: 집 쪽 끝에서 온 거리, s: 가운데에서 옆으로 벗어난 만큼 }. 땅 위로 이어진 부분도 든다
 function brAt(x, z, m = .6) {
   for (const b of BRS) { const dx = x - b.a[0], dz = z - b.a[1], t = dx * b.ux + dz * b.uz, s = dz * b.ux - dx * b.uz; if (t > 0 && t < b.L && Math.abs(s) < BW + m) return { b, t, s } } return null;
@@ -64,8 +64,8 @@ function totem(k, x, z, dir) { // dir: 화살표가 가리키는 쪽(오른쪽 1
 /* ---------- 다리 만들기 ---------- */
 function bridgeInit() {
   for (const b of BRS) {
-    const H = discs[b.home](), I = discs[b.k](), cross = (c, r, far) => { let t = far ? b.L : 0; while (t > 0 && t < b.L + .1 || !far) { const x = b.a[0] + b.ux * t, z = b.a[1] + b.uz * t; if (Math.hypot(x - c.x, z - c.z) > r || t > b.L) break; t += far ? -.25 : .25 } return t };
-    const sp = b.spit || 0, t0 = cross(H, H.r - 5, 0) + sp, t1 = cross(I, I.r - 4, 1) - sp, n = Math.round((t1 - t0) / 6), sl = (t1 - t0) / n, ry = Math.atan2(-b.uz, b.ux), pos = t => [b.a[0] + b.ux * t, b.a[1] + b.uz * t];
+    const cross = (k, m, far) => { let t = far ? b.L : 0; while (t > 0 && t < b.L + .1 || !far) { const x = b.a[0] + b.ux * t, z = b.a[1] + b.uz * t; if (!inDisc(k, x, z, m) || t > b.L) break; t += far ? -.25 : .25 } return t };
+    const sp = b.spit || 0, t0 = cross(b.home, 5, 0) + sp, t1 = cross(b.k, 4, 1) - sp, n = Math.round((t1 - t0) / 6), sl = (t1 - t0) / n, ry = Math.atan2(-b.uz, b.ux), pos = t => [b.a[0] + b.ux * t, b.a[1] + b.uz * t];
     const g = b.g = grp(V.sc); b.segs = []; b.t0 = t0; b.t1 = t1;
     // 한 토막: 널빤지, 난간, 북쪽 난간의 장식. 모양은 하나를 만들어 같이 쓴다
     const q = grp(), m = Math.round(sl), w = sl / m; for (let i = 0; i < m; i++) add(q, rbox(w - .06, .2, BW * 2 + 1.2, .05), b.c[i % b.c.length], (i + .5) * w - sl / 2, -.06, 0, { flat: 1 });

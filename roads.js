@@ -35,7 +35,7 @@ const KEEP = []; // 꽃이 피지 않게 비워 두는 자리. 새로 놓는 곳
 // 꽃 뿌리기: no(x, z)가 참인 자리에는 심지 않는다
 function makeFlowers(c, n, cols, no) {
   const m = new T.InstancedMesh(bloom(), new T.MeshStandardMaterial({ roughness: .8, vertexColors: true }), n), o = new T.Object3D(), q = new T.Color(); let i = 0, t = 0;
-  while (i < n && t++ < n * 40) { const a = rnd(0, 6.283), r = Math.sqrt(Math.random()) * (c.r - 7), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (no(x, z) || !openAt(x, z) || KEEP.some(k => Math.abs(x - k[0]) < k[2] && Math.abs(z - k[1]) < k[3])) continue; o.position.set(x, .16, z); o.scale.setScalar(rnd(.7, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.set(pick(cols))); i++ } m.count = i; m.receiveShadow = true; V.sc.add(m);
+  while (i < n && t++ < n * 40) { const [x, z] = landSpot(c, 7); if (no(x, z) || !openAt(x, z) || KEEP.some(k => Math.abs(x - k[0]) < k[2] && Math.abs(z - k[1]) < k[3])) continue; o.position.set(x, .16, z); o.scale.setScalar(rnd(.7, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.set(pick(cols))); i++ } m.count = i; m.receiveShadow = true; V.sc.add(m);
 }
 function townStars(l) { for (const [x, z] of l) { const m = V.stars[0].clone(); m.position.set(x, 1.3, z); m.y0 = 1.3; m.air = false; m.off = 0; m.visible = true; V.sc.add(m); V.stars.push(m) } }
 
