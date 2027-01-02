@@ -53,12 +53,12 @@ async function main() {
   // 공부 놀이는 단계마다 놓이는 것이 달라서 단계마다 본다. 어느 놀이가 공부 놀이인지는 1단계를 열어 보면 안다(stQ를 부르는지)
   const L = await g0.page.evaluate(() => ({ big: Object.keys(BIG), work: Object.keys(WK), cook: Object.keys(COOK), towns: Object.keys(TOWNS) })), acts = new Map(), pass = g => g.page.evaluate(() => { S.park.n = 1; S.park.d = today(); S.park.ref = 1 }); await pass(g0);
   for (const t of L.towns) { await g0.page.evaluate(t => goTown(t), t); await g0.run(4000); for (const a of await g0.page.evaluate(() => V.acts.filter(a => !a.v || !/따기|잡기/.test(a.v)).map(a => a.name))) if (!acts.has(a)) acts.set(a, t) } await g0.close(); // 마을은 가야 지어진다
-  const q = [...L.big.map(k => ['big', k, 1]), ...['river', 'cookie', 'cotton', 'jelly', 'train', 'castle', 'fest'].map(k => ['candy', k, 1]), ...['rail', 'vase'].map(k => ['home', k, 1]), ...L.cook.map(k => ['cook', k, 1]), ...L.work.map(k => ['work', k, 1]), ...[...acts].map(([k, t]) => ['act', k, 1, t])].filter(j => !only.length || only.some(o => j.slice(0, 2).join(':').includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1);
+  const q = [...L.big.map(k => ['big', k, 1]), ...['river', 'cookie', 'cotton', 'jelly', 'train', 'castle', 'fest'].map(k => ['candy', k, 1]), ...[0, 2, 16, 19, 24].map(k => ['build', k, 1]), ...['rail', 'vase'].map(k => ['home', k, 1]), ...L.cook.map(k => ['cook', k, 1]), ...L.work.map(k => ['work', k, 1]), ...[...acts].map(([k, t]) => ['act', k, 1, t])].filter(j => !only.length || only.some(o => j.slice(0, 2).join(':').includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1);
   const fail = []; let n = 0; if (!q.length) throw Error('그런 놀이가 없음: ' + only);
   const start = ([t, k, lv]) => {
     COV.lv(lv); window.USED = 0; const g = S.study; S.study = new Proxy(g, { get(o, k) { if (k in STUDY) USED = Math.max(USED, STUDY[k].l.length); return o[k] } });
     if (t === 'big') BIG[k][3](); if (t === 'work') openWork(k); if (t === 'act') { const a = V.acts.find(a => a.name === k); if (a) { place(a.x, a.z); a.run() } } // 날마다 자리가 바뀌는 꽃과 벌레는 없을 수도 있다
-    if (t === 'candy') { const c = {}; PH.slice(0, 25).forEach(p => { for (const k in p.need) c[k] = (c[k] || 0) + p.need[k] }); Object.assign(S.candy, { c, seen: 25, gift: 1 }); cdIn({}); goTown('candy') }
+    if (t === 'candy' || t === 'build') { const N = t === 'build' ? k : 25, c = {}; PH.slice(0, N).forEach(p => { for (const k in p.need) c[k] = (c[k] || 0) + p.need[k] }); Object.assign(S.candy, { c, seen: N, gift: 1 }); cdIn({}); goTown('candy') }
     if (t === 'cook') enterHouse(); if (t === 'home') { S.nt.fl = { t: 3 }; enterHouse() }
   };
   await Promise.all(Array.from({ length: WORK }, async () => {
@@ -67,6 +67,7 @@ async function main() {
       try {
         g = await open(br, srv.url, { save, draw: 'pic' }); await phone(g); await pass(g); if (j[3] && j[3] !== 'main') { await g.page.evaluate(t => goTown(t), j[3]); await g.run(4000) } await g.page.evaluate(start, j); await g.run(2600);
         if (t === 'candy') { await g.page.evaluate(k => cdPlay[k](), k); await g.run(2600) }
+        if (t === 'build') { await g.page.evaluate(() => { for (const k in GIT) S.nt.it[k] = 99; openBuild() }); await g.run(2600) }
         if (t === 'cook') { await g.page.evaluate(k => { for (const t of ['kcorner', 'kdraw', 'koven']) if (locked('f:' + t)) S.own.push('f:' + t); startEdit(); kitSet('u'); endEdit(); openKitchen(k, () => { }) }, k); await g.run(2600) }
         if (t === 'home') { await g.page.evaluate(k => { const f = { rail: 'trainset', vase: 'vase' }[k], L = H.data(); L.items = [[f, 2, 1, 0, 8]]; H.open(L); HOMEACT[f](H.items.find(o => o.t === f)) }, k); await g.run(2600) }
         bad = await g.page.evaluate(() => COV.dom()); if (await g.page.evaluate(() => !!MINI)) { bad.push(...await watch(g, lv > 1 ? 24 : t === 'cook' ? 90 : 40, process.env.PIC && `${process.env.PIC}/${name.replace(/[: ]/g, '-')}`)); if (lv === 1) { const m = await g.page.evaluate(() => USED); for (let i = 2; i <= m; i++) q.push([t, k, i, j[3]]) } } else note = ' (화면 놀이가 아니라 단추끼리 겹치는지만 봄)';
