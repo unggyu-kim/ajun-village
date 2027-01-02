@@ -16,6 +16,7 @@ node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습�
 node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node seen.js       # 20초. 접속한 친구가 자리가 지워져도 다시 보이는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node join.js       # 50초. 처음 로그인한 계정이 가족을 한꺼번에 만들고, 다른 계정이 들어가 제 캐릭터를 별과 함께 이어받는지(연습용 Firebase가 켜져 있을 때만)
+node seenlog.js    # 20초. 접속 기록이 쌓이는지, 운영자 번호를 넣은 계정만 보는지 규칙과 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node cafe.js       # 1분. 접속한 친구끼리 키즈카페 안에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node hand.js       # 1분. 친구 메뉴와 손잡고 같이 이동하기를 두 화면으로
@@ -28,7 +29,7 @@ node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 �
 
 PR을 올리거나 main이 바뀌면 GitHub Actions(`.github/workflows/check.yml`)가 모두 저절로 돌린다. **PR을 main의 최신 상태와 합친 다음, 검사가 모두 초록색일 때만 합친다.** main에 들어가면 바로 아이 기기에 나간다.
 
-연습용 Firebase: 빈 폴더에 `firebase.json`(`{"database":{"rules":"rules.json"},"emulators":{"auth":{"port":9099},"database":{"port":9000},"ui":{"enabled":false}}}`)과 `__PASSWORD__`를 `1234`로 바꾼 `rules.json`(`database.rules.json`의 사본)을 두고 `npx firebase-tools@14 emulators:start --project ajun-village`.
+연습용 Firebase: 빈 폴더에 `firebase.json`(`{"database":{"rules":"rules.json"},"emulators":{"auth":{"port":9099},"database":{"port":9000},"ui":{"enabled":false}}}`)과 `__PASSWORD__`를 `1234`로, `__ADMIN__`을 `24682468`로 바꾼 `rules.json`(`database.rules.json`의 사본)을 두고 `npx firebase-tools@14 emulators:start --project ajun-village`.
 
 진짜 기기의 속도는 게임 주소 뒤에 `?speed`를 붙여 열면 화면 왼쪽 아래에 나온다.
 
@@ -76,6 +77,8 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 ## 마을에 건물을 놓을 때 (roads.js, next.js, towns.js)
 
 - 무지개마을과 햇살마을의 찻길은 `ROADS`의 둥근 네모다. 새 건물은 인도 바깥이나 안쪽에 문이 화면 앞(+z)을 보게 놓고, `onRoad(마을, x, z)`가 참인 자리는 피한다. 마을이 짓는 일은 `townLazy`의 목록에 더한다. 탈것(`V.ride`)만은 그 밖에서 만든다(`parkCar`).
+- 화면의 작은 지도(minimap.js)는 `MPL`의 문 앞 x와 건물 가운데 z를 그대로 쓴다. 새 마을이 땅 그림의 범위(`B`)를 벗어나면 넓히고, 위 오른쪽 아래에 새 단추를 둘 때는 `#mmap`을 비킨다.
+- 큰 지도(map.js)의 「모든 마을」은 `MPT`(마을의 가운데와 크기)와 `MPV.all`(범위)로, 마을 지도 가장자리의 건너편 마을 그림은 다리(`BRS`)에서 저절로 나온다. 검사: `node plays.js bigmap:`
 - 길, 가로등, 나무, 긴 의자, 꽃은 `makePaths`, `makeLamps`, `makeTrees`, `makeBenches`, `makeFlowers`에 자리만 적으면 한 덩어리로 그린다.
 - 건물을 더하거나 옮기면 `map.js`의 `MPL`(문 앞 자리)과 `MPD`(그림 자리), 사람들이 걷는 `family.js`의 `WALK`, 버스가 서는 `bus.js`의 `STOPS`도 함께 고친다.
 - 비워 둔 빈터 [x, z]: 무지개마을 (8, -168), (34, -95). 햇살마을은 다 찼다. 집 하나(약 9×7)가 들어간다. (23, -93), (-24, -98), (189, -24), (124, 46)에는 일터가 있다.

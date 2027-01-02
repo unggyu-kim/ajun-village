@@ -193,7 +193,7 @@ function camera(k) {
   else if (raidCam(tall)) k *= .7;
   else if (chatCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
-  else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : o.kind === 'rex' ? 27.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + (o?.kind === 'rex' ? 2.4 : 1.4), P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
+  else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : o.kind === 'rex' ? 27.5 : 25.5 : 20.5) * tall * LEAD.cd, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + (o?.kind === 'rex' ? 2.4 : 1.4), P.z - 2.2); for (const q of [want, look]) { q.x += LEAD.cx; q.z += LEAD.cz } if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); if (mode === 'town') cam.position.y += rexShake(); cam.lookAt(camAt); if (cam.fov !== fov0) { fov0 = cam.fov; cam.updateProjectionMatrix() }
   if (eye) { cam.position.lerp(eye.p, eye.w); cam.quaternion.slerp(eye.q, eye.w) } // 놀이가 m.eye = { w, p, q }를 주면 w(0~1)만큼 1인칭 눈으로 옮겨 간다
 }
@@ -216,7 +216,7 @@ function frame(ts) {
   if (mode === 'town') { rexFeet(dt); for (const f of V.steps) f(dt, now); if (V.mark.visible) { V.mark.t += dt; V.mark.scale.setScalar(1 + Math.sin(V.mark.t * 8) * .12); if (P.tx === null || V.mark.t > 5) V.mark.visible = false } let n = null, nd = 11; if (!P.ride && started) for (const a of V.acts) { if (a.still || a.calm) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; n = a } } V.arrow.visible = !!n && !SEA.f && !selfie && !NT.sky; if (n) { const g = n.obj.position; V.arrow.position.set(n.obj.position.x, n.h + Math.sin(now * 5) * .3, g.z + (n.h > 8 ? 3 : 0)) } }
   if (mode === 'home') { for (const f of H.steps) f(dt); for (const o of H.items) if (o.hop) { o.hop = Math.max(0, o.hop - dt * 1.6); const t = (1 - o.hop) / 1.6, k = Math.exp(-6 * t) * Math.cos(18 * t) * .15; o.m.scale.set(1 + k * .6, 1 - k, 1 + k * .6); if (!o.hop) o.m.scale.set(1, 1, 1) } }
   if (JOY.id !== null && JOY.id !== pid) JOY.end(); townStep(); bridgeStep(dt); parkStep(dt); autoStep(dt); nearStep(); heroBack(); playStep(dt); friendStep(dt); leadStep(dt); familyStep(dt); visitStep(dt); busStep(dt); raceStep(dt); netStep(dt); hdStep(dt); seatStep(); putStep(dt); sitStep(); moonStep(dt); seaStep(dt); eventStep(dt); raidStep(dt); weatherStep(); if (mode === 'mini') { pullStep(dt); MINI.step?.(dt) } if (P.ride?.pet) P.ride.step(dt, sp);
-  speakStep(dt); stepBits(dt); feelPost(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2))); goStep(dt); askStep(dt);
+  speakStep(dt); stepBits(dt); feelPost(dt); camera(Math.min(1, dt * (P.ride?.kind === 'plane' ? 5 : 4.2))); goStep(dt); askStep(dt); mmStep(dt);
   const L = lights[mode] || lights.stage; if (mode === 'town') { const x = started ? P.x : 0, z = started ? P.z - 5 : -5; L.position.set(x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(x, 0, z); } if (mode === 'home') { const z = edit && decoTab === 'out' ? OZ : (H.deep?.[H.fl] || 1) > 1 ? camAt.z : 0; L.position.set(camAt.x + L.off[0], L.off[1], z + L.off[2]); L.target.position.set(camAt.x, 0, z); if (edit) decoStep(dt) }
   lightSnap(L); LOOK.t.value = now; swiftDraw(scene(), cam); phoneFrame?.();
 }

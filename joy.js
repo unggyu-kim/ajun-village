@@ -89,7 +89,7 @@ function goNew(n) {
 }
 function goRect(b, W, H) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < 8; i++) { gV.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); const x = (gV.x + 1) / 2 * W, y = (1 - gV.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } return [x0, y0, x1, y1] }
 const goLap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-const GOHIT = '#hud>.left,#hud>.right,#hud .low button,#chip,.bar,#b-mic,#b-msg,#msgbox,#tmnow,#toast.on,#b-wish,#autochip,#hdchip,#racehud';
+const GOHIT = '#hud>.left,#hud>.right,#hud .low button,#chip,.bar,#b-mic,#b-msg,#msgbox,#tmnow,#toast.on,#b-wish,#autochip,#hdchip,#racehud,#mmap,#bosswant';
 function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
   const main = $('b-go'); if (main.hidden || !nearBy || SH.t || !main.offsetWidth) { GO.on.clear(); GO.t = 0; return } if (GO.down) return;
   const W = innerWidth, H = innerHeight, sub = [$('b-put'), $('b-pick')].find(e => e?.offsetWidth), L = [nearBy, ...also].map((n, i) => ({ n, i, b: $(GOS[i]) }));
@@ -101,6 +101,7 @@ function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
     GO.t = .25; look = 1; for (const { b, g } of L) { g.w = b.offsetWidth; g.h = b.offsetHeight } const c = getComputedStyle(main); GO.in = [c.scrollMarginLeft, c.scrollMarginTop, c.scrollMarginRight, c.scrollMarginBottom].map(parseFloat); // 노치와 아래 막대를 비킨 가장자리(style.css)
     GO.hit = [...document.querySelectorAll(GOHIT)].filter(e => e.offsetWidth && !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top - 8, r.right + 8, r.bottom + 8] }); for (const e of document.querySelectorAll('#hud>.left,#hud>.right')) if (e.offsetWidth) GO.in[1] = Math.max(GO.in[1], e.getBoundingClientRect().bottom + 8); /* 위쪽 단추 줄은 언제나 비워 둔다 */
     const sg = SG.b; if (sg?.visible) { const w = sg.scale.x * .4; gB.min.set(sg.position.x - w, sg.position.y + .2, sg.position.z); gB.max.set(sg.position.x + w, sg.position.y + sg.scale.y, sg.position.z); GO.hit.push(goRect(gB, W, H)) } // 심부름 때 머리 위에 뜨는 그림(errand.js)
+    const ld = LEAD.f; if (ld && mode === 'town') { const w = LEAD.big * .8; gB.min.set(ld.x - w, 0, ld.z - w * .5); gB.max.set(ld.x + w, (ld.y || 0) + LEAD.big * 1.5, ld.z + w * .5); GO.hit.push(goRect(gB, W, H)) } // 길을 안내하는 강아지와 파랑새(guide.js)를 가리지 않는다
   }
   const done = []; // 먼저 자리를 잡은 단추들. 큰 단추가 먼저 고르고, 작은 단추는 그것을 비켜 간다
   for (const { i, b, g } of L) {
@@ -126,7 +127,7 @@ function goAside(b, n, g) {
 }
 // 단추 위에서 밀기 시작하면 걷는 것으로 보고 조이스틱에 넘긴다. 단추가 화면 가운데에 떠도 걷기를 막지 않는다
 {
-  const end = () => { GO.down = 0; GO.id = null }; for (const b of [...GOS, 'askbox'].map($)) { b.addEventListener('pointerdown', e => { GO.down = 1; GO.drag = 0; GO.id = e.pointerId; GO.px = e.clientX; GO.py = e.clientY });
+  const end = () => { GO.down = 0; GO.id = null }; for (const b of [...GOS, 'askbox', 'mmap'].map($)) { b.addEventListener('pointerdown', e => { GO.down = 1; GO.drag = 0; GO.id = e.pointerId; GO.px = e.clientX; GO.py = e.clientY });
   b.addEventListener('pointermove', e => { if (GO.id !== e.pointerId || Math.hypot(e.clientX - GO.px, e.clientY - GO.py) < 26) return; GO.drag = 1; end(); gl.dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: GO.px, clientY: GO.py, button: 0, buttons: 1, bubbles: true })); gl.dispatchEvent(new PointerEvent('pointermove', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, buttons: 1, bubbles: true })) }) }
   for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, end);
   addEventListener('pointerup', () => setTimeout(() => { if (!GO.down) GO.drag = 0 }, 60)); // 손을 뗀 뒤에 오는 click까지만 막는다
