@@ -275,7 +275,7 @@ openHeart = function () {
   m.peek = () => ({ ph, hp, ev: m.ev, mood: ev?.[0], lv: L.lv, q: L.q, over: L.over, on: L.on, kx, FX }); openMini(m);
 };
 
-/* ---------- 할 일 화면 ---------- */
+/* ---------- 놀이 목록 ---------- */
 BIG.road = ['길 건너기', '#dff5d8', () => mk(g => { const s = signalM(); s.set(0, 1); g.add(s.g); for (let i = -2; i < 3; i++) add(g, rbox(.5, .06, 2.6, .02), i % 2 ? '#5d6078' : W, i * .5, .03, .8) }), () => openRoad()];
 BIG.clock = ['하루 시계', '#ffe2bd', clockM, () => openDay()];
 BIG.bin = ['분리수거', '#d9ecff', () => mk(g => ['paper', 'plastic'].forEach((k, i) => { const b = binM(k); b.g.position.x = (i - .5) * 2.3; b.lid.rotation.x = -.7; g.add(b.g) })), () => openBin()];

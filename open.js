@@ -12,17 +12,17 @@ const OLD = { fire: 0, egg: 0, stack: 0, car: 0, bug: 5, amb: 10, museum: 14, fl
 const opFit = o => { if (!o || o.v) return o; o.v = 2; if (!o.all) o.l = [...new Set([...(o.l || []), ...ORDER.filter(k => (o.n || 0) >= (OLD[k] ?? 0))])]; return o };
 // opn = { n: 받은 별 모두, s: 편지로 알려 준 데까지의 별, l: 별과 상관없이 열린 놀이, all: 모두 열기, t: 부모님이 고른 시각, v: 2(새 순서) }. 이 기능이 생기기 전부터 놀던 캐릭터는 모두 열린 채로 시작한다
 S.opn = opFit(load('opn', null)) || { v: 2, n: 0, l: [], all: +(S.stars > 0 || S.hero.lv > 1 || S.hero.xp > 0 || S.own.length > 0 || S.pet?.lv > 0 || !!S.robot || !!S.mycar), t: 0 };
-const opAll = () => !!S.opn.all || (!S.opn.t && S.stars > S.opn.n), opOn = k => !(k in ONEED) || opAll() || S.opn.n >= ONEED[k] || S.opn.l.includes(k), opNext = () => OPENS.find(([k]) => !opOn(k));
+const opAll = () => !!S.opn.all || (!S.opn.t && S.stars > S.opn.n), opOn = k => !(k in ONEED) || opAll() || S.opn.n >= ONEED[k] || S.opn.l.includes(k);
 const opIt = k => MISS[k] ? [MISS[k].name, thumb('m' + k, MISS[k].make), MISS[k].c] : k === 'race' ? ['자동차 경주', thumb('mrace', () => makeMyCar({ body: 'rocket', wheel: 'normal', deco: 'flag', color: 1 }).g), '#e3e7f6'] : k === 'sea' ? ['배 타고 바다로', thumb('boat', () => makeBoat().g), '#c9eefc'] : k === 'mon' ? ['몬스터 섬', stagePic(0), '#e6dcff'] : [BIG[k][0], thumb('B' + k, BIG[k][2]), BIG[k][1]];
 // 별을 받기 직전에 불린다(play.js의 stars). 새로 열린 놀이는 편지로 알려 준다(mail.js)
 function opGain(n) { S.opn.n += n; save('opn', S.opn) }
 // 전에는 찾아간 놀이가 바로 열렸다. 이제는 별로만 열리므로 아무 일도 하지 않는다(부르는 곳은 그대로 두어도 된다)
 function opMark() { }
-// 할 일 화면과 놀이터 알림판에서 아직 안 열린 놀이를 빼고, 다음에 열릴 선물 상자 하나만 보여 준다(play.js의 panel)
-const opId = d => d.m || d.big || (d.race ? 'race' : d.sea ? 'sea' : d.hisle ? 'mon' : '');
+// 깃발 화면과 놀이터 알림판에서 아직 안 열린 것을 빼고, 그 가운데 다음에 열릴 것을 선물 상자 하나로 보여 준다(play.js의 panel)
+const opId = d => d.m || d.big || (d.race ? 'race' : '');
 function opTrim() {
-  const box = $('pbody').querySelector('.cards'); if (!box) return; let cut = 0; for (const b of [...box.children]) if (!opOn(opId(b.dataset))) { b.remove(); cut++ } const nx = opNext(); if (!cut || !nx) return;
-  const lo = OPENS[OPENS.indexOf(nx) - 1]?.[1] || 0; box.insertAdjacentHTML('beforeend', `<button data-opgift="1" class="giftc" aria-label="새 놀이 선물">${ico('gift')}<b>새 놀이</b><i><u style="width:${clamp((S.opn.n - lo) / (nx[1] - lo) * 100, 6, 100)}%"></u></i></button>`);
+  const box = $('pbody').querySelector('.cards'); if (!box) return; const cut = []; for (const b of [...box.children]) if (!opOn(opId(b.dataset))) { cut.push(opId(b.dataset)); b.remove() } const nx = OPENS.find(([k]) => cut.includes(k)); if (!nx) return;
+  box.insertAdjacentHTML('beforeend', `<button data-opgift="1" class="giftc" aria-label="새 놀이 선물">${ico('gift')}<b>새 놀이</b><i><u style="width:${clamp(S.opn.n / nx[1] * 100, 6, 100)}%"></u></i></button>`);
 }
 $('pbody').addEventListener('click', e => { if (!e.target.closest('[data-opgift]')) return; snd.star(); say('별을 모으면 새 놀이가 열려!') });
 function opSet(all) { S.opn = { v: 2, n: all ? S.opn.n : 0, s: all ? S.opn.n : 0, l: all ? S.opn.l : [], all: all ? 1 : 0, t: Math.max(Math.round(nowS()), (S.opn.t || 0) + 1) }; save('opn', S.opn) }

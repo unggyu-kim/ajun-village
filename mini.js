@@ -11,7 +11,6 @@ function onPlane(z = 0) { ray.setFromCamera(ptr, cam); const r = ray.ray, t = (z
 function openMini(m) { if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (P.ride) dismount(); if (RC) endRace(); if (!$('panel').hidden) closePanel(true); snd.door(); wipe(() => { if (!m.light) { lightUp(m.sc, 'mini', ...(m.lum || [2.3, 1.8, [5, 14, 12], 13])); m.light = lights.mini } lights.mini = m.light; MINI = m; kid.umb.visible = false; closePet(); closePal(9); setMode('mini'); $('minibar').hidden = !m.bar; m.start?.() }) }
 function closeMini(x, z, t) { if (miniEnd) return miniEnd(); /* 학교 시간에는 놀이가 끝나도 나가지 않고 다음 공부로 간다(bell.js) */ const m = MINI; snd.tap(); wipe(() => { m.stop?.(); MINI = null; $('minibar').hidden = true; if (busy) busy = null; setMode(m.house ? 'home' : 'town'); scene().add(kid.g); kid.g.scale.setScalar(1); kid.wear(S.wear); kid.pose = 'stand'; place(x, z, 0); petHome(); if (t) talk(t) }) }
 const BIG = { dig: ['공사장', '#ffe2bd', () => makeDigger().g, () => openDig()], fly: ['우주여행', '#d9d3ff', () => { const s = makeShip(); s.fire.visible = false; return s.g }, () => openFly()], doc: ['병원 놀이', '#d6f3e8', () => mk(TOOL.ear[1]), () => openDoc()] };
-const bigCards = () => Object.entries(BIG).filter(b => !b[1][4]).map(([k, b]) => `<button data-big="${k}" style="background:${b[1]}"><img alt="" src="${thumb('B' + k, b[2])}"><b>${b[0]}</b></button>`).join('');
 $('pbody').addEventListener('click', e => { const k = e.target.closest('[data-big]')?.dataset.big; if (!k) return; snd.tap(); closePanel(true); if (RC) endRace(); endMission(); ashore(); if (mode === 'home') { exitHouse(); setTimeout(BIG[k][3], 1100) } else BIG[k][3]() });
 $('mini-x').onclick = () => MINI && !MINI.locked && !miniEnd && closeMini(...MINI.home);
 const pic3 = (k, f) => thumb('t' + k, () => mk(f), null, 200);
@@ -134,5 +133,5 @@ openDoc = function () {
   m.step = dt => { fx = Math.max(0, fx - dt); pt.step(dt, 0); pt.g.position.y = 1.45 + (happy ? Math.abs(Math.sin(now * 6)) * .5 : 0); pt.g.rotation.z = happy ? 0 : Math.sin(now * 1.7) * .05 * pain + (fx ? Math.sin(fx * 40) * .06 : 0); for (const g of germs) if (g.parent) { g.position.x += Math.sin(now * 2 + g.id) * dt * .3; g.rotation.z = Math.sin(now * 4 + g.id) * .3 } }; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !MINI || MINI !== docM) return; if (b.dataset.more) { snd.tap(); docM.next() } else if (b.dataset.tool3) { snd.tap(); docM.use(b.dataset.tool3) } });
-share({ miniCam, BIG, bigCards, BUILDS });
+share({ miniCam, BIG, BUILDS });
 })();

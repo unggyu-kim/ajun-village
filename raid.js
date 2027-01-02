@@ -135,7 +135,7 @@ function raidCam(tall) { const R = RAID; if (!R || P.ride || !R.on && !R.sor) re
 /* ---------- 미션 ---------- */
 const foe = () => { const l = live(), o = l.sort((a, b) => far(a) - far(b))[0]; return o ? { x: o.x, z: o.z, kind: 1 } : null }, pic1 = () => stagePic(0), pic2 = () => stagePic(HSTAGE.findIndex(s => s[6][0] === bossOf()[0]));
 MISS.raid = {
-  name: '마을 지키기', c: '#e6dcff', sur: 1, make: () => monM('jelly', '#58c8f0'), end: '마을을 지켰어! 모두 힘을 합쳤어!', // sur: 저절로만 시작하므로 할 일 화면에는 나오지 않는다
+  name: '마을 지키기', c: '#e6dcff', sur: 1, make: () => monM('jelly', '#58c8f0'), end: '마을을 지켰어! 모두 힘을 합쳤어!', // sur: 저절로만 시작하므로 깃발 화면에는 나오지 않는다
   begin() {
     RAID = { w: 0, mons: [], help: [], on: 0, age: 0, lost: 0, sor: 0, idle: 0, gauge: 0, guard: 0, gcool: 0, inv: 0, swing: 0, spin: 0, cool: 3, told: 0, oops: 0, nt: 1, tgt: null, hit: null, net: MISS.raid.net || 0 }; MISS.raid.net = 0; if (!tuned) { tuned = 1; tuneAt(() => RAID?.on && 'battle') } rest1(); wave(1); callAll(); for (const t of [0, .28, .56]) { tone(988, 980, t, .5, 'sine', .16); tone(1976, 1970, t, .3, 'sine', .05) } if (!RAID.net) tell(2300);
   },
