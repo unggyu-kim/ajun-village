@@ -171,7 +171,8 @@ if (stEnd('sci', it.이름, 틀린수, lv)) up = 1;                    // 문제
 ## 학교 시간 (bell.js)
 - 아이 캐릭터가 접속하면 2~5분 사이에, 그다음은 30분 놀 때마다 5분 동안 공부가 무작위로 이어진다. 시험할 때 30분 쪽을 보려면 `S.cls.g = 0`부터. 공부한 시간은 `slog`에 따로 적는다(timer.js). 새 공부 놀이는 bell.js의 `PLAYS`에 BIG의 이름을 더하면 나온다(고르는 화면 없이 바로 문제가 나오는 것만). 교실 문제는 school.js의 `MIXED`.
 - 놀이는 문제마다 `stEnd`만 부르면 된다. 학교 시간에는 `closeMini`가 마을로 나가지 않고 다음 공부로 간다.
-- 학교와 유치원에서 고르는 카드는 school.js의 `SGRP`, `KGRP` 한 곳에 과목별로 적는다. 첫 화면은 다섯 장까지, 과목 안은 세 장까지. 그림은 글을 몰라도 서로 헷갈리지 않게. 검사: `node plays.js class:`
+- 학교 공부 놀이(learn.js)는 `learnGame`으로 만든다. `m.how`가 손가락 도움말이자 검사의 길잡이이고, 도움말이 답을 안 알려 주는 단계는 `m.peek().to`에 놓을 곳을 적는다. 새 놀이는 `BIG`, `SGRP`(school.js), `PLAYS`의 맨 뒤(bell.js), `LEARN`(tools/check/plays.js)에 이름을 더한다. 검사: `node plays.js learn:`, 학교 시간의 차례는 `node plays.js bell:mixed`.
+- 학교와 유치원에서 고르는 카드는 school.js의 `SGRP`, `KGRP` 한 곳에 과목별로 적는다. 첫 화면은 다섯 장까지, 과목 안은 세 장까지(넷 이상이면 저절로 세 장씩 나누고 화살표를 붙인다). 그림은 글을 몰라도 서로 헷갈리지 않게. 검사: `node plays.js class:`
 - 그동안 오른쪽 위는 피자 시계 자리다. 공부 놀이의 만질 것을 그 아래에 두지 않는다.
 - 검사 도구로 연 게임은 학교 시간이 꺼져 있다(`tt-clset`). `node plays.js bell:`이 따로 켜서 본다.
 

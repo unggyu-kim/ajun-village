@@ -208,6 +208,7 @@ body[data-mode=mini]:not(.cls) #fight{right:calc(var(--dw) + 14px)}
 @media(max-height:500px) and (orientation:landscape){:root #minibar.clsp:not(#\0){--k:min(142px,calc((100vw - 2*var(--dw) - 46px)/5),36vh);flex-direction:row;left:50%;right:auto;translate:-50% 0;bottom:calc(14px + var(--sb));gap:10px}:root #minibar.clsp:not(:has(button:nth-child(4))):not(#\0){--k:min(168px,41vh);gap:16px}}
 @media(orientation:portrait){:root #minibar.clsp{--k:min(200px,29vw);flex-wrap:wrap;width:96vw}:root #minibar.clsp:not(:has(button:nth-child(4))){--k:min(240px,29vw)}}
 :root #minibar.clsp button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:var(--k);height:calc(var(--k)*1.22);min-height:0;padding:0 0 calc(var(--k)*.06);border-radius:calc(var(--k)*.19);background:var(--paper);border:3px solid var(--line);box-shadow:0 6px 0 #d8bd8c,0 12px 20px #33483a33;overflow:hidden}
+:root #minibar.clsp button[data-clm]{width:calc(var(--k)*.46);justify-content:center;padding:0;background:#ffd34d;color:#6b4a1e}:root #minibar.clsp button[data-clm]>svg{width:78%}
 :root #minibar.clsp button:active{transform:translateY(5px);box-shadow:0 1px 0 #d8bd8c}
 :root #minibar.clsp button>img{flex:none;width:100%;height:calc(var(--k)*.9);object-fit:contain;padding:calc(var(--k)*.04);background:var(--c);border-bottom:3px solid var(--line)}
-:root #minibar.clsp button>span{display:block;font-size:calc(var(--k)*.165);line-height:1.1;white-space:nowrap}
+:root #minibar.clsp button>span{display:block;font-size:calc(var(--k)*.15);line-height:1.1;white-space:nowrap}
