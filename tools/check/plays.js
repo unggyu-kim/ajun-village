@@ -1,7 +1,7 @@
 // 예전 놀이가 그대로 되는지 자동으로 확인한다. 놀이 목록은 게임에서 읽어 오므로, BIG, MISS, HOMEACT, TOWNS, V.acts에 넣은 새 놀이는 저절로 검사에 들어간다
 // 쓰는 법: node tools/check/plays.js [놀이 이름 일부...]   예) node tools/check/plays.js big:pizza miss:
 const { serve, launch, open } = require('./game.js'), fs = require('fs'), path = require('path');
-const only = process.argv.slice(2), WORK = Math.max(1, Math.min(+process.env.WORKERS || require('os').cpus().length, 6));
+const PART = /^\d+\/\d+$/, only = process.argv.slice(2).filter(a => !PART.test(a)), part = process.argv.slice(2).find(a => PART.test(a))?.split('/').map(Number), WORK = Math.max(1, Math.min(+process.env.WORKERS || require('os').cpus().length, 6));
 const OLD = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-1.62.0.json'), 'utf8')).guest; // 오래 논 아이의 기록
 
 // 게임 안에서 도는 도우미
@@ -630,7 +630,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const loud2 = await g.page.evaluate(() => { const r = !$('b-read').hidden || saying.length; N.me = window.me0; closePanel(true); return r }); if (loud || loud2) throw Error('패치 노트를 읽어 줌');
   }]);
 
-  const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
+  const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {
       const [name, f] = job, t = Date.now(), n0 = g?.bad.length || 0; let err = '';
