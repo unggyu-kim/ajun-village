@@ -46,7 +46,7 @@ function endEdit() { edit = null; lockOff(); WS = FS = null; let dn = 0; H.L.p.f
 const mark0 = () => { HIST.push(JSON.stringify(H.data())); if (HIST.length > 40) HIST.shift(); undoShow() }, undoShow = () => $('e-undo').disabled = !HIST.length;
 function undoDeco() { const s = HIST.pop(), x = $('decolist').scrollLeft; if (!s) return; pickItem(null); H.open(JSON.parse(s), 1); H.save(); undoShow(); snd.no(); ecFit(); deco(decoTab); $('decolist').scrollLeft = x }
 $('e-undo').onclick = undoDeco; $('deco-ok').onclick = endEdit;
-$('e-zoom').onclick = () => { snd.tap(); EC.d > 1.3 ? (EC.d = 1, ecFit()) : whole() }; $('e-floor').onclick = () => { snd.tap(); toFloor(1 - H.fl) };
+$('e-zoom').onclick = () => { snd.tap(); if (decoTab === 'out') return outFit(); EC.d > 1.3 ? (EC.d = 1, ecFit()) : whole() }; $('e-floor').onclick = () => { snd.tap(); toFloor(1 - H.fl) };
 // 치울 수 없는 것: 계단, 은우, 꽃동산 액자. 방이 없어지면 남은 방으로 옮기고, 고른 채로 층 단추를 누르면 같이 간다
 const STAY = t => ['stairs', 'stairdn', BABY, GFRAME].includes(t), stayMove = (o, fl) => { o.fl = fl; if (o.hang) { o.w = ''; o.r = 0; o.z = WALLZ } [o.x, o[o.hang ? 'y' : 'z']] = H.free(o.t, o.x, o.hang ? o.y : o.z, fl); H.put(o) };
 function toFloor(fl) { const b = (sel?.t === BABY || sel?.t === GFRAME) && sel; if (b) { mark0(); stayMove(b, fl) } pickItem(null); H.go(fl); if (b) { [EC.x, EC.z] = [b.x, b.z]; H.save() } ecFit(); deco(decoTab); if (b) pickItem(b); say(b ? b.t === BABY ? '은우도 같이 왔어!' : '액자도 같이 왔어!' : H.fl ? '이층!' : '일층!') }
@@ -116,7 +116,7 @@ function putNew(t, c, s = 1, r = 0, x = EC.x, z = HANG.has(t) ? 3.6 : EC.z, c2 =
 /* ---------- 아래 판 ---------- */
 const cellAt = (x, z) => { const p = H.p[H.fl]; let b = null, bd = 1e9; p.forEach((n, c) => { for (let r = 0; r < n; r++) { const d = Math.hypot(Math.max(0, Math.abs(x - colX(c)) - RW / 2), Math.max(0, Math.abs(z - rowZ(r)) - RD / 2)) * 9 + Math.hypot(x - colX(c), z - rowZ(r)) * .01; if (d < bd) { bd = d; b = [c, r] } } }); return b };
 function deco(t) {
-  const far = q => q === 'room' || q === 'build' || q === 'floor'; if (far(t) && !far(decoTab)) whole(); else if (!far(t) && far(decoTab)) EC.d = 1; if (t === 'hang' && decoTab !== t) { EC.h = 9; WF = null; EH = 0; const q = Math.sin(homeYaw()); if (Math.abs(q) > .6) { WF = nearWall(q > 0 ? 'l' : 'r'); if (WF) EC.s = (WF.s + WF.e) / 2 } } else if (t !== 'hang' && decoTab === 'hang') EC.y = 0; decoTab = t; pickItem(null); for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist'); document.body.dataset.deco = t; t === 'out' ? outShow() : outHide(); $('e-floor').hidden = !two() || t === 'out'; $('e-zoom').hidden = t === 'out'; $('e-floor').innerHTML = ico(H.fl ? 'down' : 'up') + `<b>${H.fl + 1}층</b>`;
+  const far = q => q === 'room' || q === 'build' || q === 'floor'; if (far(t) && !far(decoTab)) whole(); else if (!far(t) && far(decoTab)) EC.d = 1; if (t === 'hang' && decoTab !== t) { EC.h = 9; WF = null; EH = 0; const q = Math.sin(homeYaw()); if (Math.abs(q) > .6) { WF = nearWall(q > 0 ? 'l' : 'r'); if (WF) EC.s = (WF.s + WF.e) / 2 } } else if (t !== 'hang' && decoTab === 'hang') EC.y = 0; decoTab = t; pickItem(null); for (const b of $('decotabs').children) b.setAttribute('aria-pressed', b.dataset.t === t); const box = $('decolist'); document.body.dataset.deco = t; t === 'out' ? outShow() : outHide(); $('e-floor').hidden = !two() || t === 'out'; $('e-floor').innerHTML = ico(H.fl ? 'down' : 'up') + `<b>${H.fl + 1}층</b>`;
   if (['item', 'toy', 'hang'].includes(t)) { box.innerHTML = furnList(t); lazyPics(box) }
   else if (t === 'out') box.innerHTML = outList();
   else if (t === 'build') box.innerHTML = wallList();
@@ -177,10 +177,10 @@ function decoDown(e) {
   FPT.set(e.pointerId, [e.clientX, e.clientY]); try { gl.setPointerCapture(e.pointerId) } catch { } if (e.pointerType === 'mouse' && e.button === 2 && FPT.size === 1 && decoTab !== 'out') { pid = e.pointerId; drag = { spin: e.clientX }; return }
   if (FPT.size === 2) { dropItem(now - (drag?.t ?? 0) < .45); wallUp(); floorUp(); drag = null; pid = null; pinch = mids(); return } if (FPT.size > 2) return; pid = e.pointerId; moved = 0; ptr.copy(xy(e));
   if (decoTab === 'build') { drag = { wall: 1 }; return wallDown() } if (decoTab === 'floor') { drag = { floor: 1 }; return floorDown() }
-  if (decoTab === 'out') { drag = { rot: e.clientX, r: oRot }; return }
+  if (decoTab === 'out') { drag = { rot: e.clientX, r: oRot, y: e.clientY }; return }
   const at = [e.clientX, e.clientY]; drag = { at, pan: at, m: decoTab === 'room' ? find(marks.children, 'mark') : null }; if (!['wall', 'room'].includes(decoTab)) { drag.tap = tapItem(); if (onSel()) drag.o = sel }
 }
-const mids = () => { const [a, b] = [...FPT.values()]; return { s: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], r: Math.atan2(b[1] - a[1], b[0] - a[0]), w: 0, tw: 0 } };
+const mids = () => { const [a, b] = [...FPT.values()]; return { s: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], r: Math.atan2(b[1] - a[1], b[0] - a[0]), w: 0, tw: 0, f: [[...a], [...b]] } };
 // 고른 가구를 손가락만큼 끌었을 때부터 들린다
 function liftItem(e) {
   const o = drag.o, g = o.hang ? null : spotAt(o), v = o.hang ? o.y : o.z; moved = 1; if (o.hang) { ray.setFromCamera(ptr, cam); const h = hangHit(ray.ray, drag.f = o.w ? faceAt(facesOf(H, H.fl), o.w, o.x, o.z) : facesOf(H, H.fl).find(f => !f.w)); if (h && h.f.w === drag.f?.w && h.f.at === drag.f.at) { drag.da = hangAlong(o) - h.v; drag.dy = o.y - h.y } } Object.assign(drag, { y: o.y, t: now, dx: g ? o.x - g[0] : 0, dz: g ? v - g[1] : 0, p: [ptr.x, ptr.y], was: JSON.stringify(H.data()), from: [o.x, v, o.z, o.w, o.r], kids: carry(o).map(q => [q, q.x - o.x, q.z - o.z]) });
@@ -194,10 +194,10 @@ function slide() {
 function decoMove(e) {
   if (!FPT.has(e.pointerId)) return; FPT.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch) { // 두 손가락 사이에 있던 곳이 손가락을 따라온다. 그래서 벌린 자리가 크게 보인다
-    if (FPT.size !== 2) return; const q = mids(), a = area(), was = a.per, X = gl.clientWidth / 2; EC.d = clamp(EC.d * pinch.s / q.s, .4, 5); const per = area().per; if (decoTab !== 'out') pan((pinch.m[0] - X) * was - (q.m[0] - X) * per, (pinch.m[1] - a.mid) * was - (q.m[1] - a.mid) * per);
+    if (FPT.size !== 2) return; if (decoTab === 'out') return outTwo(pinch, mids(), gl.clientWidth / 2, area().mid); const q = mids(), a = area(), was = a.per, X = gl.clientWidth / 2; EC.d = clamp(EC.d * pinch.s / q.s, .4, 5); const per = area().per; pan((pinch.m[0] - X) * was - (q.m[0] - X) * per, (pinch.m[1] - a.mid) * was - (q.m[1] - a.mid) * per);
     const r = yawNear(q.r - pinch.r); q.w = pinch.w + r; q.tw = pinch.tw || Math.abs(q.w) > .24; if (q.tw) spinBy(r); pinch = q; return // 두 손가락을 조금 비튼 것은 확대로만 본다
   }
-  if (e.pointerId !== pid || !drag) return; ptr.copy(xy(e)); if (drag.spin != null) { spinBy((drag.spin - e.clientX) / gl.clientWidth * 3.6); drag.spin = e.clientX; return } if (drag.wall) return wallMove(); if (drag.floor) return floorMove(); if (drag.rot != null) { oRot = drag.r + (e.clientX - drag.rot) * .01; return }
+  if (e.pointerId !== pid || !drag) return; ptr.copy(xy(e)); if (drag.spin != null) { spinBy((drag.spin - e.clientX) / gl.clientWidth * 3.6); drag.spin = e.clientX; return } if (drag.wall) return wallMove(); if (drag.floor) return floorMove(); if (drag.rot != null) return outDrag(drag, e);
   if (!moved) { if (Math.hypot(e.clientX - drag.at[0], e.clientY - drag.at[1]) < 9) return; if (drag.o) return liftItem(e); moved = 1; drag.pan = [e.clientX, e.clientY]; if (drag.tap && !sel && !hinted && load('pickhint', 0) < 3) { hinted = 1; save('pickhint', load('pickhint', 0) + 1); say('가구를 먼저 콕 눌러 봐!') } return }
   if (drag.o) return slide(); const k = area().per; pan((drag.pan[0] - e.clientX) * k, (drag.pan[1] - e.clientY) * k); drag.pan = [e.clientX, e.clientY];
 }
@@ -210,7 +210,7 @@ function decoUp(e) {
   if (!FPT.delete(e.pointerId)) return; if (pinch) { if (!FPT.size) pinch = null; return } if (e.pointerId !== pid) return; pid = null; const d = drag; dropItem(e.type !== 'pointerup'); drag = null; if (d?.wall) return wallUp(e.type === 'pointerup'); if (d?.floor) return floorUp(e.type === 'pointerup'); if (!d || d.rot != null || d.spin != null || moved || e.type !== 'pointerup') return;
   if (d.m) return useMark(d.m); if (decoTab === 'wall') { ray.setFromCamera(ptr, cam); upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); if (!g) return; const z = Math.max(g.z, RZ0 + .1); CELL = cellAt(g.z < RZ0 ? lerp(cam.position.x, g.x, (cam.position.z - RZ0) / (cam.position.z - g.z)) : g.x, z); EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); ecFit(); snd.tap(); showMarks() } else { if (d.tap && d.tap !== sel) { snd.tap(); jelly(d.tap.m, .6) } pickItem(d.tap || null) }
 }
-gl.addEventListener('wheel', e => { if (edit) { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return spinBy(clamp(e.deltaX, -120, 120) * .003); EC.d = clamp(EC.d * (1 + e.deltaY * .001), .4, 5); if (decoTab !== 'out') ecFit() } }, { passive: false });
+gl.addEventListener('wheel', e => { if (edit) { e.preventDefault(); if (decoTab === 'out') { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) oRot -= clamp(e.deltaX, -120, 120) * .003; else outZoom(Math.exp(clamp(e.deltaY, -120, 120) * (e.ctrlKey ? .01 : .0015)), e.clientX - gl.clientWidth / 2, e.clientY - area().mid); return } if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return spinBy(clamp(e.deltaX, -120, 120) * .003); EC.d = clamp(EC.d * (1 + e.deltaY * .001), .4, 5); ecFit() } }, { passive: false });
 function decoStep(dt) {
   if (drag?.o && moved) { // 가장자리로 끌고 가면 화면이 따라간다. 처음부터 가장자리에 있던 것은 그쪽으로 더 밀어야 따라간다
     const out = (v, p, m) => Math.abs(v) > m && (v - p) * Math.sign(v) > .08 ? Math.sign(v) : 0, a = out(ptr.x, drag.p[0], .84), b = out(ptr.y, drag.p[1], .8), s = dt * 7 * EC.d; if (a || (b && (drag.o.hang || b < 0 || homeYaw() || ecU() > 1))) pan(a * s, -b * s); slide()
@@ -223,7 +223,7 @@ function decoStep(dt) {
 let lift = 0;
 function decoCam(tall) {
   const h = gl.clientHeight, f = Math.min(.5, $('deco').offsetHeight / h), D = dist(), p = pitch(); FREE.f = f; if (!document.body.classList.contains('fold')) FREE.k = .62 + f * .9;
-  if (decoTab === 'out') outCam(tall * (.62 + f * .9), tall); else { const a = yaw(); if (low() && wyaw()) look.set(WF.at, EC.h, EC.s); else look.set(EC.x, low() ? EC.h : .4 + EC.y, low() ? WF?.at ?? RZ0 : EC.z); want.set(look.x + Math.sin(a) * Math.cos(p) * D, look.y + Math.sin(p) * D, look.z + Math.cos(a) * Math.cos(p) * D) }
+  if (decoTab === 'out') outCam(tall * (.62 + f * .9), tall, f); else { const a = yaw(); if (low() && wyaw()) look.set(WF.at, EC.h, EC.s); else look.set(EC.x, low() ? EC.h : .4 + EC.y, low() ? WF?.at ?? RZ0 : EC.z); want.set(look.x + Math.sin(a) * Math.cos(p) * D, look.y + Math.sin(p) * D, look.z + Math.cos(a) * Math.cos(p) * D) }
   lift = lerp(lift, f * h / 2, .2); cam.setViewOffset(gl.clientWidth, h, 0, lift, gl.clientWidth, h);
 }
 
