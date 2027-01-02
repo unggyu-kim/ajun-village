@@ -10,7 +10,7 @@ const floorTex0 = ([bg, k]) => canvasTex(512, 512, (c, w, h) => { c.fillStyle = 
 
 /* ---------- 집 모양 ----------
    집은 두 층이고, 한 층은 가로 네 칸(c), 앞으로 세 칸(r)까지다. 한 칸은 가로 9, 깊이 8.4. 모든 칸은 뒷벽에서부터 앞으로 이어진다.
-   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 뒷벽 벽지(층*4+c), wf: 앞벽 벽지(w와 같은 차례. 1.152.0까지의 집에는 없고, 없으면 뒷벽과 같다), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), en: 옮긴 현관의 자리(door.js. 없으면 앞벽 한가운데), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), dc: 층마다 문 색, df: 문틀 색(walls.js), items: [가구, x, z, 돌린 각, 색, 크기, 층, 둘째 색(0은 처음 색, 나머지는 FCOL 번호 + 1), 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js, 옆벽과 안쪽 벽은 hang.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수, 둘째 색], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
+   L = { v: 2, p: 층마다 칸 네 줄의 깊이, w: 뒷벽 벽지(층*4+c), wf: 앞벽 벽지(w와 같은 차례. 1.152.0까지의 집에는 없고, 없으면 뒷벽과 같다), ws: 왼쪽과 오른쪽 바깥벽 벽지(층마다 방 벽 15칸, b*3+r, 0은 크림색, 나머지는 벽지 번호 + 1), f: 바닥(층*12+r*4+c), ft: 방의 바닥과 다르게 칠한 칸(walls.js), ow: 바깥벽 창문(walls.js), en: 옮긴 현관의 자리(door.js. 없으면 앞벽 한가운데), wl: 층마다 벽(walls.js), g: 1.55.0까지의 칸막이(지우지 않고 둔다), dc: 층마다 문 색, df: 문틀 색(walls.js), items: [가구, x, z, 돌린 각, 색, 크기, 층, 둘째 색(0은 처음 색, 나머지는 FCOL 번호 + 1), 덧붙인 글자(꽂은 꽃은 flower.js, 기찻길은 rail.js, 옆벽과 안쪽 벽은 hang.js)], o: 바깥 모습(out.js), st: 창고 [가구, 색, 크기, 개수, 둘째 색], ht: 이웃이 남긴 하트 }. 벽에 거는 것은 z 자리에 높이를 적는다
    예전에 저장한 집(v 없음)은 네 칸이 옆으로 늘어선 1층짜리로 읽고, 늘 있던 창문 셋과 액자를 벽걸이로 넣는다 */
 const RW = 9, RD = 8.4, RX0 = -18, RZ0 = -4, WALLZ = -3.86, RMAX = 3, ITEMMAX = 60, STMAX2 = 60, SIZE = [.75, 1, 1.35];
 const WINS0 = [['window', -12.3, 4.4, 0, 1], ['window', -4.5, 4.4, 0, 5], ['window', 16.5, 4.3, 0, 2], ['frame', 6.2, 4.25, 0, 7]];
@@ -25,7 +25,7 @@ const runOk = p => { const on = p.map((d, c) => d ? c : -1).filter(c => c >= 0);
 function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 문을 저절로 달지 않는다
   const n = (v, m, d = 0) => Number.isInteger(v) && v >= 0 && v < m ? v : d, old = L.v !== 2, rd = (v, m) => Number.isInteger(v) && v >= 0 && v <= m ? v : 0, n2 = v => Number.isInteger(v) && v > 0 ? n(v % 100, FCOL.length + 1) + n(v / 100 | 0, FCOL.length + 1) * 100 : 0;
   let p = old ? [[1, 1, 1, 1], [0, 0, 0, 0]] : [0, 1].map(k => [0, 1, 2, 3].map(c => rd(L.p?.[k]?.[c], RMAX))); if (!p[0].some(Boolean) || !runOk(p[0])) p[0] = p[0].map(d => d || 1); if (!runOk(p[1])) p[1] = p[1].map(d => d || 1);
-  const w = Array.from({ length: 8 }, (_, i) => n(L.w?.[i], WALLS.length, i < 4 ? 0 : n(L.w?.[i - 4], WALLS.length))), wf = w.map((k, i) => n(L.wf?.[i], WALLS.length, k)), f = []; for (let i = 0; i < 24; i++) f[i] = n(L.f?.[i], FLOORS.length, i >= 4 ? f[i % 12 >= 4 ? i - 4 : i - 12] : 0);
+  const w = Array.from({ length: 8 }, (_, i) => n(L.w?.[i], WALLS.length, i < 4 ? 0 : n(L.w?.[i - 4], WALLS.length))), wf = w.map((k, i) => n(L.wf?.[i], WALLS.length, k)), ws = [0, 1].map(k => Array.from({ length: 5 * RMAX }, (_, i) => n(L.ws?.[k]?.[i], WALLS.length + 1))), f = []; for (let i = 0; i < 24; i++) f[i] = n(L.f?.[i], FLOORS.length, i >= 4 ? f[i % 12 >= 4 ? i - 4 : i - 12] : 0);
   const g = [0, 1].map(k => Array.from({ length: 9 }, (_, i) => n(L.g?.[k]?.[i], i < 3 ? 4 : 3, i < 3 ? 1 : 0))), cnt = [0, 0], items = [];
   for (const i of [...(Array.isArray(L.items) ? L.items : []), ...(old ? WINS0 : [])]) {
     if (!Array.isArray(i) || !Object.hasOwn(FURN, i[0]) || !i.slice(1, 4).every(Number.isFinite)) continue; const fl = i[6] === 1 && p[1].some(Boolean) ? 1 : 0, hang = HANG.has(i[0]); if (cnt[fl]++ >= ITEMMAX + 3) continue;
@@ -36,7 +36,7 @@ function normL(L, raw) { // raw: 되돌리기처럼 꾸미는 중인 집이라 �
   const wl = p.map((q, i) => { const s = wallRead(L.wl?.[i], q, g[i]); if (raw) return s; const a = wallArr(s); return wallDoors(q, a) ? wallStr(a) : s });
   const ft = [0, 1].map(k => floorRead(L.ft?.[k])), ow = [0, 1].map(k => typeof L.ow?.[k] === 'string' && /^[03]{0,45}$/.test(L.ow[k]) ? L.ow[k] : '');
   const en = entryOk(L.en, p[0]) ? { en: L.en } : {}; hangFix({ p, wl, ow, items, ...en });
-  return { v: 2, p, w, wf, f, ft, g, wl, ow, dc: [0, 1].map(k => doorStr(doorArr(L.dc?.[k]), wallArr(wl[k]))), df: [0, 1].map(k => doorStr(doorArr(L.df?.[k]), wallArr(wl[k]))), items, o, st, ht, ...en };
+  return { v: 2, p, w, wf, ws, f, ft, g, wl, ow, dc: [0, 1].map(k => doorStr(doorArr(L.dc?.[k]), wallArr(wl[k]))), df: [0, 1].map(k => doorStr(doorArr(L.df?.[k]), wallArr(wl[k]))), items, o, st, ht, ...en };
 }
 
 /* ---------- 벽에 거는 것, 계단, 새 가구 ---------- */
@@ -124,5 +124,5 @@ function makeStage() {
   return sc;
 }
 share({ wearKey, WALLS, FLOORS, wallTex, floorTex, RW, RD, RX0, RZ0, WALLZ, RMAX, ITEMMAX, STMAX2, SIZE, LAYOUT0, colX, rowZ, inHome, runOk, HANG, TOPH, canColor, furnOf,
-  SMALL, isSmall, floorMat });
+  SMALL, isSmall, floorMat, wallMat });
 })();

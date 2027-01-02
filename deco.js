@@ -3,7 +3,7 @@ let decoTab = 'item', HIST = []; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ showMarks, startEdit, endEdit, stash, deco, decoDown, decoMove, decoUp, decoStep, decoCam, hangArt, putNew, decoTurn, hangSlant, stairAt, stairGo });
 const HY = 2.4; // EC: 보는 곳의 가운데. 바닥을 따라 가다가(z) 뒷벽에 닿으면 벽을 타고 올라간다(y). h: 벽걸이 칸에서 보는 높이, d: 거리, s: 옆벽을 볼 때 벽을 따라간 자리(z)
-let EC = { x: 0, z: 0, d: 1, y: 0, h: HY }, CELL = [2, 0], marks = null, cellBox = null, paperBox = null, PF = 0; // PF: 벽지를 바를 벽(0 뒷벽, 1 앞벽)
+let EC = { x: 0, z: 0, d: 1, y: 0, h: HY }, CELL = [2, 0], marks = null, cellBox = null, paperBox = null, PF = 0, PS = null; // 벽지를 바를 벽. PF: 0 뒷벽, 1 앞벽, PS: 옆벽이면 { b, r, right }
 const FPT = new Map(); let pinch = null, moved = 0;
 Object.assign(IC, {
   size: '<path d="M7 41V25l16 16zM41 7v16L25 7z" fill="#ff8a3d"/><path d="M14 34L34 14" stroke="#ff8a3d" stroke-width="5"/>',
@@ -125,21 +125,22 @@ function deco(t) {
   else if (t === 'room') box.innerHTML = `<button data-rm="wide" ${wide(H.p[H.fl]) ? 'disabled' : ''}>${ico('widen')}<span>한꺼번에 넓히기</span></button><button data-rm="up">${ico(H.fl ? 'down' : 'up')}<span>${two() ? H.fl ? '1층 가기' : '2층 가기' : '2층 만들기'}</span></button><p><b class="k1">+</b> 방 만들기 <b class="k2">−</b> 방 치우기</p>`;
   else if (t === 'floor') box.innerHTML = floorList();
   else if (t === 'wall') box.innerHTML = bathJump() + WALLS.map((w, i) => `<button data-i="${i}" aria-label="벽지 ${i + 1}"><i style="background-image:url(${thumbs[t + i] ??= wallTex(w).image.toDataURL('image/jpeg', .7)})"></i></button>`).join('');
-  box.scrollLeft = 0; if (!far(t) && t !== 'out') ecFit(); CELL = cellAt(EC.x, EC.z); showMarks();
+  box.scrollLeft = 0; if (!far(t) && t !== 'out') ecFit(); CELL = cellAt(EC.x, EC.z); PS = null; showMarks();
 }
 $('decotabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (!t) return; snd.tap(); fold(0); deco(t); say(t === 'room' ? '초록색 더하기를 누르면 방이 생겨!' : t === 'hang' ? '벽에 걸어 보자!' : t === 'wall' ? '바꿀 벽을 누르고 골라 봐!' : t === 'floor' ? FHINT[FM] : t === 'build' ? WHINT[WT] : t === 'toy' ? '장난감!' : t === 'out' ? '집 바깥을 예쁘게 꾸며 보자!' : t === 'store' ? H.L.st.length ? '무엇을 꺼낼까?' : '창고가 비었어!' : '가구!') };
 $('d-fold').onclick = () => { snd.tap(); fold(!document.body.classList.contains('fold')) };
 $('decolist').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return; if (d.bath) return bathGo(+d.bath); if (d.oc != null || d.ov != null) return outTap(d); if (d.wt != null) return wallPick(+d.wt); if (d.dc != null) return doorPick(+d.dc); if (d.dp != null) return doorPart(+d.dp); if (decoTab === 'floor') return floorPick(d); if (d.st != null) { const [k, c, s, , c2] = H.L.st[+d.st]; if (putNew(k, c, s, 0, undefined, undefined, c2)) { const e = H.L.st[+d.st]; --e[3] || H.L.st.splice(+d.st, 1); H.save(); const x = $('decolist').scrollLeft, o = sel; deco('store'); pickItem(o); $('decolist').scrollLeft = x } return } if (d.sh) { shelf = d.sh; snd.tap(); deco('item'); return say(SHELF[shelf][0] + '!') } if (d.ks) { pickItem(null); const p = kitSet(d.ks); if (p) { [EC.x, EC.z] = p; EC.y = 0; EC.d = 1.15; ecFit() } return } if (d.lk) return lockTap(d.lk); if (d.k) return putNew(d.k, firstCol(d.k)); if (d.rm === 'wide') return widen(); if (d.rm === 'up') return two() ? toFloor(1 - H.fl) : makeUp();
-  mark0(); H.L[paperSide() ? 'wf' : 'w'][H.fl * 4 + CELL[0]] = +d.i; H.build(); snd.star(); H.save();
+  mark0(); const f = paperSide(); if (PS) H.L.ws[H.fl][PS.b * 3 + PS.r] = +d.i + 1; else H.L[f ? 'wf' : 'w'][H.fl * 4 + CELL[0]] = +d.i; H.build(); snd.star(); H.save();
 };
 
-/* ---------- 벽지: 방마다 앞벽과 뒷벽을 따로 바른다 ----------
-   집을 돌리면 카메라 쪽 벽은 숨는다(walls.js의 wallStep). 한쪽만 보이면 보이는 벽, 옆에서 봐서 둘 다 보이면 마지막에 누른 벽에 바른다 */
+/* ---------- 벽지: 방마다 앞벽, 뒷벽, 왼쪽과 오른쪽 바깥벽을 따로 바른다 ----------
+   집을 돌리면 카메라 쪽 벽은 숨는다(walls.js의 wallStep). 한쪽만 보이면 보이는 벽, 옆에서 봐서 둘 다 보이면 마지막에 누른 벽에 바른다. 옆벽은 누른 동안만 고르고, 카메라가 넘어가서 낮아지면 놓는다 */
 const papers = () => H.trim[H.fl].filter(t => t.g.visible);
-function paperSide() { const l = papers().filter(t => t.c === CELL[0]); if (l.length === 1) PF = l[0].f ? 1 : 0; return PF }
-function paperHit() { const l = papers(); let q = ray.intersectObjects(l.map(t => t.g), true)[0]?.object, t; while (q && !(t = l.find(t => t.g === q))) q = q.parent; return t }
-function paperShow() { if (decoTab !== 'wall') return; const f = paperSide(); paperBox.position.z = (f ? RZ0 + RD * H.p[H.fl][CELL[0]] - .05 : -3.9) - cellBox.position.z; paperBox.rotation.y = f ? Math.PI : 0 }
+const sideWalls = () => H.wallG[H.fl].children.filter(g => g.userData.dir && !g.userData.low && g.scale.y > .7), sideOf = (g, z) => { const [b, t, n] = g.userData.edge.slice(1).split('.').map(Number); return { b, r: clamp(Math.floor((z - RZ0) / TD), t, t + n - 1) / 3 | 0, right: g.userData.dir > 0 } };
+function paperSide() { if (PS && !sideWalls().some(g => { const s = sideOf(g, rowZ(PS.r)); return s.b === PS.b && s.right === PS.right && Math.abs(g.position.z - rowZ(PS.r)) < g.userData.half + RD / 2 })) PS = null; const l = papers().filter(t => t.c === CELL[0]); if (l.length === 1) PF = l[0].f ? 1 : 0; return PF }
+function paperHit() { const l = papers(), s = sideWalls(), h = ray.intersectObjects([...l.map(t => t.g), ...s], true)[0]; for (let q = h?.object; q; q = q.parent) { const t = l.find(t => t.g === q); if (t) return t; if (s.includes(q)) return { side: sideOf(q, h.point.z) } } }
+function paperShow() { if (decoTab !== 'wall') return; const f = paperSide(); paperBox.scale.x = PS ? RD / RW : 1; if (PS) { paperBox.position.set((PS.right ? 1 : -1) * (RW / 2 - .06), 0, 0); paperBox.rotation.y = (PS.right ? -1 : 1) * Math.PI / 2; return } paperBox.position.x = 0; paperBox.position.z = (f ? RZ0 + RD * H.p[H.fl][CELL[0]] - .05 : -3.9) - cellBox.position.z; paperBox.rotation.y = f ? Math.PI : 0 }
 
 /* ---------- 방 늘리기와 2층 ---------- */
 const canAdd = (p, c, r) => r < RMAX && p[c] === r && (r > 0 || p[c - 1] > 0 || p[c + 1] > 0), canCut = (p, c, r) => p[c] === r + 1 && (r > 0 || (runOk(p.map((d, i) => i === c ? 0 : d)) && (H.fl > 0 || p.filter(Boolean).length > 1)));
@@ -216,7 +217,7 @@ function dropItem(back) {
 }
 function decoUp(e) {
   if (!FPT.delete(e.pointerId)) return; if (pinch) { if (!FPT.size) pinch = null; return } if (e.pointerId !== pid) return; pid = null; const d = drag; dropItem(e.type !== 'pointerup'); drag = null; if (d?.wall) return wallUp(e.type === 'pointerup'); if (d?.floor) return floorUp(e.type === 'pointerup'); if (!d || d.rot != null || d.spin != null || moved || e.type !== 'pointerup') return;
-  if (d.m) return useMark(d.m); if (decoTab === 'wall') { ray.setFromCamera(ptr, cam); const w = paperHit(); if (w) { PF = w.f ? 1 : 0; CELL = [w.c, PF ? H.p[H.fl][w.c] - 1 : 0]; EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); ecFit(); snd.tap(); return showMarks() } upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); if (!g) return; const z = Math.max(g.z, RZ0 + .1); CELL = cellAt(g.z < RZ0 ? lerp(cam.position.x, g.x, (cam.position.z - RZ0) / (cam.position.z - g.z)) : g.x, z); EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); PF = z > RZ0 + RD * H.p[H.fl][CELL[0]] / 2 ? 1 : 0; ecFit(); snd.tap(); showMarks() } else { if (d.tap && d.tap !== sel) { snd.tap(); jelly(d.tap.m, .6) } pickItem(d.tap || null); if (!d.tap && ['item', 'toy', 'hang'].includes(decoTab) && !H.fl && (ray.setFromCamera(ptr, cam), ray.intersectObject(H.door.g, true)[0])) { deco('build'); wallPick(4) } }
+  if (d.m) return useMark(d.m); if (decoTab === 'wall') { ray.setFromCamera(ptr, cam); const w = paperHit(); if (w) { PS = w.side || null; if (PS) CELL = [PS.right ? PS.b - 1 : PS.b, PS.r]; else { PF = w.f ? 1 : 0; CELL = [w.c, PF ? H.p[H.fl][w.c] - 1 : 0] } EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); ecFit(); snd.tap(); return showMarks() } upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); if (!g) return; const z = Math.max(g.z, RZ0 + .1); CELL = cellAt(g.z < RZ0 ? lerp(cam.position.x, g.x, (cam.position.z - RZ0) / (cam.position.z - g.z)) : g.x, z); EC.x = colX(CELL[0]); EC.z = rowZ(CELL[1]); PF = z > RZ0 + RD * H.p[H.fl][CELL[0]] / 2 ? 1 : 0; PS = null; ecFit(); snd.tap(); showMarks() } else { if (d.tap && d.tap !== sel) { snd.tap(); jelly(d.tap.m, .6) } pickItem(d.tap || null); if (!d.tap && ['item', 'toy', 'hang'].includes(decoTab) && !H.fl && (ray.setFromCamera(ptr, cam), ray.intersectObject(H.door.g, true)[0])) { deco('build'); wallPick(4) } }
 }
 gl.addEventListener('wheel', e => { if (edit) { e.preventDefault(); if (decoTab === 'out') { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) oRot -= clamp(e.deltaX, -120, 120) * .003; else outZoom(Math.exp(clamp(e.deltaY, -120, 120) * (e.ctrlKey ? .01 : .0015)), e.clientX - gl.clientWidth / 2, e.clientY - area().mid); return } if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return spinBy(clamp(e.deltaX, -120, 120) * .003); EC.d = clamp(EC.d * (1 + e.deltaY * .001), .4, 5); ecFit() } }, { passive: false });
 function decoStep(dt) {

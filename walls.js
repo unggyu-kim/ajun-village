@@ -80,24 +80,35 @@ function makeWall(k, len, c = 0, f = 0) { // 금을 따라 누운 벽 하나. �
   if (k === 3) { post(0, WALLH); add(g, wbox(DOORW * 2, 1.7, .3), WC, 0, .85, 0); add(g, wbox(DOORW * 2, WALLH - 4.5, .3), WC, 0, (WALLH + 4.5) / 2, 0); add(g, wbox(DOORW * 2, 2.8, .08), glass(), 0, 3.1, 0, { flat: 1 }); for (const s of [-1, 1]) add(g, rbox(.2, 3, .46, .06), W, s * DOORW, 3.1, 0); for (const y of [1.7, 4.5]) add(g, rbox(DOORW * 2 + .4, .2, y < 2 ? .7 : .46, .06), W, 0, y, 0); add(g, wbox(.12, 2.8, .16), W, 0, 3.1, 0); add(g, wbox(DOORW * 2, .12, .16), W, 0, 3.1, 0) }
   return g;
 }
+// 왼쪽, 오른쪽 바깥벽의 안쪽 면에 벽지를 바른다. 방 벽 하나(세 칸)가 벽지 한 장이고 창문 자리는 비운다. 무늬 크기는 뒷벽과 같다
+const RH = 5.8, rag = (u0, u1, y0, y1) => G('sp' + [u0, u1, y0, y1].map(v => v.toFixed(2)), () => { const g = new T.PlaneGeometry(u1 - u0, y1 - y0), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, (u0 + u.getX(k) * (u1 - u0)) / RW, (y0 + u.getY(k) * (y1 - y0)) / RH); return g });
+function sidePaper(h, fl, g, b, r, n, kind) {
+  const right = g.userData.dir > 0, q = grp(g, 0, 0, right ? -.16 : .16), mid = r + n / 2; if (right) q.rotation.y = Math.PI; // q의 +x는 방 안에서 벽을 볼 때의 오른쪽
+  for (let t = r; t < r + n;) {
+    const R = t / 3 | 0, e = Math.min(r + n, (R + 1) * 3), v = h.L.ws?.[fl]?.[b * 3 + R]; if (v) {
+      const at = z => (right ? 1 : -1) * (z - mid) * TD, a = Math.min(at(t), at(e)), w = (e - t) * TD, o = (right ? t - R * 3 : (R + 1) * 3 - e) * TD, put = (x0, x1, y0, y1) => add(q, rag(o + x0, o + x1, y0, y1), wallMat(v - 1), a + (x0 + x1) / 2, (y0 + y1) / 2, 0, { flat: 1 }), m = w / 2;
+      if (kind === 3) { put(0, m - DOORW, 0, RH); put(m + DOORW, w, 0, RH); put(m - DOORW, m + DOORW, 0, 1.7); put(m - DOORW, m + DOORW, 4.5, RH) } else put(0, w, 0, RH); add(q, rbox(w, .45, .12, .04), W, a + m, .25, .02, { flat: 1 }); add(q, rbox(w, .3, .2, .06), W, a + m, 5.8, .03, { flat: 1 })
+    } t = e;
+  }
+}
 function buildWalls(h, fl) { // h는 집(H). 다시 그려도 낮춰 둔 벽은 낮춘 그대로 둔다
   const p = h.L.p[fl], a = h.wl[fl] = wallArr(h.L.wl[fl]), R = h.wallG[fl], was = new Map(R.children.map(g => [g.userData.edge + ':' + g.userData.kind, g.scale.y])); R.clear(); h.segs[fl] = wallSegs(p, a); const dc = doorArr(h.L.dc?.[fl]), df = doorArr(h.L.df?.[fl]); h.wide[fl] = a.some((v, k) => v && k >= WV && edgeOn(p, k));
   const put = (k, kind, x, z, v) => { const g = makeWall(kind, v ? TD : TW, dc[k], df[k]); g.position.set(x, 0, z); if (v) g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: k, kind, v, w: k, half: (v ? TD : TW) / 2 }); g.scale.y = was.get(k + ':' + kind) ?? 1; R.add(g) };
   a.forEach((v, k) => v && edgeOn(p, k) && put(k, v, ...edgeXZ(k), k < WV));
   // 바깥벽: b번 줄(x = 9b)의 한쪽에만 방이 있는 칸. 이어진 벽은 한 장으로, 창문이 있는 칸은 따로. 옆방보다 튀어나온 곳은 가리면 낮아져야 해서 칸마다 나눈다
   const o = h.ow[fl] = outArr(h.L.ow[fl]); for (let b = 0; b < 5; b++) {
-    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, dir: A > B ? 1 : -1, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; R.add(g) };
+    const A = p[b - 1] || 0, B = p[b] || 0, x = RX0 + RW * b + (A > B ? .1 : -.1), lo = Math.min(A, B) * 3, hi = Math.max(A, B) * 3, out = (kind, r, n) => { const e = r + n === hi ? .3 : 0, g = kind === 3 ? makeWall(3, TD) : new T.Group(), id = `o${b}.${r}.${n}`; if (kind === 3) add(g, wbox(DOORW * 2, 2.8, .06), '#a5e6ff', 0, 3.1, 0, { flat: 1 }); else add(g, wbox(TD * n + .2 + e, WALLH, .3), WC, -e / 2, WALLH / 2, 0); g.position.set(x, 0, RZ0 + TD * (r + n / 2)); g.rotation.y = Math.PI / 2; Object.assign(g.userData, { edge: id, kind, v: true, w: 'o' + b, tall: !lo, dir: A > B ? 1 : -1, half: TD * n / 2 }); g.scale.y = was.get(id + ':' + kind) ?? 1; sidePaper(h, fl, g, b, r, n, kind); R.add(g) };
     for (let r = lo; r < hi;) { if (o[b * WZ + r]) { out(3, r++, 1); continue } let n = 1; while (!lo && r + n < hi && !o[b * WZ + r + n]) n++; out(1, r, n); r += n }
   }
 }
 // 나를 가리는 벽은 낮추고, 지나가면 다시 세운다. 꾸밀 때는 모두 낮춘다
 function wallStep(h, dt) {
-  const C = cam.position, a = homeYaw(), sn = Math.sin(a), cs = Math.cos(a), hangs = edit && decoTab === 'hang', turned = Math.abs(yawNear(a)) > .05 || (hangs && hangSlant()); // turned: 집을 돌려서 보는 중
+  const C = cam.position, a = homeYaw(), sn = Math.sin(a), cs = Math.cos(a), hangs = edit && decoTab === 'hang', paper = edit && decoTab === 'wall', turned = Math.abs(yawNear(a)) > .05 || (hangs && hangSlant()); // turned: 집을 돌려서 보는 중
   for (const t of h.trim?.[h.fl] || []) t.g.visible = t.f ? C.z < t.z - .3 : C.z > t.z + .3;
   for (const g of h.wallG[h.fl].children) {
-    const out = turned && g.userData.dir && (C.x - g.position.x) * g.userData.dir > .5; // 바깥벽은 카메라가 그 벽 밖으로 나가면 낮춘다
+    const out = (turned || (paper && !g.userData.tall)) && g.userData.dir && (C.x - g.position.x) * g.userData.dir > .5; // 바깥벽은 카메라가 그 벽 밖으로 나가면 낮춘다
     if (g.userData.tall && !hangs && !out && g.scale.y === 1) continue; const { v, kind, tall } = g.userData, { x, z } = g.position; let low = false;
-    if (edit) low = out || (hangs ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1)); else if (tall) low = out; else {
+    if (edit) low = out || (hangs ? hangLow(g) : !tall && !(decoTab === 'build' && kind > 1) && !(paper && g.userData.dir)); else if (tall) low = out; else {
       low = out || (x - P.x) * sn + (z - P.z) * cs > (g.userData.low ? .7 : 1.1); const n = v ? C.x - P.x : C.z - P.z; if (!low && Math.abs(n) > .05) for (const s of [-.6, 0, .6]) { const px = P.x + s * cs, pz = P.z - s * sn, t = v ? (x - px) / (C.x - px) : (z - pz) / (C.z - pz); if (!(t > 0 && t < 1)) continue; const o = v ? lerp(pz, C.z, t) - z : lerp(px, C.x, t) - x; if (Math.abs(o) < (v ? TD : TW) / 2 + .1 && lerp(1, C.y, t) < WALLH) low = true }
     }
     g.userData.low = low; const q = low ? (!edit && HV.p < -.1 ? .06 : WLOW) : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
