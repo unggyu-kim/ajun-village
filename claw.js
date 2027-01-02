@@ -77,5 +77,5 @@ function clawM(par, X, Z) {
   o.how = () => o.ph === 'pay' || o.ph === 'end' ? [barBtn('.ok')] : o.ph === 'move' ? under()[1] < reach() ? [barBtn('.ok')] : (() => { const q = L.filter(q => q.g).sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz))[0]; return q && [[X + cx, 3.2, Z + cz + 1.6], [X + q.x, 3.2 - (q.z - cz) * .6, Z + cz + 1.6]] })() : null;
   o.peek = () => ({ cx, cz, y, L, hold, fails: o.fails, set: (a, b) => { cx = a; cz = b } }); return o;
 }
-share({ clawM, DOLLS });
+share({ clawM, DOLLS, clLines: () => [...DOLLS.flatMap(([n]) => [n + '! 내가 뽑았다!', `황금 ${n}!`]), ...['두', '세', '네'].map(n => `오리 ${n} 마리!`), ...[['모은 인형', DOLLS.length], ['숨은 오리', 5], ['풍선', 7]].flatMap(([t, n]) => Array.from({ length: n + 1 }, (_, i) => `${t} ${n}개 중에서 ${i}개`))] });
 })();
