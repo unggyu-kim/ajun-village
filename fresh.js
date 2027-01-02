@@ -4,8 +4,8 @@ let verHold = 0; // 구글 로그인 창에 다녀오는 동안에는 새로 열
 let busyAt = performance.now(), from = '', home = -1e9, px = 0, pz = 0;
 for (const e of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) addEventListener(e, v => { if (e !== 'pointermove' || v.buttons) busyAt = performance.now() }, true);
 $('login').addEventListener('click', () => { verHold = Date.now() + 180000 }, true);
-// 그림을 그리거나, 집을 꾸미거나, 글을 쓰거나, 친구와 말하는 중
-const deep = () => edit || CALL || RC || micOpen() || RAID?.on || ['draw', 'panel', 'invite', 'bye', 'clgo'].some(i => !$(i).hidden) || !!document.activeElement?.matches?.('input,textarea') || document.body.classList.contains('cls');
+// 그림을 그리거나, 집을 꾸미거나, 글을 쓰거나, 친구와 말하거나 손잡고 다니는 중
+const deep = () => edit || HD || CALL || RC || micOpen() || RAID?.on || ['draw', 'panel', 'invite', 'bye', 'clgo'].some(i => !$(i).hidden) || !!document.activeElement?.matches?.('input,textarea') || document.body.classList.contains('cls');
 setInterval(() => {
   const t = performance.now(); if (Math.hypot(P.x - px, P.z - pz) > .05) busyAt = t; px = P.x; pz = P.z;
   if (mode !== from) { if (from && mode === 'town') home = t; from = mode }

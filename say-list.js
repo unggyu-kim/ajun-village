@@ -630,6 +630,7 @@ const SAY_LIST = `
 043rx3d
 043uk12
 0442afb
+044bq5z
 044hy2o
 0452xj6
 0455yyb
@@ -812,6 +813,7 @@ const SAY_LIST = `
 05cztph
 05duiuq
 05ea3qv
+05f0x0m
 05f1d8y
 05f262t
 05f87u0
@@ -973,6 +975,7 @@ const SAY_LIST = `
 06gtiy5
 06hoyeh
 06hp2wt
+06hp6ag
 06ipnz9
 06j5ml1
 06jf42g
@@ -1180,6 +1183,7 @@ const SAY_LIST = `
 0807f2n
 080jpe0
 080uytz
+080w5g0
 080y7lw
 081e2d9
 081e3ck
@@ -1804,6 +1808,7 @@ const SAY_LIST = `
 0c8zewe
 0c9335h
 0c99i35
+0c9ha8w
 0c9iac5
 0c9icqv
 0c9wbec
@@ -2035,6 +2040,7 @@ const SAY_LIST = `
 0dqsmxg
 0dr7p1l
 0dr8xxl
+0drhxyn
 0drvkb8
 0drx4bv
 0dsdp4y
@@ -2113,6 +2119,7 @@ const SAY_LIST = `
 0e8clq0
 0e8ctzw
 0e8f102
+0e8nqbx
 0e8p9x7
 0e9c7zo
 0ea18hm
@@ -2402,6 +2409,7 @@ const SAY_LIST = `
 0g3kzgk
 0g3m3w6
 0g3qvyf
+0g46w4k
 0g47h5t
 0g4ae29
 0g4h14n
@@ -2541,6 +2549,7 @@ const SAY_LIST = `
 0gxa940
 0gxgxdm
 0gxt2yv
+0gxxi1p
 0gyb3w1
 0gyj8vq
 0gyu9ya
@@ -2731,6 +2740,7 @@ const SAY_LIST = `
 0i7ue6x
 0i7waex
 0i84hta
+0i8xc0o
 0i8yn4e
 0i94htg
 0i94o6m
@@ -2741,6 +2751,7 @@ const SAY_LIST = `
 0iayh2u
 0iayl0u
 0iaylap
+0ib52hj
 0ic9onl
 0icmguw
 0id3ys9
@@ -2820,6 +2831,7 @@ const SAY_LIST = `
 0itpw04
 0itr9sj
 0itvcef
+0itw7sg
 0itwy47
 0iu10jt
 0iugvye
@@ -3461,6 +3473,7 @@ const SAY_LIST = `
 0n07wlv
 0n0e2d5
 0n0kuo1
+0n14fzt
 0n1dh8a
 0n1izi3
 0n1tkb7
@@ -5099,6 +5112,7 @@ const SAY_LIST = `
 0xqcedb
 0xqi5ne
 0xqtbw7
+0xqu9nm
 0xqut7i
 0xr6hyi
 0xr9gte
@@ -5765,6 +5779,7 @@ const SAY_LIST = `
 120d5ia
 120xbyg
 1218a01
+121hlkn
 121hqm2
 121o468
 121pkpi
@@ -6134,11 +6149,13 @@ const SAY_LIST = `
 14ctcfg
 14d2xqf
 14d99cp
+14dh7r2
 14ef573
 14ewz5t
 14ey4no
 14f1btw
 14f4r5g
+14fmqek
 14fmzn6
 14fpdfx
 14fr11k
@@ -6905,6 +6922,7 @@ const SAY_LIST = `
 19gb39d
 19gg2ih
 19gzcid
+19hgf3w
 19hjoes
 19hkx3u
 19hl3g8
@@ -8746,6 +8764,7 @@ const SAY_LIST = `
 1m7dv12
 1m7nd5k
 1m7ycgm
+1m7zwbu
 1m929qu
 1m9aypj
 1m9m7f0
@@ -9887,6 +9906,7 @@ const SAY_LIST = `
 1trvdpa
 1trvi0k
 1trw4y1
+1tryna6
 1trz400
 1tshf47
 1tsjz4b
@@ -10455,6 +10475,7 @@ const SAY_LIST = `
 1xc84jr
 1xcasxz
 1xcg676
+1xckja8
 1xckvpu
 1xcooby
 1xcx9gy

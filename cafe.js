@@ -69,9 +69,9 @@ function makeBalls(par) {
 }
 
 /* ---------- 들어가기: from은 안에서 다른 놀이를 하고 돌아올 때 설 자리 ---------- */
-openCafe = function (from) {
+openCafe = function (from) { // from은 [x, z]. 다른 놀이를 하다 돌아온 자리이고, 세 번째 값이 있으면 친구와 손잡고 막 들어온 것
   const sc = new T.Scene(), m = cafeM = { sc, lum: [2.4, 1.5, [5, 15, 11], 13], home: [...AT, '키즈카페에 또 오자!'], joy: 1, zoom: 1, tune: 'play', air: 'cafe', bar: 1, nm: CAFEM }, k = kid.g.position, gone = []; sc.background = new T.Color('#f6e4c6'); SET ??= build(); sc.add(SET);
-  let zn = 'floor', hd = from ? 0 : Math.PI, near = null, idle = 0, st = 0, hop1 = null, goal = null, camK = 0, rush = 0, told = {}, gy = 0;
+  let zn = 'floor', hd = from && !from[2] ? 0 : Math.PI, near = null, idle = 0, st = 0, hop1 = null, goal = null, camK = 0, rush = 0, told = {}, gy = 0;
   const once = (q, t) => { if (!told[q]) { told[q] = 1; talk(t) } };
 
   /* 볼풀장과 숨은 오리 */
@@ -103,7 +103,7 @@ openCafe = function (from) {
   m.back = () => { snd.tap(); if (zn === 'claw') clawOff() };
   m.pick = q => { idle = 0; if (q === 'coin') return C.coin(); if (q === 'drop') return C.drop(); if (q === 'claw') return snd.tap(), clawOn(); if (q === 'duck') return snd.tap(), duckOn(); if (q === 'off') return duckOff(); if (q === 'door') return closeMini(...m.home); if (TAB[q]) { snd.tap(); if (!opOn(q)) return talk('별을 모으면 리본이 풀려!'); const p = [k.x, k.z]; m.stop(); miniBack = () => openCafe(p); BIG[q][3](); miniBack = null; return } };
   const jump = () => { if (zn === 'tramp') { want = now; idle = 0 } }; m.jump = jump;
-  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.order = 'YXZ'; for (const l of kid.legs) { l.sx.clear(); l.shoe.material = mat('#ffffff') } k.set(...(from ? [from[0], 0, from[1]] : [0, 0, 5.2])); kid.g.rotation.set(0, hd, 0); kid.pose = 'stand'; m.cut = 1; bar(); info(); talk(from ? '또 뭐 하고 놀까?' : '신발을 벗고 들어왔어! 뭐 하고 놀까?') };
+  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.order = 'YXZ'; for (const l of kid.legs) { l.sx.clear(); l.shoe.material = mat('#ffffff') } k.set(...(from ? [from[0], 0, from[1]] : [0, 0, 5.2])); kid.g.rotation.set(0, hd, 0); kid.pose = 'stand'; m.cut = 1; bar(); info(); talk(from && !from[2] ? '또 뭐 하고 놀까?' : '신발을 벗고 들어왔어! 뭐 하고 놀까?') };
   m.stop = () => { C.off(); $('minibar').classList.remove('sider', 'mus'); $('minibar').innerHTML = ''; kid.g.rotation.order = 'XYZ'; kid.g.rotation.set(0, 0, 0); kid.pose = 'stand'; hvReset(); sc.remove(SET); for (const q of gone) q.dispose(); B.im.dispose(); B.im.material.dispose() };
 
   /* 접속한 친구: 자리와 하는 일을 보낸다. s: 1 앉음, 2 뛰는 중, 4 뽑기 */
@@ -162,6 +162,7 @@ openCafe = function (from) {
     if (zn === 'floor' && !hop1) { let n = null; if (Math.abs(k.x - C.X) < 2.8 && k.z < -1) n = 'claw'; else for (const q in TAB) if (Math.abs(k.x - TAB[q][0]) < 1.7 && k.z < -2.9) n = q; if (Math.hypot(k.x - DX, k.z - DZ) < 2.2) n = 'duck'; if (k.z > 5.9 && Math.abs(k.x) < 2.2) n = 'door'; if (n !== near) { near = n; bar() } }
     if (idle > 16) { idle = 0; talk(zn === 'pit' ? '공이 들썩이는 곳을 찾아봐!' : zn === 'tramp' ? '내려올 때 점프를 누르면 더 높이 뛰어!' : zn === 'claw' ? '' : '볼풀장이랑 트램펄린에서 놀아 보자!') }
   };
+  m.free = () => zn === 'floor' && !hop1; // 뛰거나 뽑는 중이 아닌지. 손잡고 온 친구가 나가면 이때 따라 나간다(hand.js)
   m.peek = () => ({ zn, k, B, ducks, got, popN, bal, air, vy, pow, C, near, hop: hop1, pals: pals().length, go: (x, z) => { k.x = x; k.z = z; bump() }, ride: z => z === 'claw' ? clawOn() : land({ to: z }) }); openMini(m);
 };
 const k0 = new T.Vector3();
