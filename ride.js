@@ -24,13 +24,13 @@ function openSlide() {
 
 /* ---------- 그네: 앞으로 갈 때 누르면 더 높이. 하늘에 뜬 별을 발로 딴다 ---------- */
 function openSwing() {
-  const X = SQ.yard[0] + 1.9, Y = 3.8, Z = SQ.yard[1] - 1, L = 2.8, s = V.swings[0], EYE = [X - 2.2, 2.5, Z + 8.6, X + .1, 2.2, Z + .9, 33], board = V.acts.find(a => a.name === '놀이터 알림판')?.obj, m = { home: [X + .8, Z + 2.9, '그네 또 타자!'], eye: EYE }, got = [], ST = [.5, .78, 1.02]; let a = .25, w = 0, t = 0, idle = 0, pushes = 0, star = [], done = 0; s.held = 1;
+  const X = SQ.yard[0] + 1.9, Y = 3.8, Z = SQ.yard[1] - 1, L = 2.8, s = V.swings[0], EYE = [X - 2.2, 2.5, Z + 8.6, X + .1, 2.2, Z + .9, 33], board = V.acts.find(a => a.name === '놀이터 알림판')?.obj, m = { home: [X + .8, Z + 2.9, '그네 또 타자!'], eye: EYE }, got = [], ST = [.5, .78, 1.02]; let a = .25, w = 0, t = 0, idle = 0, star = [], done = 0; s.held = 1;
   const lay = () => { star.forEach(q => V.sc.remove(q)); star = ST.map((r, i) => { const g = add(V.sc, starGeo(.34, .14), glow('#ffd93b', .5), X, Y - Math.cos(r) * (L + .1) + .1, Z + Math.sin(r) * (L + .1) + 1, { flat: 1 }); return g }); got.length = 0; done = 0; $('mini-info').textContent = `별 따기 0 / 3` };
   // 그네 바로 앞의 알림판이 아이를 가려서, 타는 동안만 치운다
   const ride = () => { s.add(kid.g); sitAt(0, -2.72, 0, 0); kid.feel('joy', 1e3) };
   const hint = () => { showHow([[X, 2.1, Z + 1]], 2); say('앞으로 갈 때 콕 눌러 봐! 더 높이 올라가!') };
   m.start = () => { if (board) board.visible = false; ride(); lay(); setTimeout(() => MINI === m && hint(), 900) }; m.stop = () => { if (board) board.visible = true; s.held = 0; V.sc.add(kid.g); kid.pose = 'stand'; star.forEach(q => V.sc.remove(q)) };
-  m.down = () => { if (m.busy() || done) return; idle = 0; pushes++; const fwd = w < 0; w += fwd ? -.7 : .1; tone(fwd ? 420 : 260, fwd ? 680 : 280, 0, .14, 'triangle', .18); noise(0, .3, fwd ? 1200 : 600, .12); if (fwd && pushes % 3 === 1) say(pick(['영차!', '높이, 더 높이!', '잘한다!'])) };
+  m.down = () => { if (m.busy() || done) return; idle = 0; const fwd = w < 0; w += fwd ? -.7 : .1; tone(fwd ? 420 : 260, fwd ? 680 : 280, 0, .14, 'triangle', .18); noise(0, .3, fwd ? 1200 : 600, .12); };
   m.step = dt => {
     t += dt; const n = Math.ceil(dt / .012); for (let i = 0; i < n; i++) { w += -Math.sin(a) * 3.6 * dt / n; w *= 1 - .06 * dt / n; a += w * dt / n } if (Math.abs(a) > 1.25) { a = Math.sign(a) * 1.25; w *= .5 } s.rotation.x = a; // a가 음수면 앞(+z)으로 나간 것
     const f = -a; if (!m.busy()) { kid.umb.visible = false; arms(-2.3, .2); kid.head.rotation.x -= s.rotation.x * .7; kid.legs.forEach(l => { l.rotation.x = -1.15 + clamp(w * .3, -.5, .7) }) } star.forEach((g, i) => { if (got[i]) return; g.rotation.y = t * 2 + i; if (f > ST[i] - .06 && i === got.filter(Boolean).length) { got[i] = 1; g.visible = false; snd.star(); burst(V.sc, g.position.x, g.position.y, g.position.z, ['#ffd93b', '#fff3b8'], 18, 4); const k = got.filter(Boolean).length; $('mini-info').textContent = `별 따기 ${k} / 3`; say(['하나!', '둘!', '셋!'][k - 1]); if (k === 3) { done = 1; setTimeout(() => MINI === m && m.party({ text: '하늘까지 날았다! 별을 다 땄다!', at: [X + .8, Z + 3.2], then: () => { a = .25; w = 0; ride(); lay(); m.eye = EYE } }), 1500) } } });
