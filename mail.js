@@ -100,5 +100,5 @@ $('pbody').addEventListener('click', e => {
 });
 // 목소리를 만들 때 쓰는 대사 목록(tools/voice/enum.js)
 const mailLines = () => [...Object.values(DEED).flatMap(d => [...d.t.map(n => d.s(MNUM[n])), d.m, d.h]), ...MGIFT.map(g => mailGiftName(g) + '!')];
-share({ DEED, mailOnce, mailLines });
+share({ DEED, mailOnce, mailLines, mailCalm });
 })();

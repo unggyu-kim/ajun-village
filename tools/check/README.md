@@ -15,6 +15,7 @@ node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습�
 node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node seen.js       # 20초. 접속한 친구가 자리가 지워져도 다시 보이는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
+node newver.js     # 1분 반. 옛날 버전이 열려 있던 아이패드와 갤럭시가 새 버전으로 바뀌는지, 노는 중에 끊지 않는지
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
 ```
 
