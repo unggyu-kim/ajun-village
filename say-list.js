@@ -2396,6 +2396,7 @@ const SAY_LIST = `
 0l7unnh
 0l8h69c
 0l8ja3c
+0l8k7j7
 0l8sm6s
 0l9h130
 0l9vgxh
