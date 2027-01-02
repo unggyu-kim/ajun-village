@@ -392,6 +392,8 @@ async function main() {
   }]);
   jobs.push(['race', async g => { await began(g, () => startRace()); await g.run(9000); await poke(g, 10) }], ['sea', async g => { await g.page.evaluate(() => mount(V.boat)); await g.run(2500); await poke(g, 30); await g.page.evaluate(() => ashore()); await g.run(1500) }]);
   for (const k of L.towns) jobs.push(['town:' + k, async g => { await g.page.evaluate(k => goTown(k), k); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z)); if (at !== k) throw Error('도착한 마을이 다름: ' + at); await poke(g, 12); if (TOWNS_FAR.includes(k)) await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }]);
+  // 지도로 걸어가는 중에 다른 마을로 놀러 가면 그 마을에 그대로 있다(1.159.0)
+  jobs.push(['town:walk', async g => { await g.page.evaluate(() => { place(10, 9, 0); autoGo({ x: -14, z: -18 }) }); await g.run(400); await g.page.evaluate(() => { if (!AUTO) throw Error('걸어가지 않음'); goTown('dino') }); await g.run(2500); const at = await g.page.evaluate(() => townAt(P.x, P.z) + !AUTO); if (at !== 'dinotrue') throw Error('놀러 간 마을에서 되돌아 걸어감: ' + at) }]);
   const back = async g => { if (!await home(g)) throw Error('마을로 돌아오지 못함'); await g.page.evaluate(() => place(...TOWNS.main.at, 0)) }; // 다음 검사가 본 마을에서 시작하게
   // 과자 도시: 건물 놀이를 모두 열어 보고, 공사 한 단계에 재료를 갖다준다
   for (const k of ['river', 'cookie', 'cotton', 'jelly', 'train', 'castle', 'fest']) jobs.push(['candy:' + k, async g => { await fill(g, 25); await g.page.evaluate(() => goTown('candy')); await g.run(2500); await began(g, k => cdPlay[k](), k); await poke(g, 26); await back(g) }]);
