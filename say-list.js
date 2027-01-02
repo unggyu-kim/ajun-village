@@ -4672,6 +4672,7 @@ const SAY_LIST = `
 0twg8b6
 0twhr13
 0twk0ei
+0twoscw
 0twq73t
 0tws7w7
 0tx2f3s
