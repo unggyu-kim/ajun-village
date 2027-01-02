@@ -115,9 +115,10 @@ openDoc = function () {
       if (k === 'shot' && near3(chest(), 1.2)) { fx = .4; sticker(g.position.x + .1, g.position.y - .3); ok() }
       if (k === 'pill') { const on = near3(mouth(), 1.3); g.children[0].rotation.z = lerp(g.children[0].rotation.z, on ? -1.4 : 0, Math.min(1, dt * 7)); if (!on || g.children[0].rotation.z > -1) return; if ((n -= dt) < 0) { n = .22; tone(rnd(300, 500), 250, 0, .1); burst(sc, mouth()[0], mouth()[1], 1.8, ['#ff9a3d', '#ffd0a0'], 2, 2) } if (go(dt, 1.3)) ok() }
       if (k === 'band') { const s = spots.find(s => !s.st && !s.ok && Math.hypot(s.position.x - g.position.x, s.position.y - g.position.y) < .55); if (s) { bandOn(s); buzz2(); const l = spots.filter(s => !s.st && !s.ok).length; if (!l) ok(); else say(NUMK[spots.filter(s => s.ok).length] + '!') } }
-      if (k === 'germ') { for (const q of germs) if (q.parent && Math.hypot(q.position.x - g.position.x, q.position.y - g.position.y) < .75) germOff(q); if ((n -= dt) < 0) { n = .16; noise(0, .08, 3500, .06); burst(sc, g.position.x, g.position.y + .5, 1.6, ['#cdeeff', '#fff'], 2, 3, 2) } if (!germs.some(q => q.parent)) ok() }
+      if (k === 'germ') { hg = 2; for (const q of germs) if (q.parent && Math.hypot(q.position.x - g.position.x, q.position.y - g.position.y) < .75) germOff(q); if ((n -= dt) < 0) { n = .16; noise(0, .08, 3500, .06); burst(sc, g.position.x, g.position.y + .5, 1.6, ['#cdeeff', '#fff'], 2, 3, 2) } if (!germs.some(q => q.parent)) ok() }
     } };
   };
+  const help = rubHelp(m, { part: () => 1 - germs.filter(g => g.parent).length / germs.length, left: () => germs.filter(g => g.parent).map(g => [g.position.x, g.position.y, 1.4]), c: '#9be04f' }); let hg = 0;
   const buzz2 = () => { burst(sc, .9, 2.4, 1.9, ['#ff9cc6', '#fff'], 5, 2.5) };
   m.use = k => { if (busy || happy || pullOn() || done.includes(k) || !need.includes(k)) return; const T3 = grp(sc), hx = .9, hy = 1.45 + who[2] * .5; TOOL[k][1](T3); T3.scale.setScalar(.8); T3.position.set(-1.6, 2.2, 1.6); kid.pose = 'work'; const end = t => { sc.remove(T3); fin(k, t) }, to = (x, y, q) => T3.position.set(lerp(-1.6, x, q), lerp(2.2, y, q), lerp(1.6, 1.7, q));
     if (k === 'ear') { talk('두근두근! 심장 소리를 들어 볼까?'); let n = 0; chain([.6, q => to(hx, hy, q)], [2.8, q => { const b = Math.floor(q * 4); if (b >= n) { n = b + 1; beat1(hx, hy) } T3.scale.setScalar(.8 + Math.abs(Math.sin(q * 12.5)) * .12) }], [.01, () => end(FIN.ear)]) }
@@ -131,7 +132,7 @@ openDoc = function () {
   m.how2 = k => k === 'band' ? spots.filter(s => !s.st && !s.ok).map(s => [s.position.x, s.position.y]) : germs.filter(g => g.parent).map(g => [g.position.x, g.position.y]);
   m.peek = () => ({ need, done, happy, prog, chest: chest(), mouth: mouth(), left: germs.filter(g => g.parent).length + spots.filter(s => !s.st && !s.ok).length });
   m.down = () => { const h = (ray.setFromCamera(ptr, cam), ray.intersectObject(pt.g, true)[0]); if (h) { fx = .3; snd.tap(); if (!happy) say(pick(['아야!', '조심조심 해 주세요!', '선생님, 도와주세요!'])) } };
-  m.step = dt => { fx = Math.max(0, fx - dt); pt.step(dt, 0); pt.g.position.y = 1.45 + (happy ? Math.abs(Math.sin(now * 6)) * .5 : 0); pt.g.rotation.z = happy ? 0 : Math.sin(now * 1.7) * .05 * pain + (fx ? Math.sin(fx * 40) * .06 : 0); for (const g of germs) if (g.parent) { g.position.x += Math.sin(now * 2 + g.id) * dt * .3; g.rotation.z = Math.sin(now * 4 + g.id) * .3 } }; openMini(m);
+  m.step = dt => { help(dt, --hg > 0); fx = Math.max(0, fx - dt); pt.step(dt, 0); pt.g.position.y = 1.45 + (happy ? Math.abs(Math.sin(now * 6)) * .5 : 0); pt.g.rotation.z = happy ? 0 : Math.sin(now * 1.7) * .05 * pain + (fx ? Math.sin(fx * 40) * .06 : 0); for (const g of germs) if (g.parent) { g.position.x += Math.sin(now * 2 + g.id) * dt * .3; g.rotation.z = Math.sin(now * 4 + g.id) * .3 } }; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !MINI || MINI !== docM) return; if (b.dataset.more) { snd.tap(); docM.next() } else if (b.dataset.tool3) { snd.tap(); docM.use(b.dataset.tool3) } });
 share({ miniCam, BIG, bigCards, BUILDS });
