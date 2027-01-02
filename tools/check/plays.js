@@ -317,14 +317,14 @@ async function main() {
     if (!/num,hangul$/.test(await kin()) || await g.page.evaluate(() => opOn('school'))) throw Error('유치원에 숫자와 한글이 없음: ' + await kin()); await g.page.click('#minibar [data-cls=hangul]', { force: true }); await g.run(2000); if (await g.page.evaluate(() => $('mini-info').textContent.includes('유치원'))) throw Error('한글 블록이 시작되지 않음');
     } finally { await g.page.evaluate(o => { S.opn = JSON.parse(o); save('opn', S.opn) }, was) } // 다음 놀이가 리본이 풀리는 일에 걸리지 않게
   }]);
-  // 학교 공부 놀이(learn.js): 단계마다 손가락 도움말이 가리키는 대로 끌어서 한 문제를 끝까지 풀 수 있는지. 도움말이 답을 안 알려 주는 놀이는 peek().to에 답이 있다
-  const LEARN = { dots: 5, scale: 5, first: 5, tint: 5, light: 4 };
+  // 학교 공부 놀이(learn.js, learn2.js): 단계마다 손가락 도움말이 가리키는 대로 끌어서 한 문제를 끝까지 풀 수 있는지. 도움말이 답을 안 알려 주는 놀이는 peek().to에 답이 있다
+  const LEARN = { dots: 5, scale: 5, first: 5, tint: 5, light: 4, hook: 5, funny: 5, melt: 5, dress: 4, song: 5 };
   for (const k in LEARN) for (let lv = 1; lv <= LEARN[k]; lv++) jobs.push([`learn:${k}:${lv}`, async g => {
     const p = g.page, was = await p.evaluate(() => JSON.stringify(S.study)), ev = (t, [x, y]) => p.evaluate(([t, x, y]) => { MINI?.sc?.updateMatrixWorld(true); cam.updateMatrixWorld(); const e = t === 'pointerdown' ? window.HAND = document.elementFromPoint(x, y) : window.HAND; e.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 9, bubbles: true, cancelable: true, isPrimary: true })); return e.id || e.tagName }, [t, x, y]);
     try {
       await p.evaluate(([k, lv]) => { S.study[k] = { v: lv, s: 0, h: [], d: '', p: 1, x: {}, n: 0, c: 0, t: 1 }; window.DONE = 0; window.HOOK0 = stHook; stHook = () => window.DONE++; BIG[k][3]() }, [k, lv]); await g.run(3500);
       for (let n = 0; n < 90 && !await p.evaluate(() => window.DONE); n++) {
-        const r = await p.evaluate(() => { MINI?.sc?.updateMatrixWorld(true); cam.updateMatrixWorld(); const h = (MINI?.how?.() || []).filter(Boolean), to = MINI?.peek?.()?.to; if (to && h.length > 1) h[h.length - 1] = to; return h.map(q => { if (q.getBoundingClientRect) { q.closest('button')?.click(); return null } const v = new THREE.Vector3(...q).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }).filter(Boolean) });
+        const r = await p.evaluate(() => { MINI?.sc?.updateMatrixWorld(true); cam.updateMatrixWorld(); const h = (MINI?.how?.() || []).filter(Boolean), q = MINI?.peek?.() || {}; if (q.to) h.length > 1 ? h[h.length - 1] = q.to : h.length || h.push(q.to); if (q.at && h.length) h[0] = q.at; return h.map(q => { if (q.getBoundingClientRect) { q.closest('button')?.click(); return null } const v = new THREE.Vector3(...q).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }).filter(Boolean) });
         if (!r.length) { await g.run(400); continue } const on = await ev('pointerdown', r[0]); if (on !== 'gl') throw Error('끌 곳이 가려짐: ' + on); let c = r[0]; for (const q of r.slice(1)) { for (let i = 1; i <= 6; i++) { await ev('pointermove', [c[0] + (q[0] - c[0]) * i / 6, c[1] + (q[1] - c[1]) * i / 6]); await g.run(60) } c = q } await g.run(600); await ev('pointerup', c); await g.run(350)
       }
       if (!await p.evaluate(() => window.DONE)) throw Error('도움말대로 해도 끝나지 않음: ' + await p.evaluate(() => JSON.stringify(MINI?.peek?.()).slice(0, 200))); await p.evaluate(() => { stHook = window.HOOK0 });
@@ -336,8 +336,8 @@ async function main() {
     try {
       await g.page.evaluate(op => { S.opn.all = 1; (op === 'openSchool' ? openSchool : openKinder)() }, op); await g.run(2500); const top = await ids('cls'), grs = await ids('clg'), all = [...top]; if (top.length + grs.length > 5) throw Error('첫 화면 카드가 다섯 장을 넘음');
       for (const i of grs) { await tap(`[data-clg="${i}"]`); const l = []; for (let p = 0; p < 4; p++) { const c = await ids('cls'); if (c.length > 3) throw Error('과목 안에 세 장이 넘게 보임: ' + i); if (c.some(k => l.includes(k))) break; l.push(...c); if (!(await ids('clm')).length) break; await tap('[data-clm]') } if (l.length < 2 || (await ids('clg')).length) throw Error('과목 화면이 이상함: ' + i); all.push(...l); await tap('#mini-x'); if ((await ids('clg')).join() !== grs.join()) throw Error('문을 눌러도 과목 화면으로 돌아오지 않음') }
-      const want = n === 'school' ? 'clock,cmp,dots,eng,first,han,hangul,heart,keeper,light,num,scale,seq,shape,slice,tint,trace' : 'dance,hangul,num,pair,pop,puzzle,shade'; if (all.sort().join() !== want) throw Error('빠지거나 겹친 놀이: ' + all);
-      const k = n === 'school' ? 'clock' : 'num', gi = n === 'school' ? grs.at(-1) : null; if (gi) await tap(`[data-clg="${gi}"]`); await tap(`[data-cls=${k}]`); await g.run(1500); if ((await ids('cls')).length) throw Error(k + ' 놀이가 시작되지 않음'); await tap('#mini-x'); await g.run(1500); if (!(await ids('cls')).includes(k)) throw Error(k + ' 놀이를 나오면 교실로 돌아오지 않음');
+      const want = n === 'school' ? 'clock,cmp,dots,dress,eng,first,funny,han,hangul,heart,hook,keeper,light,melt,num,scale,seq,shape,slice,song,tint,trace' : 'dance,hangul,num,pair,pop,puzzle,shade'; if (all.sort().join() !== want) throw Error('빠지거나 겹친 놀이: ' + all);
+      const k = n === 'school' ? 'light' : 'num', gi = n === 'school' ? grs.at(-1) : null; if (gi) await tap(`[data-clg="${gi}"]`); await tap(`[data-cls=${k}]`); await g.run(1500); if ((await ids('cls')).length) throw Error(k + ' 놀이가 시작되지 않음'); await tap('#mini-x'); await g.run(1500); if (!(await ids('cls')).includes(k)) throw Error(k + ' 놀이를 나오면 교실로 돌아오지 않음');
       if (gi) await tap('#mini-x'); await tap('#mini-x'); await g.run(1500); if (await g.page.evaluate(() => mode) !== 'town') throw Error('마을로 나가지 못함');
     } finally { await g.page.evaluate(o => { S.opn = JSON.parse(o); save('opn', S.opn) }, was) }
   }]);

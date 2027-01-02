@@ -52,11 +52,11 @@ const KIND = {
 /* [이름, 색, 그림, 놀이들]. 새 공부 놀이는 여기 한 곳에 이름을 넣는다. 아직 안 열린 놀이(open.js)는 보이지 않고, 놀이가 하나도 안 열린 과목도 보이지 않는다. 한 과목에 놀이가 넷 이상이면 세 장씩 보여 주고, 화살표를 누르면 다음 세 장이 나온다.
    SUBJ나 KIND에 없는 이름은 BIG의 놀이를 그대로 열고, 끝나면 이 화면으로 돌아온다 */
 const SGRP = [
-  ['한글', '#ffe1de', () => { const g = grp(); bigBlock(g, '가', '#ff5a48'); return g }, ['han', 'first', 'hangul', 'trace']],
+  ['한글', '#ffe1de', () => { const g = grp(); bigBlock(g, '가', '#ff5a48'); return g }, ['han', 'first', 'hook', 'hangul', 'trace']],
   ['숫자', '#fff0b3', () => { const g = grp(); [['1', '#3f9df5'], ['2', '#ffb01f'], ['3', '#5ccf76']].forEach(([t, c], i) => { for (let y = 0; y <= i; y++) y < i ? add(grp(g, (i - 1) * 1.3, y * 1.25, 0), rbox(1.2, 1.2, 1, .14), c, 0, .6, 0) : bigBlock(g, t, c, (i - 1) * 1.3, y * 1.25, .67) }); return g }, ['num', 'dots', 'scale', 'keeper', 'slice']],
-  ['영어', '#d3e8ff', () => { const g = grp(); bigBlock(g, 'A', '#3f7df0', -.75); const a = fitTo(foodM('apple'), 1.5); a.position.set(1, 0, .5); g.add(a); return g }, ['eng', 'tint']],
+  ['영어', '#d3e8ff', () => { const g = grp(); bigBlock(g, 'A', '#3f7df0', -.75); const a = fitTo(foodM('apple'), 1.5); a.position.set(1, 0, .5); g.add(a); return g }, ['eng', 'tint', 'funny']],
   ['모양', '#e6dcff', () => SUBJ.shape[2](), ['shape', 'seq', 'cmp']],
-  ['생활과 과학', '#d6f3cf', () => { const g = grp(), c = BIG.clock[2](), k = makeKid(NWEAR[1], 2); k.feel('joy', 9); k.pose = 'cheer'; for (let i = 0; i < 24; i++) k.step(.05); c.position.x = -1.3; k.g.position.set(1.25, 0, .2); k.g.scale.setScalar(1.05); g.add(c, k.g); return g }, ['clock', 'light', 'heart']]
+  ['생활과 과학', '#d6f3cf', () => { const g = grp(), c = BIG.clock[2](), k = makeKid(NWEAR[1], 2); k.feel('joy', 9); k.pose = 'cheer'; for (let i = 0; i < 24; i++) k.step(.05); c.position.x = -1.3; k.g.position.set(1.25, 0, .2); k.g.scale.setScalar(1.05); g.add(c, k.g); return g }, ['light', 'melt', 'dress', 'song', 'clock', 'heart']]
 ];
 const KGRP = [[null, null, null, ['dance']], ['맞추기', '#d3e8ff', () => KIND.puzzle[2](), ['puzzle', 'pair', 'shade']], [null, null, null, ['pop']], [null, null, null, ['num']], [null, null, null, ['hangul']]];
 const POPC = ['#ff5a48', '#ff9a3d', '#ffd12e', '#5ccf76', '#4bb8f0', '#b765d9'], POPM = [['11111', '11111', '11111', '11111'], ['01110', '11111', '11111', '11111', '01110'], ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']]; // 톡톡판: 네모, 동그라미, 하트

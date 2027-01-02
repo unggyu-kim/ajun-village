@@ -7,7 +7,7 @@
 (() => {
 share({ clPart, clSet, clLive, inClass });
 const SET = { off: 0, e: 30, m: 5, ...raw('clset', {}) }, GRACE = 120, REST = 300000; S.cls = { u: 0, l: 0, m: 5, at: null, b: [], n: 0, t: 0, g: 0, ...load('cls', {}) };
-const PLAYS = { num: 'n', slice: 'n', keeper: 'n', float: 's', mix: 's', mag: 's', seed: 's', bot: 't', maze: 't', road: 'l', clock: 'l', bin: 'l', heart: 'l', pal: 'e', hangul: 'h', dots: 'n', scale: 'n', first: 'h', tint: 'e', light: 's' }; // 교실 사이사이에 하나씩. 새 공부 놀이는 맨 뒤에 이름과 과목을 더한다(BIG에 있고, 고르는 화면 없이 바로 시작하는 것). 과목은 n 숫자, s 과학, t 생각, l 생활, e 영어, h 한글. 맨 뒤에 더한 것은 다음 학교에서 먼저 나온다
+const PLAYS = { num: 'n', slice: 'n', keeper: 'n', float: 's', mix: 's', mag: 's', seed: 's', bot: 't', maze: 't', road: 'l', clock: 'l', bin: 'l', heart: 'l', pal: 'e', hangul: 'h', dots: 'n', scale: 'n', first: 'h', tint: 'e', light: 's', hook: 'h', funny: 'e', melt: 's', dress: 'l', song: 't' }; // 교실 사이사이에 하나씩. 새 공부 놀이는 맨 뒤에 이름과 과목을 더한다(BIG에 있고, 고르는 화면 없이 바로 시작하는 것). 과목은 n 숫자, s 과학, t 생각, l 생활, e 영어, h 한글. 맨 뒤에 더한 것은 다음 학교에서 먼저 나온다
 let phase = '', at = Date.now(), late = 0, up = 0, since = 0, sync = 0, cnt = 0, goal = 2, age = 0, room = 0, moving = 0, lost = 0, told = 0, lastT = S.cls.t, wait = GRACE;
 const wiping = () => $('wipe').classList.contains('on'), keep = all => { if (saveOff) return; S.cls.t = Date.now(); since = 0; if (all) { sync = 0; save('cls', S.cls) } else rawSave(keyOf('cls'), S.cls) };
 const need = () => S.cls.g || SET.e * 60; function inClass() { return phase === 'on' }
