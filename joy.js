@@ -32,12 +32,12 @@ const joyWay = () => { const a = Math.atan2(camAt.x - cam.position.x, camAt.z - 
 
 /* ---------- 가까이 가면 뜨는 단추: 건물은 들어가기, 탈것은 타기, 나머지는 해 보기 ---------- */
 
-// 나무(act.rest)는 지나갈 때마다 단추가 뜨지 않게, 그 앞에 잠깐 멈춰 섰을 때만 뜬다
+// 나무(act.rest)는 지나갈 때마다 단추가 뜨지 않게, 그 앞에 멈춰 섰을 때만 뜬다. 멈추면 바로 뜬다
 let sx = 0, sz = 0, st = 0;
 // 가까운 것부터 셋까지. 첫째는 큰 단추(#b-go), 나머지 둘은 작은 단추(#b-go2, #b-go3)가 된다. 이미 단추가 떠 있는 것을 조금 더 가깝게 쳐서, 두 물건 사이에 서 있을 때 큰 단추와 작은 단추가 자꾸 바뀌지 않는다
 let lx = 0, lz = 0, also = []; const GOS = ['b-go', 'b-go2', 'b-go3'];
 function nearList() {
-  if (SH.t) return [{ key: SH, name: SH.t.n || NTFRUIT[SH.t.f][0] + ' 나무', v: '그만하기', i: 'x', run: () => shStop(1) }];
+  if (SH.t) return [{ key: SH, name: SH.t.n || NTFRUIT[SH.t.f][0] + ' 나무', v: '그만하기', i: 'x', run: () => shStop() }];
   if (Math.hypot(P.x - sx, P.z - sz) > .04) { sx = P.x; sz = P.z; st = now } const jump = Math.hypot(P.x - lx, P.z - lz) > 1.5; lx = P.x; lz = P.z;
   if (!started || busy || askOn() || SEA.f || CO?.held || edit || selfie || tag || TGO || N.tag || RC || RAID?.on || (mode !== 'town' && mode !== 'home')) return []; const held = sitNear() ?? putNear(); if (held !== undefined) return [held].flat().filter(Boolean); const o = P.ride, l = [], one = n => n ? [n] : [];
   const pin = k => jump ? 0 : k === nearBy?.key ? .5 : also.some(n => n.key === k) ? .25 : 0;
@@ -45,7 +45,7 @@ function nearList() {
   const pick = (near, more) => { l.sort((a, b) => a.q - b.q); const k = l.findIndex(n => n.d < near); if (k < 0) return []; const r = l.splice(k, 1); for (const n of l) if (r.length < 3 && n.d < more && !r.some(m => m.name === n.name && m.v === n.v)) r.push(n); return r }; // 똑같은 꽃이나 나무가 여럿이면 가장 가까운 하나만
   if (mode === 'home') { if (o) return []; for (const i of H.items) { if (!HOMEACT[i.t] || prop(i.t).k === 'rug') continue; const [x, z] = stairAt(i) || back(i), d = Math.min(Math.hypot(i.x - P.x, i.z - P.z) - i.rad, Math.hypot(x - P.x, z - P.z)); if (d < 2) l.push({ d, q: d - pin(i), key: i, name: HVERB[i.t]?.[0] || FURN[i.t][0], v: HVERB[i.t]?.[1] || '해 보기', i: 'hand', run: () => { hop(i); stairGo(i) || go(x, z, { run: () => HOMEACT[i.t](i), r: .7 }) } }) } return pick(1.15, 2) }
   if (o && (o.kind === 'plane' || o.kind === 'guest' || P.y > .3)) return []; if (boatRide()) return one(diveAt());
-  for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur)) || (a.rest && (now - st < .3 || !a.rest()))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 3) { const c = V.rides.some(r => r.act === a); l.push({ d, q: d - pin(a), key: a, name: a.name, v: a.v || (c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기'), i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) }) } }
+  for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur)) || (a.rest && (now - st < .06 || !a.rest()))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 3) { const c = V.rides.some(r => r.act === a); l.push({ d, q: d - pin(a), key: a, name: a.name, v: a.v || (c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기'), i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) }) } }
   const r = pick(2.4, 3); return r.length ? r : one(diveAt());
 }
 /* ---------- 단추 그림: 글을 못 읽는 아이가 그림만 보고 고르게, 그 물건을 작게 찍어 넣는다. 처음 한 번만 찍고 다시 쓴다 ---------- */
@@ -77,7 +77,7 @@ function nearStep() {
   GOS.forEach((id, i) => { const n = l[i] || null, was = i ? also[i - 1] : nearBy; if (n) n.p = mode === 'town' ? costOf(n.key) : 0; if (!i) { nearBy = n; if (!same(n, was)) $('b-put').hidden = !n || !!P.ride || artOf(n.key) < 0 } const b = $(id); if (same(n, was) && b.hidden === !n) return; b.hidden = !n; if (n) { b.innerHTML = `${goFace(n)}<span><small>${n.name}</small><b>${n.v}${n.p ? starTag(n.p) : ''}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v + (n.p ? ` 별 ${n.p}개` : '')) } });
   also = l.slice(1);
 }
-GOS.forEach((id, i) => { $(id).onclick = () => { const n = i ? also[i - 1] : nearBy; if (busy || !n || GO.drag) return; snd.tap(); n.run() } });
+GOS.forEach((id, i) => { $(id).onclick = () => { const n = i ? also[i - 1] : nearBy; if (busy || !n || GO.drag) return; snd.tap(); n.key?.poke?.(); n.run() } }); // poke: 걸어가는 동안에도 누르자마자 보이는 반응(나무가 바스락)
 /* ---------- 단추 자리: 누르면 쓰게 되는 문이나 물건 바로 옆. 아이와 다른 단추를 가리지 않는 쪽을 고르고, 한번 고른 쪽은 되도록 지킨다 ---------- */
 const GO = { down: 0, drag: 0, t: 0, hit: [], in: [0, 0, 0, 0], on: new Map() }, gB = new T.Box3(), gV = new T.Vector3(); // on: 단추가 떠 있는 물건마다 고른 쪽과 자리
 const goObj = n => { const k = n.key; return n.obj || k?.obj || k?.m || k?.o?.g || null };

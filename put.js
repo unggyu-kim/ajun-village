@@ -136,7 +136,7 @@ const seatsOf = o => prop(o.t).s || [], taken = (o, s) => { const [x, z] = at(o,
 function sit(o) {
   const l = seatsOf(o), s = [...l].sort((a, b) => Math.hypot(at(o, a)[0] - P.x, at(o, a)[1] - P.z) - Math.hypot(at(o, b)[0] - P.x, at(o, b)[1] - P.z)).find(s => !taken(o, s)); if (!s) return talk('친구가 앉아 있어! 조금 기다리자!');
   const q = o.sway; attach(q || o.m, s[0], s[1] - (q ? q.position.y : 0), s[2], 'sit'); kid.g.scale.setScalar(1 / SIZE[o.s]); const [x, z] = at(o, s); P.x = x; P.z = z; P.y = s[1] * SIZE[o.s]; P.h = angle(o.g.rotation.y); P.tx = null; P.act = null; P.way = null; PUT.sit = { o, s, x, z, par: kid.g.parent, a: q ? .3 : 0, w: 0, top: 0 }; snd.tap(); jelly(o.m, .6);
-  talk(q ? '콕콕 눌러서 힘껏 밀어 보자!' : prop(o.t).say || '의자에 앉았다!');
+  if (q) talk('콕콕 눌러서 힘껏 밀어 보자!');
 }
 function stand() {
   const q = PUT.sit; if (!q) return; PUT.sit = null; if (q.o.sway) q.o.sway.rotation.x = 0; if (kid.g.parent !== q.par) return; const moved = mode !== 'town' || Math.hypot(P.x - q.x, P.z - q.z) > 1.5, x = P.x, z = P.z; scene().add(kid.g); kid.g.scale.setScalar(1); kid.pose = 'stand'; kid.g.rotation.set(0, P.h, 0); if (moved) { P.y = 0; kid.g.position.set(x, 0, z); return }
