@@ -90,10 +90,10 @@ async function done1() { for (let i = 0; i < 7; i++) { const w = raw(i ? 'wear' 
 async function logout() {
   acctView('기록을 마저 올리고 있어요'); await syncUp(); if (FHP || Object.keys(BPEND).length) await townPush(); if (FHP || Object.values(SY).some(s => s.d)) return acctView('아직 올리지 못한 기록이 있어요. 인터넷을 확인하고 다시 눌러 주세요.'); saveOff = 1; try { await slow(N.db.ref('dev/' + N.uid).remove()) } catch { saveOff = 0; return acctView(GERR.net) }
   for (const k of lsKeys('@')) if (!PICS.includes(k.split(':')[1])) rawSave(k, null); // 그림과 사진은 이 기기에만 있으므로 남겨 둔다
-  for (const k of ['acct', 'sync', 'mych', 'chp', 'me', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'baks']) rawSave(k, null); sessionStorage.removeItem('guest'); location.reload();
+  for (const k of ['acct', 'sync', 'mych', 'chp', 'me', 'cards', 'fno', 'fhs', 'fhp', 'bh', 'bhp', 'baks', 'give']) rawSave(k, null); sessionStorage.removeItem('guest'); location.reload();
 }
 function acctBtn() { const b = $('b-acct'); b.innerHTML = ico('cloud') + `<span>${!ACCT ? '구글로 기록 저장' : ACCT.stale ? '다시 로그인' : syncMsg ? '인터넷 기다리는 중' : '기록 저장 중'}</span>` }
 $('b-acct').onclick = () => { snd.tap(); if (ACCT?.stale) { const a = ACCT; ACCT = null; openAcct(`${a.e || ''} 계정으로 다시 로그인해 주세요.`).then(() => { }) } else openAcct() }; $('b-login').onclick = () => { snd.tap(); nonce ? gLogin() : openAcct() }; $('b-nolog').onclick = () => { snd.tap(); nonce ? openLink() : openAcct() }; $('b-new').onclick = () => { snd.tap(); openEdit() }; $('b-fam').onclick = () => { snd.tap(); openFam() };
-function acctInit() { acctBtn(); $('introrow').hidden = needLogin(); if (needLogin()) loginPrep(); if (ACCT || MY.length || Object.keys(PEND).length) netUp().then(() => { townUp(); if (ACCT) { devWatch(); return acctPull() } }).catch(e => console.warn('acct', e?.code || e?.message)) }
-share({ SY, lsKeys, isNo });
+function acctInit() { acctBtn(); $('introrow').hidden = needLogin(); if (needLogin()) loginPrep(); if (ACCT || MY.length || Object.keys(PEND).length) netUp().then(() => { townUp(); if (ACCT) { devWatch(); return acctPull().then(() => { if (!started && !pickList().length) introWho() }) } }).catch(e => console.warn('acct', e?.code || e?.message)) }
+share({ SY, lsKeys, isNo, blobOf, setBlob, merge });
 })();
