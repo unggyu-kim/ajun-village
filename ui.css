@@ -67,7 +67,7 @@
 :root #hud #b-home{background:#cdeaf6}:root #hud #b-out{background:#a9dcbc}:root #hud #b-tmap{background:#ffe7a3}:root #hud #b-miss{background:#ffd3c8}:root #hud #b-net{background:#d5efc9}:root #hud #b-menu{background:#e6dcf7}:root #hud .left #b-mail{background:#fbe0e6}:root #hud .left #b-bag{background:#ffe3c2}:root #hud .left :is(#b-tl,#b-tr){background:#e0ecf7}
 :root #hud .low>button{background:var(--paper);border:3px solid var(--line);border-radius:50%;box-shadow:var(--soft)}:root #heartn{border:2.5px solid var(--line);box-shadow:var(--soft)}
 :root #tmnow,:root #chip,:root .bar,:root #b-mic,:root #b-msg,:root #mini-x,:root #mini-info,:root #minibar{background:var(--paper);border:2.5px solid var(--line);color:var(--ink);box-shadow:var(--soft)}
-:root #b-go{background:var(--go);border:4px solid #fff;border-radius:99px;box-shadow:0 4px 0 #d9982c,0 8px 18px #6a4a3640}
+:root :is(#b-go,#b-go2,#b-go3){background:var(--go);border:4px solid #fff;border-radius:99px;box-shadow:0 4px 0 #d9982c,0 8px 18px #6a4a3640}
 :root #netn,:root #b-mail i{background:var(--red)}
 /* 판: 마을 위에 종이 한 장 */
 :root:root #panel{background:#b9dcc4;background-image:linear-gradient(#a9d8d0,#cfe6b4);isolation:isolate}
@@ -118,7 +118,7 @@
 :root :is(.netrow,.again,.waiting,.near,.duo,.ptrow,.opts,.tabs2) button{background:#fff;border:2.5px solid var(--line);color:var(--ink)}
 :root :is(.netrow,.ptrow) .bad{background:#fde3da;border-color:#f0b5a4;color:#b3402e}
 :root :is(.ptrow,.tabs2) [aria-pressed=true]{background:#ffe08a;border-color:#eebb4e}:root .opts button[aria-pressed=true]{background:#fff3cd;border:4px solid #f0b948}
-:root :is(.ptset section,.news section,.duo,.edl,.me,.code span,.pics button,.seeme .pic,.nwpic,.nwtxt p,.lbf,.putask>img){background:#fff;border:2.5px solid var(--line)}:root .ptset p{color:#8a6b53}
+:root :is(.ptset section,.news section,.ntp section,.ntl button,.ntnav button,.duo,.edl,.me,.code span,.pics button,.seeme .pic,.nwpic,.nwtxt p,.lbf,.putask>img){background:#fff;border:2.5px solid var(--line)}:root .ptset p{color:#8a6b53}
 :root .ptset section{border-radius:24px}:root .news .new{box-shadow:0 0 0 3px #fbe2a2;border-color:#f0b948}
 :root :is(.near img,.seeme .line svg,.mem img){background:#f8eed3}:root .famask>img{background:#f8eed3}:root .kshelf{background:#f6ebcf}
 :root .nwdots i{background:#f3e6c8}:root .nwdots .on{background:var(--red)}:root .nwbtn button{border:2.5px solid var(--line);box-shadow:var(--soft)}
@@ -172,3 +172,9 @@
 /* 아이폰(사파리)은 비율만 정한 칸 안에 높이 100%짜리 그림이 있으면 칸을 그림만큼 늘린다. 크롬에서는 안 보이니, 동그라미와 네모 칸은 여기에 더한다 */
 :root :is(.apps i,.tmb button,.bagl button,.friends button,.frames button,.pics button,.bar button,#fight button,#hopj,.disc,#cs-tabs button,.nwhand,#minibar .nm,.mgrid i,#clothes button,.board button){min-height:0}
 :root :is(.tmb button,.tmq button)>svg{height:auto;aspect-ratio:1}:root .bagl button>img{height:auto;aspect-ratio:1}
+
+/* 행동 단추 안의 작은 물건 그림. 사파리에서 늘어나지 않게 너비와 높이를 다 적는다 */
+.gopic{flex:none;display:grid;place-items:center;--g:clamp(56px,9vh,76px);width:var(--g);height:var(--g);margin:-4px 0 -4px -6px;border-radius:50%;background:var(--paper);overflow:hidden}
+.gopic>img{display:block;width:calc(var(--g)*.92);height:calc(var(--g)*.92);object-fit:contain}
+:is(#b-go2,#b-go3) .gopic{--g:clamp(46px,7vh,60px);margin:-2px 0 -2px -4px}
+@media(max-height:500px) and (orientation:landscape){.gopic{--g:54px}:is(#b-go2,#b-go3) .gopic{--g:46px}}

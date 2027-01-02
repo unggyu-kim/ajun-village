@@ -55,6 +55,7 @@ openPizza = function () {
     run.go(1.5, k => guest.g.position.x = lerp(-10, -4.4, k), () => { guest.sp = 0; guest.g.rotation.y = .5; bubble(); mark(); bub.visible = true; bub.scale.setScalar(.01); run.go(.35, k => bub.scale.setScalar(Math.max(.01, k * bub.k))); snd.star(); ask(line()); run.wait(1.9 + want.length * .7, () => { ph = 'sauce'; ask('먼저 소스를 쓱쓱 발라 보자!') }) });
   };
   m.start = () => { snKid(m, -.5); $('mini-info').textContent = '피자 가게'; snBar(''); next() };
+  const help = rubHelp(m, { part: () => sauce.filter(s => s.visible).length / (sauce.length - 2), left: () => sauce.filter(s => !s.visible).map(s => pz.localToWorld(s.position.clone().setY(.4)).toArray()), s: .9, c: '#ff6a4a' });
   const spread = () => {
     if (ph !== 'sauce') return; ray.setFromCamera(ptr, cam); const h = ray.intersectObject(pz, true)[0]; if (!h) return; pz.worldToLocal(v3.copy(h.point)); let hit = 0; for (const s of sauce) if (!s.visible && Math.hypot(s.position.x - v3.x, s.position.z - v3.z) < .62) { s.visible = true; hit = 1 } if (hit) { idle = 0; if (now - rubT > .1) { rubT = now; noise(0, .12, 700, .12, 400) } }
     if (sauce.filter(s => !s.visible).length < 3) { for (const s of sauce) s.visible = true; ph = 'x'; snd.star(); talk('치즈를 솔솔!'); cheese.visible = true; for (let i = 0; i < 26; i++) { const b = add(sc, ball(.1, 6), '#ffe27a', rnd(-1.4, 1.4), rnd(4.6, 6), rnd(1, 2.2), { flat: 1 }); b.v = new T.Vector3(0, -2, 0); b.g = 9; b.life = .75; bits.push(b) } run.go(.9, k => cheese.scale.set(Math.max(.01, k), Math.max(.01, k), 1), () => { ph = 'top'; sel = want[0]; cards(); ask(PZT[sel][0] + '! 피자를 콕콕 눌러 봐!') }) }
@@ -74,10 +75,10 @@ openPizza = function () {
   };
   const serve = () => { run.go(.9, k => { pz.position.set(lerp(0, -3.6, k), lerp(home[1], 2.2, k) + Math.sin(k * 3.14), lerp(home[2], .5, k)); pz.scale.setScalar(lerp(1, .42, k)) }, () => { guest.joy = 4; snd.bite(); bub.visible = false; talk('냠냠! 정말 맛있다! 고마워!'); run.go(1.8, k => pz.scale.setScalar(Math.max(.01, .42 * (1 - k))), () => { pz.visible = false; n++; kid.pose = 'cheer'; snd.yay(); const big = n % 3 === 0; stars(big ? 2 : 1); did('pizza'); snParty(m, 4, 5, big ? 8 : 4); talk(big ? '최고의 피자 요리사야! 별 두 개!' : '손님이 좋아해! 별 한 개!'); run.wait(3, () => { const o = guest; o.sp = 1; o.g.rotation.y = -1.5; kid.pose = 'stand'; run.go(1.2, k => o.g.position.x = lerp(-4.4, -11, k), () => { sc.remove(o.g); next() }) }) }) }) };
   m.step = dt => {
-    run.step(dt); const w = cam.aspect > 1; kid.g.position.set(w ? 4.4 : 3.2, 0, w ? -.9 : -1.2); guest?.step(dt); if (guest) guest.g.position.y = guest.y; bub.k = w ? .8 : .7; bub.position.set(w ? [-4.3, -4.3, -3.9, -3.3][want.length] : -2.2, 4.25 + Math.sin(now * 2) * .05, -.3); for (const q of pz.children) if (q.pop) { q.pop = Math.max(0, q.pop - dt * 4); q.scale.setScalar(1 + Math.sin(q.pop * 6.28) * .4 * q.pop) } if (ph === 'sauce' || ph === 'top') { if ((idle += dt) > 9) ask(say9) } if (bub.visible) want.forEach((k, i) => bub[i].scale.setScalar(1.45 * (k === sel && (cnt[k] || 0) < 3 ? 1 + Math.sin(now * 6) * .09 : 1)));
+    help(dt, ph === 'sauce'); run.step(dt); const w = cam.aspect > 1; kid.g.position.set(w ? 4.4 : 3.2, 0, w ? -.9 : -1.2); guest?.step(dt); if (guest) guest.g.position.y = guest.y; bub.k = w ? .8 : .7; bub.position.set(w ? [-4.3, -4.3, -3.9, -3.3][want.length] : -2.2, 4.25 + Math.sin(now * 2) * .05, -.3); for (const q of pz.children) if (q.pop) { q.pop = Math.max(0, q.pop - dt * 4); q.scale.setScalar(1 + Math.sin(q.pop * 6.28) * .4 * q.pop) } if (ph === 'sauce' || ph === 'top') { if ((idle += dt) > 9) ask(say9) } if (bub.visible) want.forEach((k, i) => bub[i].scale.setScalar(1.45 * (k === sel && (cnt[k] || 0) < 3 ? 1 + Math.sin(now * 6) * .09 : 1)));
   };
   m.how = () => ph === 'sauce' ? [[-1, 2.9, 1.8], [1, 2.9, 1.8], [-.8, 2.1, 2.3], [.9, 2.1, 2.3]] : ph === 'top' ? need().length ? [barBtn('.hint2'), [.4, 2.8, 1.9]] : [barBtn('.ok')] : ph === 'end' ? [barBtn()] : null;
-  m.peek = () => ({ ph, want, sel, cnt, n, left: sauce.filter(s => !s.visible).length }); snOpen(m);
+  m.peek = () => ({ ph, want, sel, cnt, n, left: sauce.filter(s => !s.visible).length }); m.air = 'kitchen'; snOpen(m);
 };
 
 /* ================= 2. 아이스크림 ================= */
@@ -128,7 +129,7 @@ openIce = function () {
   };
   m.step = dt => { run.step(dt); pal?.step(dt); if (pal) pal.g.position.y = pal.y; const w = cam.aspect > 1; kid.g.position.set(w ? -3.4 : -2.5, 0, 1); view = lerp(view, top() + 3.2, Math.min(1, dt * 3)); sw = Math.max(0, sw - dt); ic.children.forEach((g, i) => { if (g.pop) { g.pop = Math.max(0, g.pop - dt * 3); const k = Math.sin(g.pop * 9) * g.pop * .16; g.scale.set(1 + k, 1 - k, 1 + k) } }); ic.rotation.z = Math.sin(now * 9) * sw * .035; if (['base', 'scoop', 'top', 'eat'].includes(ph) && (idle += dt) > 10) ask(say9) };
   m.how = () => ph === 'base' || ph === 'end' ? [barBtn()] : ph === 'scoop' ? L.length > 3 ? [barBtn('.ok')] : [barBtn(), [0, top() + .9, 1]] : ph === 'top' ? tops.length > 2 ? [barBtn('.ok')] : [barBtn(tops.length ? '[data-sn=syrup]' : ''), [-.3, top() + .6, 1], [.3, top() + .6, 1]] : ph === 'eat' ? [[0, top(), 1]] : null;
-  m.peek = () => ({ ph, n: L.length, tops: tops.length, made, busy: run.n, top: top() }); snOpen(m);
+  m.peek = () => ({ ph, n: L.length, tops: tops.length, made, busy: run.n, top: top() }); m.air = 'field'; snOpen(m);
 };
 
 /* ---------- 마을을 도는 트럭. 가까이 가면 서고, 광장의 종을 치면 종 앞으로 온다 ---------- */
@@ -166,7 +167,7 @@ openHide = function () {
     for (const f of F) { f.sh = Math.max(0, f.sh - dt * .9); f.g.rotation.z = Math.sin(now * 1.3 + f.x) * .03 + Math.sin(now * 20) * f.sh * .11 } for (const p of got) { p.step(dt); if (p.joy > 0 && !run.n) p.g.position.y = p.y } for (const p of hid) { p.step(dt); if (ph === 'seek') { p.pk = Math.max(0, (p.pk || 0) - dt * .7); const k = Math.sin(Math.min(1, p.pk * 1.2) * 3.14); p.g.position.x = p.f.x + (p.side || 1) * k * .95; p.g.position.y = 0 } }
   };
   m.how = () => ph === 'end' ? [barBtn()] : null; // 숨은 자리는 알려 주지 않는다
-  m.peek = () => ({ ph, left: hid.length, round, at: hid.map(p => { v3.set(p.f.x, p.f.h, p.f.z).project(cam); return [v3.x, v3.y] }), no: F.filter(f => !f.pal).map(f => { v3.set(f.x, f.h, f.z).project(cam); return [v3.x, v3.y] }) }); snOpen(m);
+  m.peek = () => ({ ph, left: hid.length, round, at: hid.map(p => { v3.set(p.f.x, p.f.h, p.f.z).project(cam); return [v3.x, v3.y] }), no: F.filter(f => !f.pal).map(f => { v3.set(f.x, f.h, f.z).project(cam); return [v3.x, v3.y] }) }); m.air = 'field'; snOpen(m);
 };
 
 /* ================= 4. 바닷가 물놀이 ================= */
@@ -201,7 +202,7 @@ openSwim = function () {
     }
   };
   m.how = () => { if (ph === 'end') return [barBtn()]; if (ph === 'ball') return m.to ? [[ring.position.x, .8, ring.position.z]] : null; const f = ph === 'gun' && F.find(f => f.w < 1); return f && [[f.g.position.x, 1.3, f.g.position.z]] };
-  m.peek = () => ({ ph, n, done, w: F.map(f => f.w), hit: !!m.to && bt > bd * .5, at: F.map(f => { v3.set(f.g.position.x, 1.3, f.g.position.z).project(cam); return [v3.x, v3.y] }) }); snOpen(m);
+  m.peek = () => ({ ph, n, done, w: F.map(f => f.w), hit: !!m.to && bt > bd * .5, at: F.map(f => { v3.set(f.g.position.x, 1.3, f.g.position.z).project(cam); return [v3.x, v3.y] }) }); m.air = 'beach'; snOpen(m);
 };
 
 /* ---------- 마을에 놓기 ---------- */

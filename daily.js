@@ -53,14 +53,14 @@ const hintNow = () => { if (!MINI?.how) return; const p = (MINI.how() || []).fil
 const RDTO = [['빵집에 가자! 길을 건너야 해!', '빵집', '#ffe9d2', '#c9773f'], ['마트에 가자! 길을 건너야 해!', '마트', '#d9f7d0', '#ff8a3d'], ['꽃집에 가자! 길을 건너야 해!', '꽃집', '#fff6fb', '#ff86b5'], ['유치원에 가자! 길을 건너야 해!', '유치원', '#fff0f5', '#58a6ff']];
 const manTex = (go, c) => flatTex(128, 128, g => { g.fillStyle = '#171c2b'; g.fillRect(0, 0, 128, 128); g.strokeStyle = g.fillStyle = c; g.lineCap = 'round'; g.lineWidth = 15; g.beginPath(); g.arc(64, 24, 14, 0, 7); g.fill(); const l = go ? [[64, 48, 60, 78], [60, 78, 86, 114], [60, 78, 34, 110], [62, 50, 92, 72], [62, 50, 34, 70]] : [[64, 48, 64, 78], [56, 78, 56, 114], [72, 78, 72, 114], [50, 48, 46, 80], [78, 48, 82, 80]]; for (const [a, b, d, e] of l) { g.beginPath(); g.moveTo(a, b); g.lineTo(d, e); g.stroke() } });
 function signalM() {
-  const g = grp(); add(g, cyl(.13, .17, 4.6, 12), '#5b6180', 0, 2.3); add(g, rbox(1.45, 2.8, .6, .2), '#2f3550', 0, 5); const o = { g }, mk = (go, c, y) => { const q = [manTex(go, c), manTex(go, '#39405a')], p = new T.Mesh(new T.PlaneGeometry(1.15, 1.15), q[1]); p.position.set(0, y, .32); g.add(p); return on => { p.material = q[on ? 0 : 1] } };
+  const g = grp(); add(g, cyl(.13, .17, 4.6, 12), TONE.iron, 0, 2.3); add(g, rbox(1.45, 2.8, .6, .2), '#2f3550', 0, 5); const o = { g }, mk = (go, c, y) => { const q = [manTex(go, c), manTex(go, '#39405a')], p = new T.Mesh(new T.PlaneGeometry(1.15, 1.15), q[1]); p.position.set(0, y, .32); g.add(p); return on => { p.material = q[on ? 0 : 1] } };
   const r = mk(0, '#ff5146', 5.65), w = mk(1, '#45ea7c', 4.35); o.set = (a, b) => { r(a); w(b) }; return o;
 }
 openRoad = function () {
   const m = cameFrom({ sc: new T.Scene(), lum: [2.4, 2, [7, 16, 12], 16] }, 6.5, -164.4, '길은 언제나 조심조심 건너자!'), sc = m.sc; m.eye = [0, 1.75, 6.2, 0, 2.2, -6, 58]; m.cam = () => m.eye; meadow(sc, -17);
-  add(sc, rbox(90, .08, 6.8, .02), '#5d6078', 0, 0, 0, { flat: 1 }); for (const s of [-1, 1]) { add(sc, rbox(90, .24, 3.4, .08), '#f0e2c6', 0, .04, s * 5.1, { flat: 1 }); add(sc, rbox(90, .28, .3, .08), W, 0, .04, s * 3.5, { flat: 1 }) } for (let x = -42; x < 44; x += 3) if (Math.abs(x) > 3) add(sc, rbox(1.6, .02, .18, .01), '#fff4c4', x, .055, 0, { flat: 1 }); for (let i = -2; i < 3; i++) add(sc, rbox(.62, .02, 6.2, .01), W, i * 1.05, .06, 0, { flat: 1 });
+  add(sc, rbox(90, .08, 6.8, .02), TONE.road, 0, 0, 0, { flat: 1 }); for (const s of [-1, 1]) { add(sc, rbox(90, .24, 3.4, .08), '#f0e2c6', 0, .04, s * 5.1, { flat: 1 }); add(sc, rbox(90, .28, .3, .08), W, 0, .04, s * 3.5, { flat: 1 }) } for (let x = -42; x < 44; x += 3) if (Math.abs(x) > 3) add(sc, rbox(1.6, .02, .18, .01), '#fff4c4', x, .055, 0, { flat: 1 }); for (let i = -2; i < 3; i++) add(sc, rbox(.62, .02, 6.2, .01), W, i * 1.05, .06, 0, { flat: 1 });
   for (const [x, w, r] of [[-12, '#d3f1ff', '#58a6ff'], [12, '#ffe9a8', '#ff7a59'], [-23, '#ffe1ef', '#a877ee'], [23, '#d9f7d0', '#3fae67']]) { const h = makeHouse({ wall: w, roof: r, name: '', door: '#3f7df0' }); bake([h], stillMat); h.position.set(x, 0, -11); sc.add(h) }
-  const sg = signalM(); sg.g.position.set(-2.9, 0, -4.1); sc.add(sg.g); const pole = grp(sc, 1.5, 0, 3.5); add(pole, cyl(.07, .09, 2, 10), '#5b6180', 0, 1); add(pole, rbox(.5, .62, .24, .08), '#ffd93b', 0, 1.62, .02); const knob = add(pole, cyl(.15, .15, .12, 18), '#ff5a48', 0, 1.62, .18, { r: [1.57, 0, 0] });
+  const sg = signalM(); sg.g.position.set(-2.9, 0, -4.1); sc.add(sg.g); const pole = grp(sc, 1.5, 0, 3.5); add(pole, cyl(.07, .09, 2, 10), TONE.iron, 0, 1); add(pole, rbox(.5, .62, .24, .08), '#ffd93b', 0, 1.62, .02); const knob = add(pole, cyl(.15, .15, .12, 18), '#ff5a48', 0, 1.62, .18, { r: [1.57, 0, 0] });
   const zs = grp(sc, -2.9, 0, -4.1); add(zs, cyl(.09, .12, 3.4, 10), '#5b6180', 0, 1.7); { const p = new T.Mesh(new T.PlaneGeometry(1.7, 1.7), flatTex(160, 160, g => { g.fillStyle = '#3f7df0'; g.beginPath(); g.roundRect(0, 0, 160, 160, 26); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(80, 16); g.lineTo(146, 138); g.lineTo(14, 138); g.fill(); g.strokeStyle = g.fillStyle = '#2f3550'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.arc(80, 58, 9, 0, 7); g.fill(); for (const l of [[80, 74, 78, 96], [78, 96, 94, 124], [78, 96, 62, 124], [79, 78, 98, 90], [79, 78, 62, 92]]) { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke() } })); p.position.set(0, 3.9, .1); zs.add(p); add(zs, rbox(1.85, 1.85, .12, .1), W, 0, 3.9, 0) }
   const ballM = grp(sc); add(ballM, ball(.42, 20), '#ff5a48'); add(ballM, torus(.42, .05), W, 0, 0, 0, { r: [1.2, .3, 0] });
   let home = null, cars = [], st = 'red', t = 0, ph = 'x', yaw = 0, seen = [0, 0], z = 6.2, hold = 0, push = 0, spawn = [0, 0], lx = 0, told = 0, to = null, cols = ['#ff4b3e', '#3f9df5', '#ffc52e', '#5ccf76', '#ffffff', '#a877ee'];
@@ -102,7 +102,7 @@ openRoad = function () {
       if (z < -5) { ph = 'end'; m.sp = 0; hold = 0; L.bar(); kid.g.rotation.y = .3; m.eye = [1.6, 2.7, 1.8, .2, 1.7, -6, 48]; for (const c of cars) c.v = Math.max(c.v, .1); burst(sc, 0, 2.6, -5, undefined, 26, 6, 6); if (ballM.visible) { ballM.position.set(.7, .6, -4.6); L.right('공이 굴러갈 때', '안전하게 건너서 공을 찾았다!', 3.4) } else L.right(['', '신호등', '양쪽 살피기', '깜빡이는 불', '신호등 없는 길'][L.lv], '안전하게 건넜다! 정말 멋져!', 3.4); setTimeout(() => { if (MINI === m && ph === 'end' && sig()) { st = 'red' } }, 1500) }
     } else if (ph !== 'end') { if (pid === null) yaw = lerp(yaw, 0, Math.min(1, dt * 1.6)); m.eye = [-Math.sin(yaw) * .2, 1.75, 6.2, -Math.sin(yaw) * 10, 1.95, 6.2 - Math.cos(yaw) * 10, 58] }
   };
-  m.peek = () => ({ ph, st, z, seen, safe: safe(), lv: L.lv, q: L.q, over: L.over }); openMini(m);
+  m.peek = () => ({ ph, st, z, seen, safe: safe(), lv: L.lv, q: L.q, over: L.over }); m.air = 'road'; openMini(m);
 };
 addEventListener('pointerdown', e => { if (e.target.closest?.('[data-dy=go]')) MINI?.hold?.(1) }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => MINI?.hold?.(0));
 
@@ -275,8 +275,8 @@ openHeart = function () {
   m.peek = () => ({ ph, hp, ev: m.ev, mood: ev?.[0], lv: L.lv, q: L.q, over: L.over, on: L.on, kx, FX }); openMini(m);
 };
 
-/* ---------- 할 일 화면 ---------- */
-BIG.road = ['길 건너기', '#dff5d8', () => mk(g => { const s = signalM(); s.set(0, 1); g.add(s.g); for (let i = -2; i < 3; i++) add(g, rbox(.5, .06, 2.6, .02), i % 2 ? '#5d6078' : W, i * .5, .03, .8) }), () => openRoad()];
+/* ---------- 놀이 목록 ---------- */
+BIG.road = ['길 건너기', '#dff5d8', () => mk(g => { const s = signalM(); s.set(0, 1); g.add(s.g); for (let i = -2; i < 3; i++) add(g, rbox(.5, .06, 2.6, .02), i % 2 ? TONE.road : W, i * .5, .03, .8) }), () => openRoad()];
 BIG.clock = ['하루 시계', '#ffe2bd', clockM, () => openDay()];
 BIG.bin = ['분리수거', '#d9ecff', () => mk(g => ['paper', 'plastic'].forEach((k, i) => { const b = binM(k); b.g.position.x = (i - .5) * 2.3; b.lid.rotation.x = -.7; g.add(b.g) })), () => openBin()];
 BIG.heart = ['친구 마음', '#ffe1ef', () => mk(g => ['joy', 'sad'].forEach((v, i) => { const k = makeKid(HWEAR[i + 1], i + 1); moodFx(k.head).set(v); k.feel(v, 9); for (let j = 0; j < 20; j++) k.step(.05); k.g.position.x = (i - .5) * 1.7; g.add(k.g) })), () => openHeart()];
@@ -284,7 +284,7 @@ BIG.heart = ['친구 마음', '#ffe1ef', () => mk(g => ['joy', 'sad'].forEach((v
 /* ---------- 무지개마을 남는 터(8, -168): 네 가지 놀이가 나란히 있다 ---------- */
 function dailyYard(x, z) {
   const g = grp(V.sc, x, 0, z), b = grp(g); add(b, rbox(20, .08, 5.4, .04), pave('#f3e3bd'), 0, .02, .6, { flat: 1 }); const P0 = [[-7.2, 'bin', '분리수거', '분리수거 하기'], [-1.5, 'road', '길 건너기 연습장', '길 건너기'], [4, 'clock', '하루 시계', '시계 놀이'], [8.4, 'heart', '마음 의자', '친구 마음 알기']];
-  ['paper', 'plastic', 'can'].forEach((k, i) => { const q = binM(k); q.g.scale.setScalar(.62); q.g.position.set(-7.2 + (i - 1) * 1.5, 0, 0); b.add(q.g) }); { const s = signalM(); s.set(0, 1); s.g.scale.setScalar(.7); s.g.position.set(-.4, 0, -.2); b.add(s.g); for (let i = 0; i < 5; i++) add(b, rbox(.36, .03, 2, .01), i % 2 ? '#5d6078' : W, -2.3 + i * .36, .08, 1.1, { flat: 1 }); }
+  ['paper', 'plastic', 'can'].forEach((k, i) => { const q = binM(k); q.g.scale.setScalar(.62); q.g.position.set(-7.2 + (i - 1) * 1.5, 0, 0); b.add(q.g) }); { const s = signalM(); s.set(0, 1); s.g.scale.setScalar(.7); s.g.position.set(-.4, 0, -.2); b.add(s.g); for (let i = 0; i < 5; i++) add(b, rbox(.36, .03, 2, .01), i % 2 ? TONE.road : W, -2.3 + i * .36, .08, 1.1, { flat: 1 }); }
   { const c = clockM(); c.scale.setScalar(1.05); c.position.set(4, .3, -.3); b.add(c); add(b, rbox(2.6, .5, 1, .12), '#a5673f', 4, .25, -.3) } { const q = grp(b, 8.4, 0, -.2); add(q, rbox(2.2, .2, .9, .08), '#ff9cc6', 0, .75); add(q, rbox(2.2, 1, .18, .08), '#ff9cc6', 0, 1.35, -.4); for (const s of [-1, 1]) add(q, rbox(.16, .75, .7, .05), W, s * .85, .38); const h = HELP.hug[2](); h.scale.setScalar(.5); h.position.set(0, 1.85, -.35); q.add(h) }
   bake([b], stillMat); for (const [dx, k, n, v] of P0) { V.obs.push({ x: x + dx, z: z - .2, w: k === 'bin' ? 2.2 : k === 'road' ? 1.2 : 1.3, d: .7 }); const t = grp(g, dx, 0, 0); add(t, rbox(k === 'bin' ? 4.6 : 2.6, 3.4, 1.4), new T.MeshBasicMaterial({ visible: false }), 0, 1.7, 0, { flat: 1 }); V.act(t, n, x + dx, z + 3, 1.3, () => BIG[k][3](), 4).v = v }
 }

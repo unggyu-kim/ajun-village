@@ -140,10 +140,8 @@ function rowed(r) { if (P.ride?.kind !== 'boat' || r.d.c !== N.uid) return; snd.
 
 /* ---------- 바다 지도 (낚시와 물고기 도감은 fish.js) ---------- */
 function openSea() { stopFish(); panel('어디로 갈까?', `<div class="cards"><button data-sea="pier" style="background:#ffe9c7"><img alt="" src="${thumb('seahome', () => { const g = grp(); add(g, rbox(3, 2.2, 2.6, .15), '#fff1c9', 0, 1.1); add(g, cyl(.1, 2.6, 1.7, 4), '#e8482c', 0, 3, 0, { r: [0, .785, 0] }); add(g, rbox(.8, 1.3, .1, .05), '#3f7df0', 0, .7, 1.3); return g })}"><b>우리 마을</b></button>${SEA.isles.filter(i => !i.calm).map(i => `<button data-sea="${i.i}" class="${isOpen(i) ? '' : 'shut'}" style="background:${i.col || ISLES[i.i][6]}"><img alt="" src="${thumb('isle' + i.i, () => i.mk ? i.mk() : makeIsle(i.i).g)}"><b>${isOpen(i) ? i.name : '???'}</b></button>`).join('')}<button data-sea="book" style="background:#cdeeff"><img alt="" src="${thumb('fish1', FISH[1][2])}"><b>물고기 도감</b></button></div>`, 'sea'); say('어디로 갈까?') }
-const seaCard = () => `<button data-sea="go" style="background:#c9eefc"><img alt="" src="${thumb('boat', () => makeBoat().g)}"><b>배 타고 바다로</b></button>`;
 $('pbody').addEventListener('click', e => {
   const k = e.target.closest('[data-sea]')?.dataset.sea; if (!k) return; snd.tap(); if (k === 'book') return openBook(); closePanel(true); const o = boatRide();
-  if (k === 'go') { if (o) return o.kind === 'boat' ? openSea() : talk('벌써 배를 타고 있어!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (RC) endRace(); endMission(); const f = () => { if (P.ride) dismount(); talk('선착장으로 가자! 배가 기다리고 있어!'); go(V.boat.act.x, V.boat.act.z, V.boat.act) }; if (mode === 'home') { exitHouse(); return void setTimeout(f, 1100) } return f() }
   if (o?.kind === 'boat') sailTo(k === 'pier' ? k : SEA.isles[+k]);
 });
 $('b-map').onclick = () => { snd.tap(); openSea() }; $('b-row').onclick = rowPush;
@@ -175,5 +173,5 @@ function seaStep(dt) {
   }
   fishStep(dt); guests(dt);
 }
-share({ PIER, SEA, seaSave, boatRide, isleAt, atSea, bush, ISLES, hop3, isOpen, onPier, seaGround, seaCard, showAct });
+share({ PIER, SEA, seaSave, boatRide, isleAt, atSea, bush, ISLES, hop3, isOpen, onPier, seaGround, showAct });
 })();

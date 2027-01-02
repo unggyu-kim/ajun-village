@@ -11,7 +11,7 @@ function nbHome(k) {
   const id = 'nb' + k; if (!homes[id]) { mine0.light ??= lights.home; const h = homes[id] = makeHome(raw0(S.nt.rm[k]) || nbRoom0); h.L.p[1] = [0, 0, 0, 0]; lightUp(h.sc, 'home', 2.5, 1.5, [6, 16, 16], 19); h.light = lights.home; h.who = id; h.nbk = k; const o = h.pal = makeAnim(k); o.x = -7.2; o.z = 4; o.g.userData.nbk = k; h.sc.add(o.g) } useHome(id);
 }
 function enterNb(k) {
-  if (busy) return; if (P.ride) dismount(); snd.door(); const [x, z] = ANIM[k][2]; lastTown = [x - 2.6, z + 3.4]; wipe(() => { nbHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(-3.5, 8.5), 0); P.h = -.5; petHome(); H.pal.wave = 3; hud(); chat(byAnim(k), NBHI[0]) });
+  if (busy) return; if (P.ride) dismount(); snd.door(); const [x, z] = ANIM[k][2]; lastTown = [x - 2.6, z + 3.4]; wipe(() => { nbHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(-3.5, 8.5), 0); P.h = -.5; petHome(); H.pal.wave = 3; hud(); chat(byAnim(k), NBHI[0]) }, 1);
 }
 function tapHost() { const o = mode === 'home' && H.pal; if (!o || !find([o.g], 'nbk')) return false; snd.tap(); o.joy = 1.5; chat(byAnim(H.nbk), pick(NBHI)); return true }
 

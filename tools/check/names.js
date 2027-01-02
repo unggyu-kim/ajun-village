@@ -53,4 +53,7 @@ const log = read('CHANGELOG.md').match(/^## ([\d.]+) /m)?.[1]; if (log !== ver) 
 
 const news = read('news.js').match(/const NEWS = \[\s*\['([\d.]+)'/)?.[1]; if (news !== ver) say('news.js', `게시판의 맨 위 소식(${news})이 ${ver}이(가) 아닙니다. 새 버전마다 NEWS 맨 위에 쉬운 말로 한두 줄을 더하세요. 지난 소식은 지우지 않습니다`);
 
+const note = read('notes.js').match(/const NOTES = \{\s*'([\d.]+)'/)?.[1]; if (note !== ver) say('notes.js', `어른이 보는 패치 노트의 맨 위(${note})가 ${ver}이(가) 아닙니다. CHANGELOG.md에 적은 것을 쉬운 말로 간추려 NOTES 맨 위에 더하세요`);
+for (const v of read('CHANGELOG.md').matchAll(/^## ([\d.]+) /gm)) if (!read('notes.js').includes(`'${v[1]}': [`)) say('notes.js', `${v[1]}의 패치 노트가 없습니다`);
+
 if (bad.length) { console.log(bad.join('\n') + `\n\n고칠 곳 ${bad.length}곳`); process.exit(1) } console.log(`이름, 저장 자리, 버전 모두 좋음 (버전 ${ver}, 파일 ${files.length}개, 함께 쓰는 이름 ${Object.keys(pub).length}개)`);

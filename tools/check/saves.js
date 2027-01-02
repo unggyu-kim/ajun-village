@@ -52,6 +52,11 @@ T['처음부터 다시 하기와 되돌리기'] = async o => { // reset.js: 한 
   for (const k in A) if (/tt-@(?!0:)/.test(k) && /stars|hero|own/.test(k)) must(d[k] === A[k], '다른 캐릭터가 바뀜: ' + k); must(d['tt-@0:art'] === '["x"]', '그림이 없어짐'); must(JSON.stringify(JSON.parse(d['tt-home']).items) === JSON.stringify(JSON.parse(d0['tt-home']).items) && d['tt-fhs'] === d0['tt-fhs'], '집이 바뀜'); must(JSON.parse(d['tt-sync'])[0].d > 0, '계정에 올릴 차례가 아님');
   const l = await g.page.evaluate(baks); must(l.some(b => b.re && b.d['tt-@0:stars'] === '357'), '바로 전 백업이 없음'); await back(g, 'ch|0'); const e = await dump(g); must(e['tt-@0:stars'] === '357' && e['tt-@0:hero'] === d0['tt-@0:hero'], '되돌려지지 않음'); must(JSON.parse(e['tt-@0:rst']) > JSON.parse(d['tt-@0:rst']), '되돌린 기록이 다른 기기에서 지게 됨'); return g;
 };
+T['깃발 안내는 처음 한 번만'] = async o => { // main.js의 begin: 캐릭터마다 처음에만 깃발과 걷는 법을 알려 주고, 다음부터는 짧은 인사만
+  const look = async g => { await g.page.evaluate(() => { N.solo = 1; window.HEAR = []; const c = chat; chat = (w, t, ...a) => { HEAR.push(t); return c(w, t, ...a) }; choose(0) }); await g.run(500); return g.page.evaluate(() => [HEAR[0], $('b-miss').classList.contains('hint'), !!sayPlan(mine(HEAR[0]))].join()) };
+  let g = await o({ save: {}, start: null }), a = await look(g); must(a === '안녕! 나는 아준이야. 깃발을 누르면 할 일이 있어!,true,true', '처음: ' + a); await g.run(1500); await again(g); a = await look(g); must(a === '안녕! 나는 아준이야!,false,true', '두 번째: ' + a);
+  must(!g.bad.length, g.bad.join()); g = await o({ save: F.guest, start: null }); a = await look(g); must(a === '안녕! 나는 아준이야!,false,true', '전부터 놀던 아이: ' + a); return g;
+};
 T['처음 온 아이'] = async o => { const g = await o({ save: {} }); await g.run(8000); must(await g.page.evaluate(() => S.stars) === 0, '별이 0이 아님'); must(!(await g.page.evaluate(baks)).length, '기록이 없는데 백업함'); return g };
 
 (async () => {
