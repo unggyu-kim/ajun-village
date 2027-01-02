@@ -1299,6 +1299,7 @@ const SAY_LIST = `
 08mk43y
 08nzavw
 08o2qoy
+08o6n9l
 08onlil
 08ono4x
 08ou4vc

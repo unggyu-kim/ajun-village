@@ -792,11 +792,11 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     await p.evaluate(boat => {
       const c = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, at = c('#now'), seq = window.SEQ = []; let left = 20; window.SEQON = 1;
       const tap = ([x, y]) => { const e = document.elementFromPoint(x, y), o = { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 7, isPrimary: true }; if (!e) return; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })) };
-      const go = () => { const q = SEA.f ? SEA.f.ph : P.ride ? 'boat' : 'land', end = q === 'boat' || q === 'land'; if (seq.at(-1) !== q) seq.push(q); if (end && !left--) return window.SEQON = 0; tap(end && boat ? c('#b-fish') : at); setTimeout(go, 130) }; go();
+      const go = () => { const q = SEA.f ? SEA.f.ph : P.ride ? 'boat' : 'land', end = q === 'boat' || q === 'land'; if (q === 'land') { ray.setFromCamera(new THREE.Vector2(at[0] / innerWidth * 2 - 1, 1 - at[1] / innerHeight * 2), cam); const r = ray.ray, k = -r.origin.y / r.direction.y, b = V.boat.g; b.position.set(r.origin.x + r.direction.x * k, 0, r.origin.z + r.direction.z * k); b.updateMatrixWorld(true) } /* 단추 뒤에 배가 있을 때 */ if (seq.at(-1) !== q) seq.push(q); if (end && !left--) return window.SEQON = 0; tap(end && boat ? c('#b-fish') : at); setTimeout(go, 130) }; go();
     }, boat); for (let i = 0; i < 100 && await p.evaluate(() => SEQON); i++) await g.run(250); const seq = await p.evaluate(() => SEQ);
     if (seq.join() !== 'bite,pull,show,' + (boat ? 'boat' : 'land')) throw Error('두드리던 손가락이 다른 단추를 누름: ' + seq);
     if (boat) { await g.run(1000); await p.mouse.click(...await mid('#b-fish')); await g.run(300); if (await ph() !== 'go') throw Error('쉬었다 눌러도 낚싯대를 던지지 못함: ' + await p.evaluate(() => { const r = document.querySelector('#b-fish').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return JSON.stringify([SEA.f?.ph, busy, mode, P.ride?.kind, e?.id || e?.className || e?.tagName]) })) }
-    await p.evaluate(w => { stopFish(); if (P.ride) ashore(); S.sea = JSON.parse(w); seaSave() }, was); await g.run(1500);
+    await p.evaluate(w => { stopFish(); if (P.ride) ashore(); V.boat.g.position.set(V.boat.x, 0, V.boat.z); S.sea = JSON.parse(w); seaSave() }, was); await g.run(1500);
   }]);
 
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
