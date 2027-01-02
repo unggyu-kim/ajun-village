@@ -59,9 +59,9 @@ const inView = ([x, z]) => { pos.set(x, .8, z).project(cam); return Math.abs(pos
 const voice = f => f.bird ? chirp() : bark(f.pitch), word = (f, t) => (f.bird ? '짹짹! ' : '멍멍! ') + t;
 function call(f) {
   const t = LEAD.map ? '지도를 눌러 봐!' : LEAD.hi ? '이쪽이야!' : '나를 따라와!'; f.k.happy = 1.5; LEAD.hop = 1.5; voice(f); LEAD.next = now + 2.5; // 다른 말이 나오는 중이면 조금 뒤에 다시
-  setTimeout(() => LEAD.f === f && say(word(f, t), { soft: 1, done: ok => { if (!ok) return; LEAD.hi = 1; LEAD.calls++; LEAD.next = now + [6, 10, 16, 25][Math.min(LEAD.calls, 3)] } }), 420);
+  setTimeout(() => LEAD.f === f && sayAs(f.bird ? 'bird' : 'dog', word(f, t), { soft: 1, done: ok => { if (!ok) return; LEAD.hi = 1; LEAD.calls++; LEAD.next = now + [6, 10, 16, 25][Math.min(LEAD.calls, 3)] } }), 420);
 }
-function arrive(f) { LEAD.joy = 2.2; f.k.happy = 2.2; LEAD.hop = 1.6; voice(f); burst(V.sc, f.x, 1.6 + (f.y || 0), f.z, ['#ff5a80', '#ff9cc6'], 14, 4, 3); setTimeout(() => say(word(f, '다 왔다!'), { soft: 1 }), 700) }
+function arrive(f) { LEAD.joy = 2.2; f.k.happy = 2.2; LEAD.hop = 1.6; voice(f); burst(V.sc, f.x, 1.6 + (f.y || 0), f.z, ['#ff5a80', '#ff9cc6'], 14, 4, 3); setTimeout(() => sayAs(f.bird ? 'bird' : 'dog', word(f, '다 왔다!'), { soft: 1 }), 700) }
 function start() {
   const d = myDog(), turn = P.h + Math.PI; let f = d?.k ? d : null;
   if (!f) { f = LEAD.bird ??= { bird: 1, k: makeBird() }; f.x = P.x + 8; f.z = P.z - 7; f.y = 8; f.h = -1; V.sc.add(f.k.g); f.k.g.visible = true }

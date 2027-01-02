@@ -99,6 +99,7 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 3D 반짝이 `burst(장면, x, y, z, 색들, 개수, 높이)`. 색을 주지 않으면 색종이와 별, 노란색이면 별, 분홍색이면 하트, 물과 흙 색이면 동그라미. 조각을 직접 만들어 던지지 않는다(그리는 묶음이 는다).
 - 끌어다 놓는 놀이는 집을 때 `grabFx(물건)`, 놓을 때 `dropFx(물건)`. 더 튀기려면 `jelly(물건 또는 단추, 세기)`.
 - 사람: `k.feel('joy' | 'wow' | 'hmm' | 'sad' | 'sleep' | 'yum', 초)`, `k.act('hop' | 'wow' | 'clap' | 'nod' | 'tilt' | 'laugh')`, `k.look([x, z])`. 매 장면 `k.step(dt, 빠르기)`를 불러야 움직인다. 조각을 합칠 때는 `bake(k.parts())`.
+- 캐릭터마다 목소리가 다르다(cast.js). `chat`은 저절로 그 목소리로 나오고, 대화창이 아닌 곳에서 캐릭터가 말하면 `talkAs('robot', 글)`. 목소리 만들기는 tools/voice/README.md.
 - 말하는 입은 `chat(누구, 대사)`면 저절로 움직인다. 미니게임에서 아이가 아닌 누가 말하면 `m.says = () => 그 사람`. 새 등장인물은 `lip(0~1)`이 있으면 입을 움직인다.
 
 ## 아래 글씨 (say.js의 #toast)와 주운 것 (bag.js의 bagFly)

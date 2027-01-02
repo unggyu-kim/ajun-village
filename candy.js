@@ -122,7 +122,7 @@ function gingerM(c = '#ffd93b') {
   const m = o.ham = grp(o.arms[1], 0, -.6, .1); add(m, cyl(.05, .05, .9, 8), '#a06a43', 0, 0, .3, { r: [1.57, 0, 0] }); add(m, cyl(.16, .16, .5, 14), RED, 0, 0, .75, { r: [0, 0, 1.57] }); bake([b, h, ...o.arms, ...o.legs]); add(h, torus(.15, .035, Math.PI), W, 0, -.12, .41, { r: [0, 0, Math.PI], flat: 1 });
   o.step = (dt, sp = 0) => { o.t += dt; o.joy = Math.max(0, o.joy - dt); const w = o.work ? Math.sin(o.t * 9) : 0; o.ham.visible = !!o.work; o.arms[1].rotation.x = o.joy ? -2.8 : o.work ? -1.5 + w * .8 : Math.sin(o.t * 1.7) * .1; o.arms[0].rotation.x = o.joy ? -2.8 : 0; b.position.y = o.joy ? Math.abs(Math.sin(o.t * 9)) * .5 : o.work ? Math.max(0, w) * .05 : Math.sin(o.t * 2) * .02; o.legs.forEach((l, i) => { l.rotation.x = sp ? Math.sin(o.t * 10) * (i ? .6 : -.6) : 0; l.position.y = .55 + (o.joy ? b.position.y : 0) }); o.head.rotation.z = Math.sin(o.t * 1.3) * .06 }; return o;
 }
-const byBoss = () => ({ n: '쿠키 반장', c: '#c98246', pic: () => thumb('cdboss', () => gingerM().g, [1.5, 2.6]), at: () => [X + 8.2, Z + 34.6] });
+const byBoss = () => ({ v: 'cookie', n: '쿠키 반장', c: '#c98246', pic: () => thumb('cdboss', () => gingerM().g, [1.5, 2.6]), at: () => [X + 8.2, Z + 34.6] });
 const cityPic = k => thumb('cdp' + k, () => mk(g => { const s = CITY.find(q => q.k === k); if (k === 'train') { locoM.body(g); locoM.top(g); locoM.wheel(g); locoM.face(g); g.rotation.y = -.7; return } const river = k === 'river', lamp = k === 'lamp'; if (lamp) { lampM(grp(g, -1.4), RED); ctreeM(grp(g, 2), 1); return } for (const p of river ? [s.ph[2]] : s.ph) for (const q of p) q[2](g); if (river) rivSeg(grp(g, 0, 0, 0), 9) }));
 
 /* ================= 마을에 보이기 ================= */

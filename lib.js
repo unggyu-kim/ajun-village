@@ -63,7 +63,7 @@ const snd = {
   water() { noise(0, 1.6, 1500, .16, 500) }, bubble() { for (let i = 0; i < 9; i++) tone(rnd(400, 900), rnd(900, 1500), i * .13, .09) }, bite() { [0, .28, .56].forEach(t => noise(t, .09, 2200, .22)) },
   shutter() { noise(0, .05, 3000, .3); noise(.09, .07, 1800, .3) }, engine() { tone(70, 130, 0, .7, 'sawtooth', .1) }
 };
- function talk(t, silent, see) { chatOff(); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (silent) sayNote(t); else say(t, { see: see ?? (asks(t) ? t : '') }) } // 말한다. 해야 할 일이나 물어보는 말이면 아래에 글도 나온다(say.js의 asks). silent: 글만. see: 보일 글을 직접
+ function talk(t, silent, see, as) { chatOff(); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (silent) sayNote(t); else say(t, { see: see ?? (asks(t) ? t : ''), as }) } // 말한다. as: 캐릭터 목소리(cast.js의 talkAs). 해야 할 일이나 물어보는 말이면 아래에 글도 나온다(say.js의 asks). silent: 글만. see: 보일 글을 직접
 
 /* ---------- 3D 모양 ---------- */
 const mats = {};
