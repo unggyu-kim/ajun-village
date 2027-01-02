@@ -24,6 +24,7 @@ const up = (key, run) => ({ key, name: '자리에서', v: '일어나기', i: 'st
 // 앉아 있는 동안 뜨는 단추(joy.js). 앉지 않았으면 undefined
 function sitNear() {
   if (SIT) return SIT.up ??= up(SIT.key, () => { sitUp(); snd.boing() });
+  if (campSeat()) return campSeat();
   if (GD.sit) return GD.up ??= up({ obj: GD.bench }, () => { GD.sit = 0; kid.pose = 'stand' });
   const q = PUT.sit; if (q && !PUT.hold) { q.up ??= up({ obj: q.o.g }, () => { PUT.stand(); snd.boing() }); const g = putNear(); return g ? [g, q.up] : q.up }
 }

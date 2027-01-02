@@ -13,7 +13,7 @@ function nbHome(k) {
 function enterNb(k) {
   if (busy) return; if (P.ride) dismount(); snd.door(); const [x, z] = ANIM[k][2]; lastTown = [x - 2.6, z + 3.4]; wipe(() => { nbHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(-3.5, 8.5), 0); P.h = -.5; petHome(); H.pal.wave = 3; hud(); chat(byAnim(k), NBHI[0]) }, 1);
 }
-function tapHost() { const o = mode === 'home' && H.pal; if (!o || !find([o.g], 'nbk')) return false; snd.tap(); o.joy = 1.5; chat(byAnim(H.nbk), pick(NBHI)); return true }
+function tapHost() { if (campTap()) return true; const o = mode === 'home' && H.pal; if (!o || !find([o.g], 'nbk')) return false; snd.tap(); o.joy = 1.5; chat(byAnim(H.nbk), pick(NBHI)); return true }
 
 /* ---------- 하트 ----------
    하트는 남긴 사람의 기록(직접 만든 캐릭터는 마을 명단의 lk, 처음부터 있던 캐릭터는 계정 카드의 l)에 적힌다. 그래서 남의 집 기록은 고치지 않는다. 동물 이웃이 남긴 하트는 우리 집 기록의 ht에 센다 */
@@ -27,7 +27,7 @@ function visitHud() { $('b-like').hidden = !canLike(); const n = atMine() ? hear
 const GST = { o: null, t: 0, next: 0, home: null, at: null, done: 0 };
 function gstOut() { if (GST.o) GST.home.sc.remove(GST.o.g); GST.o = null }
 function visitStep(dt) {
-  const inn = mode === 'home'; if (GST.o && (!inn || H !== GST.home)) gstOut(); if (!inn) { GST.home = null; return } if (H.nbk) { const o = H.pal; o.g.position.set(o.x, 0, o.z); const w = Math.atan2(P.x - o.x, P.z - o.z); o.g.rotation.y += angle(w - o.g.rotation.y) * Math.min(1, dt * 4); o.step(dt, 0); return }
+  const inn = mode === 'home'; if (GST.o && (!inn || H !== GST.home)) gstOut(); if (!inn) { GST.home = null; return } if (H.cg) return campHome(dt); if (H.nbk) { const o = H.pal; o.g.position.set(o.x, 0, o.z); const w = Math.atan2(P.x - o.x, P.z - o.z); o.g.rotation.y += angle(w - o.g.rotation.y) * Math.min(1, dt * 4); o.step(dt, 0); return }
   if (GST.home !== H) { GST.home = H; GST.t = 0; if (atMine()) { const k = H.who || 'home', n = likes(k), old = raw('hseen' + k, 0); if (n > old) setTimeout(() => mode === 'home' && atMine() && talk('친구가 우리 집에 하트를 남겼어!'), 2200); if (n !== old) rawSave('hseen' + k, n) } }
   if (GST.o) {
     const o = GST.o; o.g.visible = !edit && !H.fl; if (edit) return; GST.t += dt; if (GST.t > 32) { chat(byAnim(o.k, undefined, () => o), '안녕! 또 놀러 올게!'); return gstOut() } const q = GST.at; let sp = 0; if (q && !GST.say) { const [x, z] = back(q); if (Math.hypot(x - o.x, z - o.z) > .5 && GST.t < 9) sp = stepTo(o, ...gapWay(o.x, o.z, x, z), 2.6, dt); else if (!busy) { GST.say = 1; o.joy = 4; H.L.ht = (H.L.ht || 0) + 1; H.save(); stars(1); snd.star(); burst(H.sc, o.x, 2.8, o.z, ['#ff5a80', '#ff9cc6'], 22, 5); chat(byAnim(o.k, undefined, () => o), `${FURN[q.t][0]}! 정말 예쁘다!`, { say: '정말 예쁘다!' }); hop(q); setTimeout(() => mode === 'home' && atMine() && !edit && talk('하트를 받았다!'), 3000); hud(); storeys() } } else faceMe(o, dt);
