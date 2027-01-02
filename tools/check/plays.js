@@ -200,6 +200,30 @@ async function main() {
     const got = await g.page.evaluate(async () => { hush(); soundOn = true; const u = [], f = window.fetch; window.fetch = (a, ...o) => { u.push(String(a)); return f(a, ...o) }; try { await caches.delete('say-1') } catch { } chat(byMe(), '우리는 친구!'); await new Promise(r => setTimeout(r, 900)); window.fetch = f; const o = [u.filter(a => a.startsWith('say/')), sayPlan('우리는 친구!', voOf(N.me ?? 0))[0]]; chatOff(); hush(); return o });
     if (!got[0].includes(`say/${got[1]}.mp3`)) throw Error('대화창이 캐릭터의 목소리 파일을 쓰지 않음 ' + JSON.stringify(got));
   }]);
+  jobs.push(['home:', async g => { // 집 단추(main.js의 goHome): 무엇을 타고 있어도 보이고, 누르면 내려서 우리 집으로 간다. 탄 것은 마을에 남고, 다시 나오면 걷는다
+    await g.page.evaluate(() => { for (const o of V.rides) o.free0 = o.free, o.free = 1 }); // 값을 묻지 않고 타 본다
+    const p = g.page, no = t => { throw Error(t) }, was = p.viewportSize(), ask = (f, a) => p.evaluate(f, a), sea0 = await p.evaluate(() => S.sea.open);
+    const out = async () => { await ask(() => { if (mode === 'home') exitHouse(); endMission() }); await g.run(1500) };
+    const home = async (n, wait = 2500) => {
+      const b = await ask(() => { const b = $('b-home'), r = b.getBoundingClientRect(), o = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { ride: !!P.ride, see: !b.hidden && b.contains(o), w: $('hud').querySelector('.right').getBoundingClientRect().x } });
+      if (!b.ride) no(n + ': 타지 않음'); if (!b.see) no(n + ': 집 단추가 보이지 않음'); await ask(() => $('b-home').click()); await g.run(wait);
+      const e = await ask(() => ({ mode, ride: !!P.ride, me: atMine(), in: kid.g.parent === H.sc, size: kid.g.scale.x, busy: !!busy, mini: !!MINI, rc: !!RC })); if (e.mode !== 'home' || e.ride || !e.me || !e.in || e.size !== 1 || e.busy || e.mini || e.rc) no(n + ': 집에 오지 못함 ' + JSON.stringify(e));
+      await out(); const q = await ask(() => ({ mode, x: P.x, z: P.z })); if (q.mode !== 'town') no(n + ': 집에서 나오지 못함 ' + JSON.stringify(q));
+    };
+    await out(); await ask(() => { if (P.ride) boatRide() ? ashore() : dismount() }); await g.run(1000);
+    await ask(() => stars(1063 - S.stars, 1)); for (const view of [[874, 402], [1024, 768], [1080, 810], [1180, 820]].map(([width, height]) => ({ width, height }))) { await p.setViewportSize(view); await g.run(300); await ask(() => { place(0, 20, 0); V.car.x = 0; V.car.z = 20; mount(V.car); autoGo({ x: 9, z: -17 }) }); await g.run(900);
+      const l = await ask(() => { const R = s => { const r = $('hud').querySelector(s).getBoundingClientRect(); return [r.left, r.right] }, c = $('autochip').hidden ? null : $('autochip').getBoundingClientRect(); return { a: R('.left'), b: R('.right'), c: c && [c.left, c.right] } }); if (!l.c) no('스스로 가기가 시작되지 않음'); if (l.a[1] > l.c[0] || l.c[1] > l.b[0] || l.b[1] > view.width) no('위의 단추가 겹침 ' + JSON.stringify([view.width, l]));
+      await home('차로 스스로 가는 중 ' + view.width) }
+    await p.setViewportSize(was);
+    const n = await ask(() => V.rides.length); for (let i = 0; i < n; i++) { const k = await ask(i => { const o = V.rides[i]; if (!o || o.kind === 'boat' || !o.g.visible) return ''; place(o.x + 3, o.z, 0); mount(o); return o.name || o.kind }, i); if (!k) continue; await g.run(500); await home(k); if (await ask(i => { const o = V.rides[i]; return !o.g.visible || o.g.parent !== V.sc || Math.hypot(o.x - o.g.position.x, o.z - o.g.position.z) > .5 }, i)) no(k + ': 탄 것이 제자리에 남지 않음') }
+    for (const i of await ask(() => V.rides.map((o, i) => o.kind === 'plane' ? i : -1).filter(i => i >= 0))) { await ask(i => { const o = V.rides[i]; mount(o); P.x = -60; P.z = -60; P.y = 14 }, i); await g.run(200); await home('하늘의 비행기', 12000); if (await ask(i => V.rides[i].g.position.y > .1, i)) no('비행기가 하늘에 남음') }
+    await ask(() => { const s = SEA.isles.find(i => i.mon) || SEA.isles[0]; S.sea.open = Math.max(S.sea.open, s.i + 1); mount(V.boat); P.x = s.x + s.r + 8; P.z = s.z }); await g.run(300); await home('괴물 섬 옆의 배'); const b = await ask(() => ({ at: V.boat.at, x: V.boat.g.position.x - PIER.x, mon: mode })); if (b.at !== 'pier' || Math.abs(b.x) > 6) no('배가 선착장에 없음 ' + JSON.stringify(b));
+    await ask(() => startRace()); await g.run(6500); if (!await ask(() => !!RC)) no('경주가 시작되지 않음'); await home('경주');
+    for (const [r, n, x, y, z] of [[4, '친구의 비행기', -50, 12, -50], [12, '친구의 배', 0, 0, 130]]) { // 친구가 태워 준 것: 하늘에서 그냥 내리기는 안 되지만 집에는 갈 수 있다
+      await ask(([r, x, y, z]) => { remote('zz', { x, y, z, h: 0, m: 0, n: 1, r, s: 0, w: wearCode(kid.w), t: Date.now() }) }, [r, x, y, z]); await g.run(400); await ask(() => board(N.R.zz)); await g.run(300);
+      if (y) { await ask(() => $('b-off').click()); if (!await ask(() => !!P.ride)) no('친구 비행기에서 하늘에서 내려짐') } await home(n); await ask(() => { N.R.zz.seen = -1e4; N.R.zz.d.t = 1 }); await g.run(400) }
+    await ask(n => { S.sea.open = n; for (const o of V.rides) { o.free = o.free0; if (o.kind !== 'boat') { o.x = o.act.x = o.x0; o.z = o.act.z = o.z0; o.g.position.set(o.x, 0, o.z) } } }, sea0);
+  }]);
   jobs.push(['exit:', async g => { // 나가기와 뒤로(ui.css): 어디서나 같은 자리의 문 단추 하나이고, 안쪽 화면에서는 한 걸음만 뒤로 간다
     await g.page.evaluate(() => $('chat').hidden || $('chat').click()); let at = null; const tap = async id => { await g.page.evaluate(id => $(id).click(), id); await g.run(1500) };
     const door = async (id, n) => { const r = await g.page.evaluate(id => { const b = $(id), r = b.getBoundingClientRect(), o = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [r.x, r.y, r.width, r.height].map(Math.round).join() + (b.innerHTML.trim() === $('mini-x').innerHTML.trim() ? '' : ' 다른 그림') + (b.contains(o) ? '' : ' 가려짐') }, id); at ??= r; if (r !== at || /[가-힣]/.test(r)) throw Error(`${n}의 문이 다름: ${r} (다른 곳은 ${at})`) };
