@@ -130,7 +130,7 @@ function openCoaster() {
       if (e >= CO.T.end) { snd.yay(); eye.w = 0; kid.g.visible = true; return this.fin('슈웅! 진짜 빨랐다! 또 타자!') }
       trk(s); const h = Math.hypot(qb.x, qb.z); if (h > .35 && qc.y > .3) { const k = Math.min(1, dt * 3); hx = lerp(hx, qb.x / h, k); hz = lerp(hz, qb.z / h, k) } P.h = Math.atan2(qb.x, qb.z); see(dt, s);
     },
-    down: () => { snd.star(); burst(V.sc, P.x, P.y + 2.6, P.z, undefined, 14, 4); say(pick(['야호!', '신난다!', '우와!'])) }, stop() { stop?.(); eye.w = 0; kid.g.visible = true }
+    down: () => { snd.star(); burst(V.sc, P.x, P.y + 2.6, P.z, undefined, 14, 4); }, stop() { stop?.(); eye.w = 0; kid.g.visible = true }
   });
 }
 
@@ -166,12 +166,12 @@ function cupsBuild() {
 }
 RIDE.cups = { n: 10, pair: 1, line: [CU.x, 20.2], ready: () => CU.l.length > 0, open: openCups, first: at => ((Math.round((Math.PI / 2 - at / 10 * .45 % 6.2832) / 1.2566) % 5 + 5) % 5) * 2, spot: (p, alone) => [CU.l[p >> 1], alone ? 0 : p % 2 ? .55 : -.55, .7, -.45], tap: (t, n) => { const c = CU.l[t.p >> 1]; c.v = Math.min(11, c.v + 1.9 * n) } }; // 친구가 눌러도 같은 찻잔이 빨라진다
 function openCups() {
-  let stop = null, n = 0; const cup = () => CU.l[TM.place() >> 1];
+  let stop = null; const cup = () => CU.l[TM.place() >> 1];
   pkGo('cups', {
     cam(a) { const w = this.on ? 0 : 6; return [X + CU.x, 8.4 - w / 3, Z + CU.z + w + (a > 1 ? 14.5 : 23), X + CU.x, .9 + w / 6, Z + CU.z + w / 2] },
     start() { stop = tune('bell') }, go: () => talk('콕콕 누르면 더 빨리 돌아!'),
     step() { if (!this.on) return; P.h = angle(cup().rotation.y + CU.p.rotation.y); if (this.t > 22) this.fin('아이 어지러워! 그래도 재밌다!') },
-    down() { const c = cup(); c.v = Math.min(11, c.v + 1.9); n++; idleTone(c.v); burst(V.sc, P.x, 3.2, P.z, ['#ff9cc6', '#fff'], 8, 4); if (c.v > 8) { kid.feel('wow', 1); if (n % 4 === 0) say('빙글빙글!') } else kid.feel('joy', 1) }, stop: () => stop?.()
+    down() { const c = cup(); c.v = Math.min(11, c.v + 1.9); idleTone(c.v); burst(V.sc, P.x, 3.2, P.z, ['#ff9cc6', '#fff'], 8, 4); kid.feel(c.v > 8 ? 'wow' : 'joy', 1) }, stop: () => stop?.()
   });
 }
 const idleTone = v => tone(380 + v * 50, 560 + v * 70, 0, .14, 'triangle', .14);
@@ -238,7 +238,7 @@ function openMerry() {
   pkGo('merry', {
     end: '빙글빙글! 말아, 고마워!', cam(a) { const w = this.on ? 0 : 5; return [X, 6.6, Z + 13 + w + (a > 1 ? 15.5 : 25), X, 3, Z + 13 + w / 2] },
     start() { stop = tune('star') }, go: () => talk('빙글빙글! 회전목마다!'),
-    step() { if (!this.on) return; horse().getWorldDirection(qb); P.h = Math.atan2(qb.x, qb.z); if (this.t > 21) this.fin() }, down() { if (now - nei < .7) return; nei = now; for (let i = 0; i < 5; i++) tone(900 - i * 70, 700 - i * 60, i * .07, .08, 'sawtooth', .05); jelly(horse(), 1.6); burst(V.sc, P.x, P.y + 2.6, P.z, ['#ff9cc6', '#ff5a80'], 8, 3); kid.feel('joy', 1.4); say('이랴! 히히힝!') }, stop: () => stop?.()
+    step() { if (!this.on) return; horse().getWorldDirection(qb); P.h = Math.atan2(qb.x, qb.z); if (this.t > 21) this.fin() }, down() { if (now - nei < .7) return; nei = now; for (let i = 0; i < 5; i++) tone(900 - i * 70, 700 - i * 60, i * .07, .08, 'sawtooth', .05); jelly(horse(), 1.6); burst(V.sc, P.x, P.y + 2.6, P.z, ['#ff9cc6', '#ff5a80'], 8, 3); kid.feel('joy', 1.4); }, stop: () => stop?.()
   });
 }
 
