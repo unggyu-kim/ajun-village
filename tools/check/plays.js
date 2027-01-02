@@ -82,6 +82,7 @@ async function main() {
     for (let i = 0; i < 20 && await E(() => { if (M.cur) { const p = step().spot()[0]; place(p.x, p.z) } return !!M.cur }); i++) await g.run(500); r = await look(); if (r.cur || r.hold || r.bag || r.b || r.m) no('끝나도 표시가 남음: ' + JSON.stringify(r));
   }]);
   jobs.push(['errand:often', async g => { // 마을에서 세 시간을 놀 때 전화가 몇 번 오는지. 다른 일은 하지 않고 지나간다
+    await g.page.evaluate(() => { place(0, 9); EV.t = 200 }); for (let i = 0; i < 40 && !await g.page.evaluate(() => evFree()); i++) await g.run(500); if (!await g.page.evaluate(() => evFree())) throw Error('앞의 놀이가 끝나지 않아 잴 수 없음'); // 앞에서 한 놀이가 마저 끝나기를 기다린다
     const r = await g.page.evaluate(() => { const f = erRing, at = [], ev = []; let was = null; erRing = () => at.push(Math.round(t / 60)); let t = 0; const n0 = EV.n; EV.n = 0; EV.t = 50; EV.last = null; S.raid.off = 1; for (; t < 10800; t += .5) { eventStep(.5); if (EV.k && EV.k !== was) ev.push(Math.round(t / 60)); was = EV.k } const slots = EV.n; erRing = f; endMission(); EV.n = n0; EV.t = 200; S.raid.off = 0; return { at, slots, ev: ev.length } });
     if (process.env.SAY) console.log(JSON.stringify(r)); if (r.at.length < 6 || r.at.length > 12 || r.at[0] < 5) throw Error('전화가 오는 때가 다름: ' + JSON.stringify(r));
   }]);
