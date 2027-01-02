@@ -88,6 +88,7 @@ function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
   if ((GO.t -= dt) < 0) { // 화면의 다른 단추 자리는 가끔만 다시 잰다
     GO.t = .25; look = 1; for (const { b, g } of L) { g.w = b.offsetWidth; g.h = b.offsetHeight } const c = getComputedStyle(main); GO.in = [c.scrollMarginLeft, c.scrollMarginTop, c.scrollMarginRight, c.scrollMarginBottom].map(parseFloat); // 노치와 아래 막대를 비킨 가장자리(style.css)
     GO.hit = [...document.querySelectorAll(GOHIT)].filter(e => e.offsetWidth && !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top - 8, r.right + 8, r.bottom + 8] }); for (const e of document.querySelectorAll('#hud>.left,#hud>.right')) if (e.offsetWidth) GO.in[1] = Math.max(GO.in[1], e.getBoundingClientRect().bottom + 8); /* 위쪽 단추 줄은 언제나 비워 둔다 */
+    const sg = SG.b; if (sg?.visible) { const w = sg.scale.x * .4; gB.min.set(sg.position.x - w, sg.position.y + .2, sg.position.z); gB.max.set(sg.position.x + w, sg.position.y + sg.scale.y, sg.position.z); GO.hit.push(goRect(gB, W, H)) } // 심부름 때 머리 위에 뜨는 그림(errand.js)
   }
   const done = []; // 먼저 자리를 잡은 단추들. 큰 단추가 먼저 고르고, 작은 단추는 그것을 비켜 간다
   for (const { i, b, g } of L) {
