@@ -53,7 +53,7 @@ openTank = function (home) {
     if (idle > 14) { idle = 0; talk(L.length ? '먹이를 콕 눌러서 물고기에게 줘 보자!' : '물고기가 없네! 바다에 가서 잡아 오자!') }
   };
   const g0 = (f, k, j, dy, v) => { f.g.position.set(f.x, f.y + Math.sin(now * 1.6 + f.p) * .08, f.z); f.g.scale.set(k * (1 + j), k * (1 - j), k * (1 + j)); f.g.rotation.set(0, 0, f.spin * 6.283); f.w.rotation.set(0, f.ry + Math.sin(now * (4 + v * 4) + f.p) * .12, 0) };
-  m.peek = () => ({ L, PL, feed, pick: m.pick }); m.bar = 1; openMini(m);
+  m.peek = () => ({ L, PL, feed, pick: m.pick }); m.bar = 1; m.air = 'tank'; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d || !tankM || MINI !== tankM || d.tk == null) return; tankM.pick(d.tk) });
 BIG.tank = ['수족관', '#cdeeff', () => mk(g => { add(g, rbox(2.6, 1.9, 1.2, .12), mat('#9fe6ff', { transparent: true, opacity: .4, roughness: .1 }), 0, .2, 0, { flat: 1 }); add(g, rbox(2.7, .25, 1.3, .1), '#5b8fd9', 0, 1.2); add(g, rbox(2.7, .3, 1.3, .1), '#ffe2a3', 0, -.75); for (const [i, x, y, s] of [[1, -.5, .5, .42], [0, .5, 0, .36]]) { const f = FISH[i][2](); f.scale.multiplyScalar(s); f.position.set(x, y, .3); g.add(f) } }), () => openTank()];

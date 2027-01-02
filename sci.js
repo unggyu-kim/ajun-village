@@ -118,7 +118,7 @@ const openFloat = () => {
     const s = ship; if (s) { const p = s.g.position; if (s.st === 'fall') { const was = p.y; p.z = lerp(p.z, 0, Math.min(1, dt * 8)); s.v -= (p.y > LVL ? 14 : 0) * dt; p.y += s.v * dt; if (was > LVL - .1 && p.y <= LVL - .1) { splash(p.x, 26); s.v *= .3 } if (p.y < LVL - .1) { if (s.was === 'boat') { s.st = 'float'; s.v = 0; s.x = clamp(p.x, -.7, 3.1); L.forEach(o => { o.no = 0; o.g.visible = true; dropFx(o.g) }); snd.star(); talk('우와! 배 모양은 물에 떠! 구슬을 태워 보자!') } else { s.v = lerp(s.v, -2, dt * 5); bubbles(s); if (p.y <= BOT) { p.y = BOT; s.st = 'sunk'; talk('꼬르륵! 공 모양은 가라앉아! 꾹꾹 눌러서 배를 만들자!'); m.run.wait(2.2, () => { const q = p.clone(); m.run.go(.8, k => p.set(lerp(q.x, -4, k), lerp(q.y, 0, k) + Math.sin(k * 3.14) * 4, lerp(q.z, 2.4, k)), () => { s.st = 'flat'; dropFx(s.g) }) }) } } } }
       if (s.st === 'float') { p.x = lerp(p.x, s.x, dt * 2); p.y = lerp(p.y, LVL - .22 - s.in * .07 + Math.sin(t * 2) * .05, Math.min(1, dt * 6)); s.g.rotation.z = Math.sin(t * 1.7) * .06 } }
   };
-  m.peek = () => ({ L, ship, want, guess }); openMini(m);
+  m.peek = () => ({ L, ship, want, guess }); m.air = 'lab'; openMini(m);
 };
 
 /* ================= 2. 색 섞기: 물감을 부어 카멜레온에게 입혀 준다 ================= */
@@ -172,7 +172,7 @@ const openMix = () => {
     swirl.forEach((q, i) => { q.visible = A > .2 && used().length > 1 && rest < 2 && !drain && liq.visible; if (!q.visible) return; q.position.y = .2 + liq.scale.y; q.rotation.z += dt * (4 - i * .5); const u = used(); q.material.color.set(PNT[u[i % u.length]][1]); q.material.opacity = .75 });
     for (const o of J) if (o !== cur && !o.back && want && m.miss > 0 && MIXC[want][1][o.k] && !used().includes(o.k)) o.g.position.y = Math.abs(Math.sin(t * 5)) * .3; else if (o !== cur && !o.back) o.g.position.y = 0;
   };
-  m.peek = () => ({ J, c, want }); openMini(m);
+  m.peek = () => ({ J, c, want }); m.air = 'lab'; openMini(m);
 };
 const mixSay = (a, b, id) => `${rang2(PNT[a][0])} ${ga(PNT[b][0])} 만나서 ${ga(MIXC[id][0])} 됐어!`;
 
@@ -236,7 +236,7 @@ const openMag = () => {
     if (gap < 1 && !q.turn) { if (same) { const d = a.x - 2.75 - 1; q.x = Math.min(q.x, lerp(q.x, d - .35, Math.min(1, dt * 14))) + Math.sin(t * 50) * .02; if (!C.hum || t - C.hum > 2.6) { C.hum = t; tone(160, 260, 0, .35, 'sine', .2); burst(sc, a.x - 1.5, 1, 1.2, ['#8fdcff', '#fff'], 8, 3); C.pushed++; if (C.pushed > 1 && m.miss < 2) m.miss++; snd.no(); talk('같은 색은 서로 밀어내! 콕 눌러서 돌려 보자!'); if (slide && Math.abs(slide.x - q.x) < .3) slide.x = q.x + 1 } } else { q.x = lerp(q.x, a.x - 2.55, Math.min(1, dt * 12)); if (gap < .0) { q.x = a.x - 2.5; slide = null; C.i++; C.pushed = 0; tone(900, 1900, 0, .07, 'square', .12); noise(0, .06, 3800, .2); dropFx(q.g); burst(sc, a.x - 1.25, 1, 1.2, ['#ffd93b', '#fff'], 16, 4); if (C.i >= C.w.length) { m.win('철컥! 기차가 다 이어졌다! 다른 색끼리는 꼭 붙어!', 4.6); m.run.wait(1, () => { snd.horn(); m.run.go(3, k => { for (const w of C.all) w.g.position.x = w.x + k * k * 14 }) }) } else { snd.star(); talk('철컥! 빨강이랑 파랑이 꼭 붙었다!') } } } }
     for (const w of C.all) w.g.position.x = w.x;
   };
-  m.peek = () => ({ L, at, road, cars, on, home: [6.4, .4] }); openMini(m);
+  m.peek = () => ({ L, at, road, cars, on, home: [6.4, .4] }); m.air = 'lab'; openMini(m);
 };
 
 /* ================= 4. 씨앗 키우기: 땅속까지 보이는 화분 ================= */
@@ -312,7 +312,7 @@ const openSeed = () => {
     if (o.k === 'seed' && g.position.y < .8) { const s = SEEDS[kind][1](); s.scale.setScalar(.8); m.set.add(s); cur = null; TL.seed.g.visible = false; m.run.go(.5, k => s.position.set(g.position.x * (1 - k), lerp(.8, -.75, k * k), .95), () => { tone(600, 300, 0, .12, 'sine', .16); done1('쏙! 씨앗이 들어갔다!') }) }
     if (o.k === 'lady') { cur = null; const q = g.position.clone(), B = [...bugs]; lock = 1; B.forEach((b, i) => m.run.wait(i * .5, () => { const a = g.position.clone(); m.run.go(.4, k => g.position.lerpVectors(a, b.position, k), () => { b.visible = false; snd.bite(); burst(sc, b.position.x, b.position.y, 1.3, ['#b98af0', '#fff'], 6, 3) }) })); m.run.wait(B.length * .5 + .4, () => { const a = g.position.clone(); m.run.go(.5, k => g.position.set(lerp(a.x, o.x, k), lerp(a.y, o.y, k) + Math.sin(k * 3.14), 1)); bugs = []; goal = Math.min(.85, goal + .15); done1('냠냠! 무당벌레가 진딧물을 다 먹었어!') }) }
   };
-  m.peek = () => ({ TL, ph, pots, weeds, lock, step, g5: m.g5, slotX, at: TOOLOF[ph] }); openMini(m);
+  m.peek = () => ({ TL, ph, pots, weeds, lock, step, g5: m.g5, slotX, at: TOOLOF[ph] }); m.air = 'lab'; openMini(m);
 };
 
 /* ================= 마을에 있는 과학관 ================= */

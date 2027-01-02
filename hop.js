@@ -90,7 +90,7 @@ openHop = function () {
     setTimeout(() => { if (MINI !== m || ph !== 'sea') return; const first = !S.park.day.includes('hop'), n = first ? 3 : 1; if (first) { S.park.day.push('hop'); save('park', S.park) } snd.yay(); stars(n); talk(first ? '풍덩! 끝까지 해냈다! 별 세 개!' : '풍덩! 또 해냈다! 별 한 개!'); pkStamp('hop') }, 900);
     setTimeout(() => { if (MINI !== m || ph !== 'sea') return; $('minibar').innerHTML = `<button data-hop="1" class="ok want" aria-label="한 번 더">${ico('again')}</button>`; $('minibar').hidden = false }, 4200);
   };
-  m.peek = () => ({ ph, far, on: on?.i, back0, x: k.x, y: k.y, z: k.z, u, got, next: PL[Math.min(back0 + 1, 16)] }); openMini(m);
+  m.peek = () => ({ ph, far, on: on?.i, back0, x: k.x, y: k.y, z: k.z, u, got, next: PL[Math.min(back0 + 1, 16)] }); m.air = 'park'; openMini(m);
 };
 BIG.hop = ['점프 놀이', '#c9eefc', hopPic, () => openHop(), 1]; // 놀이공원 안에서 연다. 할 일 화면에는 나오지 않는다
 BIG.park = ['놀이공원', '#ffe1ef', () => mk(g => { const w = TOWNS.park.mk(); g.add(w) }), () => townAt(P.x, P.z) === 'park' ? talk('여기가 놀이공원이야!') : goTown('park')];

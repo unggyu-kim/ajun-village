@@ -226,7 +226,7 @@ openDive = function (to) {
   };
   m.says = () => m.inT && Math.abs(X - 165) < 5 ? town.lulu : null;
   m.peek = () => ({ town, tail, ph, X, Y, air, got: got.length, round, near: near?.k, spots: SP.map(s => ({ k: s.k, x: s.x, y: s.y, done: !!s.done })), set(x, y) { X = x; Y = y; cx = x; cy = y; ph = 'swim'; vx = vy = 0 }, air0(a) { air = a }, hit: () => near && hit(near), go: s => { goal = SP[s] }, fish: () => FS.map(g => g.userData.fi), net: f => netIt(f) });
-  if (boat) { P.ride = null; openMini(m); P.ride = boat } else openMini(m);
+  m.air = 'deep'; if (boat) { P.ride = null; openMini(m); P.ride = boat } else openMini(m);
 };
 BIG.mer = ['바닷속 마을', '#e6d8fb', () => mk(g => { const k = makeKid({ hat: 'none', top: 'hoodie', pants: 'white', shoes: 'red', acc: 'none', hair: 'pink' }, 3); tailOn(k, '#a46bf0', '#ffb3e0').wave(1, .5); k.pose = 'wave'; for (let i = 0; i < 20; i++) k.step(.05); g.add(k.g) }), () => openDive('town')];
 { const b = document.createElement('button'); b.id = 'b-dig'; b.hidden = true; b.innerHTML = ico('spade'); b.setAttribute('aria-label', '캐기'); document.body.append(b) }

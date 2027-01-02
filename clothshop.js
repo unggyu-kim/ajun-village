@@ -26,10 +26,10 @@ function openCloth() {
   wipe(() => {
     if (!CS.room) lightUp(CS.room = makeShopRoom(), 'cstage', 2.2, 1.8, [4, 9, 9], 8); CS.base = { stage, from: mode, at }; stage = CS.room; CS.on = 1; CS.k = null; CS.face = 0; document.body.dataset.cs = 1; setMode('stage'); stage.add(kid.g); kid.pose = 'stand'; if (kid.umb) kid.umb.visible = false; place(0, 0, 0); kid.g.position.y = .04; spin = spinV = 0;
     csTab(CS.tab); csPay(); CS.clerk.pose = 'wave'; talk('옷가게에 어서 와! 별로 옷을 살 수 있어!');
-  });
+  }, 1);
 }
 function closeCloth() {
-  if (!CS.on || CS.out) return; CS.out = 1; snd.door(); const b = CS.base; wipe(() => { CS.on = CS.out = 0; CS.q = []; delete document.body.dataset.cs; kid.wear(S.wear); stage = b.stage; setMode(b.from); scene().add(kid.g); place(...b.at, 0); cheer(); talk(CS.got ? '옷장에서 새 옷을 입어 보자!' : '다음에 또 놀러 와!'); CS.got = 0 });
+  if (!CS.on || CS.out) return; CS.out = 1; snd.door(); const b = CS.base; wipe(() => { CS.on = CS.out = 0; CS.q = []; delete document.body.dataset.cs; kid.wear(S.wear); stage = b.stage; setMode(b.from); scene().add(kid.g); place(...b.at, 0); cheer(); talk(CS.got ? '옷장에서 새 옷을 입어 보자!' : '다음에 또 놀러 와!'); CS.got = 0 }, 1);
 }
 
 /* ---------- 옷 고르기 ---------- */

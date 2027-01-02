@@ -208,7 +208,7 @@ function wkOpen(k, o = {}) {
   m.start = () => { wkCall(k, ids); m.men = ids; snKid(m, -.5); opMark('job'); $('mini-info').textContent = w.n; snBar(''); if (o.scene) return o.scene({ m, ct, sc, run, men, boss, room, begin: () => { boss.busy = 1; talk(WHI[w.job]); run.wait(2.4, begin) }, hold: q => m.hold = q }); kid.pose = 'wave'; boss.pose = 'wave'; boss.mood('joy', 2); talk('어서 와! ' + w.t); run.wait(3, () => { boss.pose = ''; kid.pose = 'stand'; talk(WHI[w.job]); run.wait(2.2, begin) }) };
   m.says = () => boss.o; m.down = () => live?.down?.(); m.move = () => live?.move?.(); m.pick = q => { if (pullOn()) return; o.pick?.(q); live?.pick?.(q) }; m.pull = d => live?.pull?.(d.sn) || null; m.how = () => live?.how?.() || null;
   m.step = dt => { run.step(dt); const wide = cam.aspect > 1; if (!m.hold) kid.g.position.set(w.job === 'film' ? wide ? 6.3 : 3.6 : wide ? 4.7 : 3.3, 0, w.job === 'film' ? 1.2 : wide ? -.9 : -1.2); for (const q of men) { q.step(dt) } live?.step?.(dt); if (m.kidSp) kid.step(dt, m.kidSp); if (say9 && live && (idle += dt) > 9) { idle = 0; talk(say9) } };
-  m.stop = () => { m.pack?.parent?.remove(m.pack); o.off?.() }; m.peek = () => ({ n, say9 }); snOpen(m);
+  m.stop = () => { m.pack?.parent?.remove(m.pack); o.off?.() }; m.peek = () => ({ n, say9 }); m.air = { hosp: 'hospital', vet: 'vet', school: 'class', bread: 'kitchen', pizza: 'kitchen' }[k] || 'office'; if (k === 'hosp') m.tune = 'home'; snOpen(m);
 }
 openWork = function (k) { wkOpen(k) };
 share({ WK, wkBusy, wkGo, wkWear, wkLook, wkStaff });
