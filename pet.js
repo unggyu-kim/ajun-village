@@ -82,7 +82,7 @@ function petUse(o) {
   const call = n => { let c = 0; for (const f of l) { if (c >= n) break; if (!free(o) || !send(f, o, 1)) continue; c++; f.k.happy = .8; setTimeout(() => bark(f.pitch), c * 260) } return c };
   if (isBowl(o)) {
     const food = o.t === 'foodbowl', v0 = lvOf(o) / FULL; let d = null;
-    return pourPlay({ n: food ? '강아지 밥 주기' : '강아지 물 주기', ask: food ? '사료를 들고 밥그릇에 부어 줘!' : '물뿌리개를 들고 물그릇에 부어 줘!', food, mk: () => { const g = makeFurn(o.t, FCOL[o.c]); d = g.userData.fills; return sized(g, 2.6, 0) }, top: 1, text: food ? '밥이 가득!' : '물이 가득!',
+    return pourPlay({ n: food ? '강아지 밥 주기' : '강아지 물 주기', ask: food ? '사료를 들고 밥그릇에 부어 줘!' : '물뿌리개를 들고 물그릇에 부어 줘!', food, mk: () => { const g = furnOf(o.t, o.c, o.c2); d = g.userData.fills; return sized(g, 2.6, 0) }, top: 1, text: food ? '밥이 가득!' : '물이 가득!',
       fill: k => { if (!d) return; const v = Math.max(k, v0 * .6); d.visible = v > 0; d.scale.set(.75 + v * .25, .4 + v * .6, .75 + v * .25); d.position.y = .22 + v * .08 }, then: () => { o.lv = FULL; kid.pose = 'stand'; cheer(1.4); snd.star(); const c = call(3) || users(o).length; talk(food ? c ? '밥을 담았다! 강아지들아, 맛있게 먹어!' : '밥을 담았다! 강아지가 오면 좋아하겠다!' : c ? '시원한 물을 담았다! 강아지들아, 물 마시자!' : '물을 담았다! 강아지가 오면 좋아하겠다!') } });
   }
   if (o.t === 'peepad') { if (o.pee) { kid.pose = 'work'; return chain([.9, () => { }], [.01, () => { o.pee = 0; kid.pose = 'stand'; cheer(1.6); snd.star(); burst(H.sc, o.x, .6, o.z, ['#fff', '#bfe9ff', '#ffd93b'], 18, 3); talk('깨끗하게 치웠다! 강아지가 좋아해!') }]) } return talk(on.length || call(1) ? '강아지 화장실이야! 쉬하러 올까?' : '여기는 강아지 화장실이야!') }
