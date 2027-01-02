@@ -4,6 +4,10 @@
 // 쓰는 법: 무엇이 어떻게 달라졌는지만 "~해요"로 두 줄에서 일곱 줄. 파일 이름, 검사, 코드 속 까닭, 목소리 개수는 적지 않는다.
 (() => {
 const NOTES = {
+  '1.103.0': ['2027-01-02', '어른 캐릭터는 게시판에서 자세한 패치 노트를 봐요',
+    '+ 어른 캐릭터로 게시판을 열면 첫 버전부터 지금까지 바뀐 점이 버전마다 정리되어 나와요. 누르면 새로 생긴 것, 바뀐 것, 고친 것, 알아 두실 것으로 나누어 보여 줘요.',
+    '+ 놀이가 생긴 버전에서는 "해 보러 가기"로 바로 갈 수 있어요.',
+    '@ 아이 캐릭터에게는 전처럼 짧은 그림 소식이 나오고, 제목을 읽어 줘요.'],
   '1.101.1': ['2027-01-02', '아이폰과 아이패드에서 늘어나 보이던 단추를 고쳤어요',
     '! 게임 속 핸드폰의 전화, 카메라, 사진첩, 음악 단추가 길쭉하게 늘어나 잘리던 것을 고쳤어요.',
     '! 가방 칸과 놀이 시계의 빼기, 더하기 단추도 제 모양으로 나와요. 10분, 20분, 30분 시계 그림이 글씨와 겹치지 않아요.'],
@@ -458,5 +462,18 @@ const NOTES = {
   '1.0.0': ['2026-12-31', '아준이네 마을이 처음 열렸어요',
     '+ 아준이네 마을의 첫 버전이에요.']
 };
-share({ NOTES });
+/* ---------- 어른 캐릭터: 버전마다 정리한 패치 노트. 읽어 주지 않는다 ---------- */
+const NT = { top: 0 }, ntDay = d => `${+d.split('-')[1]}월 ${+d.split('-')[2]}일`, openNotes = () => { NT.top = 0; noteList() }, NKIND = { '+': ['새로 생긴 것', 'add'], '~': ['바뀐 것', 'chg'], '!': ['고친 것', 'fix'], '@': ['알아 두세요', 'tip'] };
+function noteList() {
+  panel('패치 노트', `<div class="ntl">${Object.entries(NOTES).map(([v, [d, t]], i) => `<button data-note="${v}"${i ? '' : ' class="new"'}><b>${v}</b><span>${t}</span><small>${i ? ntDay(d) : '최신'}</small></button>`).join('')}</div>`, 'newsp notes'); $('pbody').scrollTop = NT.top;
+}
+function notePage(v) {
+  const all = Object.keys(NOTES), i = all.indexOf(v), [d, t, ...l] = NOTES[v], go = (NEWS.find(n => n[0] === v)?.[2] || []).map(q => HOW[q[1]]).filter(h => h?.[2]);
+  panel(`버전 ${v}`, `<div class="ntp"><h2>${t}</h2><p class="ntd">${d.split('-')[0]}년 ${ntDay(d)}</p>${Object.entries(NKIND).map(([k, [name, c]]) => { const q = l.filter(s => s[0] === k); return q.length ? `<section class="${c}"><h3>${name}</h3><ul>${q.map(s => `<li>${s.slice(2)}</li>`).join('')}</ul></section>` : '' }).join('')}${go.length ? `<div class="ntgo"><h3>해 보러 가기</h3>${go.map(h => `<button data-nwgo="${h[2]}">${h[0]}</button>`).join('')}</div>` : ''}<div class="ntnav"><button data-note="${all[i + 1] || ''}"${all[i + 1] ? '' : ' disabled'}>이전 버전</button><button data-note="list">목록</button><button data-note="${all[i - 1] || ''}"${i ? '' : ' disabled'}>다음 버전</button></div></div>`, 'newsp notes'); $('pbody').scrollTop = 0;
+}
+$('pbody').addEventListener('click', e => {
+  const b = e.target.closest('[data-note]'), v = b?.dataset.note; if (!v) return; snd.tap(); if (v === 'list') return noteList(); if (b.closest('.ntl')) NT.top = $('pbody').scrollTop; notePage(v);
+});
+
+share({ NOTES, openNotes });
 })();
