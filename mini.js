@@ -1,5 +1,5 @@
 // 큰 놀이 세 가지: 공사장, 우주여행, 병원 놀이
-let MINI = null, miniEnd = null, miniBack = null /* 다음에 여는 놀이가 끝나면 마을 대신 갈 곳(cafe.js) */, openDig, openFly, openDoc; // 다른 파일도 읽고 바꾸는 값
+let MINI = null, miniEnd = null, miniBack = null, openDig, openFly, openDoc; // 다른 파일도 읽고 바꾸는 값
 (() => {
 const DIGP = [-124.6, -122.8], ROCKP = [167.7, 57.4]; // 공사장과 로켓 앞에 서는 자리. 놓는 것은 spread.js
 share({ DIGP, ROCKP, onPlane, openMini, closeMini, makeDigger, siteTown, makeShip, moonStep, rocketTown });
@@ -8,11 +8,11 @@ TOPS.doctor = ['의사 가운', '#ffffff', '#ffffff', (c, w) => { c.fillStyle = 
  const miniCam = (w, y, ly, min = 11, max = 36) => a => { const d = clamp(w / 2 / Math.tan(.314) / a, min, max); return [0, y, d, 0, ly, 0] };
 function onPlane(z = 0) { ray.setFromCamera(ptr, cam); const r = ray.ray, t = (z - r.origin.z) / r.direction.z; return [r.origin.x + r.direction.x * t, r.origin.y + r.direction.y * t] }
 // 어디서 열든 고르던 화면(panel)은 여기서 닫는다. 남아 있으면 놀이를 덮는다
-function openMini(m) { if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (P.ride) dismount(); if (RC) endRace(); if (!$('panel').hidden) closePanel(true); snd.door(); if (miniBack) { m.ret = miniBack; miniBack = null } wipe(() => { if (!m.light) { lightUp(m.sc, 'mini', ...(m.lum || [2.3, 1.8, [5, 14, 12], 13])); m.light = lights.mini } lights.mini = m.light; MINI = m; kid.umb.visible = false; closePet(); closePal(9); setMode('mini'); $('minibar').hidden = !m.bar; m.start?.() }, mode === 'town' && AIR[m.air]?.in) }
-function closeMini(x, z, t) { if (miniEnd) return miniEnd(); /* 학교 시간에는 놀이가 끝나도 나가지 않고 다음 공부로 간다(bell.js) */ const m = MINI; snd.tap(); if (m.ret) { const f = m.ret; m.ret = null; m.stop?.(); return f() } wipe(() => { m.stop?.(); MINI = null; $('minibar').hidden = true; if (busy) busy = null; setMode(m.house ? 'home' : 'town'); scene().add(kid.g); kid.g.scale.setScalar(1); kid.wear(S.wear); kid.pose = 'stand'; place(x, z, 0); petHome(); if (t) talk(t) }, !m.house && AIR[m.air]?.in) }
+function openMini(m) { m.ret ??= miniBack; /* 학교나 키즈카페에서 시작한 놀이는 끝나면 그리로 돌아간다(school.js, cafe.js) */ if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (P.ride) dismount(); if (RC) endRace(); if (!$('panel').hidden) closePanel(true); snd.door(); wipe(() => { if (!m.light) { lightUp(m.sc, 'mini', ...(m.lum || [2.3, 1.8, [5, 14, 12], 13])); m.light = lights.mini } lights.mini = m.light; MINI = m; kid.umb.visible = false; closePet(); closePal(9); setMode('mini'); $('minibar').hidden = !m.bar; m.start?.() }, mode === 'town' && AIR[m.air]?.in) }
+function closeMini(x, z, t) { if (miniEnd) return miniEnd(); /* 학교 시간에는 놀이가 끝나도 나가지 않고 다음 공부로 간다(bell.js) */ const m = MINI; if (m.ret) { const b = m.ret; m.ret = null; snd.tap(); busy = null; m.stop?.(); hideHow(); pid = null; kid.g.visible = true; kid.g.scale.setScalar(1); kid.g.rotation.set(0, 0, 0); kid.pose = 'stand'; $('minibar').innerHTML = ''; $('minibar').className = ''; $('numq').hidden = true; return b() } snd.tap(); wipe(() => { m.stop?.(); MINI = null; $('minibar').hidden = true; if (busy) busy = null; setMode(m.house ? 'home' : 'town'); scene().add(kid.g); kid.g.scale.setScalar(1); kid.wear(S.wear); kid.pose = 'stand'; place(x, z, 0); petHome(); if (t) talk(t) }, !m.house && AIR[m.air]?.in) }
 const BIG = { dig: ['공사장', '#ffe2bd', () => makeDigger().g, () => openDig()], fly: ['우주여행', '#d9d3ff', () => { const s = makeShip(); s.fire.visible = false; return s.g }, () => openFly()], doc: ['병원 놀이', '#d6f3e8', () => mk(TOOL.ear[1]), () => openDoc()] };
 $('pbody').addEventListener('click', e => { const k = e.target.closest('[data-big]')?.dataset.big; if (!k) return; snd.tap(); closePanel(true); if (RC) endRace(); endMission(); ashore(); if (mode === 'home') { exitHouse(); setTimeout(BIG[k][3], 1100) } else BIG[k][3]() });
-$('mini-x').onclick = () => MINI && !MINI.locked && !miniEnd && closeMini(...MINI.home);
+$('mini-x').onclick = () => MINI && !MINI.locked && !miniEnd && !MINI.rise?.() && closeMini(...MINI.home);
 const pic3 = (k, f) => thumb('t' + k, () => mk(f), null, 200);
 
 /* ================= 1. 공사장 ================= */

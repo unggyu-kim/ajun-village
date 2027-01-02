@@ -285,6 +285,17 @@ async function main() {
     if (!/num,hangul$/.test(await kin()) || await g.page.evaluate(() => opOn('school'))) throw Error('유치원에 숫자와 한글이 없음: ' + await kin()); await g.page.click('#minibar [data-cls=hangul]', { force: true }); await g.run(2000); if (await g.page.evaluate(() => $('mini-info').textContent.includes('유치원'))) throw Error('한글 블록이 시작되지 않음');
     } finally { await g.page.evaluate(o => { S.opn = JSON.parse(o); save('opn', S.opn) }, was) } // 다음 놀이가 리본이 풀리는 일에 걸리지 않게
   }]);
+  // 교실: 과목 카드만 다섯 장까지, 모든 놀이에 닿을 수 있고, 문은 한 걸음씩 뒤로 간다. 학교에서 시작한 놀이는 학교로 돌아온다
+  for (const [n, op] of [['school', 'openSchool'], ['kinder', 'openKinder']]) jobs.push(['class:' + n, async g => {
+    const ids = a => g.page.evaluate(a => [...document.querySelectorAll(`#minibar [data-${a}]`)].map(b => b.dataset[a]), a), tap = async q => { await g.page.evaluate(q => document.querySelector(q).click(), q); await g.run(1800) }, was = await g.page.evaluate(() => JSON.stringify(S.opn));
+    try {
+      await g.page.evaluate(op => { S.opn.all = 1; (op === 'openSchool' ? openSchool : openKinder)() }, op); await g.run(2500); const top = await ids('cls'), grs = await ids('clg'), all = [...top]; if (top.length + grs.length > 5) throw Error('첫 화면 카드가 다섯 장을 넘음');
+      for (const i of grs) { await tap(`[data-clg="${i}"]`); const l = await ids('cls'); if (l.length < 2 || (await ids('clg')).length) throw Error('과목 화면이 이상함: ' + i); all.push(...l); await tap('#mini-x'); if ((await ids('clg')).join() !== grs.join()) throw Error('문을 눌러도 과목 화면으로 돌아오지 않음') }
+      const want = n === 'school' ? 'clock,cmp,eng,han,hangul,heart,keeper,num,seq,shape,slice,trace' : 'dance,hangul,num,pair,pop,puzzle,shade'; if (all.sort().join() !== want) throw Error('빠지거나 겹친 놀이: ' + all);
+      const k = n === 'school' ? 'clock' : 'num', gi = n === 'school' ? grs.at(-1) : null; if (gi) await tap(`[data-clg="${gi}"]`); await tap(`[data-cls=${k}]`); await g.run(1500); if ((await ids('cls')).length) throw Error(k + ' 놀이가 시작되지 않음'); await tap('#mini-x'); await g.run(1500); if (!(await ids('cls')).includes(k)) throw Error(k + ' 놀이를 나오면 교실로 돌아오지 않음');
+      if (gi) await tap('#mini-x'); await tap('#mini-x'); await g.run(1500); if (await g.page.evaluate(() => mode) !== 'town') throw Error('마을로 나가지 못함');
+    } finally { await g.page.evaluate(o => { S.opn = JSON.parse(o); save('opn', S.opn) }, was) }
+  }]);
   for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
   for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
   // 꾸밀 때의 손가락: 고르지 않은 가구는 끌리지 않고, 고른 것만 옮겨지고, 벽 위쪽까지 볼 수 있다
@@ -608,6 +619,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const p = g.page, at = () => p.evaluate(() => [$('wipe').className, document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#wipe') ? 1 : 0, mode].join()), must = (r, w, t) => { if (r !== w) throw Error(t + ': ' + r) };
     await p.evaluate(() => { place(-6, -10); enterHouse() }); must(await at(), 'door on,1,town', '집에 들어갈 때 문이 안 닫힘'); await g.run(900); must(await at(), 'door,0,home', '집에 들어간 뒤 문이 안 열림');
     await p.evaluate(() => { wipe(() => { }); setTimeout(() => wipe(() => { }), 200) }); await g.run(450); must(await at(), 'on,1,home', '겹쳐 부르면 일찍 걷힘'); await g.run(700); must(await at(), ',0,home', '겹쳐 부르면 안 걷힘');
+    await p.evaluate(() => wipe(() => { }, 1)); await g.run(200); const leaf = () => p.evaluate(() => ['::before', '::after'].map(q => getComputedStyle($('wipe'), q).visibility).join()); must(await leaf(), 'visible,visible', '문이 안 보임'); await p.waitForFunction(() => !$('wipe').classList.contains('on'), null, { timeout: 3000 }); await p.waitForTimeout(700); must(await leaf(), 'hidden,hidden', '다 열린 문이 화면 양쪽에 남음'); // 열린 문은 숨겨야 별과 메뉴를 가리지 않는다
     await p.evaluate(() => { wipe(() => { throw Error('일부러') }) }); await g.run(900).catch(() => { }); must(await at(), ',0,home', '오류가 나면 안 걷힘'); for (let i; (i = g.bad.findIndex(b => b.includes('일부러'))) >= 0;) g.bad.splice(i, 1);
     await p.evaluate(() => exitHouse()); await g.run(1200); must(await at(), 'door,0,town', '나온 뒤 문이 안 열림');
     const no = [...new Set(fs.readdirSync(path.join(__dirname, '../..')).filter(f => f.endsWith('.js')).flatMap(f => [...fs.readFileSync(path.join(__dirname, '../..', f), 'utf8').matchAll(/m\.air = '(\w+)'/g)].map(m => m[1])))], r = await p.evaluate(l => l.filter(k => !AIR[k]), no); if (r.length || no.length < 9) throw Error('music.js의 AIR에 없는 이름: ' + r);
