@@ -168,6 +168,14 @@ async function main() {
     await p.evaluate(() => { const a = V.acts.find(a => a.name === '마트'); place(a.x - 1.5, a.z + .6, Math.PI) }); await g.run(2500); const c = await look(); await p.mouse.click(c.x + 60, c.y + 30); await g.run(3000); if (await p.evaluate(() => mode === 'town' && $('panel').hidden)) throw Error('단추를 눌러도 들어가지 않음'); await p.evaluate(() => { closePanel(true); if (mode === 'mini') closeMini(0, 0) }); await g.run(1500);
     } finally { await p.setViewportSize(was) } // 다음 검사가 같은 화면을 이어서 쓴다
   }]);
+  jobs.push(['feel:', async g => { // 손맛(feel.js): 끌어다 맞혀도 손가락 자리에서 별이 튀고, 소리 없는 물건도 누르면 톡 하고, 같이 있는 사람도 기뻐하고, 앉는 가구는 눌린다
+    await g.page.evaluate(() => { window.pe = (t, x, y) => gl.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 1, bubbles: true, isPrimary: true, button: 0 })); openWork('post') }); await g.run(9000);
+    await g.page.evaluate(() => pe('pointerdown', 300, 200)); await g.run(1200); const l = await g.page.evaluate(() => { $('fx').textContent = ''; pe('pointermove', 340, 240); snd.star(); return Promise.resolve().then(() => [...$('fx').querySelectorAll('.st')].map(e => [e.style.left, e.style.top].join())) });
+    if (!l.length || l.some(q => q !== '340px,240px')) throw Error('끌어다 맞혔는데 손가락 자리에서 별이 안 튐 ' + l[0]); await g.page.evaluate(() => pe('pointerup', 340, 240)); await g.run(3000);
+    const r = await g.page.evaluate(async () => { let man; MINI.sc.traverse(o => { if (o.man && o.man !== kid) man = o.man }); man.feel('', 0); snd.yay(); await null; const a = man.moody(); man.feel('sad', 9); let n = 0; const f = man.feel; man.feel = () => n++; snd.yay(); await null; man.feel = f; return [a, n] }); if (r.join() !== 'true,0') throw Error('같이 있는 사람이 기뻐하지 않거나, 놀이가 정한 표정을 바꿈 ' + r);
+    await g.page.evaluate(() => { closeMini(...MINI.home) }); await g.run(1500); await g.page.evaluate(() => enterHouse()); await g.run(1500);
+    const s = await g.page.evaluate(async () => { const L = H.data(); L.items = [['sofa', 0, -1, 0, 1]]; H.open(L); const o = H.items.find(o => o.t === 'sofa'), y = o.g.scale.y, w = m => new Promise(r => setTimeout(r, m)); let k = 1; HOMEACT.sofa(o); for (let i = 0; i < 9; i++) { feelPre(); feelPost(.03); k = Math.min(k, o.g.scale.y / y) } return k }); if (s > .95) throw Error('소파에 앉아도 눌리지 않음 ' + s);
+  }]);
   jobs.push(['fly:', async g => { // 주운 것: 작은 그림이 가방 단추로 들어가고, 잇달아 주우면 숫자가 올라간다. 큰 창은 나오지 않는다
     const p = g.page; const r = await p.evaluate(async () => { bagFly(gItPic('wood'), [P.x, 1, P.z]); bagFly(gItPic('wood')); const w = Math.max(...[...document.querySelectorAll('.fly')].map(e => e.offsetWidth)), c = $('catch').hidden; await new Promise(q => setTimeout(q, 1400)); return [w > 20 && w < 130, c, document.querySelectorAll('.fly').length, $('b-bag').querySelector('.got')?.textContent].join() }); if (r !== 'true,true,0,+2') throw Error('주운 것이 가방으로 들어가지 않음: ' + r);
   }]);

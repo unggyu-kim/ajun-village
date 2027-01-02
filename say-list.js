@@ -247,6 +247,7 @@ const SAY_LIST = `
 023jk9l
 023kaay
 023n3f9
+0249t6b
 024hjib
 024log4
 024tqj4
@@ -3955,6 +3956,7 @@ const SAY_LIST = `
 0yy10kd
 0yy48tg
 0yy6rsx
+0yy81hn
 0yysk86
 0yzf9l4
 0yzvfyr

@@ -62,7 +62,7 @@ function gotStar(s) { stars(1); snd.star(); burst(V.sc, s.position.x, s.position
 
 /* ---------- 집 안에서 하는 일 ---------- */
 const back = o => { if (o.hang && !o.w) return inHome(o.x, -1.6, .8, 1, 1); const b = o.on || o, d = b.rad + .8; return inHome(b.x + Math.sin(b.r) * d, b.z + Math.cos(b.r) * d, .8, 1, 1) };
-const sitOn = (o, p, dur, text, fx, rot) => { attach(o.m, ...p, 'sit', rot); kid.g.scale.setScalar(1 / o.g.scale.x); talk(text); fx?.(); chain([dur], [.01, () => detach(...back(o), 0)]) };
+const sitOn = (o, p, dur, text, fx, rot) => { attach(o.m, ...p, 'sit', rot); kid.g.scale.setScalar(1 / o.g.scale.x); sitFx(o.g, 1); talk(text); fx?.(); chain([dur], [.01, () => detach(...back(o), 0)]) };
 const foods = [['사과', p => { add(p, ball(.24), '#ff4b3e'); add(p, cyl(.02, .02, .14), wood2, 0, .27) }], ['바나나', p => add(p, torus(.28, .09, 2.4), '#ffd93b')], ['당근', p => add(p, cyl(.13, .02, .55), '#ff8a2e', 0, 0, 0, { r: [0, 0, 1.2] })], ['생선구이', p => { add(p, ball(.26), '#8fa9c9', 0, 0, 0, { s: [1.3, .7, .4] }); add(p, cyl(.01, .2, .25, 4), '#8fa9c9', -.4, 0, 0, { r: [0, 0, -1.57], s: [1, 1, .3] }) }], ['딸기', p => { add(p, ball(.22), '#ff4b5e', 0, 0, 0, { s: [1, 1.2, 1] }); add(p, cyl(.02, .16, .1, 6), '#3fae67', 0, .25) }]];
 const HOMEACT = {
   bed: o => { const p = prop(o.t); attach(o.m, ...p.lie.at(-1), 'sleep', [-Math.PI / 2, 0, 0]); kid.g.scale.setScalar(1 / o.g.scale.x); const b = bedQuilt(o, p.lie.length - 1); $('night').classList.add('on'); talk('아이 졸려. 잘 자!'); [523, 440, 392, 330, 349, 330, 294, 262].forEach((f, i) => tone(f, f, .8 + i * .42, .6, 'sine', .1)); chain([5.2], [.01, () => { $('night').classList.remove('on'); o.m.remove(b); detach(...back(o), 0); cheer(2); snd.yay(); talk('좋은 아침!') }]) },

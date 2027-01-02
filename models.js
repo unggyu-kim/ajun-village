@@ -86,7 +86,7 @@ function makeKid(wear, who = 0) {
      k.lip(0~1): 입 벌리기. 말소리에 맞춰 feel.js의 speakStep이 부른다, k.look([x, z]): 그쪽으로 고개 돌리기 */
   k.parts = () => [b, head, ...k.legs, ...k.arms, ...k.eyes, k.mouth, oh, arc, brow]; // 따로 움직여야 해서 bake로 합치면 안 되는 것
   let mood = '', moodT = 0, act = null, tk = 0, tk0 = 0, mx = 1, my = 1, see = null, seeT = 0, yaw = 0, pit = 0, til = 0, sq = 0, sqT = 9, ran = 0, idle = 2, gz = 0, gzT = 0;
-  k.feel = (m, t = 2) => { mood = m; moodT = t }; k.lip = v => { tk = Math.max(tk, v) }; k.look = (p, t = .3) => { see = p; seeT = t }; k.bounce = a => { sq = a; sqT = 0 };
+  k.feel = (m, t = 2) => { mood = m; moodT = t }; k.moody = () => moodT > 0; g.man = k; k.lip = v => { tk = Math.max(tk, v) }; k.look = (p, t = .3) => { see = p; seeT = t }; k.bounce = a => { sq = a; sqT = 0 };
   k.act = n => { if (!ACTS[n] || !['stand', 'wave', 'cheer'].includes(k.pose) || (act && act.n === n)) return; act = { n, t: 0 }; if (n === 'wow' || n === 'laugh') k.feel(n === 'wow' ? 'wow' : 'joy', ACTS[n] + .3) };
   k.step = (dt, sp = 0) => {
     k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose, swim = P === 'swim', still = P === 'stand' && !sp; let y = 0, v = 0, hx = 0, hz = 0, aup = null;
