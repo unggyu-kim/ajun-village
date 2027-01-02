@@ -1,7 +1,7 @@
 // 점프 놀이: 알록달록 발판을 폴짝폴짝 건너 깃발까지 간 다음, 튜브를 타고 워터 슬라이드로 바다에 풍덩. 떨어지면 물방울을 타고 바로 그 발판으로 돌아온다
 let openHop; // 놀이공원(park.js)에서 연다
 (() => {
-const HOPM = 19; // 점프 놀이에 있다는 번호(net.js의 where). 같이 들어온 친구가 서로 보인다
+const HOPM = 38; // 점프 놀이에 있다는 번호(net.js의 where). 18은 바닷속, 19는 키즈카페, 0~17과 20~37은 마을과 집. 같이 들어온 친구가 서로 보인다
 share({ hopTown, hopPic, HOPM });
 const W = '#ffffff', CH = ['#ff5a80', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0'], SEAY = -1.6;
 /* 발판: [x, y, z, 반지름, 종류, 움직이는 폭]. 종류: flag 깃발(쉬는 곳), side 옆으로, lift 위아래로, mush 통통 버섯, cloud 구름, top 꼭대기 */
