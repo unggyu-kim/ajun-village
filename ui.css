@@ -172,3 +172,9 @@
 /* 아이폰(사파리)은 비율만 정한 칸 안에 높이 100%짜리 그림이 있으면 칸을 그림만큼 늘린다. 크롬에서는 안 보이니, 동그라미와 네모 칸은 여기에 더한다 */
 :root :is(.apps i,.tmb button,.bagl button,.friends button,.frames button,.pics button,.bar button,#fight button,#hopj,.disc,#cs-tabs button,.nwhand,#minibar .nm,.mgrid i,#clothes button,.board button){min-height:0}
 :root :is(.tmb button,.tmq button)>svg{height:auto;aspect-ratio:1}:root .bagl button>img{height:auto;aspect-ratio:1}
+
+/* 행동 단추 안의 작은 물건 그림. 사파리에서 늘어나지 않게 너비와 높이를 다 적는다 */
+.gopic{flex:none;display:grid;place-items:center;--g:clamp(56px,9vh,76px);width:var(--g);height:var(--g);margin:-4px 0 -4px -6px;border-radius:50%;background:var(--paper);overflow:hidden}
+.gopic>img{display:block;width:calc(var(--g)*.92);height:calc(var(--g)*.92);object-fit:contain}
+:is(#b-go2,#b-go3) .gopic{--g:clamp(46px,7vh,60px);margin:-2px 0 -2px -4px}
+@media(max-height:500px) and (orientation:landscape){.gopic{--g:54px}:is(#b-go2,#b-go3) .gopic{--g:46px}}

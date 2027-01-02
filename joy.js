@@ -36,9 +36,33 @@ function nearList() {
   for (const a of V.acts) { if (a.still || (o && (!a.door || M.cur)) || (a.rest && (now - st < .3 || !a.rest()))) continue; const d = Math.hypot(a.x - P.x, a.z - P.z) - a.r - (o ? 2.4 : 0); if (d < 3) { const c = V.rides.some(r => r.act === a); l.push({ d, q: d - pin(a), key: a, name: a.name, v: a.v || (c ? '타기' : a.door ? '들어가기' : a.name === '버스 정류장' ? '버스 타기' : '해 보기'), i: c ? 'join' : a.door ? 'house' : a.name === '버스 정류장' ? 'join' : 'hand', run: () => go(a.x, a.z, a) }) } }
   const r = pick(2.4, 3); return r.length ? r : one(diveAt());
 }
+/* ---------- 단추 그림: 글을 못 읽는 아이가 그림만 보고 고르게, 그 물건을 작게 찍어 넣는다. 처음 한 번만 찍고 다시 쓴다 ---------- */
+const GOPIC = { 그네: () => furnPic('swing') }, GOMAP = '숨바꼭질 꽃밭,해바라기 꽃밭,바닷가,막대사탕 문,사탕 가로등 길,초콜릿 강,쿠키 집,솜사탕 가게,젤리 동산,과자 기차,케이크 성,공사장,롤러코스터,표 사는 곳,점프 놀이,범퍼카,빙글빙글 찻잔'.split(','); // GOMAP: 지도에 있는 그림을 쓰는 곳
+const goQ = []; let goQt = 0; // GOPIC: 물건만 찍어서는 알아보기 어려운 것
+const goId = n => n.key?.t && mode === 'home' ? 'h:' + n.key.t + ':' + (n.key.c ?? '') : `${n.name}|${n.v}|${townAt(P.x, P.z)}|${n.key?.door ? n.key.x | 0 : ''}`, goPics = {};
+// 동물 이웃의 집: 문 앞에는 글씨만 적힌 문패뿐이라, 집 앞에 그 동물이 서 있는 그림을 쓴다
+const goHut = k => thumb('gohut' + k, () => { const g = new T.Group(), h = makeHouse({ wall: '#fff3dc', roof: ANIM[k][5], door: '#c98a4b', name: ANIM[k][0], w: 7 }), a = makeAnim(k).g; a.scale.multiplyScalar(1.7); a.position.set(2.2, 0, 5.4); a.rotation.y = .3; g.add(h, a); return g }, null, 144);
+function goShot(n) {
+  if (GOPIC[n.name] && mode !== 'home') return GOPIC[n.name](); const k = n.key; if (mode === 'home' && FURN[k?.t]) return furnPic(k.t, k.c);
+  const nb = k?.door && NBK.find(q => n.name === ANIM[q][0] + '네 집'); if (nb) return goHut(nb); const bug = BUGS.findIndex(b => b[0] === n.name), wd = WSLOT.find(q => q.a === k)?.t; if (bug >= 0) return ntPic(bug); if (wd) return treePic(wd.kind);
+  if (GOMAP.includes(n.name)) for (const t of [townAt(P.x, P.z), ...Object.keys(MPL)]) { const l = MPL[t]?.find(l => l[0] === n.name && l[4]); if (l) return l[4]() }
+  const o = goObj(n), up = o?.parent; if (!o || !up) return ''; const at = up.children.indexOf(o), see = o.visible, ry = o.rotation.y, car = V.rides.some(r => r.act === k);
+  // 베끼지 않고 물건을 잠깐 사진관으로 옮겨 찍고 바로 제자리에 돌려놓는다. 탈것은 어느 쪽을 보고 서 있든 옆모습으로 찍는다
+  try { o.visible = true; if (car) o.rotation.y = goCarY(o); else if (k.calm && /인사|선물|쓰다듬/.test(n.v) || /^꼬마 /.test(n.name)) o.rotation.y = .1; return thumb('go' + goId(n), () => { up.children.splice(at, 1); o.parent = null; return o }, goBox, 144) }
+  finally { o.visible = see; o.rotation.y = ry; o.parent?.remove(o); if (!up.children.includes(o)) up.children.splice(at, 0, o); o.parent = up; o.updateWorldMatrix(true, true) }
+}
+// 눈에 보이는 것만 잰다. 숨겨 둔 것이나 머리 위 말풍선까지 재면 물건이 콩알만 하게 찍힌다
+function goBox(o) {
+  const b = new T.Box3(), q = new T.Box3(), see = m => { if (!m.visible) return; if (m.isSprite) return; if (m.isMesh && !(m.material.transparent && m.material.opacity < .3)) { if (m.isInstancedMesh) { m.computeBoundingBox(); q.copy(m.boundingBox) } else { m.geometry.boundingBox || m.geometry.computeBoundingBox(); q.copy(m.geometry.boundingBox) } b.union(q.applyMatrix4(m.matrixWorld)) } for (const c of m.children) see(c) };
+  o.updateWorldMatrix(true, true); see(o); return b.isEmpty() ? b.setFromObject(o) : b
+}
+const goCarY = o => { const y = o.rotation.y; o.rotation.y = 0; o.updateWorldMatrix(true, true); const b = new T.Box3().setFromObject(o); o.rotation.y = y; return b.max.z - b.min.z > b.max.x - b.min.x ? Math.PI / 2 : 0 };
+function goDraw() { goQt = 0; const n = goQ.shift(); if (!n) return; const id = goId(n); if (goPics[id] === undefined) { try { goPics[id] = goShot(n) || '' } catch (e) { goPics[id] = '' } } for (const i of document.querySelectorAll('.gopic')) if (i.dataset.g === id) i.innerHTML = goImg(id, n); if (goQ.length) goQt = setTimeout(goDraw, 60) }
+const goImg = (id, n) => goPics[id] ? `<img alt="" src="${goPics[id]}">` : ico(n.i);
+function goFace(n) { if (!['hand', 'house', 'join'].includes(n.i)) return ico(n.i); const id = goId(n), ok = goPics[id] !== undefined; if (!ok) { goQ.push(n); goQt ||= setTimeout(goDraw, 30) } return `<i class="gopic" data-g="${id}">${ok ? goImg(id, n) : ''}</i>` }
 function nearStep() {
   if (GO.down && nearBy && !busy) return; /* 누르고 있는 동안에는 다른 단추로 바뀌지 않는다 */ const l = nearList(), same = (a, b) => a?.key === b?.key && a?.v === b?.v && a?.p === b?.p;
-  GOS.forEach((id, i) => { const n = l[i] || null, was = i ? also[i - 1] : nearBy; if (n) n.p = mode === 'town' ? costOf(n.key) : 0; if (!i) { nearBy = n; if (!same(n, was)) $('b-put').hidden = !n || !!P.ride || artOf(n.key) < 0 } const b = $(id); if (same(n, was) && b.hidden === !n) return; b.hidden = !n; if (n) { b.innerHTML = `${ico(n.i)}<span><small>${n.name}</small><b>${n.v}${n.p ? starTag(n.p) : ''}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v + (n.p ? ` 별 ${n.p}개` : '')) } });
+  GOS.forEach((id, i) => { const n = l[i] || null, was = i ? also[i - 1] : nearBy; if (n) n.p = mode === 'town' ? costOf(n.key) : 0; if (!i) { nearBy = n; if (!same(n, was)) $('b-put').hidden = !n || !!P.ride || artOf(n.key) < 0 } const b = $(id); if (same(n, was) && b.hidden === !n) return; b.hidden = !n; if (n) { b.innerHTML = `${goFace(n)}<span><small>${n.name}</small><b>${n.v}${n.p ? starTag(n.p) : ''}</b></span>`; b.setAttribute('aria-label', n.name + ' ' + n.v + (n.p ? ` 별 ${n.p}개` : '')) } });
   also = l.slice(1);
 }
 GOS.forEach((id, i) => { $(id).onclick = () => { const n = i ? also[i - 1] : nearBy; if (busy || !n || GO.drag) return; snd.tap(); n.run() } });
@@ -83,5 +107,5 @@ function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
   b.addEventListener('pointermove', e => { if (GO.id !== e.pointerId || Math.hypot(e.clientX - GO.px, e.clientY - GO.py) < 26) return; GO.drag = 1; end(); gl.dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: GO.px, clientY: GO.py, button: 0, buttons: 1, bubbles: true })); gl.dispatchEvent(new PointerEvent('pointermove', { pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, buttons: 1, bubbles: true })) }) }
   for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, end);
 }
-share({ JOY, joyWay, GO, goAlso: () => also });
+share({ JOY, joyWay, GO, goShot, goAlso: () => also });
 })();
