@@ -10,6 +10,7 @@ Object.assign(IC, {
    새 버전을 올릴 때마다 맨 위에 [버전, 날짜, [[그림, 글], ...]]를 더한다. 지난 소식은 지우지 않고 쌓아 둔다.
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
+  ['1.106.0', '2027-01-02', [['basket', '심부름을 가면 머리 위에 갈 곳이 그림으로 나와! 반짝반짝 빛나는 곳으로 가자!'], [() => thumb('ermk', MISS.errand.make), '바구니를 손에 들고 출발! 무엇을 살지 그림을 잘 봐!']]],
   ['1.105.0', '2027-01-02', [['flag', '깃발을 누르면 불 끄기랑 심부름 같은 할 일만 나와!'], [() => thumb('Bnum', BIG.num[2]), '숫자 공부랑 한글 블록은 유치원에 가면 할 수 있어!']]],
   ['1.103.0', '2027-01-02', [['news', '게시판에서 엄마 아빠는 글로 보고, 나는 그림으로 봐!']]],
   ['1.104.1', '2027-01-02', [['star', '단추에 그림이 생겼어! 하고 싶은 그림을 콕 눌러 봐!']]],
@@ -188,6 +189,7 @@ const HOW = {
   '내가 키운 공룡이 공룡 마을에 살아!': ['내 공룡 돌보기', [['place:공룡 마을', '공룡 마을에서 내 공룡 옆으로 가!'], ['feed', '돌보기를 누르고 밥도 주고 목욕도 시켜!', 'tap']], 'place:공룡 마을']
 };
 const nwSpot = n => { if (n === 'aunt') n = Object.keys(HOUSES).find(babyIn) || n; /* 이모네가 지금 사는 집 */ for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
+share({ nwSpot });
 const nwSrc = p => { if (typeof p === 'function') return p(); const [k, v] = p.split(':'); return !v ? '' : k === 'play' ? thumb('B' + v, BIG[v][2]) : k === 'miss' ? thumb('m' + v, MISS[v].make) : k === 'furn' ? thumb('f' + v, () => makeFurn(v, FCOL[firstCol(v)])) : k === 'town' ? TOWNS[v].pic() : nwSpotPic(nwSpot(v)) };
 const nwPic = p => { const s = nwSrc(p); return s ? `<img alt="" src="${s}">` : ico(IC[p] ? p : 'star') }, nwDay = d => { const [, m, q] = d.split('-'); return `${+m}월 ${+q}일` }, unread = () => raw('newsv') !== NEWS[0][0];
 const nwTitle = t => HOW[t]?.[0] || t;

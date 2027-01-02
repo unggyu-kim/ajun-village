@@ -73,6 +73,19 @@ async function main() {
     for (let i = 0; i < 90; i++) { await g.run(700); if (i > 4 && !await g.page.evaluate(() => ntOn())) break } const r = await g.page.evaluate(to => ({ ...CHK.ld, on: ntOn(), d: Math.hypot(P.x - to[0], P.z - to[1]) }), to); if (r.on || r.d > 8 || r.bad || r.in > 6 || !r.n || r.away > 16) throw Error('길 안내를 따라갔는데: ' + JSON.stringify(r)); await g.run(4000);
     const e = await g.page.evaluate(() => { clearInterval(CHK.lt); JOY.on = false; return LEAD.f || PUPS.some(f => f.k?.rims || f.k?.g.scale.x !== 1) }); if (e) throw Error('안내가 끝났는데 강아지가 그대로임'); return r.who;
   };
+  jobs.push(['errand:sign', async g => { // 심부름을 받으면 손에 든 것, 머리 위 그림, 반짝이는 자리가 나오고, 끝나면 모두 사라진다
+    const E = (f, a) => g.page.evaluate(f, a), no = t => { throw Error(t) }, look = () => E(() => ({ cur: M.cur, i: M.i, hold: kid.hold, bag: !!ER.bag?.parent && ER.bag.visible, b: !!SG.b?.visible, m: SG.m?.visible && [SG.m.position.x, SG.m.position.z] })), by = (m, x, z) => m && Math.hypot(m[0] - x, m[1] - z) < 2;
+    const take = async q => { await E(q => { endMission(); place(0, 9); erRing(q) }, q); await g.run(400); await E(() => document.querySelector('[data-er="1"]').click()); await g.run(1500); return look() };
+    for (const [k, n, x, z] of [['apple', 2, 9, -18.8], ['mask', 1, 42, -25.8], ['donut', 10, -9, -116.8]]) { const r = await take({ k, n, who: 3 }); if (r.cur !== 'errand' || r.i !== 0) no(k + ' 심부름이 출발하지 않았거나 벌써 도착함: ' + r.i); if (!r.hold || !r.bag || !r.b || !by(r.m, x, z)) no(k + ' 표시가 없거나 다른 곳에 있음: ' + JSON.stringify(r)) }
+    for (const q of [{ k: 'cheese', n: 0, who: 3 }, { k: 'wash', n: 0, who: 3 }]) { const r = await take(q); if (!r.hold || !r.bag || !r.b || !r.m) no(q.k + ' 표시가 없음') }
+    await take({ k: 'apple', n: 2, who: 3 }); await E(() => place(9, -17.5)); await g.run(1500); await E(() => { const c = s => document.querySelector(s).click(); c('[data-erf=apple]'); c('[data-erf=apple]'); c('[data-erpay]') }); await g.run(1500); let r = await look(); if (r.i !== 2 || !r.bag || !r.b) no('사고 나서 표시가 없음: ' + JSON.stringify(r));
+    for (let i = 0; i < 20 && await E(() => { if (M.cur) { const p = step().spot()[0]; place(p.x, p.z) } return !!M.cur }); i++) await g.run(500); r = await look(); if (r.cur || r.hold || r.bag || r.b || r.m) no('끝나도 표시가 남음: ' + JSON.stringify(r));
+  }]);
+  jobs.push(['errand:often', async g => { // 마을에서 세 시간을 놀 때 전화가 몇 번 오는지. 다른 일은 하지 않고 지나간다
+    await g.page.evaluate(() => { place(0, 9); EV.t = 200 }); for (let i = 0; i < 40 && !await g.page.evaluate(() => evFree()); i++) await g.run(500); if (!await g.page.evaluate(() => evFree())) throw Error('앞의 놀이가 끝나지 않아 잴 수 없음'); // 앞에서 한 놀이가 마저 끝나기를 기다린다
+    const r = await g.page.evaluate(() => { const f = erRing, at = [], ev = []; let was = null; erRing = () => at.push(Math.round(t / 60)); let t = 0; const n0 = EV.n; EV.n = 0; EV.t = 50; EV.last = null; S.raid.off = 1; for (; t < 10800; t += .5) { eventStep(.5); if (EV.k && EV.k !== was) ev.push(Math.round(t / 60)); was = EV.k } const slots = EV.n; erRing = f; endMission(); EV.n = n0; EV.t = 200; S.raid.off = 0; return { at, slots, ev: ev.length } });
+    if (process.env.SAY) console.log(JSON.stringify(r)); if (r.at.length < 6 || r.at.length > 12 || r.at[0] < 5) throw Error('전화가 오는 때가 다름: ' + JSON.stringify(r));
+  }]);
   for (const [n, ...a] of [['main', [0, 38], [-6, -46]], ['rain', [11, 38], [7, -133]], ['back', [-10, -161], [-14, -18.6]], ['sun', [154, 26], [189, -18]], ['park', [-178, 38], [-178, -21]], ['dino', [0, 9], [-36.5, 9]], ['car', [0, 26], [7, -114], 1]]) jobs.push(['lead:' + n, g => follow(g, ...a)]);
   jobs.push(['lead:bird', async () => { const g = await fresh({ start: 6 }); try { const w = await follow(g, [0, 20], [21, -34.6]); if (w !== 'bird') throw Error('강아지가 없는데 파랑새가 오지 않음: ' + w); if (g.bad.length) throw Error(g.bad[0]) } finally { await g.close() } }]);
   jobs.push(['lead:map', async g => { // 바다 건너는 곁에서 지도를 알려 주고, 지도에서 누르면 앞장선다
