@@ -359,6 +359,19 @@ async function main() {
       endEdit(); H.L.wl = ['', '']; viewTurn(0, 1); return out.join();
     }); if (r !== Array(19).fill(true).join()) throw Error('집 돌리기가 다르게 움직임 ' + r); await g.run(1000);
   }]);
+  // 바깥 꾸미기: 처음부터 집이 다 보이고, 오므리면 작아지고, 두 손가락이나 한 손가락을 아래로 밀면 위에서 보이고, 옆으로 밀면 돌아간다. 단추로 원래대로
+  jobs.push(['deco:out', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { startEdit(); deco('out') }); await g.run(2500);
+    const r = await g.page.evaluate(() => {
+      const ev = (t, i, p) => gl.dispatchEvent(new PointerEvent(t, { pointerId: i, clientX: p[0], clientY: p[1], bubbles: true, pointerType: 'touch', isPrimary: i === 21 })), mv = (...l) => { l.forEach(([a], i) => ev('pointerdown', 21 + i, a)); for (let k = 1; k < 11; k++) l.forEach(([a, b], i) => ev('pointermove', 21 + i, [lerp(a[0], b[0], k / 10), lerp(a[1], b[1], k / 10)])); l.forEach(([, b], i) => ev('pointerup', 21 + i, b)) }, near = (a, b) => Math.abs(a - b) < .02, out = [], back = () => { if (Math.abs(OV.d - 1) > .04 || Math.abs(OV.p) > .03) $('e-zoom').click(); return OV.d === 1 && OV.p === 0 && OV.x === 0 && OV.y === 0 };
+      v3.set(0, 9, OZ).project(cam); out.push(v3.y < 1, !$('e-zoom').hidden); let r0 = oRot;
+      mv([[300, 200], [380, 200]], [[620, 200], [540, 200]]); out.push(OV.d > 1.5 && OV.p === 0 && oRot === r0, back());
+      mv([[400, 200], [330, 200]], [[480, 200], [550, 200]]); out.push(OV.d < .6 && OV.p === 0, back());
+      mv([[400, 150], [400, 300]], [[500, 150], [500, 300]]); out.push(OV.p > .2 && OV.d === 1 && oRot === r0, back());
+      mv([[400, 150], [400, 300]]); out.push(OV.p > .2, back()); mv([[400, 200], [500, 205]]); out.push(near(oRot - r0, 1) && OV.p === 0);
+      $('e-tilt').click(); out.push(OV.p > .5); $('e-tilt').click(); out.push(OV.p < 0); $('e-tilt').click(); out.push(OV.p === 0); $('e-zoom').click(); out.push(OV.d > 1.5); deco('furn'); out.push(OV.d === 1); oRot = r0; endEdit(); return out.join();
+    }); if (r !== Array(16).fill(true).join()) throw Error('바깥 보기가 다르게 움직임 ' + r); await g.run(1000);
+  }]);
   // 손으로 세운 벽에 걸기: 뒷벽에 걸린 것을 끌어서 안쪽 벽에 놓으면 거기 걸린다
   jobs.push(['deco:wall', async g => {
     await g.page.evaluate(() => enterHouse()); await g.run(2000);
