@@ -10,7 +10,7 @@ function addPhoto(u) { album.unshift(u); album = album.slice(0, 14); const n = n
 function openPhone(a = 'main') { snd.tap(); P.held = 0; pid = null; $('phone').hidden = false; show(a) }
 function closePhone() { hangUp(true); stopCam(); selfie = false; phoneFrame = null; $('phone').hidden = true; snd.tap() }
 function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null }
-const head = (t, b = 'main') => `<header><button data-go="${b}" aria-label="뒤로">${ico('back')}</button><b>${t}</b></header>`;
+const head = (t, b = 'main') => `<header><button data-go="${b}" data-back hidden></button><b>${t}</b></header>`;
 function show(a) {
   app = a; phoneFrame = null; if (a !== 'cam') { stopCam(); selfie = false } if (a !== 'call') hangUp(true); const s = $('screen'); s.className = a;
   if (a === 'main') { const d = new Date(); s.innerHTML = `<div class="clock">${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}</div><div class="apps">${[['keys', 'call', '#35c265', '전화'], ['cam', 'cam', '#dfe4f5', '카메라'], ['album', 'album', '#ff9a3d', '사진첩'], ['music', 'music', '#ff5a80', '음악']].map(([g, i, c, n]) => `<button data-go="${g}"><i style="background:${c}">${ico(i)}</i>${n}</button>`).join('')}</div>` }
@@ -28,7 +28,7 @@ function hangUp(q) { callT.forEach(clearTimeout); callT = []; if (ringing && !q)
 function call(k) {
   const f = FRIENDS[k], s = $('screen'); app = 'call'; s.className = 'call'; ringing = 1; let i = 0; s.style.setProperty('--c', f[1]);
   s.innerHTML = `<div class="who"><img alt="" src="${faceOf(k)}"></div><b>${f[0]}</b><p id="saying">따르릉...</p><div class="callrow"><button class="green" id="more" hidden aria-label="더 말하기">${ico('sound')}</button><button class="red" id="end" aria-label="끊기">${ico('call')}</button></div><small>장난감 전화예요. 진짜로 걸리지 않아요.</small>`;
-  const speak = () => { const t = f[3][i++ % f[3].length]; $('saying').textContent = t; say(t); if (k === 'rex' || k === 'dino') tone(180, 80, 0, .4, 'sawtooth', .07); if (k === 'robot') snd.robot(); s.querySelector('.who').classList.remove('talk'); void s.offsetWidth; s.querySelector('.who').classList.add('talk') };
+  const speak = () => { const t = f[3][i++ % f[3].length]; $('saying').textContent = t; sayAs(voPlay(k), t); if (k === 'rex' || k === 'dino') tone(180, 80, 0, .4, 'sawtooth', .07); if (k === 'robot') snd.robot(); s.querySelector('.who').classList.remove('talk'); void s.offsetWidth; s.querySelector('.who').classList.add('talk') };
   const ring = () => { for (const t of [0, .06, .12, .18, .24, .3, .5, .56, .62, .68, .74, .8]) tone(t * 100 % 2 ? 1320 : 1100, 1100, t, .06, 'triangle', .09) }; ring(); callT = [setTimeout(ring, 1500), setTimeout(() => { speak(); $('more').hidden = false }, 2900)]; $('more').onclick = speak; $('end').onclick = () => { hangUp(); hush(); show('keys') };
 }
 /* 카메라 */
@@ -49,10 +49,10 @@ function shoot() { if (camMode === 'real' && !stream && !still) return pickIn.cl
 $('screen').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) { snd.tap(); show(d.go) } if (d.key) { const f = DT[d.key]; f.forEach(q => tone(q, q, 0, .16, 'sine', .11)); say(NUM[d.key]); if (dial.length < 11) dial += d.key; $('dial').textContent = dial } if ('del' in d) { dial = dial.slice(0, -1); $('dial').innerHTML = dial || dialHint(); snd.tap() }
-  if ('callnum' in d) { const k = Object.keys(FRIENDS).find(q => FRIENDS[q][2] === dial) || (dial.includes('119') ? 'truck' : pick(['dino', 'rex', 'robot', 'haechan', 'juwoo'])); dial = ''; call(k) } if (d.call) call(d.call); if (d.cm) { snd.tap(); if (d.cm === 'real') hush(); setCam(d.cm) } if (d.f) { deco1 = d.f; snd.star() } if (b.id === 'shutter') shoot(); if (b.id === 'flip') { facing = facing === 'user' ? 'environment' : 'user'; pickIn.setAttribute('capture', facing); snd.tap(); realCam() } if (b.id === 'pickcam') pickIn.click();
+  if ('callnum' in d) { const k = Object.keys(FRIENDS).find(q => FRIENDS[q][2] === dial) || (dial.includes('119') ? 'truck' : pick(['dino', 'rex', 'robot'])); dial = ''; call(k) } if (d.call) call(d.call); if (d.cm) { snd.tap(); if (d.cm === 'real') hush(); setCam(d.cm) } if (d.f) { deco1 = d.f; snd.star() } if (b.id === 'shutter') shoot(); if (b.id === 'flip') { facing = facing === 'user' ? 'environment' : 'user'; pickIn.setAttribute('capture', facing); snd.tap(); realCam() } if (b.id === 'pickcam') pickIn.click();
   if (d.p) { snd.tap(); $('screen').innerHTML = head('사진', 'album') + `<div class="big"><img alt="찍은 사진" src="${album[d.p]}"></div><div class="padrow"><button data-hang="${d.p}" aria-label="벽에 걸기">${ico('frame')}</button><button data-rm="${d.p}" aria-label="지우기">${ico('trash')}</button></div>` } if (d.rm) { album.splice(+d.rm, 1); save('album', album); snd.no(); show('album') } if (d.hang) { save('art', album[d.hang]); hangArt(album[d.hang]); snd.yay(); talk('집 거실에 걸었어!') } if (d.song) { song === d.song ? stopSong() : playSong(d.song); show('music') }
 };
-$('phone-x').onclick = closePhone;
+$('phone-x').onclick = () => { const b = $('screen').querySelector('[data-back]'); b ? b.click() : closePhone() }; // 안쪽 화면에서는 첫 화면으로, 첫 화면에서는 폰을 닫는다
 
 /* ---------- 노래와 피아노 ---------- */
 // 계이름 번호: 0=도(C4) ... 7=높은 도

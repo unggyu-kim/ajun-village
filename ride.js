@@ -47,16 +47,16 @@ let danceM = null;
 function openDance(ro) {
   const RX = 11.5, RZ = 5, m = danceM = { home: [RX, 8.2, '또 같이 춤추자!'], eye: [RX - 1, 2.5, 13.4, RX - .1, 1.75, 5.5, 46], says: () => ro }; let seq = [], i = 0, phase = 'wait', t = 1.6, cur = null, ct = 0, level = 0, miss = 0; const KX = RX - 2.3, KZ = 7.6, ks = Object.keys(MOVES);
   const bar = on => { $('minibar').innerHTML = on ? ks.map(k => `<button data-mv="${k}" style="background:${MOVES[k][1]}"><img alt="" src="${movePic(k)}"><span>${MOVES[k][0]}</span></button>`).join('') : ''; $('minibar').hidden = !on }, info = () => $('mini-info').textContent = `로봇 춤 ${level} / 4`;
-  const act1 = (k, who) => { cur = { k, who }; ct = 0; const f = MOVES[k][2]; tone(f, f, 0, .3, who ? 'triangle' : 'square', who ? .2 : .07); tone(f * 1.5, f * 1.5, .16, .3, 'triangle', .1); say(MOVES[k][0] + '!') };
+  const act1 = (k, who) => { cur = { k, who }; ct = 0; const f = MOVES[k][2]; tone(f, f, 0, .3, who ? 'triangle' : 'square', who ? .2 : .07); tone(f * 1.5, f * 1.5, .16, .3, 'triangle', .1); sayAs(who ? '' : 'robot', MOVES[k][0] + '!') };
   const show = () => { phase = 'show'; i = 0; t = .5; bar(0) };
-  m.start = () => { kid.g.position.set(KX, 0, KZ); kid.g.rotation.set(0, .25, 0); kid.g.visible = true; seq = [pick(ks)]; info(); talk('삐리삐리! 내 춤을 잘 보고 따라 해 봐!'); t = 2.6 }; m.stop = () => { bar(0); ro.g.position.y = 0; ro.g.rotation.set(0, 0, 0); kid.g.position.y = 0; danceM = null };
+  m.start = () => { kid.g.position.set(KX, 0, KZ); kid.g.rotation.set(0, .25, 0); kid.g.visible = true; seq = [pick(ks)]; info(); talkAs('robot', '삐리삐리! 내 춤을 잘 보고 따라 해 봐!'); t = 2.6 }; m.stop = () => { bar(0); ro.g.position.y = 0; ro.g.rotation.set(0, 0, 0); kid.g.position.y = 0; danceM = null };
   m.pick = k => { if (phase !== 'turn' || (cur && ct < .35)) return; act1(k, 1); if (k === seq[i]) { i++; miss = 0; if (i === seq.length) { phase = 'good'; t = 1.1; level++; info() } } else { miss++; phase = 'oops'; t = 1.4; snd.no() } };
   m.step = dt => {
     t -= dt; ct += dt; if (cur) { cur.who ? (pose1(cur.k, ct, kid.g), cur.k === 'up' ? kid.pose = ct < .7 ? 'lift' : 'stand' : 0) : pose1(cur.k, ct, ro.g, e => ro.arms.forEach(a => { if (e) a.rotation.x = -2.9 * e })); if (ct > .8) { const g = cur.who ? kid.g : ro.g; g.position.y = 0; g.rotation.set(0, cur.who ? .25 : 0, 0); cur = null } }
-    if (phase === 'wait' && t < 0) show(); if (phase === 'show' && t < 0 && !cur) { if (i < seq.length) { act1(seq[i++], 0); t = 1.05 } else { phase = 'turn'; i = 0; bar(1); say('이제 네 차례야!'); t = 9 } }
+    if (phase === 'wait' && t < 0) show(); if (phase === 'show' && t < 0 && !cur) { if (i < seq.length) { act1(seq[i++], 0); t = 1.05 } else { phase = 'turn'; i = 0; bar(1); sayAs('robot', '이제 네 차례야!'); t = 9 } }
     if (phase === 'turn' && t < 0) { say('로봇이 한 춤을 골라 봐!'); document.querySelector(`[data-mv="${seq[i]}"]`)?.classList.add('want'); t = 9 }
     if (phase === 'good' && t < 0) { snd.star(); if (level === 4) { bar(0); phase = 'end'; ro.dance = 5; m.party({ text: '로봇이랑 똑같이 췄다! 최고의 춤이야!', at: [KX + 1, KZ + .6], then: () => { seq = [pick(ks)]; level = 0; info(); kid.g.visible = true; kid.g.position.set(KX, 0, KZ); m.eye = [RX - 1, 2.5, 13.4, RX - .1, 1.75, 5.5, 46]; phase = 'wait'; t = 1 } }) } else { seq.push(pick(ks.filter(k => k !== seq.at(-1)))); kid.feel('joy', 1); phase = 'wait'; t = .5 } }
-    if (phase === 'oops' && t < 0) { say('괜찮아! 다시 보여 줄게!'); phase = 'wait'; t = 1.4 }
+    if (phase === 'oops' && t < 0) { sayAs('robot', '괜찮아! 다시 보여 줄게!'); phase = 'wait'; t = 1.4 }
   };
   eyeMini(m);
 }
