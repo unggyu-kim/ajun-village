@@ -209,6 +209,8 @@ for x in D['ERI']:
     add(f'{x}! 오늘은 다른 걸 찾아보자!')
     for i in range(1,11): add(f'{x} {C[i]} 개 사다 줄래?')
 for i in range(1,11): add(f'{C[i]} 개를 담자!')
+# 케이크 크림 바르기(fun.js)
+add(*[f'{x} 크림! 쓱쓱 발라 보자!' for x in ('하얀','분홍','하늘','연두')],'반짝반짝! 깨끗해졌다! 별 한 개!')
 add('치즈, 어디 있니? 찾아보자!','크림, 어디 있니? 찾아보자!','우리 집으로 가져가자!','우리 집으로 가자!','가족에게 가져다주자!','가족에게 가자!','심부름 끝! 정말 잘했어! 별 세 개!')
 add('새 놀이가 열렸어! 강아지를 따라가자!','새 놀이가 열렸어! 파랑새를 따라가자!')
 L=list(dict.fromkeys(L)); json.dump(L,open('lines.json','w'),ensure_ascii=False); print(len(L)); print('SKIPPED',' | '.join(dict.fromkeys(skipped)))

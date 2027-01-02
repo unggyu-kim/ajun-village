@@ -86,6 +86,50 @@ async function main() {
     let p = await on('cut'); while (p.phase === 'cut' && p.cuts.length) { await drag(...p.cuts[0]); p = await pk() } p = await on('deal');
     for (let i = 0; i < 2; i++) { const a = p.left.at(-1); await drag([a[0] + (i ? 50 : -50), a[1]], p.plates[i][1]); p = await pk() } if (p.plates.some(o => o[0] !== 1)) throw Error('조각이 접시에 가지 않음: ' + p.plates.map(o => o[0])); if (!await g.page.evaluate(() => { const b = document.querySelector('[data-sl=go]'); b?.click(); return b })) throw Error('다 나눴어 단추가 없음'); await g.run(300); if ((await pk()).phase !== 'eat') throw Error('똑같이 나눴는데 끝나지 않음'); await g.page.setViewportSize(size)
   }]);
+  // 아래 단추의 그림을 집어서 끌어다 놓기(drag.js): 아이폰 화면에서 진짜 누르는 자리부터 끌어 본다. 콕 누르기도 그대로 되어야 한다
+  const hand = g => {
+    const p = g.page, scr = q => p.evaluate(q => { const v = new THREE.Vector3(...q).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }, q), ev = (t, x, y) => p.evaluate(([t, x, y]) => { MINI?.sc?.updateMatrixWorld(true); cam.updateMatrixWorld(); /* 그리지 않을 때는 물건의 자리가 저절로 새로워지지 않는다 */ const e = t === 'pointerdown' ? window.HAND = document.elementFromPoint(x, y) : window.HAND; e.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 9, bubbles: true, cancelable: true, isPrimary: true })); return e.id || e.tagName }, [t, x, y]);
+    const line = async (a, l, ms = 60, keep) => { const on = await ev('pointerdown', ...a); let c = a; for (const q of l) { const b = typeof q[0] === 'number' && q.length === 2 ? q : await scr(q); for (let i = 1; i <= 6; i++) { await ev('pointermove', c[0] + (b[0] - c[0]) * i / 6, c[1] + (b[1] - c[1]) * i / 6); await g.run(ms) } c = b } if (!keep) { await ev('pointerup', ...c); await g.run(300) } return [on, c] };
+    const btn = async q => { const r = await p.evaluate(q => { const b = [...document.querySelectorAll('#minibar ' + q)].find(b => b.offsetWidth); if (!b) return null; const c = b.getBoundingClientRect(), a = [c.left + c.width / 2, c.top + c.height / 2]; return b.contains(document.elementFromPoint(...a)) ? a : 0 }, q); if (!r) throw Error(q + (r === 0 ? ' 단추가 가려짐' : ' 단추가 없음')); return r };
+    return { scr, ev, line, btn, pull: async (q, l, ms, keep) => line(await btn(q), l, ms, keep), pk: () => p.evaluate(() => MINI?.peek?.()), tap: async q => { await p.evaluate(q => document.querySelector('#minibar ' + q).click(), q); await g.run(400) }, till: async (f, t, n = 40) => { for (let i = 0; i < n; i++) { if (await p.evaluate(f)) return; await g.run(300) } throw Error(t + ': ' + JSON.stringify(await p.evaluate(() => MINI?.peek?.()))) }, wide: f => async () => { const was = p.viewportSize(); await p.setViewportSize({ width: 874, height: 402 }); try { await f() } finally { await p.setViewportSize(was) } } };
+  };
+  const pulls = (n, f) => jobs.push(['pull:' + n, async g => { const h = hand(g); await h.wide(() => f(g, h))() }]);
+  pulls('doc', async (g, h) => {
+    await g.page.evaluate(() => BIG.doc[3]()); await g.run(6000); const seen = {};
+    for (let r = 0; r < 6 && Object.keys(seen).length < 6; r++) {
+      const s = await h.pk(); await h.pull(`[data-tool3=${s.need[0]}]`, [[-4, 5, 1.7]]); if ((await h.pk()).done.length) throw Error('허공에 놓았는데 됨');
+      for (const k of s.need) { seen[k] = 1; const at = k === 'band' || k === 'germ' ? await g.page.evaluate(k => MINI.how2(k), k) : [k === 'temp' || k === 'pill' ? s.mouth : s.chest], q = at.map(p => [p[0], p[1] - .35, 1.7]), [, c] = await h.pull(`[data-tool3=${k}]`, q, 60, 1); for (let i = 0; i < 12 && !(await h.pk()).done.includes(k); i++) { if (k === 'germ') { const l = await g.page.evaluate(() => MINI.how2('germ')); if (l[0]) { const b = await h.scr([l[0][0], l[0][1] - .35, 1.7]); await h.ev('pointermove', ...b) } } await g.run(300) } await h.ev('pointerup', ...c); await g.run(300); if (!(await h.pk()).done.includes(k)) throw Error(k + '를 대도 되지 않음 ' + JSON.stringify(await h.pk())) }
+      await h.till(() => MINI.peek().happy, '다 해 줬는데 낫지 않음'); await h.tap('[data-more]'); await g.run(600)
+    }
+    const k = (await h.pk()).need[0]; await h.tap(`[data-tool3=${k}]`); await h.till(() => MINI.peek().done.length === 1, '콕 누르기가 안 됨');
+  });
+  pulls('cake', async (g, h) => {
+    await g.page.evaluate(() => BIG.party[3]()); await g.run(2500); await h.tap('button'); await h.till(() => MINI.peek().ph === 'cream', '크림 차례가 안 옴');
+    await h.pull('[data-pt=pink]', [[-.5, 2.5, 1]]); let s = await h.pk(); if (s.ph !== 'cream' || !s.dab || s.dab > 6) throw Error('조금만 바르기: ' + JSON.stringify(s));
+    const all = [[-1.3, 2.5, 0], [1.3, 2.5, 0], [1.2, 2.5, -1], [-1.2, 2.5, -1], [-1.3, 2.5, 1], [1.3, 2.5, 1], [1.5, 2, .9], [0, 2, 1.75], [-1.5, 2, .9], [0, 2.5, 0]]; await h.line(await h.scr([-1.3, 2.5, 0]), all); await h.till(() => MINI.peek().ph === 'top', '크림을 다 발라도 끝나지 않음');
+    await h.pull('[data-pt=cookie]', [[.6, 2.7, .4]]); await h.pull('[data-pt=ball]', [[-4.5, 5, 0]]); await h.line(await h.scr([-.6, 2.67, .4]), []); if ((s = await h.pk()).tops !== 2) throw Error('장식 수: ' + JSON.stringify(s));
+    await h.tap('.ok'); await h.pull('[data-pt=cdl]', [[-.7, 2.67, .2]]); await h.pull('[data-pt=cdl]', [[.7, 2.67, .2]]); await h.tap('[data-pt=cdl]'); if ((s = await h.pk()).c !== 3) throw Error('초 수: ' + JSON.stringify(s));
+    await h.tap('.ok'); await h.till(() => MINI.peek().ph === 'blow', '노래가 끝나지 않음', 90); const l = await g.page.evaluate(() => MINI.how()); await h.line(await h.scr([-2.4, l[0][1], l[0][2]]), [...l, [2.4, l[0][1], l[0][2]]]); if ((s = await h.pk()).lit) throw Error('옆으로 밀어도 촛불이 남음: ' + JSON.stringify(s));
+  });
+  pulls('ice', async (g, h) => {
+    await g.page.evaluate(() => BIG.ice[3]()); await g.run(2500); await h.tap('button'); await g.run(1200); const T = async () => (await h.pk()).top;
+    await h.pull('[data-sn=mint]', [[0, await T() + .8, 1]]); await h.pull('[data-sn=choco]', [[-5, 5, 1]]); await h.pull('[data-sn=berry]', [[.3, await T() + .8, 1]]); await h.tap('[data-sn=milk]'); await g.run(900); let s = await h.pk(); if (s.n !== 3) throw Error('아이스크림 수: ' + JSON.stringify(s));
+    await h.tap('.ok'); await g.run(1200); const t = await T(); await h.pull('[data-sn=syrup]', [[-.6, t - .1, 1.4], [.6, t - .2, 1.4], [-.5, t - .7, 1.4], [.5, t - .9, 1.4]]); await h.pull('[data-sn=cherry]', [[0, t + .5, 1.2]]); await h.tap('[data-sn=star]'); s = await h.pk(); if (s.tops !== 3) throw Error('토핑 수: ' + JSON.stringify(s));
+    await h.tap('.ok'); await h.till(() => MINI.peek().ph === 'eat', '먹는 차례가 안 옴'); for (let i = 0; i < 6; i++) { await h.line(await h.scr([0, 2, 1]), []); await g.run(700) } await h.till(() => MINI.peek().made === 1, '다 먹지 못함');
+  });
+  pulls('pizza', async (g, h) => {
+    await g.page.evaluate(() => BIG.pizza[3]()); await h.till(() => MINI?.peek?.().ph === 'sauce', '소스 차례가 안 옴'); const z = []; for (let y = 3.9; y > 1.2; y -= .3) z.push([-1.6, y, 1.9], [1.6, y, 1.9]); await h.line(await h.scr([-1.6, 3.9, 1.9]), z, 20); await h.till(() => MINI.peek().ph === 'top', '재료 차례가 안 옴');
+    const w = (await h.pk()).want[0]; await h.pull(`[data-sn=${w}]`, [[-.6, 2.8, 2]]); await h.pull(`[data-sn=${w}]`, [[-5.5, 5, 2]]); await h.pull(`[data-sn=${w}]`, [[.7, 2.4, 2]]); await h.line(await h.scr([0, 2.2, 2]), []); const s = await h.pk(); if (s.cnt[w] !== 3) throw Error('재료 수: ' + JSON.stringify(s));
+  });
+  pulls('work', async (g, h) => {
+    await g.page.evaluate(() => openWork('hosp')); for (let i = 0; i < 5; i++) { await h.till(() => !!document.querySelector('#minibar .want') && !!MINI.how(), '돌볼 차례가 안 옴', 60); const [a, k] = await g.page.evaluate(() => [MINI.how()[1], document.querySelector('#minibar .want').dataset.sn]), bar = () => g.page.evaluate(() => !!MINI.how()); if (!i) { await h.pull('.want', [[-4, 6, 2.3]]); if (!await bar()) throw Error('허공에 놓았는데 됨'); await h.pull('button:not(.want)', [[a[0], a[1] - .5, 2.3]]); if (!await bar()) throw Error('다른 도구로도 됨') } if (i === 4) { await h.tap('.want'); if (await bar()) throw Error('콕 누르기가 안 됨'); break } const [, c] = await h.pull('.want', [[a[0], a[1] - .5, 2.3]], 60, 1); for (let n = 0; n < 12 && await bar(); n++) await g.run(300); if (await bar()) throw Error(k + '를 대도 되지 않음'); await h.ev('pointerup', ...c); await g.run(1500) }
+  });
+  pulls('me', async (g, h) => { // 집의 세면대와 욕조: 내 이와 내 몸도 손으로 문질러 씻고, 끝나면 집으로 돌아온다
+    for (const [f, n] of [['sink', '내가 치카치카'], ['bath', '내가 목욕하기']]) {
+      await g.page.evaluate(() => mode === 'home' || enterHouse()); await g.run(2500); await g.page.evaluate(f => { const L = H.data(); L.items = [[f, 2, 0, 0, 0]]; H.open(L); HOMEACT[f](H.items.find(o => o.t === f)) }, f); await g.run(500); await g.page.evaluate(n => [...document.querySelectorAll('#pbody button')].find(b => b.textContent.includes(n)).click(), n); await h.till(() => MINI?.peek?.().phase === 'rub', n + ' 놀이가 안 열림');
+      for (const ph of ['rub', 'rinse']) { await h.till(ph === 'rub' ? () => MINI.peek().phase === 'rub' : () => MINI.peek().phase === 'rinse', ph); for (let i = 0; i < 60 && (await h.pk()).left; i++) { const a = (await h.pk()).at[0], q = await g.page.evaluate(a => [(a[0] + 1) / 2 * innerWidth, (1 - a[1]) / 2 * innerHeight], a); await h.line(q, [[q[0] + 12, q[1]], [q[0] - 12, q[1]], q], 10) } } await h.till(() => mode === 'home' && !MINI, n + ' 뒤에 집으로 돌아오지 않음');
+    }
+  });
   jobs.push(['cap:', async g => { // 아래 글씨(say.js): 해야 할 일과 물어보는 말만 아래에 작게 나오고, 미션이나 대화창과 겹치지 않고, 소리를 꺼도 나온다
     const p = g.page, st = () => p.evaluate(() => { const b = $('toast'), r = b.getBoundingClientRect(); return { on: b.classList.contains('on'), t: b.textContent, pe: getComputedStyle(b).pointerEvents, low: r.top > innerHeight * .6 && r.bottom < innerHeight, h: r.height } }), must = (ok, m) => { if (!ok) throw Error('아래 글씨: ' + m) };
     for (const on of [true, false]) for (let go = 1; go <= 3; go++) try { const w = on ? '' : '(소리 끔) ', T = '별이 모자라! 조금 더 모아 보자!';

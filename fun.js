@@ -55,7 +55,7 @@ openWash = function (id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바�
     if (ob.teeth) { const gm = shuf(ob.teeth.map((_, i) => i)).slice(0, 4); ob.teeth.forEach((q, i) => { const p = q.getWorldPosition(new T.Vector3()); p.z += .22; put(p, new T.Vector3(0, 0, 1), gm.includes(i)).tooth = q }) }
     else { // 앞에서 보이는 자리에만 골고루 얼룩을 묻힌다
       const r = new T.Raycaster(), b = new T.Box3().setFromObject(ob.g), dir = new T.Vector3(0, 0, -1), nm = new T.Matrix3(); for (let i = 0, gap = 1.05; i < 600 && spots.length < 11; i++) { if (i % 120 === 119) gap *= .8; r.set(v3.set(rnd(b.min.x, b.max.x), rnd(Math.max(b.min.y, ob.y0 || 0) + .15, b.max.y), 14).clone(), dir); const h = r.intersectObject(ob.g, true).find(q => !q.object.material.transparent); if (!h?.face) continue; const n = h.face.normal.clone().applyMatrix3(nm.getNormalMatrix(h.object.matrixWorld)).normalize(); if (n.z < .4 || spots.some(s => s.p0.distanceTo(h.point) < gap)) continue; put(h.point, n).p0 = h.point.clone() } }
-    phase = 'rub'; idle = 0; setTool(C.tool); snd.star(); talk(op ? C.ask : C.rub)
+    phase = 'rub'; idle = 0; setTool(C.tool); snd.star(); talk(op ? op.ask || C.ask : C.rub)
   };
   const rub = k => {
     if (phase !== 'rub' && phase !== 'rinse') return; let hit = 0; for (const s of spots) { s.g.getWorldPosition(s.w); const [x, y] = onPlane(s.w.z); if (Math.hypot(x - s.w.x, y - s.w.y) > .85) continue;
@@ -78,9 +78,9 @@ const WASHAT = [47, -136.8]; // 무지개마을 동쪽 찻길 옆
 for (const [k, c] of [['brush', '#e6d8fb'], ['tub', '#ffe1ef'], ['car', '#d3e8ff']]) BIG[k] = [WASH[k].n, c, { brush: () => mk(g => { const m = bigMouth('#b98af0', '#8a55cf'); m.teeth.forEach(t => t.material = mat(W)); g.add(m.g) }), tub: () => mk(g => { const d = makeDog(DOGS[0]).g; d.scale.setScalar(2.4); d.rotation.y = .4; d.position.y = .5; g.add(d); add(g, rbox(3.6, 1.1, 2, .35), '#7fc8f5', 0, .5, .2); for (let i = 0; i < 7; i++) { const f = foamM(.3); f.position.set(-1.4 + i * .47, 1.15, .9); g.add(f) } }), car: () => washArch() }[k], () => openWash(k), 1];
 // 집 안: 세면대와 욕조에서 고르기
 {
-  const sink0 = HOMEACT.sink, bath0 = HOMEACT.bath, me = () => faceFor(N.me || 0, S.wear);
-  HOMEACT.sink = o => funPick('세면대', '누가 치카치카 할까?', [['내가 치카치카', '#d3f1ff', me(), () => sink0(o)], ['공룡 이 닦아 주기', '#e6d8fb', thumb('Bbrush', BIG.brush[2]), () => openWash('brush')]]);
-  HOMEACT.bath = o => funPick('욕조', '누가 목욕할까?', [['내가 목욕하기', '#d3f1ff', me(), () => bath0(o)], ['강아지 씻겨 주기', '#ffe1ef', thumb('Btub', BIG.tub[2]), () => openWash('tub')]]);
+  const openMe = (id, ask) => { const h = cameFrom({}, P.x, P.z, ''); openWash(id, { ...h, k: 'me', ask, next: () => { stars(1); closeMini(h.home[0], h.home[1], '반짝반짝! 깨끗해졌다! 별 한 개!') } }) }, me = () => faceFor(N.me || 0, S.wear);
+  HOMEACT.sink = o => funPick('세면대', '누가 치카치카 할까?', [['내가 치카치카', '#d3f1ff', me(), () => openMe('mytooth', WASH.brush.rub)], ['공룡 이 닦아 주기', '#e6d8fb', thumb('Bbrush', BIG.brush[2]), () => openWash('brush')]]);
+  HOMEACT.bath = o => funPick('욕조', '누가 목욕할까?', [['내가 목욕하기', '#d3f1ff', me(), () => openMe('mybath')], ['강아지 씻겨 주기', '#ffe1ef', thumb('Btub', BIG.tub[2]), () => openWash('tub')]]);
 }
 const dishCard = () => mode === 'home' ? `<button data-dish="1" style="background:#d3f1ff"><img alt="" src="${thumb('dishc', () => mk(g => { for (let i = 0; i < 3; i++) { const q = grp(g, 0, i * .22, 0); plate(q) } const f = foamM(.5); f.position.set(.2, .9, .2); g.add(f) }))}"><b>설거지</b></button>` : '';
 
@@ -104,23 +104,47 @@ openParty = function () {
   m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .5, 0); begin1() }; m.stop = () => { bar(''); if (m.l0) dark(1) };
   const drop = g => { g.position.y = 3; g.dy = 1; cake.add(g); tone(500, 260, 0, .25, 'sine', .12) }, topBar = () => bar(Object.entries(TOPG).map(([k, c]) => card(k, c[0], '#fff3e0', thumb('topg' + k, () => mk(c[1])), k === sel)).join('') + ok);
   m.pick = k => {
-    if (ph === 'sheet' && CAKEB[k]) { bar(''); drop(sheetM(k)); wait(.9, () => { ph = 'cream'; bar(Object.entries(CREAM).map(([q, c]) => card(q, c[0], '#fff3e0', thumb('cream' + q, () => creamM(c[1])))).join('')); ask('무슨 크림을 바를까?') }) }
-    else if (ph === 'cream' && CREAM[k]) { bar(''); drop(creamM(CREAM[k][1])); wait(.9, () => { ph = 'top'; topBar(); ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!') }) }
+    if (pullOn()) return; if (ph === 'sheet' && CAKEB[k]) { cr = ''; bar(''); drop(sheetM(k)); wait(.9, () => { ph = 'cream'; bar(Object.entries(CREAM).map(([q, c]) => card(q, c[0], '#fff3e0', thumb('cream' + q, () => creamM(c[1])))).join('')); ask('무슨 크림을 바를까?') }) }
+    else if (ph === 'cream' && CREAM[k]) { cr = ''; dabs(); bar(''); drop(creamM(CREAM[k][1])); wait(.9, () => { ph = 'top'; topBar(); ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!') }) }
     else if (ph === 'top' && TOPG[k]) { snd.tap(); sel = k; topBar(); idle = 0 }
-    else if (k === 'ok' && ph === 'top') { if (!tops) return ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!'); snd.star(); ph = 'candle'; bar(ok); ask('이제 초를 꽂자! 콕콕 눌러 봐!') }
+    else if (k === 'ok' && ph === 'top') { if (!tops) return ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!'); snd.star(); ph = 'candle'; bar(card('cdl', '초', '#fff3e0', thumb('candle1', () => { const c = candleM(0); c.fl.visible = true; return c })) + ok); ask('이제 초를 꽂자! 콕콕 눌러 봐!') }
+    else if (k === 'cdl' && ph === 'candle') candleOn()
     else if (k === 'ok' && ph === 'candle') { if (!cds.length) return ask('이제 초를 꽂자! 콕콕 눌러 봐!'); light() }
     else if (k === 'ok' && ph === 'end') begin1()
+  };
+  // 크림 바르기: 손가락이 지나간 자리에 크림이 묻고, 골고루 바르면 완성된다
+  const SP = [[0, 1.26, 0], ...[0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * 1.047) * 1.15, 1.26, Math.cos(i * 1.047) * 1.15]), ...[-1, -.5, 0, .5, 1].map(a => [Math.sin(a) * 1.74, .78, Math.cos(a) * 1.74])]; let cr = '', dab = [], dabT = 0;
+  const dabs = () => { for (const q of dab) cake.remove(q); dab = [] }, crOn = k => { if (k === cr) return; cr = k; for (const q of dab) q.traverse(o => o.isMesh && (o.material = mat(CREAM[k][1]))); talk(CREAM[k][0] + '! 쓱쓱 발라 보자!') };
+  const spread = () => {
+    if (ph !== 'cream' || !cr) return; idle = 0; SP.forEach((p, i) => { if (dab.some(q => q.i === i)) return; cake.localToWorld(v3.set(...p)).project(cam); if (Math.hypot((v3.x - ptr.x) * cam.aspect, v3.y - ptr.y) > .13) return; const g = grp(cake, ...p); g.i = i; add(g, ball(.5, 18), CREAM[cr][1], 0, 0, 0, { s: i > 6 ? [1, 1, .4] : [1.25, .34, 1.25] }); if (i > 6) g.rotation.y = Math.atan2(p[0], p[2]); g.pop = 1; dab.push(g); tone(380 + dab.length * 30, 480 + dab.length * 30, 0, .09, 'sine', .1) }); if (now - dabT > .13) { dabT = now; noise(0, .12, 700, .09, 400) }
+    if (dab.length < SP.length - 1) return; const k = cr; cr = ''; pullEnd(); dabs(); bar(''); const g = creamM(CREAM[k][1]); g.pop = 1; cake.add(g); snd.star(); burst(sc, 0, 2.9, 1.2, ['#fff', CREAM[k][1]], 14, 3); wait(.9, () => { ph = 'top'; topBar(); ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!') })
+  };
+  const knifeM = k => mk(g => { add(g, rbox(.3, 1.15, .07, .03), '#dfe4f5', 0, .2); add(g, cyl(.1, .11, .8, 12), '#d98a3f', 0, 1.15); add(g, ball(.3, 16), CREAM[k][1], 0, -.25, .08, { s: [1, .8, .6] }) });
+  // 케이크에서 손가락이 가리키는 자리. 옆이면 옆에 붙는다
+  const spotAt = g => { ray.setFromCamera(ptr, cam); const h = ray.intersectObject(cake, true)[0]; if (!h) return null; cake.worldToLocal(v3.copy(h.point)); let x = v3.x, y = 1.42, z = v3.z; if (v3.y < 1.35) { y = v3.y - .1; const r = Math.hypot(x, z) || 1; x *= 1.82 / r; z *= 1.82 / r } return [x, y, z] };
+  const topOn = ([x, y, z], k) => { const g = mk(TOPG[k][1]); g.position.set(x, y, z); g.rotation.y = rnd(-.5, .5); g.pop = 1; cake.add(g); tops++; idle = 0; tone(500 + tops * 30, 800 + tops * 30, 0, .12, 'triangle', .12); burst(sc, x, y + 1.6, z + .3, ['#fff', '#ffd93b'], 5, 2.5) };
+  const CSLOT = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8].map(i => [Math.sin(i * .6283) * 1.12, Math.cos(i * .6283) * 1.12]);
+  // 초는 놓은 자리에 꽂는다. 다른 초와 겹치면 가장 가까운 빈자리로 비켜 준다
+  const candleOn = p => { if (cds.length >= 10) return ask('초가 열 개야! 이제 초록 단추를 눌러 봐!'); const free = ([x, z]) => cds.every(c => Math.hypot(c.position.x - x, c.position.z - z) > .34); let q = p && p[1] > 1.4 ? [p[0], p[2]] : null; if (q) { const r = Math.hypot(...q), f = r > 1.35 ? 1.35 / r : 1; q = [q[0] * f, q[1] * f] } if (!q || !free(q)) { const l = CSLOT.filter(free); if (l.length) q = q ? l.sort((a, b) => Math.hypot(a[0] - q[0], a[1] - q[1]) - Math.hypot(b[0] - q[0], b[1] - q[1]))[0] : l[0]; else q ??= CSLOT[cds.length] } const i = cds.length, c = candleM(i); c.position.set(q[0], 1.42, q[1]); c.pop = 1; cake.add(c); cds.push(c); idle = 0; tone(440 + i * 50, 660 + i * 50, 0, .14, 'triangle', .14); talk(NUMK[i + 1] + '!') };
+  m.pull = ({ pt: k }) => {
+    if (ph === 'cream' && CREAM[k]) return { mk: () => knifeM(k), z: 1.9, up: .25, take() { crOn(k); kid.pose = 'work' }, tick(g) { g.children[0].rotation.z = Math.sin(now * 9) * .12; spread() }, drop() { kid.pose = 'stand' } };
+    if (ph === 'top' && TOPG[k]) return { mk: () => mk(TOPG[k][1]), z: 1.6, s: 1.25, up: 0, take() { if (sel !== k) { sel = k; for (const b of $('minibar').children) b.classList.toggle('hint2', b.dataset.pt === k) } }, drop() { if (tops >= 24) { ask('우와! 케이크가 가득 찼어!'); return false } const p = spotAt(); if (p) topOn(p, k); return !!p } };
+    if (ph === 'candle' && k === 'cdl') return { mk: () => candleM(cds.length), z: 1.4, s: 1.3, up: 0, drop() { const p = spotAt(); if (!p || cds.length >= 10) return false; candleOn(p); return true } };
+    return null
   };
   const light = () => { bar(''); dark(.42); cds.forEach((c, i) => setTimeout(() => { if (MINI !== m) return; c.fl.visible = true; tone(900 + i * 60, 1300, 0, .12, 'sine', .08) }, 200 + i * 130)); lit = cds.length; for (const g of guests) g.happy = 12; kid.pose = 'cheer'; talk('생일 축하 노래를 부르자!'); let at = 2.2; for (const [n, l] of HBD) { const k = freq(n), q = at; setTimeout(() => { if (MINI === m) pianoNote(k, 0, .9) }, q * 1000); at += l * .42 } wait(at + .5, () => { ph = 'blow'; kid.pose = 'stand'; ask('촛불을 콕콕 눌러서 후 불어 꺼 보자!') }) };
   const blow = c => { c.fl.visible = false; lit--; noise(0, .28, 900, .2, 400); burst(sc, ...c.fl.getWorldPosition(new T.Vector3()).toArray(), ['#dfe4f5', '#fff'], 6, 2, -1); if (lit) return; dark(1); snd.yay(); kid.pose = 'cheer'; for (let i = 0; i < 4; i++) setTimeout(() => MINI === m && burst(sc, rnd(-4, 4), rnd(3.5, 6), 1, undefined, 26, 6, 6), i * 260); talk('후! 촛불을 다 껐다! 생일 축하해!'); wait(3.4, () => { ph = 'pump'; kid.pose = 'stand'; newBal(); ask('콕콕 눌러서 풍선을 불어 보자!') }) };
   const newBal = () => { const c = ['#ff5a48', '#ffd12e', '#58a6ff'][bi], g = grp(sc, 0, 3.7, 2.2), b = add(g, ball(.62, 28), mat(c, { roughness: .25 }), 0, .7, 0, { s: [1, 1.18, 1] }); add(g, cyl(.02, .12, .16, 10), c, 0, -.02); add(g, ball(.12, 10), W, -.2, .98, .52, { flat: 1 }); g.str = add(g, cyl(.018, .018, 2.4, 6), W, 0, -1.3); g.str.visible = false; g.n = 0; g.s = .35; g.scale.setScalar(.35); bal.push(g); return b };
-  m.how = () => { if (['sheet', 'cream', 'end'].includes(ph)) return [barBtn()]; if (ph === 'top') return tops > 5 ? [barBtn('.ok')] : [[rnd(-.8, .8), 2.7, .6]]; if (ph === 'candle') return cds.length > 4 ? [barBtn('.ok')] : [[0, 2.7, .6]]; if (ph === 'blow') { const c = cds.find(c => c.fl.visible); return c && [c.fl.getWorldPosition(new T.Vector3()).toArray()] } return ph === 'pump' ? [[0, 4, 2.2]] : null };
+  m.how = () => { if (['sheet', 'end'].includes(ph)) return [barBtn()]; if (ph === 'cream') return [cr ? null : barBtn(), [-1.1, 2.5, 1.1], [1.1, 2.5, 1.1], [-1, 2, 1.7], [1, 2, 1.7]]; if (ph === 'top') return tops > 5 ? [barBtn('.ok')] : [barBtn('.hint2'), [rnd(-.8, .8), 2.7, .6]]; if (ph === 'candle') return cds.length > 4 ? [barBtn('.ok')] : [barBtn(), [rnd(-.6, .6), 2.7, .4]]; if (ph === 'blow') return cds.filter(c => c.fl.visible).map(c => c.fl.getWorldPosition(new T.Vector3()).toArray()).sort((a, b) => a[0] - b[0]); return ph === 'pump' ? [[0, 4, 2.2]] : null };
   const end = () => { snd.yay(); stars(3); kid.pose = 'cheer'; for (const g of guests) { g.happy = 6; g.roar = 1.2 } bark(); for (let i = 0; i < 8; i++) setTimeout(() => MINI === m && burst(sc, rnd(-5, 5), rnd(3, 6.5), 1, undefined, 30, 7, 6), i * 300); talk('정말 멋진 파티야! 별 세 개!'); wait(4.6, () => { ph = 'end'; bar(ok); ask('또 해 볼까?') }) };
+  // 가까운 촛불을 후: 콕 누르면 가장 가까운 하나, 옆으로 밀면 지나간 것마다
+  const puff = d => { const l = cds.filter(c => c.fl.visible).map(c => { c.fl.getWorldPosition(v3).project(cam); return [Math.hypot((v3.x - ptr.x) * cam.aspect, v3.y - ptr.y), c] }).sort((a, b) => a[0] - b[0]); if (l[0] && l[0][0] < d) { idle = 0; blow(l[0][1]) } };
+  m.move = () => { if (ph === 'cream') spread(); else if (ph === 'blow') puff(.16) };
   m.down = () => {
     idle = 0; ray.setFromCamera(ptr, cam);
-    if (ph === 'top') { if (tops >= 24) return ask('우와! 케이크가 가득 찼어!'); const h = ray.intersectObject(cake, true)[0], g = mk(TOPG[sel][1]); let x, y = 1.42, z; if (h) { cake.worldToLocal(v3.copy(h.point)); x = v3.x; z = v3.z; if (v3.y < 1.35) { y = v3.y - .1; const r = Math.hypot(x, z) || 1; x *= 1.82 / r; z *= 1.82 / r } } else { const a = rnd(0, 6.283), r = rnd(.2, 1.2); x = Math.cos(a) * r; z = Math.sin(a) * r } g.position.set(x, y, z); g.rotation.y = rnd(-.5, .5); g.pop = 1; cake.add(g); tops++; tone(500 + tops * 30, 800 + tops * 30, 0, .12, 'triangle', .12); burst(sc, x, y + 1.6, z + .3, ['#fff', '#ffd93b'], 5, 2.5) }
-    else if (ph === 'candle') { if (cds.length >= 10) return ask('초가 열 개야! 이제 초록 단추를 눌러 봐!'); const i = cds.length, a = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8][i] * .6283, c = candleM(i); c.position.set(Math.sin(a) * 1.12, 1.42, Math.cos(a) * 1.12); c.pop = 1; cake.add(c); cds.push(c); tone(440 + i * 50, 660 + i * 50, 0, .14, 'triangle', .14); talk(NUMK[i + 1] + '!') }
-    else if (ph === 'blow') { const l = cds.filter(c => c.fl.visible).map(c => { c.fl.getWorldPosition(v3).project(cam); return [Math.hypot((v3.x - ptr.x) * cam.aspect, v3.y - ptr.y), c] }).sort((a, b) => a[0] - b[0]); if (l[0]) blow(l[0][1]) }
+    if (ph === 'cream') return cr ? spread() : undefined; if (ph === 'top') { if (tops >= 24) return ask('우와! 케이크가 가득 찼어!'); const a = rnd(0, 6.283), r = rnd(.2, 1.2); topOn(spotAt() || [Math.cos(a) * r, 1.42, Math.sin(a) * r], sel) }
+    else if (ph === 'candle') candleOn(spotAt())
+    else if (ph === 'blow') puff(9)
     else if (ph === 'pump') { const g = bal.at(-1); g.n++; g.s = .35 + g.n * .16; sh = 1; tone(240 + g.n * 70, 420 + g.n * 80, 0, .18, 'sine', .16); noise(0, .15, 700, .12); if (g.n < 5) return; g.str.visible = true; g.fly = [[-3.1, 3.9, -1], [3.1, 4.1, -1], [0, 4.3, -1.6]][bi]; bi++; snd.star(); if (bi === 3) { wait(1.2, end) } else { talk('둥실둥실! 하나 더 불어 보자!'); wait(1, () => { ph = 'pump'; newBal() }) } }
   };
   m.step = dt => {
@@ -129,7 +153,7 @@ openParty = function () {
     sh = Math.max(0, sh - dt * 4); bal.forEach((g, i) => { g.scale.setScalar(lerp(g.scale.x, g.s, Math.min(1, dt * 9)) * (g.fly || g !== bal.at(-1) ? 1 : 1 + Math.sin(sh * 6.28) * .05)); if (g.fly) { g.position.lerp(v3.set(...g.fly), Math.min(1, dt * 1.6)); g.rotation.z = Math.sin(now * 1.5 + i * 2) * .08 } });
     if (['top', 'candle', 'blow', 'pump'].includes(ph) && (idle += dt) > 10) ask(say9)
   };
-  m.peek = () => ({ ph, tops, c: cds.length, lit, bi }); m.bar = 1; partyM = m; openMini(m);
+  m.peek = () => ({ ph, tops, c: cds.length, lit, bi, dab: dab.length, sp: SP.length }); m.bar = 1; partyM = m; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.wsh && MINI === washM) washM.pick(d.wsh); if (d.pt && MINI === partyM) partyM.pick(d.pt) });
 { const bread = bakery; bakery = () => funPick('빵집', '빵집에서 무엇을 할까?', [['생일파티 하기', '#ffe1ef', thumb('Bparty', partyCake), () => openParty()], ['갓 구운 빵 먹기', '#ffe9c4', thumb('breadc', () => mk(g => { add(g, ball(.6, 20), '#e2a35c', 0, .4, 0, { s: [1.5, .85, .9] }); for (const x of [-.38, 0, .38]) add(g, rbox(.1, .08, .7, .03), '#fff0c9', x, .88, .05) })), bread]]) }
