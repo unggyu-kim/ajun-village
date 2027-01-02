@@ -23,7 +23,7 @@ function rideAway(o) {
   let t = 0; const f = dt => { t = Math.min(1, t + dt * 2.2); if (P.ride === o) t = 1; else { const k = t * t * (3 - 2 * t); o.g.position.x = lerp(x0, x, k); o.g.position.z = lerp(z0, z, k) } if (t === 1) setTimeout(() => V.steps.splice(V.steps.indexOf(f), 1)) }; V.steps.push(f);
 }
 function openBus() { if (P.ride?.kind === 'guest' || RC) return; if (M.cur) return talk('지금은 할 일을 하는 중이야!'); if (P.ride) { if (P.y > .3) return; dismount() } snd.horn(); panel('버스 타고 어디 갈까?', `<div class="cards stops">${Object.entries(STOPS).map(([k, s]) => `<button data-stop="${k}" style="background:${s[1]}"><img alt="" src="${s[4]()}"><b>${s[0]}</b><span class="far1">${starTag(BUSFARE)}</span></button>`).join('')}</div>`, 'bus', true); say('버스를 타고 어디로 갈까?') }
-$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-stop]')?.dataset.stop; if (!k) return; snd.tap(); closePanel(true); if (S.stars >= BUSFARE) return rideBus(k); askPay({ name: '버스', pic: STOPS[k][4](), n: BUSFARE, q: '탈까?', then: () => rideBus(k) }) });
+$('pbody').addEventListener('click', e => { const k = e.target.closest('[data-stop]')?.dataset.stop; if (!k) return; snd.tap(); closePanel(true); if (S.stars >= BUSFARE) return rideBus(k); askPay({ name: '버스', at: '버스 정류장', pic: STOPS[k][4](), n: BUSFARE, q: '탈까?', then: () => rideBus(k) }) });
 
 function makeBusIn() {
   const sc = new T.Scene(), B = { sc, far: [], seats: [], handles: [], who: [] }; sc.background = V.sky.sun; const b = B.b = grp(sc);

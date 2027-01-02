@@ -125,7 +125,7 @@
 :root .gp :is(textarea,input:not([type=file])),:root .edl input{background:#fff;border:3px solid var(--line)}
 :root .mtabs button,:root .bagt button{opacity:1}:root .mtabs [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #f0b948}
 :root .mpl b{-webkit-text-stroke-color:#fffaeb}
-:root .askrow button{width:60px;height:60px}:root .payask .pr .stag,:root .far1 .stag{border:2.5px solid var(--line)}
+:root .askrow button{width:60px;height:60px}:root .far1 .stag{border:2.5px solid var(--line)}
 :root #invite>div,:root #ring>div,:root #tpls{background:var(--dots),var(--paper);border:3px solid #fff;outline:2.5px solid var(--line);border-radius:32px;color:var(--ink)}:root :is(#invite,#ring){background:#4a352a88}
 /* ===== 꼭 누를 단추는 어디서나 노란색 ===== */
 :root .ok:not(span i),:root .tada button,:root .nwbtn :is(.nx,.go),:root .tmgo,:root #start:not(:disabled),:root .me .ok,:root .netrow .ok,:root .craft.one>.ok,:root .bagask .askrow button[data-bga]{background:var(--go)!important;border:0;box-shadow:var(--gos);color:var(--ink)}
