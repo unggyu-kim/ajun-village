@@ -22,5 +22,5 @@ function weatherStep() {
   wxFade(w); if (!M.cur && !CALL && !tag && !TGO && !N.tag && !boatRide() && ['phone', 'petbar', 'invite', 'ring'].every(i => $(i).hidden)) talk(WN[w]); // 미션이나 통화 중에는 말없이 바뀐다
 }
 $('skies').addEventListener('click', e => { if (e.target.closest('[data-w]')) WX.hold = nowS() + 240000 });
-share({ WX, wxRand });
+share({ WX, wxRand, wxAt });
 })();

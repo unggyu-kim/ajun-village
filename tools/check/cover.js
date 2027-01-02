@@ -1,6 +1,6 @@
 // 단추가 만질 것을 가리는지 본다. 휴대폰을 눕힌 크기(아이폰, 노치 자리와 마이크 단추까지)로 놀이를 열고, 화면의 손가락 도움말(m.how)대로 끌고 누르며 끝까지 따라가 본다.
 // 만질 것은 따로 적지 않아도 안다: 화면을 누르는 순간 놀이가 손가락과 견주는 자리(project)와 맞혀 보는 물건(intersectObjects)을 적어 둔다. 놀이가 m.hits = () => [[x, y, z], ...]를 두면 그것도 본다
-// 쓰는 법: node tools/check/cover.js [놀이 이름 일부...]   예) node cover.js big:pal act:   넷으로 나눈 첫째: node cover.js 1/4   가려진 화면 사진은 PIC=/tmp/cov node cover.js big:pal
+// 쓰는 법: node tools/check/cover.js [놀이 이름 일부...]   예) node cover.js big:pal act:   여섯으로 나눈 첫째: node cover.js 1/6   가려진 화면 사진은 PIC=/tmp/cov node cover.js big:pal
 const { serve, launch, open } = require('./game.js'), only = process.argv.slice(2).filter(a => !/^\d+\/\d+$/.test(a)), part = process.argv.slice(2).find(a => /^\d+\/\d+$/.test(a))?.split('/').map(Number), WORK = Math.max(1, Math.min(+process.env.WORKERS || require('os').cpus().length, 6));
 const VIEW = { width: 874, height: 402 }, INSET = { sl: 62, sr: 62, st: 0, sb: 21 }; // 아이폰 16 프로를 눕힌 크기와 노치, 아래 막대 자리
 const COVER = () => {

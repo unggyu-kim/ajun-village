@@ -34,7 +34,7 @@ const town0 = (x, z) => onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(
 const sunM = (g, x, y, z, s = 1) => { const q = grp(g, x, y, z), c = mat('#ffd93b', { emissive: '#ffb300', emissiveIntensity: .25 }); q.scale.setScalar(s); add(q, ball(.8, 26), c, 0, 0, 0, { s: [1, 1, .6] }); for (let i = 0; i < 10; i++) { const a = i * .6283; add(q, capsule(.13, .3), c, Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0, { r: [0, 0, a + 1.57] }) } for (const s of [-1, 1]) { add(q, ball(.09, 10), K, s * .27, .12, .46, { flat: 1 }); add(q, ball(.11, 10), '#ff9a6b', s * .46, -.12, .38, { s: [1, .7, .5], flat: 1 }) } add(q, torus(.2, .035, Math.PI), K, 0, -.08, .48, { r: [0, 0, Math.PI], flat: 1 }); return q };
 
 /* ---------- 놀러가기 ---------- */
-const hereTown = () => mode === 'home' ? (H.who && HOUSES[H.who] ? townAt(HOUSES[H.who].x, HOUSES[H.who].z) : H.nbk ? townAt(...ANIM[H.nbk][2]) : 'main') : townAt(P.x, P.z);
+const hereTown = () => mode === 'home' ? (H.who && HOUSES[H.who] ? townAt(HOUSES[H.who].x, HOUSES[H.who].z) : H.nbk ? townAt(...ANIM[H.nbk][2]) : H.cg ? 'rain' : 'main') : townAt(P.x, P.z);
 const noTrip = () => busy || RC || TGO || N.tag || (M.cur && !['errand', 'lunch'].includes(M.cur));
 function goTown(k) {
   if (noTrip() || (P.ride && P.y > .3)) return; const t = TOWNS[k], [x, z] = t.at, land = () => { P.h = 0; kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1800); gather(); hud(); snd.yay(); burst(V.sc, x, 4, z, undefined, 30, 6, 6); talk(t.hi) };

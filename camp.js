@@ -4,7 +4,7 @@
    - 손님과 집은 내 화면에서만 보인다. 다른 사람이 고르는 빈집(town.js)은 쓰지 않는다
    새 손님: CAMPERS 맨 뒤에 한 줄, 집 자리 LOT에 한 칸, 목소리는 voiceC */
 (() => {
-share({ campTown, campWho, campDone, campPlay, campMoved, campHint, campLines, campBonfire, campMate });
+share({ campTown, campWho, campDone, campPlay, campMoved, campHint, campLines, campBonfire, campMate, campGift });
 Object.defineProperty(HAIR, 'blond', { value: ['노란 머리', '#f2c14e'] }); // 옷장에는 나오지 않는 머리색
 // [이름, 영어 이름, 머리 모양, 살색, 옷, 캠핑카 색 둘, 하고 싶은 놀이 셋]
 const CAMPERS = {
@@ -21,7 +21,8 @@ const wearC = k => ({ hat: 'none', top: 'stripe', pants: 'jean', shoes: 'red', a
 const CX = 56, CZ = -162, VAN = [57, -170.2], LOT = { ben: [42.5, -181], ruby: [48.2, -181], leo: [53.9, -181], zoe: [59.6, -180.6], max: [64.9, -175], lily: [68.2, -167] };
 const ROOF = { ben: ['#fff1c9', '#ff9a3d', '#3f7df0'], ruby: ['#ffe9ef', '#ff7a9c', '#ffb01f'], leo: ['#e3f4ff', '#58a6ff', '#ff5a48'], zoe: ['#efe6ff', '#9a63e0', '#ffb01f'], max: ['#e9f6dc', '#5ccf76', '#ff9a3d'], lily: ['#dff7f0', '#3cc9ae', '#ff86b5'] };
 // 놀이마다 시작하는 자리 [x, z, 단추에 나오는 말]
-const SPOTC = { cfire: [CX, CZ + 3.4], ctent: [47.6, -165.2], cball: [63, -155.6], cband: [49.4, -155.6], clight: [63.4, -162.4] };
+const SPOTC = { cfire: [CX, CZ + 3.4], ctent: [47.6, -165.2], cball: [63, -155.6], cband: [49.4, -155.6], clight: [63.4, -162.4], csleep: [68.4, -157.6] };
+share({ CAMPC: [CX, CZ], VANAT: VAN, CLOT: LOT, CSLEEP: SPOTC.csleep, ROOFC: ROOF });
 
 /* ---------- 손님이 오고 가는 것 ---------- */
 S.camp = load('camp', {});
@@ -38,6 +39,9 @@ function campWho(k = campMate(), at) { const [n] = CAMPERS[k]; return { k, name:
 function campDone(k, p) { const s = st(k); if (p === 'chi') s.m = 1; else s.p[p] = 1; keep(); return hearts(k) }
 const hearts = k => st(k).in ? 3 : Math.min(3, Object.keys(SPOTC).filter(p => st(k).p[p]).length);
 function campMoved(k) { const s = st(k); if (s.in) return; s.in = 1; S.camp.cur = ''; S.camp.d = dayC(); keep(); mate = ''; fresh = 1 }
+// 친구 집에서 물건을 다 찾아 주면 하루에 한 번 별을 받는다. d: 마지막으로 받은 날
+function campGift(k) { const s = st(k); if (s.d === dayC()) return; s.d = dayC(); keep(); stars(2) }
+const campDoneM = k => st(k).m || st(k).in; share({ campDoneM });
 // 놀이를 연다. 아직 인사를 안 한 손님이면 인사부터 한다
 function campPlay(p) { const k = campMate(); if (!st(k).m) p = 'chi'; mate = k; return CPLAY[p](campWho(k)) }
 function campHint() { // 코코와 놀고 나오면 한 번, 코코가 캠핑장에 온 친구를 알려 준다(eng.js)
@@ -52,11 +56,11 @@ function hut(k) { // 빈집. 친구가 이사 오면 이름과 깃발, 꽃이 �
   const [x, z] = LOT[k], [wall, roof, door] = ROOF[k], g = grp(root, x, 0, z), h = makeHouse({ name: '', w: 7, wall, roof, door }); g.scale.setScalar(.58); h.userData.sg.clear(); g.add(h); bake([h], stillMat); const a = grp(g), b = grp(g); sign(a, '빈집', '#a9b0c4', 3.2, 0, 4.1, 3.2); b.visible = false;
   sign(b, CAMPERS[k][0] + '네 집', roof, 3.4, 0, 4.1, 3.2); const f = grp(b); for (let i = 0; i < 9; i++) add(f, cyl(.01, .26, .5, 3), ['#ff5a80', '#ffd93b', '#58a6ff', '#5ccf76'][i % 4], (i - 4) * .8, 5 - Math.cos((i - 4) * .36) * .5, 3.5, { r: [3.14, 0, 0], s: [1, 1, .3] });
   for (const s of [-1, 1]) { add(f, rbox(.9, .8, .1, .04), glow('#ffe49a', .7), s * 2.35, 2.45, 3.1, { flat: 1 }); add(f, cyl(.42, .32, .6, 12), '#a06a43', s * 1.55, .45, 4.3); for (let i = 0; i < 4; i++) add(f, ball(.2, 10), ['#ff86b5', '#ffd93b', '#ffffff', '#c9a4f5'][i], s * 1.55 + Math.cos(i * 1.57) * .24, .92, 4.3 + Math.sin(i * 1.57) * .24) } bake([f]);
-  V.obs.push({ x, z, w: 2.15, d: 1.9 }); V.tall.push({ g, w: 2.6, d: 1.9 }); huts[k] = { a, b, g };
+  V.obs.push({ x, z, w: 2.15, d: 1.9 }); V.tall.push({ g, w: 2.6, d: 1.9 }); const q = grp(root, x, 0, z); hitC(q, 3.6, 3, 3); huts[k] = { a, b, g, d: V.act(q, CAMPERS[k][0] + '네 집', x, z + 3.1, .6, () => enterCamp(k), 4.4) }; huts[k].d.door = 1; showAct(huts[k].d, false);
 }
 function campTown() {
-  root = grp(V.sc); const s = grp(root), sc = s; makePaths([[44.6, CZ - .4, 13, 3], [51, -176.2, 26, 2.6], [VAN[0], -165.9, 3, 3]]);
-  add(sc, cyl(6.4, 6.4, .06, 44), pave('#f0dcb2'), CX, .03, CZ, { flat: 1 }); for (const [x, z, r] of [[-3.3, 1.5, 1.2], [3.3, 1.5, -1.2], [-3.1, -2, 2.2], [3.1, -2, -2.2]]) { add(sc, capsule(.36, 1.7), '#a5673f', CX + x, .36, CZ + z, { r: [1.57, 0, r] }); V.obs.push({ x: CX + x, z: CZ + z, r: .7 }) }
+  root = grp(V.sc); const s = grp(root), sc = s; makePaths([[44.6, CZ - .4, 13, 3], [51, -176.2, 26, 2.6]], '#c79a69');
+  campSite(root);
   // 텐트
   { const q = grp(s, 47.6, 0, -169); for (const e of [-1, 1]) add(q, rbox(4, .1, 3.5, .04), e > 0 ? '#ffb01f' : '#ff7a59', e * .98, 1.4, 0, { r: [0, 0, e * 2.18] }).scale.x = .87; add(q, prism(3.5, 2.5, .1), '#ffe2b0', 0, .05, -1.5); add(q, rbox(3.5, .08, 3.3, .04), '#c98649', 0, .05, 0); add(q, cyl(.07, .07, 3.7, 8), '#8b93b8', 0, 2.95, 0, { r: [1.57, 0, 0] }); V.obs.push({ x: 47.6, z: -169, w: 2.1, d: 1.8 }); V.tall.push({ g: q, w: 2.4, d: 1.8 }) }
   // 공 바구니, 북, 손전등 걸린 표지판
@@ -64,7 +68,8 @@ function campTown() {
   { const q = grp(s, SPOTC.cband[0], 0, SPOTC.cband[1] - 2.2); drumC(q); V.obs.push({ x: q.position.x, z: q.position.z, r: 1.1 }) }
   { const q = grp(s, SPOTC.clight[0], 0, SPOTC.clight[1] - 2.2); add(q, cyl(.13, .16, 2.7, 10), '#a06a43', 0, 1.35); add(q, rbox(1.3, .16, .2, .06), '#a06a43', .45, 2.55); add(q, cyl(.34, .34, .6, 14), glow('#ffe28a', .8), .9, 2); add(q, cyl(.4, .4, .12, 14), '#e8482c', .9, 2.34); add(q, cyl(.4, .4, .12, 14), '#e8482c', .9, 1.68); for (const [x, z, r] of [[-1.1, -.6, .8], [.6, -1.2, 1], [1.9, -.8, .7]]) add(q, ball(r, 14), '#3f9f5c', x, r * .6, z); V.obs.push({ x: q.position.x + .3, z: q.position.z - .5, r: 1.3 }) }
   bake([s], stillMat); const f = campBonfire(root); f.position.set(CX, 0, CZ); V.obs.push({ x: CX, z: CZ, r: 1.5 }); IDS.forEach(hut);
-  const spot = (p, n, o, h) => { const [x, z] = SPOTC[p], g = grp(root, x, 0, z - 2.2); V.act(g, n, x, z, 1.1, () => campPlay(p), h).v = o; hitC(g, 2.4, h - 1, 2) }; spot('cfire', '모닥불', '마시멜로 굽기', 3); spot('ctent', '캠핑 텐트', '텐트 치기', 4); spot('cball', '공 바구니', '공놀이 하기', 2.8); spot('cband', '캠핑 북', '북 치기', 3); spot('clight', '손전등', '밤 숲 탐험', 3.8);
+  const spot = (p, n, o, h) => { const [x, z] = SPOTC[p], g = grp(root, x, 0, z - 2.2); V.act(g, n, x, z, 1.1, () => campPlay(p), h).v = o; hitC(g, 2.4, h - 1, 2) }; spot('cfire', '모닥불', '마시멜로 굽기', 3); spot('ctent', '캠핑 텐트', '텐트 치기', 4); spot('cball', '공 바구니', '공놀이 하기', 2.8); spot('cband', '캠핑 북', '북 치기', 3); spot('clight', '손전등', '밤 숲 탐험', 3.8); spot('csleep', '별 보는 텐트', '텐트에서 자기', 3.4);
+  { const g = grp(root, VAN[0] - 1.9, 0, VAN[1] + 1.2); hitC(g, 1.4, 3, .8); vanG.a = V.act(g, '캠핑카', VAN[0] - 1.9, VAN[1] + 3, .6, () => enterCamp(vanG.k, 1), 4); vanG.a.v = '구경하기'; vanG.a.door = 1; showAct(vanG.a, false) }
   let t = 9; V.steps.push((dt, now) => { const d = Math.hypot(P.x - CX, P.z - CZ); if (d > 60) return; f.fire.burn(now); if ((t += dt) > .7) { t = 0; campLook(d) } vanStep(dt); for (const k in NPC) npcStep(NPC[k], dt, d) });
 }
 const hitC = (g, w, h, d) => add(g, rbox(w, h, d), new T.MeshBasicMaterial({ visible: false }), 0, h / 2, 0, { flat: 1 });
@@ -81,7 +86,7 @@ function bubC(n, w) { // 하고 싶은 놀이가 머리 위에 그림으로 뜬�
   if (n.want === w) return; n.want = w; n.bub.visible = !!w; if (!w) return; const im = new Image(); im.onload = () => { if (n.want !== w) return; n.bub.material.map?.dispose(); n.bub.material.map = canvasTex(160, 176, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(80, 78, 74, 0, 7); c.fill(); c.beginPath(); c.moveTo(56, 140); c.lineTo(80, 174); c.lineTo(104, 140); c.fill(); c.drawImage(im, 20, 18, 120, 120) }); n.bub.material.needsUpdate = true }; im.src = thumb('B' + w, BIG[w][2]);
 }
 function campLook(d) { // 누가 있어야 하는지 맞춘다
-  const c = campCur(), l = campIn(); for (const k of IDS) { const on = l.includes(k); huts[k].a.visible = !on; huts[k].b.visible = on } for (const k in NPC) if (k !== c && !l.includes(k)) npcDel(k);
+  const c = campCur(), l = campIn(); for (const k of IDS) { const on = l.includes(k); huts[k].a.visible = !on; huts[k].b.visible = on; if (huts[k].on !== on) showAct(huts[k].d, huts[k].on = on) } { const on = !!c && vanG.k === c && vanG.t >= 1 && !!st(c).m; if (vanG.on !== on) showAct(vanG.a, vanG.on = on) } for (const k in NPC) if (k !== c && !l.includes(k)) npcDel(k);
   for (const k of l) { const [x, z] = LOT[k]; if (!NPC[k]) { const n = npcAdd(k, x + .9, z + 3.6); n.hx = x; n.hz = z + 3.8 } else if (NPC[k].guest) { const n = NPC[k]; n.guest = 0; n.to = null; n.hx = x; n.hz = z + 3.8; n.x = x + .9; n.z = z + 3.6 } bubC(NPC[k], '') }
   if (vanG.k !== c) { if (vanG.g) { root.remove(vanG.g); V.obs.splice(V.obs.indexOf(vanG.o), 1); V.tall.splice(V.tall.indexOf(vanG.tl), 1); vanG.g = null } vanG.k = ''; if (c && d < 34 && mode === 'town') vanIn(c) } if (c && NPC[c]) bubC(NPC[c], needs(c));
 }
@@ -110,8 +115,11 @@ const ANIMC = ['owl', 'rabbit', 'fox', 'bear', 'frog', 'cat'], THING = ['bed', '
 const campSay = ['Hello!', 'Nice to meet you!', 'High five!', 'Jump! Jump!', 'Let\'s play!', 'Hello, my friend! Let\'s play!', 'I want to live here!', 'Good job!', 'That was fun!', 'Thank you!', 'No, thank you!', 'You are my best friend!',
   'Pull! Pull!', 'Up! Up!', 'Hit it!', 'Hit the red one!', 'Hit the blue one!', 'Hit the yellow one!', 'Open the door!', 'Come in!', 'Marshmallow, please!', 'Yellow, please!', 'Brown, please!', 'Not yet!', 'Stop! It\'s ready!', 'Hot! Hot! Blow!', 'Yummy!', 'Oh no! Too hot!',
   ...ANIMC.flatMap(a => [`Where is the ${a}?`, `The ${a}!`]), ...['owl', 'rabbit', 'bear'].flatMap(a => [`Where is the big ${a}?`, `Where is the small ${a}?`]), 'You found it!', 'Catch!', 'Good catch!', 'Try again!', 'Throw it!', 'Roll it!', ...['red', 'blue', 'yellow'].flatMap(c => [`Throw the ${c} ball!`, `Roll the ${c} ball!`]),
-  'Fast! Fast!', 'Slow! Slow!', 'Stop!', 'Two times!', 'Three times!', 'Four times!', 'Great music!', ...THING.map(t => `The ${t}, please!`), 'The bed and the lamp, please!', 'The chair and the table, please!', 'The teddy bear and the piano, please!', 'This is my home! Thank you!'];
-function campLines() { return [...['boy', 'girl'].flatMap(v => campSay.map(t => v + '|' + t)), ...IDS.map(k => `${voiceC(k)}|Hello! I'm ${CAMPERS[k][1]}!`)] } // 누구와든 모든 놀이를 할 수 있어서 두 목소리 모두 같은 말을 한다
+  'Fast! Fast!', 'Slow! Slow!', 'Stop!', 'Two times!', 'Three times!', 'Four times!', 'Great music!', ...THING.map(t => `The ${t}, please!`), 'The bed and the lamp, please!', 'The chair and the table, please!', 'The teddy bear and the piano, please!', 'This is my home! Thank you!',
+  'Close the door!', 'Turn off the light!', 'Look at the stars!', 'Touch the star!', ...['red', 'blue', 'yellow'].map(c => `Touch the ${c} star!`), 'Good night!', 'Sweet dreams!', 'Good morning!', 'So warm!', 'Welcome to my camper!'];
+// 집에서 하는 말: 그 집 친구의 목소리로만. 캠핑카는 누구나
+const homeSay = () => ['boy', 'girl'].flatMap(v => { const l = IDS.filter(k => voiceC(k) === v), w = new Set([...l, 'van'].flatMap(k => Object.values(ROOMC[k].say))); return ['Welcome to my home!', ...[...w].flatMap(x => [`Where ${x === 'blocks' ? 'are' : 'is'} my ${x}?`, `My ${x}!`])].map(t => v + '|' + t) });
+function campLines() { return [...['boy', 'girl'].flatMap(v => campSay.map(t => v + '|' + t)), ...IDS.map(k => `${voiceC(k)}|Hello! I'm ${CAMPERS[k][1]}!`), ...homeSay()] } // 누구와든 모든 놀이를 할 수 있어서 두 목소리 모두 같은 말을 한다
 share({ CAMPERS, CSAY: campSay });
 if (BIG.pal) BIG.camp = ['캠핑장', '#ffe9c4', () => mk(g => { const a = kidC('ben'), b = kidC('ruby'); for (const [o, x] of [[a, -.6], [b, .6]]) { o.g.position.x = x; o.pose = 'wave'; for (let i = 0; i < 20; i++) o.step(.05); g.add(o.g) } }), () => { ntLead('camp', [CX - 4, CZ + 4.5]); talk('캠핑장에 영어 친구가 놀러 왔어! ' + leadSay()) }];
 })();

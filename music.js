@@ -98,12 +98,12 @@ const AIR = {
   museum: { in: 1, hum: .02, crowd: .05, bit: [5, 10, ['echo'], .03] }, class: { in: 1, kids: .07 }, lab: { in: 1, hum: .03, bit: [2, 5, ['bub', 'bub', 'beep'], .012] }, work: { in: 1, hum: .03, bit: [3, 7, ['hammer', 'beep'], .014] },
   tank: { in: 1, hum: .03, wash: [.025, 700], bit: [1, 3, ['bub'], .018] }, deep: { hum: .05, bit: [1.2, 3.5, ['bub', 'bub', 'bub', 'whale'], .018] }, space: { hum: .04, bit: [3, 7, ['star', 'star', 'beep'], .012] },
   site: { wind: .025, bit: [2.5, 6, ['hammer', 'hammer', 'clink'], .03] }, road: { hum: .04, bit: [3.5, 8, ['car'], .05] }, bus: { hum: .06, crowd: .06 }, bath: { bit: [1.5, 4, ['drip'], .016] }, party: { crowd: .1, kids: .07 },
-  beach: { sea: .06, kids: .1, bit: [6, 12, ['gull'], .02] }, isle: { sea: .05 }, field: { wind: .02, bit: [3, 7, ['tweet', 'trill'], .02] }, park: { kids: .2, crowd: .16 }, cafe: { in: 1, kids: .2, crowd: .09, bit: [5, 10, ['ding'], .012] }
+  beach: { sea: .06, kids: .1, bit: [6, 12, ['gull'], .02] }, isle: { sea: .05 }, field: { wind: .02, bit: [3, 7, ['tweet', 'trill'], .02] }, park: { kids: .2, crowd: .16 }, camp: { wash: [.03, 2600], bit: [.5, 1.6, ['fire', 'fire', 'fire', 'cricket', 'owl'], .035] }, cafe: { in: 1, kids: .2, crowd: .09, bit: [5, 10, ['ding'], .012] }
 };
 // 마을에서 가까이 가면 커지는 소리 [x, z, 들리는 거리, 소리]. 아이들과 사람들 소리는 밤과 비 오는 날, 몬스터가 온 동안에는 나지 않는다
 const SPOT = [
   [...SQ.yard, 22, { kids: .26 }], [33, 34, 18, { kids: .24 }], [19, -139, 18, { kids: .28 }], [9, -22, 13, { crowd: .22 }], [-9, -119, 11, { crowd: .18 }], [23, -119, 11, { crowd: .18 }], [26, -169, 18, { wash: [.07, 1300] }], [8.5, -168, 13, { kids: .2 }], [-6.6, -91, 10, { wash: [.03, 800] }],
-  [-24, -38, 15, { bit: ['clink', .03] }], [...DIGP, 17, { bit: ['hammer', .03] }], [-40, -20, 20, { hum: .09 }], [PKC.x, PKC.z, PKC.r + 14, { kids: .22, crowd: .18 }]
+  [-24, -38, 15, { bit: ['clink', .03] }], [...DIGP, 17, { bit: ['hammer', .03] }], [-40, -20, 20, { hum: .09 }], [PKC.x, PKC.z, PKC.r + 14, { kids: .22, crowd: .18 }], [56, -162, 15, { wash: [.05, 2600], bit: ['fire', .07], night: 1 }] // 캠핑장 모닥불: 밤에도 타닥타닥
 ];
 function puff(f, f2, t, len, v, pan = 0, soft = .2) { // 쉭, 톡: 걸러 낸 바람 소리 한 번
   const c = B.c, n = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), s = c.currentTime + t; n.buffer = B.n; l.type = 'bandpass'; l.Q.value = .8; l.frequency.setValueAtTime(f, s); l.frequency.exponentialRampToValueAtTime(f2, s + len); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + len * soft); g.gain.linearRampToValueAtTime(0, s + len); n.connect(l).connect(g);
@@ -114,6 +114,7 @@ Object.assign(CRY, {
   beep(p, v) { chirp(880, 880, 0, .14, v, p); chirp(880, 880, .3, .14, v * .7, p) }, ding(p, v) { chirp(1320, 1320, 0, .3, v, p); chirp(1760, 1760, .14, .5, v * .8, p) }, star(p, v) { [1568, 2093, 2637].forEach((f, i) => chirp(f, f, i * .13, .35, v * .8, p)) },
   bub(p, v) { const n = 2 + Math.random() * 3 | 0; for (let i = 0; i < n; i++) { const f = rnd(260, 520); chirp(f, f * 2, i * .12, .09, v, p) } }, drip(p, v) { chirp(700, 1500, 0, .06, v, p); chirp(650, 1400, .22, .05, v * .4, p) }, whale(p, v) { chirp(150, 260, 0, 1.3, v, p); chirp(260, 190, 1.3, 1.2, v, p) },
   pup(p, v) { for (const t of [0, .28]) chirp(520, 300, t, .12, v, p, 'triangle') }, type(p, v) { const n = 4 + Math.random() * 5 | 0; for (let i = 0; i < n; i++) puff(2600, 2000, i * .13 + rnd(0, .05), .03, v, p) }, echo(p, v) { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) puff(700, 420, i * .5 + j * .13, .09, v / (1 + j * 1.6), p) },
+  fire(p, v) { const n = 1 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) { const f = rnd(1400, 3600); puff(f, f * .5, rnd(0, .35), rnd(.012, .035), v * rnd(.5, 1.3), p * .4, .05) } },
   hammer(p, v) { for (let i = 0; i < 3; i++) { puff(900, 500, i * .42, .07, v, p, .05); chirp(330, 240, i * .42, .07, v * .5, p, 'triangle') } }, clink(p, v) { for (let i = 0; i < 3; i++) { chirp(1900, 1850, i * .5, .25, v * .35, p); chirp(2870, 2800, i * .5, .15, v * .2, p) } }, car(p, v) { puff(350, 800, 0, 1, v, -.7, .9); puff(800, 260, .9, 1.3, v, .7, .1) }
 });
 const LOOPS = {}; // 아이들과 사람들 소리는 파일이라, 들릴 때 받고 다 지나가면 치운다
@@ -127,12 +128,12 @@ const airNow = () => mode === 'home' ? (H.who === 'moon' ? 'space' : 'home') : m
 function around(dt, s, n) {
   const on = soundPrefs.a && !quiet(); to(B.a.gain, on ? (s ? .5 : 1) * (inCall() ? .6 : 1) : 0, s ? .08 : .4); if (!on && !B.w) return; const w = winds(), town = inTown() && !onPu(), near = town ? Math.max(0, 1 - shoreD() / 24) ** 1.6 * (P.y > 4 ? .4 : 1) : 0, wet = weather === 'rain', cold = weather === 'snow';
   const ak = airNow(), a = on && !sleeping() && AIR[ak] || {}, mix = { hum: a.hum || 0, kids: a.kids || 0, crowd: a.crowd || 0 }; let wash = a.wash, spot = null;
-  if (on && town && P.y < 6) for (const [x, z, r, q] of SPOT) { const d = Math.hypot(P.x - x, P.z - z); if (d >= r) continue; const k = (1 - d / r) ** .8; for (const i in mix) if (q[i] && (i === 'hum' || !(n || wet || RAID?.on))) mix[i] = Math.max(mix[i], q[i] * k); if (q.wash) wash = [q.wash[0] * k, q.wash[1]]; if (q.bit) spot = [q.bit[0], q.bit[1] * k] }
+  if (on && town && P.y < 6) for (const [x, z, r, q] of SPOT) { const d = Math.hypot(P.x - x, P.z - z); if (d >= r) continue; const k = (1 - d / r) ** .8; for (const i in mix) if (q[i] && (i === 'hum' || !(n || wet || RAID?.on))) mix[i] = Math.max(mix[i], q[i] * k); if (q.wash) wash = [q.wash[0] * k, q.wash[1]]; if (q.bit) spot = [q.bit[0], q.bit[1] * k, q.night] }
   to(w.sea, near * .1 || a.sea || 0, .6); to(w.wind, town && cold ? .09 : P.ride?.kind === 'plane' && P.y > 4 ? .12 : a.wind || 0, .8); to(w.roof, (mode === 'home' || a.in) && wet ? .07 : 0, .6);
   to(w.hum, mix.hum, .6); if (wash) to(w.washF, wash[1], .1); to(w.wash, wash?.[0] || 0, .6); loopTo('kids', mix.kids, dt); loopTo('crowd', mix.crowd, dt); if (!on || s) return;
   const k = boatRide() || atSea() ? 'sea' : townAt(P.x, P.z), pan = () => rnd(-.8, .8);
   if (a.bit && (call3 -= dt) < 0) { call3 = rnd(a.bit[0], a.bit[1]); CRY[pick(a.bit[2])](pan(), a.bit[3]) } if (!town) return;
-  if (spot && !n && (call3 -= dt) < 0) { call3 = rnd(3, 7); CRY[spot[0]](pan(), spot[1]) }
+  if (spot && (!n || spot[2]) && (call3 -= dt) < 0) { call3 = spot[2] ? rnd(.25, 1.1) : rnd(3, 7); CRY[spot[0]](pan(), spot[1]) }
   if ((call -= dt) < 0) { call = n ? rnd(1.6, 3) : rnd(3, 8); if (n) { if (!(k === 'sea')) CRY.cricket(pan(), .02) } else if (wet) { if (k !== 'sea' && Math.random() < .5) CRY.frog(pan(), .035) } else if (!cold) CRY[pick(BIRDS[TOWNS[k]?.birds || k] || BIRDS.main)](pan(), .03) }
   if ((call2 -= dt) < 0) { call2 = rnd(14, 26); if (n) CRY.owl(pan(), .035); else if (near > .35 && !wet && !cold) CRY.gull(pan(), .03) }
 }
