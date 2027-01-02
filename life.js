@@ -307,7 +307,7 @@ function hpTap(b) {
   b.setAttribute('aria-pressed', i < 0); $('pbody').querySelector('.hpgo').classList.toggle('hint2', hpSel.length > 0);
 }
 // 마을이나 남의 집에 있으면 우리 집으로 데려간다
-function hpHome(run) { if (busy) return; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'town') { ashore(); if (P.ride) dismount() } else if (mode !== 'home') return; if (M.cur) endMission(); snd.door(); const k = myHouse(); lastTown = k ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18]; wipe(() => { useHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); hud(); setTimeout(() => atMine() && run(), 600) }) }
+function hpHome(run) { if (busy) return; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'town') { ashore(); if (P.ride) dismount() } else if (mode !== 'home') return; if (M.cur) endMission(); snd.door(); const k = myHouse(); lastTown = k ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18]; wipe(() => { useHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); hud(); setTimeout(() => atMine() && run(), 600) }, mode === 'town') }
 function hpStart(sel) {
   const ev = hpSet(sel, lfSnap(hpCenter(sel.length + 1 + lfMates().length + Object.values(FR).filter(f => f.join || (H.who || 'home') === f.house).length)));
   lfGo(ev, 'come'); lfLead(ev); talk(sel.length ? '딩동! 친구들이 왔어!' : '가족 파티를 시작하자!'); hpBell();

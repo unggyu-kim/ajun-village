@@ -186,7 +186,7 @@ openKitchen = function (r, done) {
     if (ph === 'flip' && (beat += dt) > .5) { beat = 0; sizzle(.2) } if (ph === 'door') doorSet(clamp(k0, 0, 1)); if (ph === 'bake') { prog += dt / 5; gauge(prog, '#ff8a2e'); oven.glow.emissiveIntensity = .9 + Math.sin(now * 9) * .3; brown(food, prog * .32); if (C.mix) { food.children[0].scale.y = 1 + prog * 5; food.position.y = .36 + prog * .12 } if ((beat += dt) > .7) { beat = 0; sizzle(.15); pop(0, 1.2, .9, ['#fff'], 1, 1) } if (prog >= 1) baked() }
   };
   m.how = () => { const z = C.mix ? .12 : -.05, y = TOP + .5; if (ph === 'tap') return [at(.1, 2.2, -.4)]; if (ph === 'wash') { const d = dirt.filter(e => e.hp > 0); return d.length ? [...d, d[0]].map(e => at(e.x, 1.75, e.z)) : null } if (ph === 'cut') return [at(cs[cutN], BY + .5, -.3), at(cs[cutN], BY, .75)]; if (ph === 'egg') return [at(0, 2.6, .12)]; if (ph === 'milk') return [at(.75, 2.6, .1)]; if (ph === 'fire') return [at(0, TOP + .1, .68)]; if (ph === 'stir') return Array.from({ length: 9 }, (_, i) => at(Math.cos(i * .785) * .42, y, z + Math.sin(i * .785) * .42)); if (ph === 'flip') return [at(0, TOP + .2, .5), at(0, TOP + .9, -.9)]; if (ph === 'door') return [at(0, 1.25, .8), at(0, .45, 1.3)]; if (ph === 'add') return way(left[0] === 'main' ? main : bowls[left[0]]); return null };
-  m.peek = () => ({ ph, left: [...left], prog, shape: K.shape }); openMini(m);
+  m.peek = () => ({ ph, left: [...left], prog, shape: K.shape }); m.air = 'kitchen'; openMini(m);
 };
 share({ COOKF: F, COOK });
 })();

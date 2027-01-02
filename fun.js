@@ -72,7 +72,7 @@ openWash = function (id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바�
     if ((phase === 'rub' || phase === 'rinse') && (idle += dt) > 9) { idle = 0; talk('아직 남은 곳이 있어! 콕콕 문질러 봐!') }
     for (const s of spots) { const w = idle > 4 || (idle < 1.5 && spots.filter(q => phase === 'rub' ? q.d : q.f).length < 4) ? 1 + Math.sin(now * 7) * .16 : 1; s.dirt.visible = s.d > .02; s.dirt.parent.scale.setScalar(1); if (s.d) { const k = .35 + s.d * .65; s.dirt.scale.set(...(s.k0 ??= s.dirt.scale.toArray()).map(v => v * k * w)) } s.foam.visible = s.f > .02; s.foam.scale.setScalar(Math.max(.01, s.f * (phase === 'rinse' ? w : 1))); s.foam.rotation.z += dt * .4 }
   };
-  m.peek = () => ({ phase, left: spots.filter(s => phase === 'rinse' ? s.f : s.d).length, at: spots.filter(s => phase === 'rinse' ? s.f : s.d).map(s => { s.g.getWorldPosition(v3).project(cam); return [v3.x, v3.y] }) }); m.bar = 1; washM = m; openMini(m);
+  m.peek = () => ({ phase, left: spots.filter(s => phase === 'rinse' ? s.f : s.d).length, at: spots.filter(s => phase === 'rinse' ? s.f : s.d).map(s => { s.g.getWorldPosition(v3).project(cam); return [v3.x, v3.y] }) }); m.bar = 1; washM = m; m.air = 'bath'; openMini(m);
 };
 const WASHAT = [47, -136.8]; // 무지개마을 동쪽 찻길 옆
 for (const [k, c] of [['brush', '#e6d8fb'], ['tub', '#ffe1ef'], ['car', '#d3e8ff']]) BIG[k] = [WASH[k].n, c, { brush: () => mk(g => { const m = bigMouth('#b98af0', '#8a55cf'); m.teeth.forEach(t => t.material = mat(W)); g.add(m.g) }), tub: () => mk(g => { const d = makeDog(DOGS[0]).g; d.scale.setScalar(2.4); d.rotation.y = .4; d.position.y = .5; g.add(d); add(g, rbox(3.6, 1.1, 2, .35), '#7fc8f5', 0, .5, .2); for (let i = 0; i < 7; i++) { const f = foamM(.3); f.position.set(-1.4 + i * .47, 1.15, .9); g.add(f) } }), car: () => washArch() }[k], () => openWash(k), 1];
@@ -153,7 +153,7 @@ openParty = function () {
     sh = Math.max(0, sh - dt * 4); bal.forEach((g, i) => { g.scale.setScalar(lerp(g.scale.x, g.s, Math.min(1, dt * 9)) * (g.fly || g !== bal.at(-1) ? 1 : 1 + Math.sin(sh * 6.28) * .05)); if (g.fly) { g.position.lerp(v3.set(...g.fly), Math.min(1, dt * 1.6)); g.rotation.z = Math.sin(now * 1.5 + i * 2) * .08 } });
     if (['top', 'candle', 'blow', 'pump'].includes(ph) && (idle += dt) > 10) ask(say9)
   };
-  m.peek = () => ({ ph, tops, c: cds.length, lit, bi, dab: dab.length, sp: SP.length }); m.bar = 1; partyM = m; openMini(m);
+  m.peek = () => ({ ph, tops, c: cds.length, lit, bi, dab: dab.length, sp: SP.length }); m.bar = 1; partyM = m; m.air = 'party'; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.wsh && MINI === washM) washM.pick(d.wsh); if (d.pt && MINI === partyM) partyM.pick(d.pt) });
 { const bread = bakery; bakery = () => funPick('빵집', '빵집에서 무엇을 할까?', [['생일파티 하기', '#ffe1ef', thumb('Bparty', partyCake), () => openParty()], ['갓 구운 빵 먹기', '#ffe9c4', thumb('breadc', () => mk(g => { add(g, ball(.6, 20), '#e2a35c', 0, .4, 0, { s: [1.5, .85, .9] }); for (const x of [-.38, 0, .38]) add(g, rbox(.1, .08, .7, .03), '#fff0c9', x, .88, .05) })), bread]]) }

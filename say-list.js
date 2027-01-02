@@ -1234,6 +1234,7 @@ const SAY_LIST = `
 0b45buv
 0b48ygs
 0b4bbbt
+0b4elyb
 0b4n9pm
 0b5qj6n
 0b5xa01
@@ -3208,6 +3209,7 @@ const SAY_LIST = `
 0sbkbbn
 0sbownc
 0sc9noc
+0scay3p
 0sch1kr
 0scm6yb
 0scp1n3

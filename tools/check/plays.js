@@ -508,6 +508,16 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     if (saw < 8) throw Error('타는 모습이 안 보임 ' + saw); await g.page.evaluate(() => $('mini-x').click()); await g.run(2500); const e = await g.page.evaluate(() => [mode, kid.g.visible, kid.pose, kid.g.parent === V.sc, kid.g.rotation.x, V.acts.find(a => a.name === '놀이터 알림판').obj.visible]); if (e.join() !== 'town,true,stand,true,0,true') throw Error('나온 뒤가 이상함 ' + e); await g.page.setViewportSize({ width: 1180, height: 820 });
   }]);
 
+  // 장면 바꾸기: 덮여 있는 동안에는 눌리지 않고, 겹쳐 불러도, 바꾸다 오류가 나도 막이 꼭 걷히고, 문이 있는 곳은 문으로 열린다. 놀이에 적은 m.air는 모두 AIR에 있다
+  jobs.push(['wipe:', async g => {
+    const p = g.page, at = () => p.evaluate(() => [$('wipe').className, document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#wipe') ? 1 : 0, mode].join()), must = (r, w, t) => { if (r !== w) throw Error(t + ': ' + r) };
+    await p.evaluate(() => { place(-6, -10); enterHouse() }); must(await at(), 'door on,1,town', '집에 들어갈 때 문이 안 닫힘'); await g.run(900); must(await at(), 'door,0,home', '집에 들어간 뒤 문이 안 열림');
+    await p.evaluate(() => { wipe(() => { }); setTimeout(() => wipe(() => { }), 200) }); await g.run(450); must(await at(), 'on,1,home', '겹쳐 부르면 일찍 걷힘'); await g.run(700); must(await at(), ',0,home', '겹쳐 부르면 안 걷힘');
+    await p.evaluate(() => { wipe(() => { throw Error('일부러') }) }); await g.run(900).catch(() => { }); must(await at(), ',0,home', '오류가 나면 안 걷힘'); for (let i; (i = g.bad.findIndex(b => b.includes('일부러'))) >= 0;) g.bad.splice(i, 1);
+    await p.evaluate(() => exitHouse()); await g.run(1200); must(await at(), 'door,0,town', '나온 뒤 문이 안 열림');
+    const no = [...new Set(fs.readdirSync(path.join(__dirname, '../..')).filter(f => f.endsWith('.js')).flatMap(f => [...fs.readFileSync(path.join(__dirname, '../..', f), 'utf8').matchAll(/m\.air = '(\w+)'/g)].map(m => m[1])))], r = await p.evaluate(l => l.filter(k => !AIR[k]), no); if (r.length || no.length < 9) throw Error('music.js의 AIR에 없는 이름: ' + r);
+  }]);
+
   // 홈으로 나가면 소리 장치가 통째로 멈추고, 나가 있는 동안 무엇이 소리를 내려고 해도 다시 켜지지 않고, 돌아오면 다시 난다
   jobs.push(['leave:sound', async g => {
     await g.page.mouse.click(5, 5); await g.page.evaluate(() => { soundOn = true; setWeather('rain') }); await g.run(1500);

@@ -16,7 +16,11 @@ h1{margin:0;font-weight:400;font-size:clamp(54px,13vw,150px);line-height:1;color
 #b-sound .off,#b-sound.mute .on{display:none}#b-sound.mute .off{display:inline}#b-off{background:#ffe1dc!important}
 
 body[data-mode=stage] #hud,.edit #hud,.cover #hud{display:none}
-#wipe{position:fixed;inset:0;background:var(--sun);clip-path:circle(0 at 50% 50%);transition:clip-path .36s ease-in;z-index:30;pointer-events:none}#wipe.on{clip-path:circle(75vmax at 50% 50%)}
+/* 장면 바꾸기: i는 어두운 막, 앞뒤는 나무 문 두 짝. 오래된 휴대폰에서도 부드럽게 opacity와 transform만 움직인다 */
+#wipe{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;perspective:170vmax}#wipe.on{pointer-events:auto}
+#wipe i{position:absolute;inset:0;background:#3b3050;opacity:0;transition:opacity .45s ease-out}#wipe.on:not(.door) i{opacity:1;transition:opacity .28s ease-in}#wipe.door i{transition:none}
+#wipe::before,#wipe::after{--k:100%;content:"";position:absolute;top:0;bottom:0;left:0;width:50.1%;backface-visibility:hidden;transform-origin:0 50%;transform:rotateY(93deg);transition:transform .5s cubic-bezier(.4,0,.6,1);border:2.4vmin solid #c98d54;box-sizing:border-box;background:radial-gradient(circle at calc(var(--k) - 4vmin*var(--d)) 50%,#fff3c4 0 .9vmin,#ffc52e 1vmin 2.5vmin,#a86f38 2.6vmin 3vmin,#0000 3.1vmin),linear-gradient(#f6d8a8,#f0c98f) 50% 12%/66% 34% no-repeat,linear-gradient(#f6d8a8,#f0c98f) 50% 88%/66% 34% no-repeat,#e2ab6c;--d:1}
+#wipe::after{--k:0%;--d:-1;left:auto;right:0;transform-origin:100% 50%;transform:rotateY(-93deg)}#wipe.door.on::before,#wipe.door.on::after{transform:none;transition:transform .3s ease-out}
 #night{position:fixed;inset:0;z-index:3;background:radial-gradient(circle at 80% 18%,#fff3b8 0 5vmin,transparent 5.3vmin),#141c4d;opacity:0;transition:opacity 1.2s;pointer-events:none}#night.on{opacity:.68}#night p{position:absolute;left:46%;top:26%;margin:0;font-size:12vmin;color:#cfd8ff}
 /* 집 꾸미기 */
 #deco{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;gap:6px;background:var(--paper);padding:10px 14px;border-radius:28px 28px 0 0;box-shadow:0 -6px 24px #2f355033;z-index:6;transition:transform .2s}.dragging #deco{transform:translateY(105%)}.edit #deco{display:flex}

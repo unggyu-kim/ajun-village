@@ -102,7 +102,7 @@ openRoad = function () {
       if (z < -5) { ph = 'end'; m.sp = 0; hold = 0; L.bar(); kid.g.rotation.y = .3; m.eye = [1.6, 2.7, 1.8, .2, 1.7, -6, 48]; for (const c of cars) c.v = Math.max(c.v, .1); burst(sc, 0, 2.6, -5, undefined, 26, 6, 6); if (ballM.visible) { ballM.position.set(.7, .6, -4.6); L.right('공이 굴러갈 때', '안전하게 건너서 공을 찾았다!', 3.4) } else L.right(['', '신호등', '양쪽 살피기', '깜빡이는 불', '신호등 없는 길'][L.lv], '안전하게 건넜다! 정말 멋져!', 3.4); setTimeout(() => { if (MINI === m && ph === 'end' && sig()) { st = 'red' } }, 1500) }
     } else if (ph !== 'end') { if (pid === null) yaw = lerp(yaw, 0, Math.min(1, dt * 1.6)); m.eye = [-Math.sin(yaw) * .2, 1.75, 6.2, -Math.sin(yaw) * 10, 1.95, 6.2 - Math.cos(yaw) * 10, 58] }
   };
-  m.peek = () => ({ ph, st, z, seen, safe: safe(), lv: L.lv, q: L.q, over: L.over }); openMini(m);
+  m.peek = () => ({ ph, st, z, seen, safe: safe(), lv: L.lv, q: L.q, over: L.over }); m.air = 'road'; openMini(m);
 };
 addEventListener('pointerdown', e => { if (e.target.closest?.('[data-dy=go]')) MINI?.hold?.(1) }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => MINI?.hold?.(0));
 
