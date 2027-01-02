@@ -38,7 +38,7 @@ const GO = { down: 0, drag: 0, key: null, side: '', t: 0, w: 0, h: 0, box: new T
 const goObj = n => { const k = n.key; return n.obj || k?.obj || k?.m || k?.o?.g || null };
 // 물건이 차지하는 자리. 건물처럼 큰 것은 아이가 서는 쪽의 문 크기만큼만 본다. 물건이 움직여도 따라가게 물건에서 떨어진 만큼(off)으로 적어 둔다
 function goBox(n) {
-  const k = n.key, o = goObj(n); GO.o = o; if (!o) return; const b = GO.box.setFromObject(o); if (b.isEmpty()) b.setFromCenterAndSize(o.getWorldPosition(gV), gV.clone().setScalar(1)); b.max.y = Math.min(b.max.y, b.min.y + 3.2);
+  const k = n.key, o = goObj(n); GO.o = o; if (!o) return; o.updateWorldMatrix(true, true); /* 멀리 있다가 막 보이기 시작한 곳은 자리가 아직 계산되지 않았다 */ const b = GO.box.setFromObject(o); if (b.isEmpty()) b.setFromCenterAndSize(o.getWorldPosition(gV), gV.clone().setScalar(1)); b.max.y = Math.min(b.max.y, b.min.y + 3.2);
   if (k.door || b.max.x - b.min.x > 5 || b.max.z - b.min.z > 5) { const x = k.x ?? (b.min.x + b.max.x) / 2, z = Math.min(b.max.z, k.z === undefined ? 1e9 : k.z - (k.door ? k.r || 0 : 0)), w = k.door ? 1.1 : 1.5; b.min.x = x - w; b.max.x = x + w; b.min.z = z - .2; b.max.z = z }
   o.getWorldPosition(GO.at); GO.off.copy(GO.at)
 }
@@ -52,7 +52,7 @@ function goStep(dt) { // 카메라가 움직인 다음에 부른다(main.js)
   if (GO.o) { const l = Math.min(1, dt * 7); GO.at.lerp(GO.o.getWorldPosition(gV), l); gB.copy(GO.box).translate(gV.copy(GO.at).sub(GO.off)); A = goRect(gB, W, H) }
   if ((GO.t -= dt) < 0) { // 화면의 다른 단추 자리는 가끔만 다시 잰다
     GO.t = .25; GO.w = b.offsetWidth; GO.h = b.offsetHeight; const c = getComputedStyle(b); GO.in = [c.scrollMarginLeft, c.scrollMarginTop, c.scrollMarginRight, c.scrollMarginBottom].map(parseFloat); // 노치와 아래 막대를 비킨 가장자리(style.css)
-    GO.hit = [...document.querySelectorAll(GOHIT)].filter(e => e.offsetWidth && !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top - 8, r.right + 8, r.bottom + 8] }); GO.look = 1
+    GO.hit = [...document.querySelectorAll(GOHIT)].filter(e => e.offsetWidth && !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - 8, r.top - 8, r.right + 8, r.bottom + 8] }); for (const e of document.querySelectorAll('#hud>.left,#hud>.right')) if (e.offsetWidth) GO.in[1] = Math.max(GO.in[1], e.getBoundingClientRect().bottom + 8); /* 위쪽 단추 줄은 언제나 비워 둔다 */ GO.look = 1
   }
   const w = GO.w, h = GO.h, sw = sub?.offsetWidth || 0, sh = sub ? sub.offsetHeight + 8 : 0, g = 16, cy = (A[1] + A[3]) / 2, U = [Math.min(A[0], K[0]), 0, Math.max(A[2], K[2])], bw = Math.max(w, sw), bh = h + sh;
   const AT = { r: [A[2] + g, cy - h / 2], l: [A[0] - g - w, cy - h / 2], u: [(A[0] + A[2] - w) / 2, A[1] - g - bh], R: [U[2] + g, cy - h / 2], L: [U[0] - g - w, cy - h / 2], d: [(A[0] + A[2] - w) / 2, Math.max(A[3], K[3]) + g] };
