@@ -20,6 +20,7 @@ const P2 = {
   doc: { m: 98, max: 3, sz: [100, 2, 1000, 64, 8, 32, 7, 32, 32], near: () => at(42, -24.6), go: () => openDoc(), pic: () => thumb('duodoc', BIG.doc[2]) },
   fire: { m: 99, max: 3, sz: [2, 1, 1, 32, 2 ** 20, 32, 32, 2], near: () => !M.cur && at(-2, -18, 48), go: () => firePlay(5, () => { did('fire'); cheer(2.5); stars(3); talk(MISS.fire.end + ' 별 세 개!') }), pic: () => thumb('mfire', MISS.fire.make), call: r => read(r, 'fire')[3] < 31 },
   sick: { r: 34, max: 4, sz: [2, 9], near: () => !M.cur && at(42, -23.8, 45), go: () => sickJoin(), call: r => !read(r, 'sick')[0], pic: () => thumb('duosick', () => makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b').g) },
+  mon: { m: 118, max: 3, sz: [12, 2, 1, 5, 3, 8, 200, 200, 200, 64, 64, 64], near: () => !M.cur && at(112, 92, 100), go: () => enterMon(), pic: () => stagePic(Math.min(S.hero.stage, 4)) },
   bus: { m: 78, max: 4, sz: [20, 2, 2, 1e7], near: r => Math.hypot(P.x - r.px, P.z - r.pz) < 32 && !M.cur, go: r => busJoin(r), pic: () => thumb('duobus', () => makeTruck('#ffc52e', true).g), call: r => busWait(r) }
 };
 const kindOf = r => { for (const k in P2) if (P2[k].m ? r.d.m === P2[k].m : r.d.m === 0 && r.d.r === P2[k].r) return k; return null };
