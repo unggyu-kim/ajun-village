@@ -44,7 +44,7 @@ function leadTo(a) {
   if (!canLead()) return false; if (AUTO && !a.way) return true; const q = a.to || a, to = mpLand(q.x, q.z); if (!to) return false; if (to !== mpLand(P.x, P.z)) { mapTip(q); leadMap(q); return true }
   LEAD.want = { x: q.x, z: q.z, way: a.way }; LEAD.map = 0; LEAD.at = now; return true;
 }
-function leadMap(q) { if (AUTO || !canLead()) return; LEAD.want = { x: q.x, z: q.z }; LEAD.map = 1; LEAD.at = now } // 바다 건너라 지도로 가야 할 때: 곁에서 지도를 누르라고 알려 준다
+function leadMap(q) { if (AUTO || !canLead()) return; LEAD.want = { x: q.x, z: q.z }; LEAD.map = 1; LEAD.at = now } // 걸어갈 수 없어서 지도로 가야 할 때: 곁에서 지도를 누르라고 알려 준다
 function plan() {
   const w = LEAD.want, l = w.way || mapPath(P.x, P.z, w.x, w.z, !!P.ride, 1) || [[w.x, w.z]]; LEAD.to = { x: w.x, z: w.z }; LEAD.way = w.way; LEAD.l = [[P.x, P.z], ...l]; LEAD.pt = now; LEAD.obs = V.obs.length; LEAD.car = !!P.ride; LEAD.s = LEAD.best = 0;
   let n = 0; LEAD.n = LEAD.l.map((p, i) => n += i ? Math.hypot(p[0] - LEAD.l[i - 1][0], p[1] - LEAD.l[i - 1][1]) : 0); LEAD.len = n; LEAD.sd = clamp(along(LEAD.f.x, LEAD.f.z)[0], 0, 6);

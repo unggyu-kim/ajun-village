@@ -19,5 +19,5 @@ KEEP.push([-33, -178, 5.5, 5], [-27.5, -172.4, 8, 2], [WASHAT[0], WASHAT[1] - 3,
 MPL.rain.push(['그림방', -33, -172.6, -178, mpHouse('그림방', { wall: '#d3f1ff', roof: '#ffb01f', door: '#2f9e6e' })], ['세차장', ...WASHAT, WASHAT[1] - 4, () => thumb('mpwash', washArch)]);
 MPL.sun.push(['옷가게', 191, 48.4, 43, mpHouse('옷가게', { wall: '#ffd1e3', roof: '#ff86b5', door: '#ff7a59', kind: 'flat' })], ['우주 로켓', ...ROCKP, ROCKP[1] - 4, () => thumb('mpfly', BIG.fly[2])], ['모래 놀이터', ...SANDP, SANDP[1] - 3, () => thumb('Bsand', BIG.sand[2])]);
 MPL.candy.push(['공사장', ...DIGP, DIGP[1] - 5, () => thumb('mpdig', BIG.dig[2])], ['블럭쌓기', STAT[0], STAT[1] + 3, STAT[1], () => thumb('mpstk', stackToy)]);
-Object.assign(MPD, { 그림방: [-36, -177], 세차장: [50, -140], 옷가게: [193, 44], '우주 로켓': [166, 55], '모래 놀이터': [201, 19], '흔들흔들 배': [197, 29], 공사장: [-127, -128], 블럭쌓기: [-172, -127] });
+Object.assign(MPD, { 그림방: [-36, -177], 세차장: [50, -140], 옷가게: [193, 44], '우주 로켓': [166, 55], '모래 놀이터': [201, 19], '흔들흔들 배': [197, 29], 공사장: [-105, -144], 블럭쌓기: [-150, -143] });
 })();

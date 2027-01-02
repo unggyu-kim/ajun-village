@@ -22,7 +22,7 @@ S.nt.fl = S.nt.fl || {};
 
 /* ---------- 마을에 핀 꽃 ---------- */
 const WF = []; let wt = 1, got = 0;
-const okAt = (x, z) => { const t = townAt(x, z); if (t !== townAt(P.x, P.z) || onPu(x, z) || !ntClear(x, z, 1.5)) return false; if (t === 'rain' || t === 'sun') { const c = t === 'rain' ? [N2.x, N2.z, N2.r - 6] : [160, 12, 54]; return Math.hypot(x - c[0], z - c[1]) < c[2] && !onRoad(t, x, z, 6.5) } if (t === 'park') return Math.hypot(x + 178, z) < 40; return Math.hypot(x, z) < 56 && !ntRoad(x, z) };
+const okAt = (x, z) => { const t = townAt(x, z); if (t !== townAt(P.x, P.z) || onPu(x, z) || !ntClear(x, z, 1.5)) return false; if (t === 'rain' || t === 'sun') { const c = t === 'rain' ? [N2.x, N2.z, N2.r - 6] : [160, 12, 54]; return Math.hypot(x - c[0], z - c[1]) < c[2] && !onRoad(t, x, z, 6.5) } if (t === 'park') return Math.hypot(x - PKC.x, z - PKC.z) < 40; return Math.hypot(x, z) < 56 && !ntRoad(x, z) };
 function bloomAt(x, z, k) { const g = grp(V.sc, x, 0, z), m = flM(k); m.scale.setScalar(1.25); g.add(m); const f = { k, g, m, x, z, t: rnd(0, 6), up: 0 }; f.a = V.act(g, FLW[k][0], x, z, 1.2, () => pluck(f), 2); f.a.v = '꽃 따기'; f.a.calm = 1; f.a.small = 2; WF.push(f); return f }
 function gone(f) { V.sc.remove(f.g); WF.splice(WF.indexOf(f), 1); const i = V.acts.indexOf(f.a), j = V.picks.indexOf(f.g); if (i >= 0) V.acts.splice(i, 1); if (j >= 0) V.picks.splice(j, 1) }
 function sprout(r0 = 6, r1 = 20) { const l = WHERE[townAt(P.x, P.z)] || WHERE.main; for (let n = 0; n < 14; n++) { const a = rnd(0, 6.283), r = rnd(r0, r1), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (okAt(x, z) && !WF.some(f => Math.hypot(f.x - x, f.z - z) < 3)) return bloomAt(x, z, l[Math.random() * l.length | 0]) } return null }
