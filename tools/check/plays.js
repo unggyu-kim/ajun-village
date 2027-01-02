@@ -312,12 +312,13 @@ async function main() {
   }]);
   // 계단: 옆으로 샜다가 돌아오지 않는다. 오르는 동안 높이가 줄지 않고, 첫 칸을 지나쳐 나가지 않는다
   jobs.push(['deco:stairs', async g => {
-    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { const L = H.data(); L.p = [[2, 2, 0, 0], [1, 1, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['stairs', -4, 1, 0, 2], ['stairdn', -4, 0, 0, 2, 1, 1]]; H.open(L) });
+    await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { window.home0 = H.data(); const L = H.data(); L.p = [[2, 2, 0, 0], [1, 1, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['stairs', -4, 1, 0, 2], ['stairdn', -4, 0, 0, 2, 1, 1]]; H.open(L) });
     for (const [fl, x, z] of [[0, -4, 2.9], [0, -7.2, 1], [1, -6.5, 0], [1, -4, 2]]) {
       await g.page.evaluate(([f, x, z]) => { H.go(f); place(x, z, 0) }, [fl, x, z]); await g.run(400); await g.page.evaluate(() => { if ($('b-go').hidden) throw Error('계단 단추가 없음'); $('b-go').click() }); let min = 9, y = 0, slip = 0;
       for (let k = 0; k < 18; k++) { const p = await g.page.evaluate(f => H.fl === f ? [P.x, Math.abs(P.y)] : null, fl); if (!p) break; min = Math.min(min, p[0]); if (p[1] < y - .2) slip = 1; y = p[1]; await g.run(100) } await g.run(3000);
       const at = await g.page.evaluate(() => H.fl); if (at === fl || slip || min < Math.min(x, -5.9) - .1) throw Error(`계단을 곧게 오르지 못함 ${[fl, x, z, at, slip, min]}`);
     }
+    await g.page.evaluate(() => H.open(home0)); // 이층집으로 남겨 두면 다음 검사의 집에도 계단이 생긴다
   }]);
   jobs.push(['deco', async g => { await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => startEdit()); await g.run(1000); if (!await g.page.evaluate(() => !!edit)) throw Error('꾸미기가 열리지 않음'); for (let i = 0; i < 9; i++) { await g.page.evaluate(i => $('decotabs').children[i].click(), i); await g.run(300); await poke(g, 8, 200) } }]);
   // 눈사람은 눈 올 때만: 안 보일 때는 단추도 화살표도 없고 눌리지도 않는다. 만드는 중에는 날씨가 저절로 바뀌지 않는다
