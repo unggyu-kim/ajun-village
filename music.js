@@ -151,7 +151,7 @@ const padsNow = () => {
   }); pads.sort((a, b) => b.y - a.y); return pads;
 }, pv = new T.Vector3();
 function stepKind() {
-  if (mode === 'home') return 'wood'; if (mode !== 'town') return 'path'; if (onPier() || (Math.abs(P.x - N2.x) < 4 && P.z < -60 && P.z > -82)) return 'wood'; if (weather === 'snow') return 'snow'; if (weather === 'rain' && Math.random() < .35) return 'wet';
+  if (mode === 'home') return 'wood'; if (mode !== 'town') return 'path'; if (onPier() || brOn() || (Math.abs(P.x - N2.x) < 4 && P.z < -60 && P.z > -82)) return 'wood'; if (weather === 'snow') return 'snow'; if (weather === 'rain' && Math.random() < .35) return 'wet';
   for (const p of padsNow()) { if (P.x < p.b.min.x || P.x > p.b.max.x || P.z < p.b.min.z || P.z > p.b.max.z) continue; if (p.m) pv.set(P.x, p.y, P.z).applyMatrix4(p.m); if (p.has()) return p.k }
   return shoreD() < 5.5 ? 'sand' : 'grass';
 }

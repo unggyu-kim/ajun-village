@@ -1,7 +1,7 @@
 // 집에서 사는 재미: 가족이 가구를 스스로 쓰고, 냉장고 재료로 요리해서 같이 먹고, 친구를 불러 파티를 연다
 /* 벽과 문은 walls.js가 맡는다. 여기서는 gapWay(다음에 들를 자리)와 wallFree(사이에 벽이 없는지)만 불러 쓴다. 같은 집에 있는 친구 화면과 맞추는 일은 아래 lfSync 둘레에 있다 */
 (() => {
-share({ hpHome, lfSits, lfHere, lifeStep, lfFridge, lfTick, lfCam, lfNet, hpGot });
+share({ lfCenter, lfSpots, hpHome, lfSits, lfHere, lifeStep, lfFridge, lfTick, lfCam, lfNet, hpGot });
 Object.assign(IC, {
   party: '<path d="M7 41L17 14 33 31z" fill="#ffb01f"/><path d="M13 25l9 11M16 17l13 14" stroke="#ff5a80" stroke-width="3.500"/><circle cx="34" cy="10" r="3.500" fill="#58a6ff"/><circle cx="42" cy="21" r="3" fill="#5ccf76"/><circle cx="24" cy="7" r="2.800" fill="#ff5a80"/><path d="M27 18q2-7 9-4t7-5M32 23q6-3 9 4" fill="none" stroke="#b765d9" stroke-width="3.500"/>',
   blow: '<path d="M5 17h23a6 6 0 1 0-6-6M5 26h32a6 6 0 1 1-6 6M5 35h15a5 5 0 1 1-5 5" fill="none" stroke="#3f9df5" stroke-width="4.500"/>'
@@ -116,8 +116,17 @@ $('pbody').addEventListener('click', e => { const d = e.target.closest('button')
 
 /* ---------- 모두 모이는 일(같이 먹기, 파티) ---------- */
 const lfTables = () => H.items.filter(o => prop(o.t).k === 'table' && !o.on), lfAtT = o => ({ o, x: o.x, z: o.z, y: TOPH[o.t][0] * SIZE[o.s], r: 1.4 * SIZE[o.s] }), lfSnap = c => { if (!c.o) { c.x = Math.round(c.x * 4) / 4; c.z = Math.round(c.z * 4) / 4 } return c }; // 식탁이 아니면 0.25칸에 맞춘다. 친구 화면에 그대로 전하려고
-function lfCenter() { // 식탁이 있으면 식탁, 없으면 가까운 빈 바닥에 돗자리를 편다
-  const o = lfTables().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (o) return lfAtT(o);
+// 긴 식탁은 가운데 한 점이 아니라 가운데 줄에서 잰다. 그 줄에서 (x, z)에 가장 가까운 곳(네모나 동그란 탁자는 한가운데)
+function lfMid(c, x, z) { const o = c.o, t = o && TOPH[o.t]; if (!t) return [c.x, c.z]; const k = SIZE[o.s], l = (t[1] - t[2]) * k, cs = Math.cos(o.r), sn = Math.sin(o.r), dx = x - c.x, dz = z - c.z; if (l > 0) { const a = clamp(dx * cs - dz * sn, -l, l); return [c.x + a * cs, c.z - a * sn] } const b = clamp(dx * sn + dz * cs, l, -l); return [c.x + b * sn, c.z + b * cs] }
+const lfOff = (c, x, z) => { const [a, b] = lfMid(c, x, z); return Math.hypot(x - a, z - b) }, lfNear = (c, x, z) => lfOff(c, x, z) < c.r + 1.9 && lfFree(c.x, c.z, x, z);
+// 밥 먹는 큰 식탁: 내가 어디에 있든 둘레에 의자가 많고 넓은 것. 의자 하나는 가장 가까운 식탁에만 친다. 똑같으면 가까운 것
+function lfMain() {
+  const l = lfTables().map(o => { const t = TOPH[o.t], k = SIZE[o.s]; return { c: lfAtT(o), n: t[1] * t[2] * 4 * k * k, d: Math.hypot(o.x - P.x, o.z - P.z) } });
+  for (const o of H.items) { const p = prop(o.t); if (p.k !== 'seat' || p.own || p.s.length !== 1) continue; const q = l.filter(t => lfNear(t.c, o.x, o.z)).sort((a, b) => lfOff(a.c, o.x, o.z) - lfOff(b.c, o.x, o.z))[0]; if (q) q.n++ }
+  return l.sort((a, b) => Math.abs(a.n - b.n) > .01 ? b.n - a.n : a.d - b.d)[0]?.c;
+}
+function lfCenter() { // 식탁이 있으면 큰 식탁, 없으면 가까운 빈 바닥에 돗자리를 편다
+  const c = lfMain(); if (c) return c;
   let best = null, bs = 1e9; for (let i = 0; i < 60; i++) { const a = i * 2.4, r = i * .16, [x, z] = inHome(P.x + Math.cos(a) * r, P.z + Math.sin(a) * r, 2.4, 2.4, 2), s = r + H.items.reduce((q, t) => q + (t.hang || !t.rad ? 0 : Math.max(0, t.rad + 2 - Math.hypot(t.x - x, t.z - z)) * 4), 0) + (lfFree(P.x, P.z, x, z) ? 0 : 20); if (s < bs) { bs = s; best = [x, z] } } return { x: best[0], z: best[1], y: .09, r: 1.3 };
 }
 function hpCenter(n) { // 파티는 사람이 많으니 모두 둘러설 수 있는 가장 넓은 곳에 잔칫상을 편다
@@ -126,8 +135,8 @@ function hpCenter(n) { // 파티는 사람이 많으니 모두 둘러설 수 있
     const c = { x, z, y: 1.16, r: 1.4, party: 1 }, s = Math.min(n, lfSpots(c, n).filter(p => Math.hypot(p.x - x, p.z - z) < 5.2).length) - Math.hypot(P.x - x, P.z - z) * .07; if (s > bs) { bs = s; best = c } } return best || lfCenter();
 }
 function lfSpots(c, n) { // 둘레에 설 자리. 카메라를 가리지 않게 옆과 뒤부터 채운다
-  const l = [], ok = (x, z) => { const q = inHome(x, z, .7, .9, .8); return Math.hypot(q[0] - x, q[1] - z) < .05 && lfFree(c.x, c.z, x, z) && H.items.every(t => t === c.o || t.hang || t.on || !t.rad || Math.hypot(t.x - x, t.z - z) > t.rad * .72 + .4) && l.every(s => Math.hypot(s.x - x, s.z - z) > gap) }; let gap = 1.75;
-  if (c.o) for (const o of H.items) if (prop(o.t).k === 'seat' && !prop(o.t).own) for (const s of prop(o.t).s) { const one = prop(o.t).s.length === 1, h = one ? Math.atan2(c.x - o.x, c.z - o.z) : o.r, [x, y, z] = lfSeat({ ...o, r: h }, s); if (Math.hypot(x - c.x, z - c.z) < c.r + 1.9 && lfFree(c.x, c.z, x, z)) l.push({ x, y, z, h, sit: 1, one, o }) } // 혼자 앉는 의자는 먹는 동안 식탁 쪽으로 돌려 둔다
+  const l = [], ok = (x, z) => { const q = inHome(x, z, .7, .9, .8); return Math.hypot(q[0] - x, q[1] - z) < .05 && lfFree(c.x, c.z, x, z) && (!c.o || lfOff(c, x, z) > c.r + .5) && H.items.every(t => t === c.o || t.hang || t.on || !t.rad || Math.hypot(t.x - x, t.z - z) > t.rad * .72 + .4) && l.every(s => Math.hypot(s.x - x, s.z - z) > gap) }; let gap = 1.75;
+  if (c.o) for (const o of H.items) if (prop(o.t).k === 'seat' && !prop(o.t).own) for (const s of prop(o.t).s) { const one = prop(o.t).s.length === 1, m = lfMid(c, o.x, o.z), h = one ? Math.atan2(m[0] - o.x, m[1] - o.z) : o.r, [x, y, z] = lfSeat({ ...o, r: h }, s); if (lfNear(c, x, z)) l.push({ x, y, z, h, sit: 1, one, o }) } // 혼자 앉는 의자는 먹는 동안 식탁 쪽으로 돌려 둔다
   const chairs = l.length; for (gap of [1.75, 1.3]) for (const [r, hi] of [[c.r + .8, 1], [c.r + 2.2, 1], [c.r + .9, 0], [c.r + 3.6, 1], [c.r + 2.3, 0], [c.r + 5, 1], [c.r + 6.5, 1]]) for (const a of [1.57, -1.57, 2.2, -2.2, 2.85, -2.85, 1.05, -1.05, 1.9, -1.9, 2.5, -2.5]) { const q = hi ? a : a * .5, x = c.x + Math.sin(q) * r, z = c.z + Math.cos(q) * r; if (l.length < n + chairs && ok(x, z)) l.push({ x, z, y: 0, h: Math.atan2(c.x - x, c.z - z) }) }
   return l;
 }
