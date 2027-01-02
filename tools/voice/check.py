@@ -8,5 +8,5 @@ for k,b in enumerate(B):
     if k%n!=i:continue
     ys=[]
     for c in b: ys+=[librosa.load(f'w{seed}/'+hashlib.md5(c.encode()).hexdigest()[:12]+'.wav',sr=16000)[0],np.zeros(14000,np.float32)]
-    t=''.join(s.text for s in m.transcribe(np.concatenate(ys),language='ko',beam_size=1,temperature=0,condition_on_previous_text=False)[0])
+    b=[c.split('|')[-1] for c in b];t=''.join(s.text for s in m.transcribe(np.concatenate(ys),language='ko',beam_size=1,temperature=0,condition_on_previous_text=False)[0])
     o.write(json.dumps([b,t],ensure_ascii=False)+'\n');o.flush()

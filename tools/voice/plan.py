@@ -37,6 +37,7 @@ for t in U:
         if not have(k): clips[k]=1
 allk=sorted({key(mine(t,i)) for t in L+U for i in range(7)})
 assert all(have(k) for k in allk)
+for c in json.load(open('cast.json')): clips[c]=1 # 캐릭터 목소리(cast.py): '목소리|글'
 C=list(clips);print(len(allk),len(C),sum(map(len,C)))
 json.dump(C,open('clips.json','w'),ensure_ascii=False,indent=0);json.dump(allk,open('all.json','w'),ensure_ascii=False)
 def num(t):
