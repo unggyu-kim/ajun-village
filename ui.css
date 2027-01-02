@@ -1,4 +1,4 @@
-/* 크림색 종이 화면 꾸밈(1.98.0). style.css 다음에 읽어서, 자리와 크기는 style.css가 정하고 색과 테두리와 움직임은 여기서 덮는다.
+/* 크림색 종이 화면 꾸밈(1.99.0). style.css 다음에 읽어서, 자리와 크기는 style.css가 정하고 색과 테두리와 움직임은 여기서 덮는다.
    새 화면을 만들 때: 종이는 var(--paper), 글씨는 var(--ink), 테두리는 2.5px solid var(--line), 그림자는 var(--soft). 꼭 눌러야 하는 단추는 노란색 var(--go)와 var(--gos)(.ok가 이 모양). 글을 모르는 아이도 노란 단추를 찾으면 된다 */
 :root{--go:linear-gradient(#ffdc77,#ffc641);--gos:inset 0 0 0 2.5px #fff9,0 4px 0 #d9982c,0 8px 14px #6a4a3626;--ink:#6a4a36;--paper:#fffaeb;--line:#e6d3ae;--red:#ee7f68;--sun:#f9cb5c;--soft:0 2px 0 #c9a87455,0 6px 14px #6a4a3622;--dots:radial-gradient(#ecd9b3 1.6px,transparent 1.9px) 0 0/20px 20px;}
 @media(max-height:500px) and (orientation:landscape){
@@ -167,3 +167,5 @@
 @media(max-height:500px) and (orientation:landscape){
 :root #minibar button:not(.ok):has(>img){white-space:normal;line-height:1.1;font-size:12.5px;word-break:keep-all}
 }
+/* 아래 글씨(say.js)와 물고기 이름표도 종이 쪽지처럼 */
+:root :is(#toast,#catch){border-color:#8fcfae;box-shadow:var(--soft)}:root #b-bag .got{color:var(--ink)}

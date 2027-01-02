@@ -1,7 +1,7 @@
 // 가방: 모은 재료, 먹을 것과 물고기, 가구, 보물을 한곳에서 그림으로 본다. 누르면 이름을 읽어 주고 할 수 있는 일을 보여 준다
 /* 가방에만 따로 저장하는 것은 없다. 재료(S.nt.it), 장 본 것(S.food), 물고기(S.sea), 산 것과 만든 것(S.own), 창고(집의 st)를 모아서 보여 줄 뿐이라, 전에 모은 것도 그대로 들어 있다 */
 (() => {
-share({ openBag });
+share({ openBag, bagFly });
 Object.assign(IC, {
   bag: '<path d="M16 14V11a8 8 0 0 1 16 0v3" fill="none" stroke="#a5673f" stroke-width="4"/><path d="M9 20q0-8 9-8h12q9 0 9 8v17q0 6-6 6H15q-6 0-6-6z" fill="#ff7a59"/><path d="M9 21h30v6q-15 7-30 0z" fill="#e8583a"/><rect x="14" y="29" width="20" height="10" rx="4" fill="#ffc52e"/><rect x="21" y="23" width="6" height="8" rx="2.500" fill="#fff3d6"/>',
   eat: '<path d="M15 5v13q0 4-3 4v21h-4V22q-3 0-3-4V5M10 5v12" fill="none" stroke="#8b93b8" stroke-width="3.500"/><path d="M30 24h13q0 15-6.500 19Q30 39 30 24z" fill="#fff3dc"/><circle cx="36.500" cy="17" r="8" fill="#ff4b3e"/><path d="M36 9q1-5 6-5" fill="none" stroke="#3fae67" stroke-width="3"/>',
@@ -50,8 +50,17 @@ $('pbody').addEventListener('click', e => {
   if (d.bgx != null) { snd.tap(); return b.closest('.ask').remove() } if (d.bga) { const [i, j] = d.bga.split(',').map(Number), f = list[i]?.a[j]?.[2]; if (!f) return; snd.tap(); closePanel(true); f() }
 });
 // 무언가 얻으면 가방 단추가 통통 튄다
+/* 주운 것: 작은 그림이 통 튀어 올랐다가 가방으로 쏙 들어가고, 단추 밑에 +1이 나온다. 잇달아 주우면 숫자만 올라간다
+   at: 주운 자리 [x, y, z]. name: 처음 찾은 것이면 그림 밑에 이름. 가방 단추가 안 보이면(놀이 안) 위로 떠오르며 사라진다 */
+let flying = 0, got = 0, gotT = 0; const gotI = document.createElement('i'); gotI.className = 'got'; gotI.setAttribute('aria-hidden', 'true');
+function bagFly(pic, at, name = '') {
+  const bag = $('b-bag'), r = bag.getBoundingClientRect(), to = r.width > 4 && getComputedStyle(bag).visibility !== 'hidden' && !document.body.classList.contains('cover'), e = document.createElement('div'), im = document.createElement('img'), v = at && v3.set(...at).project(cam);
+  const x = v ? clamp((v.x + 1) / 2, .12, .88) * innerWidth : innerWidth / 2, y = v ? clamp((1 - v.y) / 2, .25, .8) * innerHeight : innerHeight * .45; e.className = 'fly'; e.setAttribute('aria-hidden', 'true'); im.alt = ''; im.src = pic; e.append(im); if (name) { const b = document.createElement('b'); b.textContent = name; e.append(b) } if (!to) { const b = document.createElement('u'); b.textContent = '+1'; e.append(b) } document.body.append(e); flying++;
+  const p = (a, b, s, o = 1) => ({ transform: `translate(${a}px,${b}px) translate(-50%,-50%) scale(${s})`, opacity: o }), up = Math.max(40, y - innerHeight * .13), hold = name ? 1100 : 260, fin = () => { e.remove(); flying--; if (to) { got++; gotI.textContent = '+' + got; if (!gotI.parentNode) bag.append(gotI); gotI.classList.remove('on'); void gotI.offsetWidth; gotI.classList.add('on'); clearTimeout(gotT); gotT = setTimeout(() => { got = 0; gotI.classList.remove('on') }, 1800); bagBump() } };
+  const all = 280 + hold + 460, k = t => t / all; e.animate([{ ...p(x, y, .2, 0), easing: 'cubic-bezier(.3,1.6,.6,1)' }, { ...p(x, up, 1), offset: k(280) }, { ...p(x, up, 1), offset: k(280 + hold), easing: 'cubic-bezier(.5,0,.8,.6)' }, to ? p(r.left + r.width / 2, r.top + r.height / 2, .3) : p(x, up - 50, .9, 0)], { duration: all, fill: 'forwards' }); setTimeout(fin, all);
+}
 function bagBump() { const b = $('b-bag'); b.classList.remove('come'); void b.offsetWidth; b.classList.add('come') }
 $('b-bag').onclick = () => { if (busy || SEA.f || GD.sit) return; snd.tap(); openBag(); say(list.length ? '무엇이 들어 있을까?' : TAB[tab][4]) };
 const held = () => [S.nt.it, S.nt.fl, S.food, S.sea.fish].reduce((a, o) => a + Object.values(o).reduce((n, v) => n + (+v || 0), 0), S.own.length); let seen = held();
-setInterval(() => { const n = held(); if (n > seen && started) bagBump(); seen = n }, 700);
+setInterval(() => { const n = held(); if (n > seen && started && !flying && !got) bagBump(); seen = n }, 700);
 })();

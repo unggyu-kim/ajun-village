@@ -57,7 +57,7 @@ const shellM = g => { for (let i = 0; i < 7; i++) { const a = (i - 3) * .3; add(
 const SHL = { l: [], t: 1 };
 function gShells(dt) {
   const r = Math.hypot(P.x, P.z); if (started && r > 44 && !farOff() && P.y < 2 && (SHL.t -= dt) < 0) { SHL.t = 9; if (SHL.l.length < 4) { const a = Math.atan2(P.x, P.z) + rnd(-.45, .45), q = rnd(61.8, 65), x = Math.sin(a) * q, z = Math.cos(a) * q; if (ntClear(x, z, 1) && !(Math.abs(x - 7) < 5 && z < 0) && !(Math.abs(x + 1) < 4 && z > 0) && Math.hypot(x - P.x, z - P.z) > 4) { const q = Math.random(), k = q < .1 ? 'pearl' : q < .5 ? 'stone' : 'shell', g = mk(GIT[k][1]); g.scale.setScalar(1.35); g.position.set(x, -.12, z); g.rotation.y = rnd(0, 6); V.sc.add(g); SHL.l.push({ g, x, z, k }) } } }
-  for (const s of [...SHL.l]) { const d = Math.hypot(P.x - s.x, P.z - s.z); if (d > 45) { V.sc.remove(s.g); SHL.l.splice(SHL.l.indexOf(s), 1) } else if (d < 1.4 && P.y < 1 && !busy && !P.ride) { V.sc.remove(s.g); SHL.l.splice(SHL.l.indexOf(s), 1); gGet(s.k); snd.star(); burst(V.sc, s.x, .6, s.z, ['#ffb3c8', '#fff'], s.k === 'pearl' ? 24 : 10, 4); starBit(); talk({ shell: '예쁜 조개를 주웠다!', stone: '조약돌을 주웠다!', pearl: '우와, 진주를 찾았다!' }[s.k]) } }
+  for (const s of [...SHL.l]) { const d = Math.hypot(P.x - s.x, P.z - s.z); if (d > 45) { V.sc.remove(s.g); SHL.l.splice(SHL.l.indexOf(s), 1) } else if (d < 1.4 && P.y < 1 && !busy && !P.ride) { V.sc.remove(s.g); SHL.l.splice(SHL.l.indexOf(s), 1); gGet(s.k); snd.star(); burst(V.sc, s.x, .6, s.z, ['#ffb3c8', '#fff'], s.k === 'pearl' ? 24 : 10, 4); starBit(); bagFly(gItPic(s.k), [s.x, .6, s.z]); talk({ shell: '예쁜 조개를 주웠다!', stone: '조약돌을 주웠다!', pearl: '우와, 진주를 찾았다!' }[s.k]) } }
 }
 
 // 나뭇잎, 조약돌, 진주, 보석: 나무, 바닷가, 낚시, 땅파기, 몬스터에서 얻는다

@@ -779,6 +779,7 @@ const SAY_LIST = `
 06yr4r8
 06z0dof
 06zshml
+06zuz8d
 070195y
 070sbc1
 0712fxc
@@ -1768,6 +1769,7 @@ const SAY_LIST = `
 0fr5bof
 0frea4w
 0frfzu5
+0frgumc
 0frk8yn
 0frp43a
 0frvpq8
