@@ -110,7 +110,7 @@ openCafe = function (from) { // from은 [x, z]. 다른 놀이를 하다 돌아�
   const pals = () => Object.values(N.R).filter(r => r.d.m === CAFEM); m.net = () => ({ x: k.x, y: k.y, z: k.z, h: kid.g.rotation.y, s: zn === 'duck' || zn === 'slide' ? 1 : zn === 'tramp' && air && vy > 0 ? 2 : zn === 'claw' ? 4 : 0 }); m.pose = r => r.d.s === 1 ? 'sit' : r.d.s === 2 ? 'cheer' : r.d.s === 4 ? 'work' : 'stand'; m.goPal = r => { if (zn === 'floor') goal = { r, t: 7 } }; m.hail = r => { hd = Math.atan2(r.px - k.x, r.pz - k.z) };
 
   /* 손가락: 밀면 걷고, 콕 누르면 그것에 반응한다 */
-  m.down = () => { idle = 0; if (zn === 'claw') { v2.copy(ptr); if (C.tap(find)) JOY.end() } };
+  m.down = () => { idle = 0; if (zn === 'claw') { v2.copy(ptr); if (C.tap(find)) JOY.end() } }; m.move = () => { if (zn === 'claw') C.drag() };
   m.tapUp = () => {
     if (hop1 || zn === 'claw') return; if (zn === 'duck') { rv += ra > 0 ? -1.4 : 1.4; return snd.boing() } v2.copy(ptr); const r = find(pals().map(r => r.g), 'net'); if (r) return void tapNet(N.R[r]); const o = find([bam, ...vis].map(o => o.g), 'cf'); if (o) { o.joy = 1.5; snd.star(); return o === bam ? talkAs('bam', '어서 와! 마음껏 놀다 가!') : o === vis[0] ? talkAs('chum', pick(['볼풀장 진짜 재밌어!', '같이 놀자!'])) : talkAs('gil', pick(['나도 인형 뽑을래!', '같이 놀자!'])) }
     ray.setFromCamera(v2, cam); const q = ray.ray, t = (.8 - q.origin.y) / q.direction.y, x = q.origin.x + q.direction.x * t, z = q.origin.z + q.direction.z * t; if (Math.abs(x - PX) < PW && Math.abs(z - PZ) < PD) { B.kick(x, z, 1.5, 9); snd.bubble(); return } if (zn === 'tramp') return jump();
@@ -118,7 +118,7 @@ openCafe = function (from) { // from은 [x, z]. 다른 놀이를 하다 돌아�
   m.how = () => { if (hop1) return null; if (zn === 'claw') return C.how(); if (zn === 'tramp') return [barBtn('.ok')]; if (zn === 'duck') return [[k.x, 2, k.z + .6], [k.x, 1, k.z + 1.6]]; if (near && near !== 'door') return [barBtn('.want')]; const d = zn === 'pit' && ducks.find(d => !d.on), x = d ? clamp(d.x - k.x, -3, 3) : zn === 'lane' ? -3 : k.x < 2 ? -4 : 4; return [[k.x, k.y + .3, k.z], [k.x + x, k.y + .3, k.z + (d ? clamp(d.z - k.z, -2, 2) : 0)]] };
 
   m.cam = a => {
-    const cl = zn === 'claw', D = cl ? 11.6 : a > 1 ? 15.5 : 23; HV.base = cl ? .3 : .4; HV.lo = .4; HV.hi = 1.7; const d = clamp(HV.d, HV.lo, HV.hi), p = clamp(HV.base + HV.p, .09, 1.33); if (cl) return [C.X + 1.2, 3.05 + Math.sin(p) * D * d, C.Z + 1 + Math.cos(p) * D * d, C.X + 1.2, 3.05, C.Z + 1];
+    const cl = zn === 'claw', [vx, vy0, vd] = cl ? C.view(a) : [0, 0, 0], D = cl ? vd : a > 1 ? 15.5 : 23; HV.base = cl ? .36 : .4; HV.lo = .4; HV.hi = 1.7; const d = clamp(HV.d, HV.lo, HV.hi), p = clamp(HV.base + HV.p, .09, 1.33); if (cl) return [C.X + vx, vy0 + Math.sin(p) * D * d, C.Z + 1 + Math.cos(p) * D * d, C.X + vx, vy0, C.Z + 1];
     const t = clamp((1 - d) / (1 - HV.lo), 0, 1), e = Math.min(X1 - 1, D * d * .325 * a - 1), c = clamp(k.x, -X1 + e, X1 - e), x = lerp(c, k.x, t), y = 1.9 + camK * .62, z = lerp(clamp(k.z - 1.8, -3.4, 2.6), k.z - 1, t), F = D + camK * .9; return [x, y + Math.sin(p) * F * d, z + Math.cos(p) * F * d, x, y, z];
   };
   const bump = () => { for (let n = 0; n < 2; n++) { for (const [x, z, r] of OBS) { const dx = k.x - x, dz = k.z - z, d = Math.hypot(dx, dz) || .01, R = r + .38; if (d < R) { k.x = x + dx / d * R; k.z = z + dz / d * R } } for (const [x, z, w, e] of BOX) { const dx = k.x - x, dz = k.z - z, a = w + .38 - Math.abs(dx), b = e + .38 - Math.abs(dz); if (a > 0 && b > 0) a < b ? k.x += Math.sign(dx || 1) * a : k.z += Math.sign(dz || 1) * b } } k.x = clamp(k.x, -X1 + .7, X1 - .7); k.z = clamp(k.z, ZB + .8, ZF - .5) };
@@ -168,6 +168,7 @@ openCafe = function (from) { // from은 [x, z]. 다른 놀이를 하다 돌아�
 const k0 = new T.Vector3();
 $('minibar').addEventListener('pointerdown', e => { if (cafeM && MINI === cafeM && e.target.closest('[data-cf=jump]')) { cafeM.jump(); jelly0(e.target.closest('button')) } }); const jelly0 = b => b.animate?.([{ scale: .9 }, { scale: 1 }], 160);
 $('minibar').addEventListener('click', e => { const q = e.target.closest('[data-cf]')?.dataset.cf; if (q && q !== 'jump' && cafeM && MINI === cafeM) cafeM.pick(q) });
+for (const t of ['pointerup', 'pointercancel']) gl.addEventListener(t, () => { if (cafeM && MINI === cafeM) cafeM.peek().C.up() }); // 나오는 문에서 꺼내던 인형을 놓을 때
 $('mini-x').addEventListener('click', () => { if (cafeM && MINI === cafeM && cafeM.locked) cafeM.back() }); // 뽑기 기계 앞에서는 한 걸음 물러난다
 const cafePic = () => mk(g => { add(g, cyl(1.9, 2, .9, 36), '#58a6ff', 0, .1); add(g, cyl(1.95, 1.95, .2, 36), W, 0, .1); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i / 26) * 1.6; add(g, ball(.36, 14), COL[i % 6], Math.cos(a) * r, .68 + (1 - r / 1.6) * .5, Math.sin(a) * r) } const d = DOLLS[0][1](); d.scale.setScalar(.95); d.position.set(0, .7, 0); g.add(d) });
 BIG.kcafe = ['키즈카페', '#ffe1ef', cafePic, () => openCafe()];
