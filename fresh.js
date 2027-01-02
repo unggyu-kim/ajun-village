@@ -8,7 +8,9 @@ $('login').addEventListener('click', () => { verHold = Date.now() + 180000 }, tr
 const deep = () => edit || HD || CALL || RC || micOpen() || RAID?.on || ['draw', 'panel', 'invite', 'bye', 'clgo'].some(i => !$(i).hidden) || !!document.activeElement?.matches?.('input,textarea') || document.body.classList.contains('cls');
 setInterval(() => {
   const t = performance.now(); if (Math.hypot(P.x - px, P.z - pz) > .05) busyAt = t; px = P.x; pz = P.z;
-  if (mode !== from) { if (from && mode === 'town') home = t; from = mode }
+  // 집에 들어가면 새 버전이 있는지 바로 묻고, 바꾸는 것은 밖으로 나왔을 때 한다
+  if (mode !== from) { if (from && mode === 'town') home = t; if (mode === 'home') { verNext = verFail = 0; checkVer() } from = mode }
+  if (t - home < 5000) verGo(); // 마을로 나온 아이가 다른 놀이를 시작하기 전에
 }, 500);
 // back: 방금 나갔다 돌아왔다. 아니면 마을로 막 돌아왔을 때나, 마을에서 15초쯤 가만히 있을 때
 function verCalm(back) {
@@ -21,5 +23,16 @@ function verLeave(first) {
 }
 // 새로 열린 다음: 있던 자리에서 시작한다
 try { const s = JSON.parse(sessionStorage.getItem('spot')); sessionStorage.removeItem('spot'); if (sessionStorage.getItem('go') && s?.every(Number.isFinite)) [P.x, P.z] = s } catch { }
+// 새 버전으로 바뀐 다음 처음 들어오면 위에 작은 알림을 한 번만 띄운다. 놀이를 막지 않고 저절로 사라진다. 누르면 게시판(아이는 그림 소식, 어른은 패치 노트)
+// 기기마다 버전에 한 번. 처음 온 기기에는 띄우지 않는다(이 알림이 생기기 전부터 쓰던 기기는 백업에 적힌 버전으로 안다)
+const was = raw('seenv') ?? raw('baks')?.v; if (!was) rawSave('seenv', VER);
+const calm = () => started && !document.hidden && ['town', 'home'].includes(mode) && !edit && !busy && !CALL && !CHAT.on && !sayOn() && !document.body.classList.contains('cls') && !document.body.classList.contains('cover') && !$('wipe').classList.contains('on') && ['panel', 'clgo', 'invite', 'chip', 'autochip', 'bye'].every(i => $(i).hidden);
+function verNote() {
+  const old = oldOf(N.me ?? 0), b = document.createElement('button'), bye = () => { b.classList.remove('on'); clearInterval(look); setTimeout(() => b.remove(), 400) }; rawSave('seenv', VER); b.id = 'newv'; b.dataset.noread = '';
+  b.innerHTML = ico('news') + (old ? `<span><b>${VER} 버전으로 바뀌었어요</b><small>눌러서 바뀐 점 보기</small></span>` : '<span><b>새로워졌어요!</b></span>'); b.onclick = () => { snd.tap(); bye(); openNews() };
+  document.body.append(b); void b.offsetWidth; b.classList.add('on'); if (!old) { tone(784, 1175, 0, .25, 'sine', .1); say('새로워졌어요!') }
+  const t = performance.now(), look = setInterval(() => { if (performance.now() - t > 7000 || !['town', 'home'].includes(mode) || ['panel', 'clgo', 'invite', 'chip', 'autochip'].some(i => !$(i).hidden)) bye() }, 250);
+}
+if (was && was !== VER) { let n = 0; const w = setInterval(() => { n = calm() ? n + 1 : 0; if (n > 2) { clearInterval(w); verNote() } }, 500) }
 share({ verCalm, verLeave });
 })();
