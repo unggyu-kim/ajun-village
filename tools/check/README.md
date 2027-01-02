@@ -19,7 +19,7 @@ node cafe.js       # 1분. 접속한 친구끼리 키즈카페 안에서 만나�
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node hand.js       # 1분. 친구 메뉴와 손잡고 같이 이동하기를 두 화면으로
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
-node duo.js        # 2분. 숨바꼭질, 축구, 과자 기차, 버스를 친구와 같이 하는지 두세 화면으로. 일부만: node duo.js hide bus
+node duo.js        # 3분. 숨바꼭질, 피자 가게, 몬스터 섬, 모래성 같은 마을 놀이를 친구와 같이 하는지 두세 화면으로. 일부만: node duo.js hide bus, 반만: node duo.js 1/2
 node park.js       # 1분. 놀이공원 놀이기구를 친구와 같이 타는지 두세 화면으로. 일부만: node park.js coaster bump
 node newver.js     # 1분 반. 옛날 버전이 열려 있던 아이패드와 갤럭시가 새 버전으로 바뀌는지, 노는 중에 끊지 않는지
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로

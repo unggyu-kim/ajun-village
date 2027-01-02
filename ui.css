@@ -212,3 +212,5 @@ body[data-mode=mini]:not(.cls) #fight{right:calc(var(--dw) + 14px)}
 :root #minibar.clsp button:active{transform:translateY(5px);box-shadow:0 1px 0 #d8bd8c}
 :root #minibar.clsp button>img{flex:none;width:100%;height:calc(var(--k)*.9);object-fit:contain;padding:calc(var(--k)*.04);background:var(--c);border-bottom:3px solid var(--line)}
 :root #minibar.clsp button>span{display:block;font-size:calc(var(--k)*.15);line-height:1.1;white-space:nowrap}
+/* 새 버전으로 바뀌었다는 작은 알림(fresh.js). 위 단추 줄 바로 아래에 나왔다가 저절로 사라진다 */
+#newv{position:fixed;left:50%;top:calc(var(--btn) + 24px + var(--st));translate:-50% -14px;z-index:5;display:flex;align-items:center;gap:10px;padding:5px 20px 5px 10px;border-radius:99px;background:var(--paper);border:2.5px solid var(--line);box-shadow:var(--soft);color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .35s,translate .35s;font-size:clamp(18px,2.2vw,26px)}#newv.on{opacity:1;translate:-50% 0}#newv svg{width:38px;height:38px;flex:none}#newv b{font-weight:400;display:block;line-height:1.15}#newv small{display:block;font-size:.66em;opacity:.75;line-height:1.2}#newv span{text-align:left}
