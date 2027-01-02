@@ -61,7 +61,25 @@ function picsTo(c) {
 }
 if (ACCT) { const c = PERCH.some(k => raw('@0:' + k) != null) ? 0 : raw('me'); if (c != null) picsTo(c) }
 const LOADED = slotOf(raw('me', 0)), lookOf = n => n === 'kdraft' ? ED : n[0] === '~' ? wkLook(n) : TOWN[n], keepTown = () => { rawSave('town', rawH(TOWN)); rawSave('mych', MY); rawSave('chp', PEND) };
-const isMine = k => MY.includes(k) || (!!ACCT && BH[k]?.o === ACCT.g), whoIs = n => typeof n === 'string' ? TOWN[n]?.nm || NAMES[BH[n]?.b]?.[0] || '친구' : NAMES[n]?.[0] || '친구';
+const isMine = k => MY.includes(k) || (!!ACCT && BH[k]?.o === ACCT.g), rawNm = n => typeof n === 'string' ? TOWN[n]?.nm || NAMES[BH[n]?.b]?.[0] || '친구' : NAMES[n]?.[0] || '친구';
+/* 부모 이름은 첫 아이 이름을 따라 저절로 정해진다: "아준이 엄마", "지호 아빠". 기록에는 전처럼 "엄마", "아빠"로 적혀 있고 보여 줄 때만 붙이므로, 아이 이름을 고치면 따라 바뀐다.
+   직접 다른 이름을 지은 부모는 그 이름 그대로다. whoIs: 보이는 이름, rawNm: 적혀 있는 이름(목소리와 부르는 말) */
+const isPa = w => w === '엄마' || w === '아빠', paNm = (kid, w) => kid && RELS[kid] === undefined ? `${kid}${hasB(kid) ? '이' : ''} ${w}` : w, bOf = n => BH[n] ? BH[n].b : n;
+// 그 아이의 첫째 형제. 아준이는 늘 아준이
+function elder(c) { for (let i = 0; i < 6 && c !== 0; i++) { const r = relOf(c), o = r?.[1] === '동생' ? r[0] : Object.keys(TOWN).find(k => TOWN[k].to === c && ['형', '누나', '오빠', '언니'].includes(TOWN[k].as)); if (o === undefined) break; c = o } return c }
+function kidOf(n, mate = 1) { // 그 부모의 첫 아이. 없으면 null
+  n = bOf(n); if (typeof n !== 'string') return n === 3 || n === 4 ? 0 : null; const r = relOf(n), by = l => Object.keys(TOWN).filter(k => TOWN[k].to === n && l.includes(TOWN[k].as)).sort((a, b) => TOWN[a].t - TOWN[b].t || (a < b ? -1 : 1))[0];
+  if (r && isPa(r[1])) return elder(r[0]); const c = by(['아들', '딸']); if (c) return elder(c); if (!mate) return null;
+  const w = ['남편', '아내'], m = r && w.includes(r[1]) ? r[0] : by(w); return m === undefined ? null : kidOf(m, 0);
+}
+const whoIs = n => { const w = rawNm(n); if (!isPa(w)) return w; const k = kidOf(n); return k === null ? w : paNm(rawNm(k), w) };
+const paAll = () => [3, 4, ...Object.keys(TOWN).filter(k => isPa(TOWN[k].nm))].map(n => [n, whoIs(n), rawNm(n)]).filter(q => q[1] !== q[2]).sort((a, b) => b[1].length - a[1].length);
+const paCut = (t, l) => l.reduce((s, [, a, b]) => s.split(a).join(b).split(a.replace('아준', '아\u2060준')).join(b), t), paIn = t => /\S (엄마|아빠)/.test(t);
+const paRaw = t => paIn(t) ? paCut(t, paAll()) : t; // 목소리 파일을 찾을 때: "지호 엄마가 왔어"는 "엄마가 왔어"로 읽는다
+// 아이가 제 부모를 부를 때는 그냥 "엄마", "아빠"다
+function paMine(t) {
+  const me = bOf(N.me ?? 0); if (!paIn(t) || oldOf(me)) return t; const r = relOf(me), up = r && (r[1] === '아들' || r[1] === '딸') ? kidOf(r[0]) : elder(me); return paCut(t, paAll().filter(q => kidOf(q[0]) === up));
+}
 const callOf = n => { if (typeof n !== 'string') return NAMES[n]?.[1] || '친구야'; const c = TOWN[n], w = c?.nm || '친구'; if (c && SIZES[c.z][1] > 1.1) return w; return w.length > 2 && w.endsWith('이') && hasB(w.slice(0, -1)) ? w.slice(0, -1) + '아' : w + (hasB(w) ? '아' : '야') };
 // 처음부터 있던 캐릭터는 이 계정이 고른 집이 먼저다. 돌아다니는 사람이면 가족 계정이나 다른 계정의 같은 캐릭터가 고른 집을 따른다
 function baseHome(n) {
@@ -232,5 +250,6 @@ function invDo(a, k) {
 }
 share({ cardPut, AUNT0, wkCard, cardId, oldOf, isBig, readTown, HOUSES, SIZES, SKINS, STYLES, RELS, MAXMINE, CID, cleanName, hasB, iga, rang, iya, ine, firstRoom, PEND, HL, HPEND, BPEND, LOADED, lookOf, keepTown,
   isMine, whoIs, callOf, homeOf, liveIn, myHouse, houseName, lookSig, faceFor, wearFor, needLogin, inAcct, shown, pickList, nearTo, atMine, claimable,
+  rawNm, isPa, paNm, elder, paRaw, paMine,
   housePic, lastAt, played, isB, bigOf, npcWear, relOf, relText, townLater, myCard, kinCh, kinB, famAsk, askRows });
 })();

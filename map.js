@@ -1,4 +1,4 @@
-// 마을 지도: 그림으로 그린 지도에 건물, 나, 지금 접속한 친구를 보여 준다. 지도에서 건물, 친구, 빈 땅을 누르면 거기까지 스스로 걸어간다
+// 마을 지도: 모든 마을이 진짜 방향대로 있는 지도 한 장과 마을마다의 지도. 그림으로 그린 지도에 건물, 나, 지금 접속한 친구를 보여 준다. 지도에서 건물, 친구, 빈 땅을 누르면 거기까지 스스로 걸어간다
 let AUTO = null; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ palAt, openMap, mapTip, autoGo, autoStop, autoStep, mapPath });
@@ -31,9 +31,27 @@ MPL.dino = MPL.main.filter(l => ['공룡 마을', '화산', '밤톨이네 집', 
 const animPic = k => thumb('mpan' + k, () => makeAnim(k).g, [1.5, 2.6]);
 const mpName = k => k === 'home' || HOUSES[k] ? houseName(k) : k, euro = w => { const c = (w.charCodeAt(w.length - 1) - 44032) % 28; return w + (c > 0 && c !== 8 ? '으로' : '로') };
 // 지도에서 그림이 겹치지 않게 조금 옮겨 그리는 곳
-const MPD = { 분리수거장: [2.5, -182], '신호등 건널목': [.5, -155.5], 놀이터: [-11, 33], aunt2: [-25, -196], rain1: [-7, -196], rain2: [12, -196], rain3: [31, -196], '코코네 캠핑카': [41, -96], 소방서: [31, -23], 병원: [47, -31], 화산: [-51, -17], '공룡 마을': [-41, 16], 텃밭: [-33, 43], '배 타는 곳': [-1, 67], '밤톨이네 집': [-36, -5], '첨벙이네 집': [-55, 5], '오리 연못': [-12, -91], 운동장: [23, -141], '무지개 꽃밭': [-12, -141], '춤추는 분수': [26, -168], 시계탑: [7, -120], 학교: [7, -141], 롤러코스터: [PKC.x - 27, PKC.z - 22], 대관람차: [PKC.x, PKC.z - 27], '빙글빙글 찻잔': [PKC.x - 19, PKC.z + 11], 범퍼카: [PKC.x + 23, PKC.z + 9], 회전목마: [PKC.x, PKC.z + 9], 퍼레이드: [PKC.x - 11, PKC.z + 25], '점프 놀이': [PKC.x - 35, PKC.z + 10], '표 사는 곳': [PKC.x + 3, PKC.z + 37], '솜사탕 가게': [PKC.x + 17, PKC.z + 25] };
+const MPD = { 박물관: [-12, -52], 분리수거장: [2.5, -182], '신호등 건널목': [.5, -155.5], 놀이터: [-11, 33], aunt2: [-25, -196], rain1: [-7, -196], rain2: [12, -196], rain3: [31, -196], '코코네 캠핑카': [41, -96], 소방서: [31, -23], 병원: [47, -31], 화산: [-51, -17], '공룡 마을': [-41, 16], 텃밭: [-33, 43], '배 타는 곳': [-1, 67], '밤톨이네 집': [-36, -5], '첨벙이네 집': [-55, 5], '오리 연못': [-12, -91], 운동장: [23, -141], '무지개 꽃밭': [-12, -141], '춤추는 분수': [26, -168], 시계탑: [7, -120], 학교: [7, -141], 롤러코스터: [PKC.x - 27, PKC.z - 22], 대관람차: [PKC.x, PKC.z - 27], '빙글빙글 찻잔': [PKC.x - 19, PKC.z + 11], 범퍼카: [PKC.x + 23, PKC.z + 9], 회전목마: [PKC.x, PKC.z + 9], 퍼레이드: [PKC.x - 11, PKC.z + 25], '점프 놀이': [PKC.x - 35, PKC.z + 10], '표 사는 곳': [PKC.x + 3, PKC.z + 37], '솜사탕 가게': [PKC.x + 17, PKC.z + 25] };
 // 마을마다 보이는 범위 [왼쪽, 위, 너비, 높이]
-const MPV = { main: [-71, -69, 142, 146], rain: [-66, -221, 146, 146], sun: [94, -54, 132, 132], park: [PKC.x - 50, PKC.z - 50, 100, 100], candy: [CDC.x - 50, CDC.z - 50, 100, 100], dino: [-70, -28, 56, 56] };
+const MPV = { main: [-88, -71, 172, 148], rain: [-66, -221, 146, 146], sun: [94, -54, 132, 132], park: [PKC.x - 50, PKC.z - 50, 100, 100], candy: [CDC.x - 50, CDC.z - 50, 100, 100], dino: [-70, -28, 56, 56] };
+// 모든 마을을 진짜 방향대로 한 장에 그린 지도. 마을이 더 생기면 여기(가운데 x, z, 크기)와 범위만 더한다
+MPV.all = [-178, -222, 404, 304];
+const MPT = { main: [0, 0, 67], rain: [N2.x, N2.z, N2.r], sun: [N3.x, N3.z, N3.r], park: [PKC.x, PKC.z, PKC.r], candy: [CDC.x, CDC.z, CDC.r] }, MPTD = { main: [10, -4], dino: [-42, 8] }; // MPTD: 그림을 조금 옮겨 그리는 곳
+const mpT = k => k === 'all' ? { name: '모든 마을', c: '#cdeaf6', pic: () => MAPALL } : TOWNS[k];
+// 이 마을에서 걸어서 나가는 길 [가는 마을, 이쪽 끝, 저쪽 끝]. 공룡 마을은 아준이네 마을의 서쪽이라 오른쪽이 아준이네 마을이다
+const mpWays = k => k === 'dino' ? [['main', [-30, -4], [0, -4]], ...mpWays('main').filter(w => w[0] === 'park')] : [['main', 'rain', [7, -58], [7, -82]], ...BRS.map(b => [b.home, b.k, b.a, b.b])].flatMap(([p, q, a, b]) => p === k ? [[q, a, b]] : q === k ? [[p, b, a]] : []);
+// 그 길을 따라 나가다가 지도 가장자리에 닿는 곳에 건너편 마을의 그림을 둔다. 누르면 그 마을 지도가 나온다
+function mpSigns(k, tip) {
+  const v = MPV[k]; return mpWays(k).map(([t, a, b]) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1], ax = (a[0] - v[0]) / v[2], az = (a[1] - v[1]) / v[3], ux = dx / v[2], uz = dz / v[3], side = Math.abs(ux) > Math.abs(uz), n = side ? ((ux > 0 ? .91 : .09) - ax) / ux : ((uz > 0 ? .85 : .13) - az) / uz, X = clamp(ax + ux * n, .09, .91), Y = clamp(az + uz * n, .13, .85);
+    return `<button class="mway${tip === t ? ' tip' : ''}" data-mt="${t}" aria-label="${TOWNS[t].name}" style="left:${X * 100}%;top:${Y * 100}%;--a:${Math.atan2(dz, dx)}rad;--c:${WAYC[t]}"><i></i><img alt="" src="${TOWNS[t].pic()}"><b>${TOWNS[t].name}</b></button>` }).join('');
+}
+const WAYC = { main: '#e8604c', rain: '#3f7df0', sun: '#ff9a2e', park: '#ff5a80', candy: '#b573e0', dino: '#3fae67' };
+const MAPALL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 31V13M24 31H41M24 31L8 27M24 13H8" stroke="#cf8f50" stroke-width="4"/>' + [[24, 32, 9], [24, 12, 9], [40, 31, 7], [8, 27, 6.5], [8, 12, 6.5]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe2a3"/><circle cx="${x}" cy="${y}" r="${r - 2}" fill="${['#ff8a72', '#6fa4ff', '#ffc52e', '#ff8fb8', '#c79af0'][i]}"/>`).join('') + '</svg>');
+// 모든 마을 지도는 방향과 거리가 틀어지지 않게 늘이지 않고 상자 안에 가장 크게 넣는다
+function mpFit() { const o = $('pbody').querySelector('.mwld'); if (!o) return; const b = o.parentNode, k = Math.min(b.clientWidth / MPV.all[2], b.clientHeight / MPV.all[3]); o.style.width = MPV.all[2] * k + 'px'; o.style.height = MPV.all[3] * k + 'px' }
+addEventListener('resize', mpFit);
+const mpWorld = tip => { const v = MPV.all; return `<div class="mwld"><svg viewBox="${v.join(' ')}" aria-hidden="true">${Object.keys(MPT).map(mpBridge).join('')}${Object.keys(MPT).map(k => MPG[k]()).join('')}</svg>${Object.keys(TOWNS).map(k => { const [x, z] = MPTD[k] || MPT[k]; return `<button class="mtown${k === 'dino' ? ' sm' : ''}${tip === k ? ' tip' : ''}" data-mt="${k}" aria-label="${TOWNS[k].name}" style="left:${(x - v[0]) / v[2] * 100}%;top:${(z - v[1]) / v[3] * 100}%"><img alt="" src="${TOWNS[k].pic()}"><b>${TOWNS[k].name}</b></button>` }).join('')}<div class="mpins"></div></div>` };
 const mpTown = (x, z) => brOn(x, z) ? townAt(x, z) : onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(x, z) ? 'sun' : z < -72 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 4 ? 'rain' : 'main';
 const mpRing = k => { const q = ROADS[k], r = (c, w, e = '') => `<rect x="${q.x - q.w}" y="${q.z - q.d}" width="${q.w * 2}" height="${q.d * 2}" rx="${q.r}" fill="none" stroke="${c}" stroke-width="${w}" ${e}/>`; return r('#f0e2c6', 10) + r(TONE.road, 6.4) + r('#fff4c4', .5, 'stroke-dasharray="2 2"') }, mpZeb = l => l.map(([x, z, v]) => [-2, -1, 0, 1, 2].map(i => v ? `<rect x="${x - 2.8}" y="${z + i * 1.2 - .35}" width="5.6" height=".7" fill="#fff"/>` : `<rect x="${x + i * 1.2 - .35}" y="${z - 2.8}" width=".7" height="5.6" fill="#fff"/>`).join('')).join('');
 const mpRoad = (d, c = '#f6e6c3', w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`, mpIsle = (x, z, r) => `<circle cx="${x}" cy="${z}" r="${r + 3}" fill="#fff" opacity=".45"/><circle cx="${x}" cy="${z}" r="${r}" fill="#ffe2a3"/><circle cx="${x}" cy="${z}" r="${r - 5}" fill="#8edb72"/>`;
@@ -59,33 +77,34 @@ const palFar = r => r.d.m % 20 === 0 && ((r.d.y || 0) > 3 || r.d.r === 12 || !mp
 
 /* ---------- 지도 화면 ---------- */
 const MP = { k: 'main', t: 0, to: null, tt: -9 };
-const mpSee = (k, x, z) => k === 'dino' ? townAt(x, z) === 'dino' : mpTown(x, z) === k; // 이 지도에 보이는 자리인지
-const mpFar = () => hereTown() !== MP.k && !(MP.k === 'main' && hereTown() === 'dino');
+const mpSee = (k, x, z) => k === 'all' || (k === 'dino' ? townAt(x, z) === 'dino' : mpTown(x, z) === k); // 이 지도에 보이는 자리인지
+const mpFar = () => MP.k !== 'all' && hereTown() !== MP.k && !(MP.k === 'main' && hereTown() === 'dino');
 // 다른 마을에 갈 일이 있으면 지도 단추와 그 마을, 그 자리가 반짝인다(errand.js). 지도에서 누르면 바로 가고, 강아지를 따라 걸어가도 된다. 걸어갈 수 없는 곳이면 true
 function mapTip(p) { const sea = (x, z) => onSun(x, z) ? mpTown(x, z) : 'land'; if (sea(p.x, p.z) === sea(P.x, P.z)) return false; MP.to = p; MP.tt = now; $('b-tmap').classList.add('tip'); return !mpLand(p.x, p.z) }
 setInterval(() => now - MP.tt > 1.5 && $('b-tmap').classList.remove('tip'), 1000);
 function openMap(k) {
-  if (busy || edit) return; if (RC || TGO || N.tag || tag) return talk('지금은 할 일을 하는 중이야!'); if (now - MP.tt > 1.5 && !k) MP.to = null; MP.k = k || mpTown(...mpMe()); const v = MPV[MP.k], tip = MP.to, tt = TOWNS[MP.k];
-  panel('마을 지도', `<div class="tmap"><div class="mtabs">${Object.keys(TOWNS).map(t => `<button data-mt="${t}" class="${tip && t !== MP.k && mpTown(tip.x, tip.z) === t ? 'tip' : ''}" aria-label="${TOWNS[t].name}" aria-pressed="${t === MP.k}" style="background:${TOWNS[t].c}"><img alt="" src="${TOWNS[t].pic()}"><b>${TOWNS[t].name}</b><span></span></button>`).join('')}</div><div class="mbox" data-mbox="1"><svg viewBox="${v.join(' ')}" preserveAspectRatio="none" aria-hidden="true">${mpBridge(MP.k) + MPG[MP.k]()}</svg>${MPL[MP.k].map(([n, x0, , z0], i) => { const [x, z] = MPD[n] || [x0, z0]; return `<button class="mpl${tip && Math.hypot(tip.x - x0, tip.z - z0) < 9 ? ' tip' : ''}" data-mp="${i}" aria-label="${mpName(n)}" style="left:${(x - v[0]) / v[2] * 100}%;top:${(z - v[1]) / v[3] * 100}%"><img alt=""><b>${mpName(n)}</b></button>` }).join('')}<div class="mpins"></div>${mpFar() ? `<button class="mgo" data-mgo="${MP.k}" style="background:${tt.c}"><img alt="" src="${tt.pic()}"><b>${euro(tt.name)} 출발!</b></button>` : ''}</div></div>`, 'mapp');
+  if (busy || edit) return; if (RC || TGO || N.tag || tag) return talk('지금은 할 일을 하는 중이야!'); if (now - MP.tt > 1.5 && !k) MP.to = null; MP.k = k || mpTown(...mpMe()); const v = MPV[MP.k], tip = MP.to, tt = mpT(MP.k), tk = tip && mpTown(tip.x, tip.z);
+  panel('마을 지도', `<div class="tmap"><div class="mtabs">${['all', ...Object.keys(TOWNS)].map(t => `<button data-mt="${t}" class="${t !== MP.k && tk === t ? 'tip' : ''}" aria-label="${mpT(t).name}" aria-pressed="${t === MP.k}" style="background:${mpT(t).c}"><img alt="" src="${mpT(t).pic()}"><b>${mpT(t).name}</b><span></span></button>`).join('')}</div><div class="mbox${MP.k === 'all' ? ' all' : ''}" data-mbox="1">${MP.k === 'all' ? mpWorld(tk) : `<svg viewBox="${v.join(' ')}" preserveAspectRatio="none" aria-hidden="true">${mpBridge(MP.k) + MPG[MP.k]()}</svg>${MPL[MP.k].map(([n, x0, , z0], i) => { const [x, z] = MPD[n] || [x0, z0]; return `<button class="mpl${tip && Math.hypot(tip.x - x0, tip.z - z0) < 9 ? ' tip' : ''}" data-mp="${i}" aria-label="${mpName(n)}" style="left:${(x - v[0]) / v[2] * 100}%;top:${(z - v[1]) / v[3] * 100}%"><img alt=""><b>${mpName(n)}</b></button>` }).join('')}${mpSigns(MP.k, tk)}<div class="mpins"></div>`}${mpFar() ? `<button class="mgo${MP.k === 'park' ? ' l' : ''}" data-mgo="${MP.k}" aria-label="${euro(tt.name)} 출발!" style="background:${tt.c}"><img alt="" src="${tt.pic()}"><b><span>${euro(tt.name)} </span>출발!</b></button>` : ''}</div></div>`, 'mapp'); mpFit();
   clearInterval(MP.t); MP.t = setInterval(mapPins, 250); mapPins(); mapPics(0); if (!k) say('어디로 갈까?');
 }
 // 건물 그림은 한 번에 만들면 멈칫하므로 두 장씩 만든다
-function mapPics(i) { const box = $('pbody').querySelector('.mbox'); if (!box) return; const l = MPL[MP.k], q = [...box.querySelectorAll('.mpl img')]; for (let n = 0; n < 2 && i < l.length; n++, i++) q[i].src = (l[i][4] || (() => housePic(l[i][0])))(); if (i < l.length) requestAnimationFrame(() => box.isConnected && mapPics(i)) }
+function mapPics(i) { const box = $('pbody').querySelector('.mbox'); if (!box) return; const l = MPL[MP.k] || [], q = [...box.querySelectorAll('.mpl img')]; for (let n = 0; n < 2 && i < l.length; n++, i++) q[i].src = (l[i][4] || (() => housePic(l[i][0])))(); if (i < l.length) requestAnimationFrame(() => box.isConnected && mapPics(i)) }
 function mapPins() {
-  const box = $('pbody').querySelector('.mpins'); if (!box || $('panel').hidden) return clearInterval(MP.t); const v = MPV[MP.k], seen = new Set(), pals = Object.values(N.R), spots = {};
+  const box = $('pbody').querySelector('.mpins'); if (!box || $('panel').hidden) return clearInterval(MP.t); const v = MPV[MP.k], seen = new Set(), pals = Object.values(N.R), spots = {}, g = MP.k === 'all' ? 24 : 7;
   const pin = (id, x, z, face, name, cls) => {
     seen.add(id); let e = [...box.children].find(q => q.dataset.id === id); if (!e) { e = document.createElement(id === 'me' ? 'div' : 'button'); e.dataset.id = id; if (id !== 'me') e.dataset.mpal = id; e.innerHTML = '<img alt=""><b></b>'; box.append(e) } const img = e.firstChild, n = e.lastChild; e.className = 'mpin ' + cls; if (img.src !== face) img.src = face; if (n.textContent !== name) n.textContent = name; e.setAttribute('aria-label', name);
-    const s = `${Math.round(x / 7)},${Math.round(z / 7)}`, i = spots[s] = (spots[s] ?? -1) + 1; e.style.left = clamp((x - v[0]) / v[2] * 100, 3, 97) + '%'; e.style.top = clamp((z - v[1]) / v[3] * 100, 15, 99) + '%'; e.style.setProperty('--n', i) // 한곳에 모여 있으면 옆으로 나란히
+    const s = `${Math.round(x / g)},${Math.round(z / g)}`, i = spots[s] = (spots[s] ?? -1) + 1; e.style.left = clamp((x - v[0]) / v[2] * 100, 3, 97) + '%'; e.style.top = clamp((z - v[1]) / v[3] * 100, 15, 99) + '%'; e.style.setProperty('--n', i) // 한곳에 모여 있으면 옆으로 나란히
   };
   const [x, z] = mpMe(); if (mpSee(MP.k, x, z)) pin('me', x, z, myFace(), '나', 'me'); for (const r of pals) { const [x, z] = palAt(r); if (mpSee(MP.k, x, z)) pin(r.id, x, z, remoteFace(r), nmOf(r.d), r.d.m % 20 === 0 ? '' : 'in') }
   for (const e of [...box.children]) if (!seen.has(e.dataset.id)) e.remove();
-  for (const b of $('pbody').querySelectorAll('[data-mt]')) { const t = b.dataset.mt, l = [...(mpSee(t, x, z) ? [myFace()] : []), ...pals.filter(r => mpSee(t, ...palAt(r))).slice(0, 4).map(remoteFace)], h = l.map(s => `<img class="twpal" alt="" src="${s}">`).join(''), q = b.lastElementChild; if (q.dataset.n !== l.join('')) { q.dataset.n = l.join(''); q.innerHTML = h } }
+  for (const b of $('pbody').querySelectorAll('.mtabs [data-mt]:not([data-mt=all])')) { const t = b.dataset.mt, l = [...(mpSee(t, x, z) ? [myFace()] : []), ...pals.filter(r => mpSee(t, ...palAt(r))).slice(0, 4).map(remoteFace)], h = l.map(s => `<img class="twpal" alt="" src="${s}">`).join(''), q = b.lastElementChild; if (q.dataset.n !== l.join('')) { q.dataset.n = l.join(''); q.innerHTML = h } }
 }
 $('b-tmap').onclick = () => { snd.tap(); openMap() };
 $('pbody').addEventListener('click', e => {
-  const d = e.target.closest('[data-mt],[data-mp],[data-mpal],[data-mgo],[data-mbox]')?.dataset; if (!d) return; snd.tap(); if (d.mgo) { if (noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); closePanel(true); return goTown(d.mgo) } if (d.mt) return d.mt !== MP.k && (openMap(d.mt), say(TOWNS[d.mt].name + '!'));
+  const d = e.target.closest('[data-mt],[data-mp],[data-mpal],[data-mgo],[data-mbox]')?.dataset; if (!d) return; snd.tap(); if (d.mgo) { if (noTrip()) return talk('지금은 할 일을 하는 중이야!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); closePanel(true); return goTown(d.mgo) } if (d.mt) return d.mt !== MP.k && (openMap(d.mt), say(d.mt === 'all' ? '마을이 모두 보여! 어느 마을로 갈까?' : TOWNS[d.mt].name + '!'));
   if (d.mp) { const [n, x, z, cz, pic] = MPL[MP.k][d.mp]; closePanel(true); return autoGo({ x, z, face: cz, pic: (pic || (() => housePic(n)))(), name: mpName(n) }) }
   if (d.mpal) { const r = N.R[d.mpal]; if (!r) return; if (palFar(r)) return talk('친구가 바다나 하늘에 있어! 조금 기다려 보자!'); closePanel(true); const [x, z] = palAt(r); if (r.d.m === SEAM) return autoGo({ x, z, pic: remoteFace(r), name: nmOf(r.d), say: '친구가 바닷속에 있어! 잠수하러 가자!', run: () => openDive() }); if (r.d.m === CAFEM) return autoGo({ x, z, pic: remoteFace(r), name: nmOf(r.d), say: '친구가 키즈카페에 있어! 놀러 가자!', run: () => openCafe() }); return autoGo({ x, z, pal: r.id, pic: remoteFace(r), name: nmOf(r.d) }) }
+  if (MP.k === 'all') { const b = $('pbody').querySelector('.mwld').getBoundingClientRect(), v = MPV.all, x = v[0] + (e.clientX - b.left) / b.width * v[2], z = v[1] + (e.clientY - b.top) / b.height * v[3], k = Object.keys(MPT).find(k => Math.hypot(x - MPT[k][0], z - MPT[k][1]) < MPT[k][2] + 4); return k && (openMap(k), say(TOWNS[k].name + '!')) } // 섬 아무 데나 눌러도 그 마을
   const b = e.target.closest('.mbox').getBoundingClientRect(), q = [e.clientX, e.clientY], v = MPV[MP.k]; let x = v[0] + (q[0] - b.left) / b.width * v[2], z = v[1] + (q[1] - b.top) / b.height * v[3]; const c = { rain: N2, sun: N3, park: PKC, candy: CDC }[MP.k] || { x: 0, z: 0, r: 67 }, k = Math.hypot(x - c.x, z - c.z); if (k > c.r - 4) { x = c.x + (x - c.x) / k * (c.r - 4); z = c.z + (z - c.z) / k * (c.r - 4) } closePanel(true); autoGo({ x, z });
 });
 
@@ -128,5 +147,5 @@ function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈
   if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face, a.run); if (++a.tries > 4 || !autoPath()) autoStop() }
 }
 function autoDone(x, z, run) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); if (run) return run(); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }
-share({ MPM, mpHouse, MPL, euro, MPD, mpLand });
+share({ MPM, mpHouse, MPG, mpBridge, MPL, euro, MPD, mpLand });
 })();

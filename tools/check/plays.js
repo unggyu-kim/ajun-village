@@ -226,6 +226,28 @@ async function main() {
     const got = await g.page.evaluate(async () => { hush(); soundOn = true; const u = [], f = window.fetch; window.fetch = (a, ...o) => { u.push(String(a)); return f(a, ...o) }; try { await caches.delete('say-1') } catch { } chat(byMe(), '우리는 친구!'); await new Promise(r => setTimeout(r, 900)); window.fetch = f; const o = [u.filter(a => a.startsWith('say/')), sayPlan('우리는 친구!', voOf(N.me ?? 0))[0]]; chatOff(); hush(); return o });
     if (!got[0].includes(`say/${got[1]}.mp3`)) throw Error('대화창이 캐릭터의 목소리 파일을 쓰지 않음 ' + JSON.stringify(got));
   }]);
+  jobs.push(['mmap:', async g => { // 작은 지도(minimap.js): 마을에서만 보이고, 다른 단추를 가리지 않고, 누르면 큰 지도, 밀면 조이스틱
+    const p = g.page, no = t => { throw Error(t) }, was = p.viewportSize(), ask = (f, a) => p.evaluate(f, a); await ask(() => { if (mode === 'home') exitHouse() }); await g.run(1500); await ask(() => place(0, 20, 0)); await g.run(1500);
+    for (const [width, height] of [[874, 402], [667, 375], [1024, 768], [1180, 820]]) { await p.setViewportSize({ width, height }); await g.run(400);
+      const l = await ask(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }, m = $('mmap'), a = R(m), hit = [...document.querySelectorAll('#hud>.right,#hud>.left,#hud .low button,#b-mic,#b-msg,#tmnow')].filter(e => e.offsetWidth && !e.hidden).filter(e => { const b = R(e); return Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1]) }).map(e => e.id || e.className); return { a, hit, top: m.contains(document.elementFromPoint((a[0] + a[2]) / 2, (a[1] + a[3]) / 2)) } });
+      if (!l.top || l.hit.length || l.a[2] > width) no('작은 지도 자리 ' + JSON.stringify([width, l])) }
+    await p.setViewportSize(was); await g.run(300); const at = () => ask(() => { const o = $('mmap').querySelector('canvas'), c = document.createElement('canvas'); c.width = c.height = o.width; const q = c.getContext('2d', { willReadFrequently: true }), k = c.width / 2; q.drawImage(o, 0, 0); return [[0, .05], [-.6, .3], [.5, .6], [.1, -.7]].map(([x, y]) => [...q.getImageData(k + x * k, k + y * k, 1, 1).data].join()).join(' ') }), a = await at(); await ask(() => place(-46, 1, -1)); await g.run(1500); if (a === await at()) no('걸어가도 작은 지도가 그대로임');
+    const tap = (...l) => ask(async l => { const m = $('mmap'), r = m.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; for (const [t, d] of l) m.dispatchEvent(new (t === 'click' ? MouseEvent : PointerEvent)(t, { pointerId: 5, isPrimary: true, clientX: x + d, clientY: y, bubbles: true, buttons: 1 })); return [JOY.on, $('panel').hidden] }, l);
+    const d = await tap(['pointerdown', 0], ['pointermove', -60], ['click', -60]); if (!d[1]) no('밀었는데 큰 지도가 열림'); if (!await ask(() => JOY.id !== null)) no('작은 지도에서 밀어도 걷지 않음'); await ask(() => { for (const e of [gl, window]) e.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5, isPrimary: true, bubbles: true })); JOY.end() }); await g.run(600);
+    if ((await tap(['pointerdown', 0], ['pointerup', 0], ['click', 0]))[1]) no('눌러도 큰 지도가 열리지 않음'); await g.run(500); if (await ask(() => !!$('mmap').offsetWidth)) no('큰 지도 위에 작은 지도가 남음'); await ask(() => closePanel(true)); await g.run(500);
+    await ask(() => enterHouse(myHouse())); await g.run(2500); if (await ask(() => !!$('mmap').offsetWidth)) no('집 안에서 보임'); await ask(() => exitHouse()); await g.run(1500); if (!await ask(() => !!$('mmap').offsetWidth)) no('집에서 나와도 안 보임');
+  }]);
+  jobs.push(['bigmap:', async g => { // 큰 지도(map.js): 모든 마을 지도와, 마을 지도 가장자리의 건너편 마을 그림이 진짜 방향에 있고 눌리는지
+    const p = g.page, no = t => { throw Error(t) }, was = p.viewportSize(), ask = (f, a) => p.evaluate(f, a), WANT = { main: { rain: 'up', sun: 'right', park: 'left' }, rain: { main: 'down', candy: 'left' }, sun: { main: 'left' }, park: { main: 'right' }, candy: { rain: 'right' }, dino: { main: 'right', park: 'left' } };
+    await ask(() => { if (mode === 'home') exitHouse() }); await g.run(1500); await ask(() => place(0, 20, 0)); await g.run(300);
+    const look = s => ask(s => { const b = document.querySelector('.mbox').getBoundingClientRect(); return [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { k: e.dataset.mt, x: (x - b.x) / b.width, y: (y - b.y) / b.height, px: x, py: y, in: r.x >= b.x && r.y >= b.y && r.right <= b.right && r.bottom <= b.bottom, top: [[0, 0], [-.3, 0], [.3, 0], [0, -.3], [0, .3]].every(([i, j]) => e.contains(document.elementFromPoint(x + r.width * i, y + r.height * j))) } }) }, s);
+    for (const [width, height] of [[874, 402], [667, 375], [1024, 768], [1180, 820]]) { await p.setViewportSize({ width, height }); await g.run(300);
+      for (const k in WANT) { await ask(k => openMap(k), k); await g.run(400); const l = await look('.mway'), w = WANT[k]; if (l.map(q => q.k).sort().join() !== Object.keys(w).sort().join()) no(k + ' 지도의 건너편 마을 ' + l.map(q => q.k)); for (const q of l) { if (!q.in || !q.top) no(`${width}: ${k} 지도에서 ${q.k} 그림이 가려지거나 밖에 있음`); if (!{ up: q.y < .2, down: q.y > .8, left: q.x < .15, right: q.x > .85 }[w[q.k]]) no(`${k} 지도에서 ${q.k} 그림의 방향이 틀림 ${q.x} ${q.y}`) } }
+      await ask(() => openMap('all')); await g.run(400); const l = await look('.mtown'), at = Object.fromEntries(l.map(q => [q.k, q])), T = await ask(() => Object.keys(TOWNS)); if (l.length !== T.length || l.some(q => !q.in)) no('모든 마을 지도에 빠지거나 밖에 있는 마을이 있음'); const { main: m, rain: r, sun: s, park: k, candy: c, dino: d } = at;
+      if (!(r.py < m.py - 60 && s.px > m.px + 60 && k.px < m.px - 60 && c.px < r.px - 60 && c.py < k.py - 30 && d.px < m.px)) no('모든 마을 지도의 방향이 틀림 ' + JSON.stringify(l)); if (!await ask(() => !!document.querySelector('.mwld .mpin.me'))) no('모든 마을 지도에 내가 없음'); }
+    const s = (await look('.mtown')).find(q => q.k === 'sun'); await p.mouse.click(s.px, s.py + s.py * .13); await g.run(400); if (!await ask(() => document.querySelector('.mtabs [data-mt=sun]')?.getAttribute('aria-pressed') === 'true')) no('섬을 눌러도 그 마을 지도가 나오지 않음'); // 그림 아래의 땅을 누른다
+    const m = (await look('.mway'))[0]; await p.mouse.click(m.px, m.py); await g.run(400); if (!await ask(() => document.querySelector('.mtabs [data-mt=main]').getAttribute('aria-pressed') === 'true')) no('건너편 마을 그림이 눌리지 않음'); await ask(() => closePanel(true)); await p.setViewportSize(was); await g.run(500);
+  }]);
   jobs.push(['home:', async g => { // 집 단추(main.js의 goHome): 무엇을 타고 있어도 보이고, 누르면 내려서 우리 집으로 간다. 탄 것은 마을에 남고, 다시 나오면 걷는다
     await g.page.evaluate(() => { for (const o of V.rides) o.free0 = o.free, o.free = 1 }); // 값을 묻지 않고 타 본다
     const p = g.page, no = t => { throw Error(t) }, was = p.viewportSize(), ask = (f, a) => p.evaluate(f, a), sea0 = await p.evaluate(() => S.sea.open);
@@ -407,6 +429,19 @@ async function main() {
     } finally { await g.page.evaluate(o => { S.study.dance = JSON.parse(o) ?? undefined; if (!S.study.dance) delete S.study.dance; save('study', S.study) }, was) }
   }]);
   for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
+  // 물건이 많아 한 화면을 넘어도 칸이 눌려 포개지지 않는지(1.144.1)
+  jobs.push(['bag:full', async g => {
+    const v = g.page.viewportSize(), old = await g.page.evaluate(() => { const o = JSON.stringify([S.nt.it, S.nt.fl, S.nt.fos, S.nt.bug, S.food, S.own]); for (const k in GIT) S.nt.it[k] = 3; for (const k in FLW) S.nt.fl[k] = 2; for (const k in FOOD) S.food[k] = 4; FOSSILS.forEach((_, i) => S.nt.fos[i] = 1); BUGS.forEach((_, i) => S.nt.bug[i] = 1); S.own = [...new Set([...S.own, ...Object.keys(FURN).slice(0, 60).map(k => 'f:' + k)])]; return o });
+    try {
+      for (const [width, height] of [[874, 402], [1180, 820]]) {
+        await g.page.setViewportSize({ width, height });
+        for (const t of ['mat', 'food', 'furn', 'gem']) {
+          const bad = await g.page.evaluate(t => { openBag(t); const l = [...document.querySelectorAll('.bagl button')].map(b => b.getBoundingClientRect()); if (l.length < 20) return '칸이 ' + l.length + '개뿐'; if (l.some(r => Math.abs(r.width - r.height) > 2)) return '칸이 네모가 아님'; return l.some((a, i) => l.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)) ? '칸이 포개짐' : '' }, t);
+          if (bad) throw Error(`${t} ${width}x${height}: ${bad}`);
+        }
+      }
+    } finally { await g.page.setViewportSize(v); await g.page.evaluate(o => { closePanel(true); [S.nt.it, S.nt.fl, S.nt.fos, S.nt.bug, S.food, S.own] = JSON.parse(o) }, old) }
+  }]);
   for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
   // 꾸밀 때의 손가락: 고르지 않은 가구는 끌리지 않고, 고른 것만 옮겨지고, 벽 위쪽까지 볼 수 있다
   jobs.push(['deco:hand', async g => {
@@ -640,6 +675,19 @@ async function main() {
     const r = await g.page.evaluate(() => { const o = Object.fromEntries(Object.entries(PUT.all()).map(([k, c]) => [k, [c.x, c.z, PUT.live[k]?.x, PUT.live[k]?.z, PUT.live[k] ? PUT.why('parkbench', 1, PUT.live[k].x, PUT.live[k].z, 0, k) : '없음']])); N.uid = window.uid0; putIn({}); return o });
     for (const k in at) { const [o, x, z] = at[k], q = r[k], stay = k === 'kpmovedee'; if (!q || q[2] === undefined) throw Error(k + ' 사라짐 ' + q); const far = Math.hypot(q[2] - x, q[3] - z); if (stay ? far : q[4] || !far || far > 20) throw Error(k + ' 비켜 선 자리가 이상함 ' + q); if ((Math.hypot(q[0] - x, q[1] - z) > 0) !== (o === 'me' && !stay)) throw Error(k + ' 기록이 다름 ' + q) }
   }]);
+  jobs.push(['name:parents', async g => { // 부모 이름은 첫 아이 이름을 따른다. 적혀 있는 이름과 별은 그대로고, 직접 지은 이름은 바꾸지 않는다
+    const bad = await g.page.evaluate(() => {
+      const b = [], eq = (a, w, t) => a === w || b.push(`${t}: ${a}`), was = { ...TOWN }, me = N.me, mk = (k, nm, to, as, z = 'b', t = 1) => TOWN[k] = { o: 'x', h: '', t, nm, w: '0.0.0.0.0.0', s: 0, z, k: 1, to, as, lk: [], j: '' };
+      try {
+        eq(whoIs(3), '아준이 엄마', '처음부터 있던 엄마'); eq(whoIs(4), '아준이 아빠', '처음부터 있던 아빠'); eq(whoIs(0), '아준', '아준'); eq(whoIs(5), '이모', '이모');
+        mk('kzzzkid1', '지호', null, null); mk('kzzzkid2', '하늘', 'kzzzkid1', '동생'); mk('kzzzmom1', '엄마', 'kzzzkid1', '엄마', 'd'); mk('kzzzdad1', '아빠', 'kzzzmom1', '남편', 'e'); eq(whoIs('kzzzmom1'), '지호 엄마', '받침 없는 이름'); eq(whoIs('kzzzdad1'), '지호 아빠', '엄마의 남편');
+        TOWN.kzzzkid1.nm = '민준'; eq(whoIs('kzzzmom1'), '민준이 엄마', '아이 이름을 고친 다음'); TOWN.kzzzmom1.to = 'kzzzkid2'; eq(whoIs('kzzzmom1'), '민준이 엄마', '둘째에게 이어도 첫째 이름'); TOWN.kzzzdad1.nm = '김아빠'; eq(whoIs('kzzzdad1'), '김아빠', '직접 지은 이름'); TOWN.kzzzdad1.nm = '아빠';
+        mk('kzzzmom2', '엄마', null, null, 'd'); eq(whoIs('kzzzmom2'), '엄마', '아이가 없는 엄마'); mk('kzzzkid3', '유나', 'kzzzmom2', '딸', 'b', 5); mk('kzzzkid4', '해준', 'kzzzmom2', '아들', 'b', 9); eq(whoIs('kzzzmom2'), '유나 엄마', '딸이 둘째보다 먼저');
+        N.me = 0; eq(mine(`${nmOf({ n: 3 })}가 왔어!`), '엄마가 왔어!', '아준이가 부를 때'); eq(mine('민준이 엄마가 왔어!'), '민준이 엄마가 왔어!', '남의 엄마'); N.me = 'kzzzkid2'; eq(mine('민준이 엄마가 왔어!'), '엄마가 왔어!', '둘째가 부를 때'); eq(mine('아준이 엄마가 왔어!'), '아준이 엄마가 왔어!', '내 이름으로 바뀌지 않음'); eq(mine('아준이가 해냈어!'), '하늘이 해냈어!', '내 이름');
+        N.me = 'kzzzmom1'; eq(mine('아준아, 안녕!'), '엄마, 안녕!', '엄마를 부를 때'); eq(paRaw('민준이 아빠가 왔어!'), '아빠가 왔어!', '목소리 찾기'); if (!sayCan('유나 엄마가 놀러 왔어!')) b.push('목소리 없음'); N.me = 1; for (const t of ['아준이 엄마가 놀러 왔어!', '아준이 아빠한테 전화 왔어!']) if (!sayPlan(t)) b.push('목소리 파일 없음: ' + t);
+      } finally { for (const k in TOWN) if (!was[k]) delete TOWN[k]; N.me = me } return b });
+    if (bad.length) throw Error(bad.join(' / '));
+  }]);
   jobs.push(['walk:mart', async g => { // 마트 앞에 서 있는 엄마가 다음 갈 곳으로 지금 자리를 고르면 게임이 멈췄다
     const r = await g.page.evaluate(() => { const [x, z] = WALK.s3, f = { id: 3, old: 1, house: '', px: x, pz: z, off: [0, 0] }; for (let i = 0; i < 400; i++) { f.px = x; f.pz = z; f.node = 's3'; f.way = []; f.rest = 0; f.pw = now; palWalk(f, .1) } return f.way.length }); if (!r) throw Error('마트 앞에서 갈 곳을 고르지 못함');
   }]);
@@ -657,6 +705,17 @@ async function main() {
     let e; for (let i = 0; i < 20; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.y > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit').length]); if (e[0] === 'sit' && e[1] && e[2]) break } // 모여 앉는 데 걸리는 시간은 서 있던 곳에 따라 다르다
     if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('식탁에 모여 앉지 않음 ' + e + ' | ' + await g.page.evaluate(() => [mode, !!busy, !!edit, !!CALL, !!CHAT.on, !$('panel').hidden && $('panel').className, P.x.toFixed(1), P.z.toFixed(1), new Date().toTimeString().slice(0, 8), $('toast')?.textContent].join())); await g.run(14000);
     const z = await g.page.evaluate(() => [P.y, !!busy, H.items.every(o => Math.abs(o.g.rotation.y - o.r) < .01)]); if (z.join() !== '0,false,true') throw Error('먹고 나서 제자리로 돌아오지 않음 ' + z);
+  }]);
+
+  // 따로 놓은 식탁과 의자도 한 세트: 거실의 작은 탁자 옆에 있어도 의자가 많은 큰 식탁에 모여 앉고, 긴 식탁의 끝 의자도 식탁을 보고, 의자를 옮기면 세트도 바뀐다
+  jobs.push(['make:table', async g => {
+    await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
+    await g.page.evaluate(() => { const L = H.data(), q = Math.PI / 2; L.items = [['flowertable', -3.4, -.4, 0, 1], ['sofa', -3.4, -3, 0, 0], ['longtable', 3.6, 1, q, 0], ...[-1.5, 0, 1.5].flatMap(z => [['chair', 1.9, 1 + z, q, 1], ['chair', 5.3, 1 + z, -q, 1]])]; H.open(L); [P.x, P.z] = [-3.4, 1.4] }); await g.run(300);
+    const r = await g.page.evaluate(() => { const t = H.items.find(o => o.t === 'flowertable'); HOMEACT.flowertable(t); document.querySelectorAll('#pbody [data-fp]')[1].click(); const c = LF.ev.c; return [c.o.t, lfSpots(c, 40).filter(s => s.sit && s.o.t === 'chair').length, H.items.filter(o => o.t === 'chair').every(o => Math.abs(Math.sin(o.g.rotation.y) - Math.sign(c.x - o.x)) < .1), lfSpots(c, 40).filter(s => !s.sit).every(s => Math.abs(s.x - c.x) > 1.3 || Math.abs(s.z - c.z) > 2.5)] });
+    if (r.join() !== 'longtable,6,true,true') throw Error('큰 식탁에 모이지 않음(식탁, 의자 수, 식탁을 봄, 서는 자리가 식탁 밖) ' + r);
+    let e; for (let i = 0; i < 24; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.x > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit' && f.k.g.position.x > 0).length]); if (e[0] === 'sit' && e[2]) break } if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('큰 식탁에 앉지 않음 ' + e);
+    if (process.env.SHOT) { await g.page.evaluate(() => { window.SHOT = 1 }); await g.run(300); await g.page.screenshot({ path: process.env.SHOT }); await g.page.evaluate(() => { window.SHOT = 0 }) } await g.run(14000);
+    const m = await g.page.evaluate(() => { const L = H.data(); L.items = [['kidtable', -3.4, 0, 0, 1], ['table', 3.6, 1, 0, 0], ...[[0, 1.9], [0, -1.9], [1.9, 0], [-1.9, 0]].map(([x, z]) => ['chair', -3.4 + x, z, 0, 1])]; H.open(L); [P.x, P.z] = [3.6, 3.4]; const a = lfCenter().o.t; for (const o of H.items.filter(o => o.t === 'chair')) o.x += 7; const b = lfCenter().o.t; for (const o of H.items.filter(o => o.t === 'chair')) H.del(o); [P.x, P.z] = [-3.4, 2]; return [a, b, lfCenter().o.t] }); if (m.join() !== 'kidtable,table,table') throw Error('의자를 옮겨도 세트가 바뀌지 않음 ' + m);
   }]);
 
   // 주방: 세 모양을 놓아도 가구가 없어지지 않고, 끌어다 가까이 대면 착 붙고, 되돌리기가 된다
@@ -771,7 +830,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const p = g.page, at = () => p.evaluate(() => [$('wipe').className, document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('#wipe') ? 1 : 0, mode].join()), must = (r, w, t) => { if (r !== w) throw Error(t + ': ' + r) };
     await p.evaluate(() => { place(-6, -10); enterHouse() }); must(await at(), 'door on,1,town', '집에 들어갈 때 문이 안 닫힘'); await g.run(900); must(await at(), 'door,0,home', '집에 들어간 뒤 문이 안 열림');
     await p.evaluate(() => { wipe(() => { }); setTimeout(() => wipe(() => { }), 200) }); await g.run(450); must(await at(), 'on,1,home', '겹쳐 부르면 일찍 걷힘'); await g.run(700); must(await at(), ',0,home', '겹쳐 부르면 안 걷힘');
-    await p.evaluate(() => wipe(() => { }, 1)); await g.run(200); const leaf = () => p.evaluate(() => ['::before', '::after'].map(q => getComputedStyle($('wipe'), q).visibility).join()); must(await leaf(), 'visible,visible', '문이 안 보임'); for (let i = 0; i < 30 && await p.evaluate(() => $('wipe').classList.contains('on')); i++) await g.run(200); /* 느린 컴퓨터에서도 게임 시간으로 센다 */ must(await p.evaluate(() => $('wipe').classList.contains('on')), false, '문이 안 열림'); for (let i = 0; i < 50 && await leaf() !== 'hidden,hidden'; i++) await p.waitForTimeout(100); /* 문이 사라지는 것은 CSS라 진짜 시간으로 돈다. 바쁜 컴퓨터에서는 늦게 시작하므로 5초까지 기다린다 */ must(await leaf(), 'hidden,hidden', '다 열린 문이 화면 양쪽에 남음'); // 열린 문은 숨겨야 별과 메뉴를 가리지 않는다
+    await p.evaluate(() => wipe(() => { }, 1)); await g.run(200); const leaf = () => p.evaluate(() => ['::before', '::after'].map(q => getComputedStyle($('wipe'), q).visibility).join()); must(await leaf(), 'visible,visible', '문이 안 보임'); for (let i = 0; i < 30 && await p.evaluate(() => $('wipe').classList.contains('on')); i++) await g.run(200); /* 느린 컴퓨터에서도 게임 시간으로 센다 */ must(await p.evaluate(() => $('wipe').classList.contains('on')), false, '문이 안 열림'); for (let i = 0; i < 50 && await leaf() !== 'hidden,hidden'; i++) { await p.evaluate(() => { for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish() }); await p.waitForTimeout(50) } /* 문이 사라지는 것은 CSS라 화면이 그려져야 흐른다. 바쁜 컴퓨터에서는 몇 초씩 멈춰 있어서, 움직임을 끝으로 보내고 끝난 모습을 본다 */ must(await leaf(), 'hidden,hidden', '다 열린 문이 화면 양쪽에 남음'); // 열린 문은 숨겨야 별과 메뉴를 가리지 않는다
     await p.evaluate(() => { wipe(() => { throw Error('일부러') }) }); await g.run(900).catch(() => { }); must(await at(), ',0,home', '오류가 나면 안 걷힘'); for (let i; (i = g.bad.findIndex(b => b.includes('일부러'))) >= 0;) g.bad.splice(i, 1);
     await p.evaluate(() => exitHouse()); await g.run(1200); must(await at(), 'door,0,town', '나온 뒤 문이 안 열림');
     const no = [...new Set(fs.readdirSync(path.join(__dirname, '../..')).filter(f => f.endsWith('.js')).flatMap(f => [...fs.readFileSync(path.join(__dirname, '../..', f), 'utf8').matchAll(/m\.air = '(\w+)'/g)].map(m => m[1])))], r = await p.evaluate(l => l.filter(k => !AIR[k]), no); if (r.length || no.length < 9) throw Error('music.js의 AIR에 없는 이름: ' + r);
@@ -794,11 +853,15 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const was = await p.evaluate(boat => { const w = JSON.stringify(S.sea); WX.hold = 1e15; if (P.ride) boatRide() ? ashore() : dismount(); if (boat) { mount(V.boat); P.z = 110 } else V.acts.find(a => a.v === '낚시하기').run(); return w }, boat); await g.run(1500); if (boat) await p.mouse.click(...await mid('#b-fish'));
     for (let i = 0; i < 200 && await ph() !== 'bite'; i++) await g.run(200); if (await ph() !== 'bite') throw Error('물고기가 물지 않음');
     if (!await p.evaluate(() => document.querySelector('#now svg') && !document.querySelector('#now').innerText.trim())) throw Error('큰 단추가 그림이 아님');
-    const at = await mid('#now'), seq = []; let left = 20;
-    for (let i = 0; i < 150 && left; i++) { const q = await ph(); if (seq.at(-1) !== q) seq.push(q); let to = at; if (q === 'boat' || q === 'land') { left--; if (boat) to = await mid('#b-fish') } await p.mouse.click(...to); await g.run(150) }
+    // 두드리기는 게임 안에서 한다: 밖에서 누르면 컴퓨터가 바쁠 때 사이가 벌어져서 손가락을 쉰 것이 된다
+    await p.evaluate(boat => {
+      const c = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }, at = c('#now'), seq = window.SEQ = []; let left = 20; window.SEQON = 1;
+      const tap = ([x, y]) => { const e = document.elementFromPoint(x, y), o = { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 7, isPrimary: true }; if (!e) return; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })) };
+      const go = () => { const q = SEA.f ? SEA.f.ph : P.ride ? 'boat' : 'land', end = q === 'boat' || q === 'land'; if (q === 'land') { ray.setFromCamera(new THREE.Vector2(at[0] / innerWidth * 2 - 1, 1 - at[1] / innerHeight * 2), cam); const r = ray.ray, k = -r.origin.y / r.direction.y, b = V.boat.g; b.position.set(r.origin.x + r.direction.x * k, 0, r.origin.z + r.direction.z * k); b.updateMatrixWorld(true) } /* 단추 뒤에 배가 있을 때 */ if (seq.at(-1) !== q) seq.push(q); if (end && !left--) return window.SEQON = 0; tap(end && boat ? c('#b-fish') : at); setTimeout(go, 130) }; go();
+    }, boat); for (let i = 0; i < 100 && await p.evaluate(() => SEQON); i++) await g.run(250); const seq = await p.evaluate(() => SEQ);
     if (seq.join() !== 'bite,pull,show,' + (boat ? 'boat' : 'land')) throw Error('두드리던 손가락이 다른 단추를 누름: ' + seq);
-    if (boat) { await g.run(1000); await p.mouse.click(...await mid('#b-fish')); await g.run(300); if (await ph() !== 'go') throw Error('쉬었다 눌러도 낚싯대를 던지지 못함') }
-    await p.evaluate(w => { stopFish(); if (P.ride) ashore(); S.sea = JSON.parse(w); seaSave() }, was); await g.run(1500);
+    if (boat) { await g.run(1000); await p.mouse.click(...await mid('#b-fish')); await g.run(300); if (await ph() !== 'go') throw Error('쉬었다 눌러도 낚싯대를 던지지 못함: ' + await p.evaluate(() => { const r = document.querySelector('#b-fish').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return JSON.stringify([SEA.f?.ph, busy, mode, P.ride?.kind, e?.id || e?.className || e?.tagName]) })) }
+    await p.evaluate(w => { stopFish(); if (P.ride) ashore(); V.boat.g.position.set(V.boat.x, 0, V.boat.z); S.sea = JSON.parse(w); seaSave() }, was); await g.run(1500);
   }]);
 
   // 게시판: 어떻게 하는지 알려 주는 글이 모두 소식에 붙어 있고, 그림이 있고, 눌러서 끝까지 넘긴 다음 '해 보러 가기'를 누르면 정말 그리로 간다
