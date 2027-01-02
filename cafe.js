@@ -51,7 +51,7 @@ function makeBalls(par) {
   for (let i = 0; i < N0; i++) { a[i] = x[i] = PX + rnd(-1, 1) * (PW - .4); b[i] = y[i] = .3 + i / N0 * 1.8; c[i] = z[i] = PZ + rnd(-1, 1) * (PD - .4); im.setColorAt(i, col.set(COL[i % 6])) } im.receiveShadow = true; im.frustumCulled = false; im.raycast = () => { }; par.add(im);
   const cl = (v, n) => v < 0 ? 0 : v >= n ? n - 1 : v | 0, at = i => cl((x[i] - PX + PW) / D, nx) + nx * (cl(y[i] / D, ny) + ny * cl((z[i] - PZ + PD) / D, nz));
   const one = push => {
-    for (let i = 0; i < N0; i++) { const u = x[i] - a[i], v = y[i] - b[i], w = z[i] - c[i]; a[i] = x[i]; b[i] = y[i]; c[i] = z[i]; const q = u * u + v * v + w * w < 9e-6 ? .5 : .975; x[i] += u * q; y[i] += v * q - .0042; z[i] += w * q }
+    for (let i = 0; i < N0; i++) { const u = x[i] - a[i], v = Math.min(y[i] - b[i], .2), w = z[i] - c[i]; /* 갑자기 밀린 공이 천장까지 솟지 않게 */ a[i] = x[i]; b[i] = y[i]; c[i] = z[i]; const q = u * u + v * v + w * w < 9e-6 ? .5 : .975; x[i] += u * q; y[i] += v * q - .0042; z[i] += w * q }
     for (let n = 0; n < 3; n++) {
       hd.fill(-1); for (let i = 0; i < N0; i++) { const q = at(i); nt[i] = hd[q]; hd[q] = i }
       for (let i = 0; i < N0; i++) {

@@ -21,7 +21,7 @@ const HELP = () => {
     },
     out() { // 마을로 돌아가는 단추를 누른다. 다 돌아왔으면 true
       if (held) { pe('pointerup', ...held); held = null } if ($('wipe').classList.contains('on')) return false; const b = exits.flatMap(q => [...document.querySelectorAll(q)]).find(vis); if (b) { b.click(); return false }
-      if (busy) return false; if (mode === 'town' && P.ride) { if (boatRide()) ashore(); else dismount(); return false } if (mode === 'home') { exitHouse(); return false } if (!$('invite').hidden) { $('invite').hidden = true } closePet(); EV.t = 200;
+      if (busy) return false; if (mode === 'town' && P.ride) { if (boatRide()) ashore(); else dismount(); return false } if (mode === 'home') { exitHouse(); return false } if (!$('invite').hidden) { $('invite').hidden = true } closePet(); EV.t = 1e9; /* 검사하는 사이에 전화나 불이 끼어들지 않게 */
       return mode === 'town' && !document.body.classList.contains('cover') && !M.cur && !edit && !RC;
     },
     // 미션 한 걸음: 가리키는 곳으로 가서 해야 할 일을 한다
@@ -94,7 +94,7 @@ async function main() {
   }]);
   jobs.push(['errand:often', async g => { // 마을에서 세 시간을 놀 때 전화가 몇 번 오는지. 다른 일은 하지 않고 지나간다
     await g.page.evaluate(() => { place(0, 9); EV.t = 200 }); for (let i = 0; i < 40 && !await g.page.evaluate(() => evFree()); i++) await g.run(500); if (!await g.page.evaluate(() => evFree())) throw Error('앞의 놀이가 끝나지 않아 잴 수 없음'); // 앞에서 한 놀이가 마저 끝나기를 기다린다
-    const r = await g.page.evaluate(() => { const f = erRing, at = [], ev = []; let was = null; erRing = () => at.push(Math.round(t / 60)); let t = 0; const n0 = EV.n; EV.n = 0; EV.t = 50; EV.last = null; S.raid.off = 1; for (; t < 10800; t += .5) { eventStep(.5); if (EV.k && EV.k !== was) ev.push(Math.round(t / 60)); was = EV.k } const slots = EV.n; erRing = f; endMission(); EV.n = n0; EV.t = 200; S.raid.off = 0; return { at, slots, ev: ev.length } });
+    const r = await g.page.evaluate(() => { const f = erRing, at = [], ev = []; let was = null; erRing = () => at.push(Math.round(t / 60)); let t = 0; const n0 = EV.n; EV.n = 0; EV.t = 50; EV.last = null; S.raid.off = 1; for (; t < 10800; t += .5) { eventStep(.5); if (EV.k && EV.k !== was) ev.push(Math.round(t / 60)); was = EV.k } const slots = EV.n; erRing = f; endMission(); EV.n = n0; EV.t = 1e9; /* 검사하는 사이에 전화나 불이 끼어들지 않게 */ S.raid.off = 0; return { at, slots, ev: ev.length } });
     if (process.env.SAY) console.log(JSON.stringify(r)); if (r.at.length < 6 || r.at.length > 12 || r.at[0] < 5) throw Error('전화가 오는 때가 다름: ' + JSON.stringify(r));
   }]);
   for (const [n, ...a] of [['main', [0, 38], [-6, -46]], ['rain', [11, 38], [7, -133]], ['back', [-10, -161], [-14, -18.6]], ['sun', [154, 26], [189, -18]], ['park', [-178, 38], [-178, -21]], ['dino', [0, 9], [-36.5, 9]], ['car', [0, 26], [7, -114], 1]]) jobs.push(['lead:' + n, g => follow(g, ...a)]);
@@ -237,7 +237,7 @@ async function main() {
     if (pic.length) throw Error('단추 그림: ' + pic.slice(0, 6).join(', '));
     if (n < 20) throw Error('단추가 너무 적게 뜸: ' + n); if (bad.length) throw Error(bad.length + '/' + n + ' ' + bad.slice(0, 6).join(' '));
     // 가만히 서 있으면 움직이지 않고, 밀면 걷고, 콕 누르면 들어간다
-    await p.evaluate(() => { const a = V.acts.find(a => a.name === '마트'); place(a.x - 1.5, a.z + .6, Math.PI) }); await g.run(2500); const a = await look(); await g.run(700); const b = await look(); if (!a || a.name !== '마트' || Math.hypot(a.cx - b.cx, a.cy - b.cy) > 3 /* 읽어 주는 동안 조금 커지므로 가운데끼리 견준다 */) throw Error('서 있는데 단추가 움직임: ' + JSON.stringify([a, b]));
+    await p.evaluate(() => { const a = V.acts.find(a => a.name === '마트'); place(a.x - 1.5, a.z + .6, Math.PI) }); await g.run(2500); const a = await look(); await g.run(700); const b = await look(); if (!a || a.name !== '마트' || Math.hypot(a.cx - b.cx, a.cy - b.cy) > 3 /* 읽어 주는 동안 조금 커지므로 가운데끼리 견준다 */) throw Error('서 있는데 단추가 움직임: ' + JSON.stringify([a, b]) + await p.evaluate(() => [mode, document.body.className, M.cur, nearBy?.name, !!busy, askOn(), P.ride?.kind, RAID?.on, !!CO?.held, $('invite').hidden, $('ring').hidden, $('panel').hidden, $('toast').textContent, EV.t | 0, P.x.toFixed(1), P.z.toFixed(1)].join()));
     const X = b.x + 60, Y = b.y + 30; await p.mouse.move(X, Y); await p.mouse.down(); await p.mouse.move(X - 40, Y + 20); await p.mouse.move(X - 70, Y + 40); const on = await p.evaluate(() => JOY.on); await g.run(500); await p.mouse.up(); await g.run(300); const r = await p.evaluate(() => [mode, JOY.id === null, nearBy?.name || '', $('panel').hidden].join()); if (!on || !r.startsWith('town,true') || !r.endsWith('true')) throw Error('단추 위에서 밀어도 걷지 않음: ' + on + ' ' + r);
     await p.evaluate(() => { const a = V.acts.find(a => a.name === '마트'); place(a.x - 1.5, a.z + .6, Math.PI) }); await g.run(2500); const c = await look(); await p.mouse.click(c.x + 60, c.y + 30); await g.run(3000); if (await p.evaluate(() => mode === 'town' && $('panel').hidden)) throw Error('단추를 눌러도 들어가지 않음'); await p.evaluate(() => { closePanel(true); if (mode === 'mini') closeMini(0, 0) }); await g.run(1500);
     } finally { await p.setViewportSize(was) } // 다음 검사가 같은 화면을 이어서 쓴다
