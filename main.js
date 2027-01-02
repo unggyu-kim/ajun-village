@@ -193,7 +193,7 @@ function camera(k) {
   else if (raidCam(tall)) k *= .7;
   else if (chatCam(tall)) k *= .7;
   else if (boatRide()) seaCam(tall);
-  else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : o.kind === 'rex' ? 27.5 : 25.5 : 20.5) * tall, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + (o?.kind === 'rex' ? 2.4 : 1.4), P.z - 2.2); if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
+  else { const o = P.ride, d = (o ? o.kind === 'plane' || o.high ? 29.5 : o.kind === 'rex' ? 27.5 : 25.5 : 20.5) * tall * LEAD.cd, e = o?.kind === 'plane' || o?.high ? .5 : .62; want.set(P.x, P.y + d * e + 1, P.z + d); look.set(P.x, P.y + (o?.kind === 'rex' ? 2.4 : 1.4), P.z - 2.2); for (const q of [want, look]) { q.x += LEAD.cx; q.z += LEAD.cz } if (!started) { const a = now * .06; want.set(Math.sin(a) * 34, 19, 30 + Math.cos(a) * 8); look.set(0, 0, -6) } }
   k = Math.min(1, k); camP.lerp(want, k); camAt.lerp(look, k); cam.position.copy(camP); if (mode === 'town') cam.position.y += rexShake(); cam.lookAt(camAt); if (cam.fov !== fov0) { fov0 = cam.fov; cam.updateProjectionMatrix() }
   if (eye) { cam.position.lerp(eye.p, eye.w); cam.quaternion.slerp(eye.q, eye.w) } // 놀이가 m.eye = { w, p, q }를 주면 w(0~1)만큼 1인칭 눈으로 옮겨 간다
 }
