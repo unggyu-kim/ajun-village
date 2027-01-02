@@ -137,7 +137,7 @@ function autoGo(a) {
 const walkFar = (x, z) => { let [px, pz] = mpMe(), n = 0; const l = brLegs(px, pz, x, z); if (l.length < 2) return false; for (const [, a, b] of l) n += Math.hypot(b[0] - a[0], b[1] - a[1]); return n > 110 };
 let autoT = 0; const autoLater = f => { autoT = setTimeout(f, 900) };
 function autoPath() { const l = mapPath(P.x, P.z, AUTO.x, AUTO.z, !!P.ride); if (!l) return false; const e = l.at(-1); AUTO.n = V.obs.length; AUTO.l = l.slice(); AUTO.ex = P.gx = e[0]; AUTO.ez = P.gz = e[1]; P.act = null; P.way = l; [P.tx, P.tz] = l[0]; P.stuck = 0; showMark(...e); return true }
-function autoStop() { if (!AUTO) return; AUTO = null; P.tx = null; P.way = null; V.mark.visible = false; $('autochip').hidden = true }
+function autoStop() { clearTimeout(autoT); if (!AUTO) return; AUTO = null; P.tx = null; P.way = null; V.mark.visible = false; $('autochip').hidden = true }
 function autoChip() { const c = $('autochip'); c.querySelector('img').src = AUTO.pic || myFace(); c.hidden = false }
 $('auto-x').onclick = () => { snd.tap(); autoStop() };
 function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈춘다
