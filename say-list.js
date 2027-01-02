@@ -731,6 +731,7 @@ const SAY_LIST = `
 06bepw5
 06bhnhl
 06bsv3l
+06cihw6
 06cjauw
 06cu766
 06cvwca
@@ -1952,6 +1953,7 @@ const SAY_LIST = `
 0h4o622
 0h4os92
 0h50h2s
+0h5ynq6
 0h602ej
 0h6sn8t
 0h6wdnn
@@ -3591,6 +3593,7 @@ const SAY_LIST = `
 0vtxpvh
 0vukjb8
 0vun8aq
+0vuwgxk
 0vuxrtk
 0vv2c0o
 0vvh1m9
@@ -5288,7 +5291,6 @@ const SAY_LIST = `
 1aidd5m
 1aisipm
 1aiy4uz
-1aj1vca
 1aj7ol7
 1aj8la8
 1ajc8ta

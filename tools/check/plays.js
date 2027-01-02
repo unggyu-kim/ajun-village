@@ -143,6 +143,18 @@ async function main() {
       for (const ph of ['rub', 'rinse']) { await h.till(ph === 'rub' ? () => MINI.peek().phase === 'rub' : () => MINI.peek().phase === 'rinse', ph); for (let i = 0; i < 60 && (await h.pk()).left; i++) { const a = (await h.pk()).at[0], q = await g.page.evaluate(a => [(a[0] + 1) / 2 * innerWidth, (1 - a[1]) / 2 * innerHeight], a); await h.line(q, [[q[0] + 12, q[1]], [q[0] - 12, q[1]], q], 10) } } await h.till(() => mode === 'home' && !MINI, n + ' 뒤에 집으로 돌아오지 않음');
     }
   });
+  pulls('rub', async (g, h) => { // 문질러 씻기: 한 자리를 남겨도 나머지는 저절로 끝나고, 남은 자리가 반짝이고, 막대가 찬다
+    const px = a => g.page.evaluate(a => [(a[0] + 1) / 2 * innerWidth, (1 - a[1]) / 2 * innerHeight], a), glints = () => g.page.evaluate(() => { let n = 0; MINI.sc.traverse(o => n += o.isSprite && o.renderOrder === 9 ? 1 : 0); return n }), full = () => g.page.evaluate(() => parseInt(document.getElementById('gauge')?.style.getPropertyValue('--v') ?? -1));
+    for (const id of ['brush', 'tub', 'dish', 'car']) {
+      await g.page.evaluate(id => openWash(id), id); await g.run(1200); await h.tap('button'); await h.till(() => MINI.peek().phase === 'rub', id + ' 놀이가 안 열림'); await g.run(300);
+      for (const [ph, nx] of [['rub', 'rinse'], ['rinse', 'wait']]) {
+        const last = (await h.pk()).at.at(-1), n0 = (await h.pk()).left; if (await full() > 5) throw Error(`${id} ${ph}: 막대가 처음부터 차 있음`); let seen = 0, bar = 0;
+        for (let i = 0; i < 90; i++) { const s = await h.pk(); if (s.phase !== ph || s.left < 2) break; const far = s.at.filter(a => Math.hypot((a[0] - last[0]) * 2.17, a[1] - last[1]) > .3); if (!far.length) break; await h.line(await px(far[0]), []); seen = Math.max(seen, await glints()); bar = Math.max(bar, await full()) } if (!seen) throw Error(`${id} ${ph}: 남은 자리가 반짝이지 않음`); if (bar < 50) throw Error(`${id} ${ph}: 막대가 차오르지 않음`);
+        for (let i = 0; i < 20 && (await h.pk()).phase === ph; i++) { const s = await h.pk(); if (s.left > 1) await h.line(await px(s.at[0]), []); else await g.run(300) } await h.till(nx === 'rinse' ? () => MINI.peek().phase === 'rinse' : () => MINI.peek().phase !== 'rinse', `${id} ${ph}: 거의 다 닦았는데 끝나지 않음`); await g.run(300)
+      }
+      if (await full() >= 0) throw Error(id + ': 끝났는데 막대가 남음'); await g.page.evaluate(() => $('mini-x').click()); await g.run(1500)
+    }
+  });
   // 가까이에서 손으로 하는 일(handy.js, 뚝딱, 반죽, 그림책): 진짜 들어가는 길로 들어가서, 손가락 설명대로 끌면 되고, 끝나면 있던 자리로 돌아온다
   const hands = (n, f) => pulls('h' + n, async (g, h) => { await g.page.evaluate(() => { if (mode === 'home') exitHouse(); WX.hold = 1e15; setWeather('sun') }); await g.run(2000); await f(g, h) }), rubs = async (g, h, end, why, n = 14) => { for (let i = 0; i < n; i++) { if (await g.page.evaluate(end)) return; const l = await g.page.evaluate(() => MINI?.how?.() || null); if (l) await h.line(await h.scr(l[0]), l.slice(1), 40); await g.run(300) } for (let i = 0; i < 8 && !await g.page.evaluate(end); i++) await g.run(300); if (!await g.page.evaluate(end)) throw Error(why + ': ' + JSON.stringify(await h.pk())) }, taps = async (g, h, end, why) => { for (let i = 0; i < 60; i++) { if (await g.page.evaluate(end)) return; const l = await g.page.evaluate(() => MINI?.how?.() || null); if (l) await h.line(await h.scr(l.at(-1).length ? l[i % l.length] : l[0]), []); await g.run(300) } throw Error(why + ' (콕 누르기): ' + JSON.stringify(await h.pk())) }, home2 = () => mode === 'town' && !MINI;
   hands('care', async (g, h) => { await g.page.evaluate(() => { S.pet = { lv: 2, c: 0, taps: 0, done: [] } });
