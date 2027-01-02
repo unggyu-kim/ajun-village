@@ -20,7 +20,8 @@ function stars(n) { starFly(n); if (n > 0) { opGain(n); gainXp(n * 4) } /* 별�
 
 function panel(title, html, cls = '', starred) { P.held = 0; pid = null; $('panel').className = cls; $('ptitle').textContent = title; $('pstar').hidden = !starred; $('pstar').lastElementChild.textContent = S.stars; $('pbody').innerHTML = html; if (/^miss\b/.test(cls)) opTrim(); $('pbody').scrollTop = 0; $('panel').hidden = false; document.body.classList.add('cover') }
 function closePanel(q) { $('panel').hidden = true; document.body.classList.remove('cover'); if (!q) snd.tap(); const f = panelClose; panelClose = null; f?.() }
-$('panel-x').onclick = () => closePanel();
+// 문 단추는 늘 한 걸음만 뒤로 간다. 판 안에 더 들어간 화면이면 그 화면의 data-back 단추를 대신 누르고, 아니면 판을 닫는다
+$('panel-x').onclick = () => { const b = $('pbody').querySelector('[data-back]'); b ? b.click() : closePanel() };
 
 /* ---------- 마을에 더 짓기 (makeVillage에서 부른다) ---------- */
 function moreTown(V, { sc, build, act, strip, ride }) {

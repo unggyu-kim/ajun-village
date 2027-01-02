@@ -93,8 +93,8 @@ openMuseum = function (want) {
   const info = () => { const l = L.filter(p => p.hall === at); $('mini-info').textContent = see ? see.p.name : `${HALL[at][0]} ${l.filter(p => p.on).length} / ${l.length}` };
   const bar = () => {
     const b = $('minibar'), l = bag(), x = $('mubag')?.scrollLeft || 0, n = near; b.classList.add('sider', 'mus');
-    const act = see || fly ? '' : n === 'tank' ? `<button data-mu="tank" class="want" aria-label="수족관"><img alt="" src="${thumb('Btank', BIG.tank[2])}"><span>먹이 주기</span></button>` : n === 'door' ? `<button data-mu="door" class="want">${ico('out')}<span>밖으로</span></button>` : n && n === sel ? `<button data-mu="put" class="want"><img alt="" src="${pic(n.k)}"><span>여기 놓기</span></button>` : n?.on ? `<button data-mu="see" class="want"><img alt="" src="${pic(n.k)}"><span>크게 보기</span></button>` : '';
-    b.innerHTML = see ? `<button id="mu-x" aria-label="그만 보기">${ico('x')}</button>` : (l.length ? `<div id="mubag" aria-label="가방">${l.map(p => `<button data-mub="${p.k}" aria-label="${p.name}" class="${p === sel ? 'hint2' : ''}"><img alt="" src="${pic(p.k)}"></button>`).join('')}</div>` : '') + act; b.hidden = !b.innerHTML; if ($('mubag')) $('mubag').scrollLeft = x;
+    const act = see || fly ? '' : n === 'tank' ? `<button data-mu="tank" class="want" aria-label="수족관"><img alt="" src="${thumb('Btank', BIG.tank[2])}"><span>먹이 주기</span></button>` : n === 'door' ? `<button data-mu="door" class="want">${ico('exit')}<span>밖으로</span></button>` : n && n === sel ? `<button data-mu="put" class="want"><img alt="" src="${pic(n.k)}"><span>여기 놓기</span></button>` : n?.on ? `<button data-mu="see" class="want"><img alt="" src="${pic(n.k)}"><span>크게 보기</span></button>` : '';
+    b.innerHTML = see ? '' : (l.length ? `<div id="mubag" aria-label="가방">${l.map(p => `<button data-mub="${p.k}" aria-label="${p.name}" class="${p === sel ? 'hint2' : ''}"><img alt="" src="${pic(p.k)}"></button>`).join('')}</div>` : '') + act; b.hidden = !b.innerHTML; if ($('mubag')) $('mubag').scrollLeft = x;
   };
   /* 크게 보기: 밝은 받침 위에 올려놓고, 밀면 돌아가고 두 손가락으로 커진다 */
   const stageG = grp(sc); stageG.visible = false; add(stageG, cyl(1.5, 1.7, .3, 44), W, 0, -.15, 0); add(stageG, cyl(1.34, 1.34, .06, 44), '#ffcf3a', 0, .02, 0); for (let i = 0; i < 14; i++) add(stageG, ball(.07, 10), glow('#fff0a8', 1), Math.sin(i * .449) * 1.5, .04, Math.cos(i * .449) * 1.5, { flat: 1 }); add(stageG, cyl(30, 30, .1, 40), '#fff6e6', 0, -.4, 0, { flat: 1 }); bake([stageG]);
@@ -149,6 +149,6 @@ const TTX = {}, townTex = t => { if (!TTX[t]) { TTX[t] = new T.TextureLoader().l
 // 돋보기 단추: 누르면 가까이, 다시 누르면 원래대로. 두 손가락이나 마우스 바퀴로 바꾼 것도 되돌린다
 const zb = document.createElement('button'); zb.id = 'mu-zoom'; zb.hidden = true; zb.setAttribute('aria-label', '크게 보기, 원래대로'); document.body.append(zb);
 zb.onclick = () => { if (!musM || MINI !== musM) return; snd.tap(); if (hvMoved()) { hvReset(); say('원래대로!') } else { hvSet(.5, 0); say('크게 보기!') } };
-$('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !musM || MINI !== musM) return; if (b.id === 'mu-x') return musM.back(); if (d.mub || d.mu) musM.pick(d.mub || d.mu) });
+$('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !musM || MINI !== musM) return; if (d.mub || d.mu) musM.pick(d.mub || d.mu) });
 $('mini-x').addEventListener('click', () => { if (musM && MINI === musM && musM.locked) musM.back() }); // 크게 보는 동안의 뒤로 단추는 방으로 돌아간다
 })();

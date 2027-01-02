@@ -78,15 +78,15 @@ function openSee(n) {
 }
 // 첫 화면 고르기: 누르면 표시만 바뀌고, 확인을 눌러야 바뀐다
 let HSEL = null;
-function hiddenList(fresh = 1) { if (fresh) HSEL = [0, 1, 2, 3, 4, 5, 6].filter(shown); panel('첫 화면에 나올 캐릭터', `<div class="famask hsel"><p class="note">나올 캐릭터를 고르고 확인을 눌러 주세요. 빼도 모은 기록은 지워지지 않아요.</p><div class="opts">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button data-fam="hid" data-n="${i}" aria-pressed="${HSEL.includes(i)}">${facePic(i)}<span>${whoIs(i)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="list">그만두기</button><button data-fam="hidok" class="ok">${ico('check')} 확인</button></div></div>`, 'fam') }
+function hiddenList(fresh = 1) { if (fresh) HSEL = [0, 1, 2, 3, 4, 5, 6].filter(shown); panel('첫 화면에 나올 캐릭터', `<div class="famask hsel"><p class="note">나올 캐릭터를 고르고 확인을 눌러 주세요. 빼도 모은 기록은 지워지지 않아요.</p><div class="opts">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button data-fam="hid" data-n="${i}" aria-pressed="${HSEL.includes(i)}">${facePic(i)}<span>${whoIs(i)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="list" data-back>그만두기</button><button data-fam="hidok" class="ok">${ico('check')} 확인</button></div></div>`, 'fam') }
 function setShown(l) { for (const n of [0, 1, 2, 3, 4, 5, 6]) { if (l.includes(n) === shown(n)) continue; if (!l.includes(n)) HIDE = [...HIDE, n]; else { HIDE = HIDE.filter(i => i !== n); if (ACCT && !inAcct(n)) { rawSave(`@${n}:stars`, 0); syncMark(String(n)) } } } save('hide', HIDE); cardSync() }
 
 /* ---------- 캐릭터 삭제 ----------
    직접 만든 캐릭터는 되돌릴 수 없으므로 부모님 확인을 거친다. 처음부터 있던 캐릭터는 첫 화면에서만 빠지고 기록이 남는다 */
-function openDels() { panel('누구를 삭제할까요?', `<div class="famask"><div class="opts faces dels">${pickList().map(n => `<button data-fam="del" data-n="${n}">${facePic(n)}<span>${whoIs(n)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="no">그만두기</button></div></div>`, 'fam'); say('누구를 지울까?') }
+function openDels() { panel('누구를 삭제할까요?', `<div class="famask"><div class="opts faces dels">${pickList().map(n => `<button data-fam="del" data-n="${n}">${facePic(n)}<span>${whoIs(n)}</span></button>`).join('')}</div><div class="netrow"><button data-fam="no" data-back>그만두기</button></div></div>`, 'fam'); say('누구를 지울까?') }
 function askDel(n) {
   if (!myPick(n)) return openFam(); const own = typeof n === 'string', s = +raw(`@${n}:stars`, 0) || 0;
-  panel('캐릭터 삭제', `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">정말 ${whoIs(n)} 캐릭터를 삭제할까요?</p><p class="note">${own ? `${s ? `모은 별 ${s}개와 선물도 더는 쓸 수 없어요. ` : ''}다른 기기에서도 사라지고, 되돌릴 수 없어요.` : '첫 화면에서 빠져요. 모은 별은 남아 있어서 "첫 화면 고르기"에서 다시 부를 수 있어요.'}</p><div class="netrow"><button data-fam="see" data-n="${n}">그만두기</button><button data-fam="del2" data-n="${n}" class="bad">${ico('trash')} 삭제하기</button></div></div>`, 'fam'); say('정말 지울까?');
+  panel('캐릭터 삭제', `<div class="famask"><img alt="" src="${faceFor(n, wearFor(n))}"><p class="note big">정말 ${whoIs(n)} 캐릭터를 삭제할까요?</p><p class="note">${own ? `${s ? `모은 별 ${s}개와 선물도 더는 쓸 수 없어요. ` : ''}다른 기기에서도 사라지고, 되돌릴 수 없어요.` : '첫 화면에서 빠져요. 모은 별은 남아 있어서 "첫 화면 고르기"에서 다시 부를 수 있어요.'}</p><div class="netrow"><button data-fam="see" data-n="${n}" data-back>그만두기</button><button data-fam="del2" data-n="${n}" class="bad">${ico('trash')} 삭제하기</button></div></div>`, 'fam'); say('정말 지울까?');
 }
 function dropCh(n) {
   if (!myPick(n)) return openFam(); const now = N.me === n; if (typeof n === 'string') { MY = MY.filter(k => k !== n); delete TOWN[n]; chPush(n) } else { if (ACCT) bhSet(n, ''); setShown([0, 1, 2, 3, 4, 5, 6].filter(i => shown(i) && i !== n)) }
