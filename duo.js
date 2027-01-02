@@ -21,6 +21,11 @@ const P2 = {
   fire: { m: 99, max: 3, sz: [2, 1, 1, 32, 2 ** 20, 32, 32, 2], near: () => !M.cur && at(-2, -18, 48), go: () => firePlay(5, () => { did('fire'); cheer(2.5); stars(3); talk(MISS.fire.end + ' 별 세 개!') }), pic: () => thumb('mfire', MISS.fire.make), call: r => read(r, 'fire')[3] < 31 },
   sick: { r: 34, max: 4, sz: [2, 9], near: () => !M.cur && at(42, -23.8, 45), go: () => sickJoin(), call: r => !read(r, 'sick')[0], pic: () => thumb('duosick', () => makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b').g) },
   mon: { m: 118, max: 3, sz: [12, 2, 1, 5, 3, 8, 200, 200, 200, 64, 64, 64], near: () => !M.cur && at(112, 92, 100), go: () => enterMon(), pic: () => stagePic(Math.min(S.hero.stage, 4)) },
+  museum: { m: 119, max: 4, sz: [100], near: () => !M.cur && at(MUS.x, MUS.z + 6, 34), go: () => openMuseum(), pic: () => thumb('duomus', () => BIG.museum[2]()) },
+  tank: { m: 138, max: 3, sz: [3, 2 ** 24, 32, 32, 16, 13], near: r => !M.cur && (read(r, 'tank')[0] === 1 ? at(MUS.x, MUS.z + 6, 34) : at(24, 61, 40)), go: r => openTank(read(r, 'tank')[0] === 1 ? [MUS.x, MUS.z + 6.6, '물고기야, 또 올게!'] : null), pic: () => thumb('Btank', BIG.tank[2]), call: r => read(r, 'tank')[0] < 2 },
+  fire2: { r: 35, max: 4, sz: [32, 1536, 1536, 1536], near: () => !M.cur && at(-163, 36, 42), go: () => openFire(), pic: () => firePic() },
+  swing: { r: 36, max: 2, sz: [256, 256, 8], near: () => !M.cur && at(V.swings[0].getWorldPosition(new T.Vector3()).x, SQ.yard[1], 32), go: () => openSwing(), pic: () => thumb('duoswing', () => mk(g => { for (const s of [-1, 1]) { add(g, cyl(.05, .05, 2.8, 8), W, s * .5, 1.5); } add(g, rbox(1.4, .2, .7, .08), '#ffd93b', 0, .1); add(g, cyl(.1, .1, 2, 12), '#b98af0', 0, 2.9, 0, { r: [0, 0, Math.PI / 2] }) })) },
+  sand: { m: 139, max: 2, sz: [2, 512, 512, 122473, 122473], near: () => !M.cur && at(...SANDP, 40), go: () => openSand(1), pic: () => thumb('duosand', BIG.sand[2]), call: r => !read(r, 'sand')[0] },
   bus: { m: 78, max: 4, sz: [20, 2, 2, 1e7], near: r => Math.hypot(P.x - r.px, P.z - r.pz) < 32 && !M.cur, go: r => busJoin(r), pic: () => thumb('duobus', () => makeTruck('#ffc52e', true).g), call: r => busWait(r) }
 };
 const kindOf = r => { for (const k in P2) if (P2[k].m ? r.d.m === P2[k].m : r.d.m === 0 && r.d.r === P2[k].r) return k; return null };
@@ -52,5 +57,11 @@ function co(k, m, { data, ph = () => 0, free = () => false, jump, same, spot, po
 }
 // 마을 안에서 하는 놀이 가운데 지금 내가 하는 것: [탈것 번호 자리 r, 숫자 s]. net.js가 묻는다
 const townCode = () => { const on = M.cur === 'amb' && M.i === 3; return !P.ride && (on || M.sickT > now) ? [P2.sick.r, code('sick', [on ? 0 : 1, 1 + Math.min(7, M.my || 0)])] : null }; // 다 고친 뒤에도 잠깐 더 알려서, 친구가 마지막 반창고를 놓치지 않게 한다
-share({ duoCode: townCode, DUO: { co, P: P2, hash: HASH, PAIR, open, rng, mix, kindOf, read, pals, code, calls, tags, put, near } });
+/* 넓은 곳을 저마다 걸어 다니며 만나는 놀이(박물관). 아이가 선 자리를 그대로 보낸다. data: 보낼 숫자들, seen: 지금 친구가 보여도 되는지, pose */
+function roam(k, m, { data, seen = () => true, pose }) { let had = 0; m.nm = P2[k].m; m.hail = () => { }; m.net = () => { const g = kid.g; return { x: g.position.x, y: 0, z: g.position.z, h: g.rotation.y, s: code(k, data()) } };
+  m.pal = (r, dt) => { const d = Math.hypot(r.d.x - r.px, r.d.z - r.pz); r.tag.visible = seen(); put(r, r.px, 0, r.pz, r.h, pose?.(r) || 'stand', dt, d > .12 ? Math.min(8, d * 5) : 0); r.g.visible = seen(); return true }; const end = m.stop; m.stop = () => { end?.(); tags() }; hello(m, k);
+  return { pals: () => pals(k), read: r => read(r, k), step: () => hello(m, k) } }
+// 친구가 들어오면 반긴다
+function hello(m, k) { const n = pals(k).length; if (n && !m.hadPal) { snd.yay(); say('친구랑 같이 하자!', { keep: 1 }) } m.hadPal = n }
+share({ duoCode: townCode, DUO: { co, roam, hello, P: P2, hash: HASH, PAIR, open, rng, mix, kindOf, read, pals, code, calls, tags, put, near } });
 })();

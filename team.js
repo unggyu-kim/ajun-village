@@ -41,7 +41,7 @@ function call() {
   for (const r of pals()) { const k = calls(r); if (!k) { delete asked[r.id]; continue } if (asked[r.id] === k) continue;
     if (mode !== 'town' || !started || busy || P.ride || RC || CALL || !(DUO.P[k] ? DUO.P[k].near(r) : pkIn()) || $('wipe').classList.contains('on') || !$('invite').hidden || !$('panel').hidden || (RIDE[k] && held(k).length >= RIDE[k].n)) return; asked[r.id] = k; return hand(r.id) ? join(r.id, k) : card(r, k) }
 }
-const play = k => ['hop', 'hide', 'kick', 'pizza', 'ice', 'doc', 'fire', 'sick', 'mon'].includes(k); // 타는 것이 아니라 하는 것
+const play = k => ['hop', 'hide', 'kick', 'pizza', 'ice', 'doc', 'fire', 'sick', 'mon', 'museum', 'tank', 'fire2', 'swing', 'sand'].includes(k); // 타는 것이 아니라 하는 것
 function card(r, k) {
   box = { id: r.id, k, t: now + 12 }; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${remoteFace(r)}"><b>${nmOf(r.d)}</b></div><div class="erb"><span class="ern big"><img alt="" src="${(DUO.P[k]?.pic ?? STAMP[k][2])()}"></span><b>${play(k) ? '같이 하자!' : '같이 타자!'}</b></div><div class="askrow"><button data-tm="0" aria-label="다음에">${ico('x')}</button><button data-tm="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; snd.horn(); say(play(k) ? '친구가 같이 하자고 불러!' : '친구가 같이 타자고 불러!', { keep: 1, must: 1 });
   $('invite').onclick = e => { const b = e.target.closest('[data-tm]'); if (!b) return; snd.tap(); shut(); b.dataset.tm === '0' ? emote(NO, r.id) : join(r.id, k) };
