@@ -24,14 +24,14 @@ const isFam = n => { const me = N.me ?? 0; if (n === me) return false; if (typeo
 function erWho() { const on = Object.values(N.R).filter(r => isFam(r.d.n)); if (on.length) { const r = pick(on); return { who: r.d.n, id: r.id } } const f = Object.values(FR).filter(f => isFam(f.id) && !f.away); if (f.length) return { who: pick(f).id }; return { who: pick([3, 4].filter(n => n !== (N.me ?? 0))) } }
 const erMax = () => S.errand.n < 3 ? 3 : S.errand.n < 8 ? 5 : 10;
 function erNew() { let k; do k = pick(ERKEY); while (k === ER.last || (S.errand.n < 1 && !['apple', 'banana', 'berry', 'carrot'].includes(k))); ER.last = k; return { k, n: ERI[k] ? 1 + Math.random() * erMax() | 0 : 0, ...erWho() } } // 첫 심부름은 가까운 마트부터
-const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), erFace = q => q.id && N.R[q.id] ? remoteFace(N.R[q.id]) : faceFor(q.who, npcWear(q.who)), erSay = q => (typeof q.who === 'number' ? iga(erName(q)) : '가족이') + ' 부탁이 있대! ' + erAsk(q);
+const erName = q => q.id && N.R[q.id] ? nmOf(N.R[q.id].d) : nmOf({ n: q.who }), erFace = q => q.id && N.R[q.id] ? remoteFace(N.R[q.id]) : faceFor(q.who, npcWear(q.who)), erSay = q => (typeof q.who === 'number' ? iga(erName(q)) : '가족이') + ' 부탁이 있대!';
 // 물건은 그림을 숫자만큼 늘어놓아 글을 몰라도 알 수 있다
 const erShow = q => `<span class="ern${q.n < 4 ? " big" : ""}">${Array.from({ length: q.n || 1 }, () => `<img alt="" src="${erPic(q.k)}">`).join('')}</span>`;
 let erT = 0;
 function erRing(q = erNew()) {
-  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => say(erSay(q), { keep: 1, must: 1 }), 900);
+  if (!$('invite').hidden) return; clearInterval(erT); let left = 24; $('invite').innerHTML = `<div class="erc"><div class="erw"><img alt="" src="${erFace(q)}"><b>${iga(erName(q))} 부탁이 있대!</b></div><div class="erb">${erShow(q)}<b>${erAsk(q)}</b></div><div class="askrow"><button data-er="0" aria-label="다음에">${ico('x')}</button><button data-er="1" class="ok" aria-label="좋아">${ico('check')}</button></div></div>`; $('invite').hidden = false; ringTone(); setTimeout(() => sayAs(voOf(q.who), erAsk(q), { head: erSay(q), keep: 1, must: 1 }), 900);
   const end = () => { clearInterval(erT); erT = 0; $('invite').hidden = true }; erT = setInterval(() => { if (--left < 0) end() }, 1000);
-  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) say(erAsk(q), { must: 1 }); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
+  $('invite').onclick = e => { const b = e.target.closest('[data-er]'); if (!b) { if (e.target.closest('.erb')) sayAs(voOf(q.who), erAsk(q), { must: 1 }); return } snd.tap(); end(); if (b.dataset.er === '0') { if (q.id) emote(22, q.id); return talk('알았어, 다음에 하자!') } if (q.id) emote(23, q.id); ER.q = q; MISS.errand.set = 1; startMission('errand') };
 }
 
 /* ---------- 심부름 한 번 ---------- */
