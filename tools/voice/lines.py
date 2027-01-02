@@ -25,7 +25,7 @@ for s in [*skipped,*UI]:
     if not s.startswith((' ',',','!')) and not s.endswith(' '): word(s)
 html=re.sub(r'<script[\s\S]*?</script>','',open(G+'/index.html').read()); srcs=[html]
 for f in sorted(os.listdir(G)):
-    if f.endswith('.js') and not re.match(r'firebase|three|say|sw\.|acct|backup|parent|study|garden|speed',f): srcs.append(src(f))
+    if f.endswith('.js') and not re.match(r'firebase|three|say|sw\.|acct|backup|parent|study|garden|notes|speed',f): srcs.append(src(f))
 for i,s in enumerate(srcs):
     s=re.sub(r'\$\{ico\([^}]*\)\}','',s)
     for m in re.findall(r'aria-label="([^"$<]*)"',s): word(m)
