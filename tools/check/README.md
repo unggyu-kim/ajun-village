@@ -218,6 +218,13 @@ if (stEnd('sci', it.이름, 틀린수, lv)) up = 1;                    // 문제
 - 본보기: ride.js(미끄럼틀, 그네, 로봇 춤, 축구), sights.js(오리, 시계, 꽃밭, 풍차, 등대, 화산).
 - 모래(sand.js)는 칸마다 높이를 가진다. `dig`, `heap`, `pat`, `stamp`로 바꾸고 `settle`이 흘러내리게 한다.
 
+### 캠핑장의 영어 친구 (camp.js, camp2.js)
+
+- 손님은 `CAMPERS` 한 줄(이름, 머리, 살색, 옷, 캠핑카 색, 하고 싶은 놀이 셋). 집 자리는 `LOT`, 집 색은 `ROOF`, 목소리는 `voiceC`(남자아이 `boy`, 여자아이 `girl`, `tools/voice/vox.py`로 만든다).
+- 놀이는 `campGame` 틀에 `CPLAY.이름`으로 만든다. 친구가 하는 영어는 모두 `camp.js`의 `campSay`에도 적는다(누구와든 놀 수 있어서 두 목소리로 다 만든다).
+- 저장은 `S.camp`. 손님 전용 집이라 사람이 고르는 빈집(town.js)과 섞이지 않는다.
+- 검사: `node plays.js camp:` (tools/check/camp.js). 놀이마다 세 단계를 `m.how`대로 끝까지 하고, `camp:friend`는 손님이 와서 이사 올 때까지 해 본다.
+
 ### 인형 뽑기 (claw.js)
 
 - 인형 더미는 `heapM`. 인형마다 공 넷을 막대 여섯으로 묶어 서로 밀게 한 셈이고, 아무것도 안 움직이면 쉰다. 한 걸음에 이 컴퓨터로 0.17ms.

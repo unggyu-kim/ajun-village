@@ -863,6 +863,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const loud2 = await g.page.evaluate(() => { const r = !$('b-read').hidden || saying.length; N.me = window.me0; closePanel(true); return r }); if (loud || loud2) throw Error('패치 노트를 읽어 줌');
   }]);
 
+  jobs.push(...require('./camp.js').jobs); // 캠핑장의 영어 친구들
   const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {

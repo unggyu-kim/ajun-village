@@ -10,6 +10,7 @@ VOICE={ # [바탕 목소리, 몸집(반음), 높이(반음), 빠르기, 효과(f
  'robot':['M3',0,2,.98,ROBOT],'myrobot':['F4',3,0,1.0,ROBOT],'driver':['M1',0,0,1.0,ROBOT],
  'rex':['M2',-3,-1,.94,''],'rexkid':['M1',3,1,1.05,''],'dinokid':['F5',6,1,1.0,''],'mydino':['M4',2,2,.96,''],
  'turtle':['M2',-1,1,.8,''],'parrot':['F4',6,2,1.1,''],'alien':['F2',5,0,1.05,'vib8:.035'],'cookie':['M1',-2,1,1.0,''],
+ 'boy':['',0,0,1,''],'girl':['',0,0,1,''], # 아이 목소리는 VoxCPM2로 따로 만든다(vox.py)
  'lulu':['F2',1,2,.97,'aecho=0.8:0.6:60:0.2'],'octo':['M3',-3,0,.95,''],'ghost':['M1',5,0,.98,'vib6:.025'],'dog':['M1',6,1,1.06,''],'bird':['F4',7,2,1.08,'']
 }
 BASE=['ajun','hae','joo','mom','dad','aunt','mimi'];KID=['ajun','hae','joo','gina','yuna'];ADULT=['mom','dad','aunt','mimi','woman','man','grandpa'];PEOPLE=KID+ADULT;ANIM=['bam','chum','dubu','gil'];SICK={'티라노':'rex','로봇':'robot','아기 공룡':'dinokid','곰돌이':'dubu','고래':'turtle'}
@@ -80,4 +81,5 @@ if __name__=='__main__':
     put('lulu',*['안녕! 나는 인어 루루야!'],*re.findall(r"'(\S+ 갖고 싶어!)'",src('seatown.js')))
     for n,l in re.findall(r"\['([가-힣 ]+)', \(\) => .*?, [\d.]+, \[('[^\]]*')\]\]",re.search(r'const SICK = .*',src('mini.js'))[0]): put(SICK[n],*lit(l))
     for b in ('dog','bird'): put(b,*[f"{'멍멍!' if b=='dog' else '짹짹!'} {t}" for t in ('나를 따라와!','이쪽이야!','지도를 눌러 봐!','다 왔다!')])
-    L=[k for k in O if re.search('[가-힣]',k)];json.dump(L,open('cast.json','w'),ensure_ascii=False,indent=0);print('캐릭터 목소리',len(L),{v:sum(k.startswith(v+'|') for k in L) for v in VOICE})
+    for k in D['CAMP']: O[k]=2 # 캠핑장의 영어 친구들(camp.js)
+    L=[k for k in O if O[k]==2 or re.search('[가-힣]',k)];json.dump(L,open('cast.json','w'),ensure_ascii=False,indent=0);print('캐릭터 목소리',len(L),{v:sum(k.startswith(v+'|') for k in L) for v in VOICE})

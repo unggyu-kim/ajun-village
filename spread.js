@@ -7,6 +7,7 @@ function spreadInit() {
     V.build({ wall: '#d3f1ff', roof: '#ffb01f', name: '그림방', door: '#2f9e6e', w: 8 }, -33, -178, '그림방', () => openDraw());
     makePaths([[-27.5, -172.4, 15, 2.6], [43.6, WASHAT[1], 7, 2.6]]); washTown();
   });
+  TWN.rain.todo.push(() => campTown()); // 영어 친구들이 오는 캠핑장(camp.js)
   TWN.sun.todo.push(() => { // 옷가게는 풍차 옆 골목, 로켓은 과학관 옆, 모래 놀이터는 바닷가
     V.build({ wall: '#ffd1e3', roof: '#ff86b5', name: '옷가게', door: '#ff7a59', kind: 'flat', w: 8 }, 191, 43, '옷가게', () => openCloth());
     makePaths([[177.8, 38.6, 10, 2.6], [182.6, 43.6, 2.6, 12.4], [187.6, 48.5, 12.6, 2.6], [163.4, 58.4, 12, 2.6]]); rocketTown(V, { sc, act });

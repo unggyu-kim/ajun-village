@@ -5,7 +5,7 @@
 const VOBASE = ['ajun', 'hae', 'joo', 'mom', 'dad', 'aunt', 'mimi'], VOANIM = ['bam', 'chum', 'dubu', 'gil'];
 // 놀이 속 손님과 환자: 그림 이름 → 목소리
 const VOPLAY = { dino: 'mydino', pu: 'dog', cheese: 'dog', cream: 'dog', truck: 'man', 티라노: 'rex', 로봇: 'robot', '아기 공룡': 'dinokid', 곰돌이: 'dubu', 고래: 'turtle' };
-const VOKEYS = ['robot', 'myrobot', 'rex', 'rexkid', 'dinokid', 'mydino', 'turtle', 'parrot', 'alien', 'driver', 'cookie', 'lulu', 'octo', 'ghost', 'dog', 'bird', ...VOANIM];
+const VOKEYS = ['robot', 'myrobot', 'rex', 'rexkid', 'dinokid', 'mydino', 'turtle', 'parrot', 'alien', 'driver', 'cookie', 'lulu', 'octo', 'ghost', 'dog', 'bird', 'boy', 'girl', ...VOANIM];
 const VOREL = { 엄마: 'mom', 아빠: 'dad', 이모: 'aunt', 할머니: 'mimi', 할아버지: 'grandpa' }, MALE = ['아빠', '할아버지', '형', '오빠', '아들', '이모부', '고모부', '삼촌', '손자', '남편'];
 const pick2 = (n, l) => l[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % l.length]; // 같은 사람은 어느 기기에서나 같은 목소리
 // 사람의 목소리. 직접 만든 캐릭터는 이름과 가족 관계, 머리 모양으로 어른과 아이, 남자와 여자를 짐작한다
