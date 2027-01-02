@@ -128,5 +128,5 @@ function autoStep(dt) { // 조이스틱을 밀거나 다른 곳으로 가면 멈
   if (P.tx === null) { if (Math.hypot(a.ex - P.x, a.ez - P.z) < (P.ride ? 5 : 2)) return autoDone(a.ex, a.face, a.run); if (++a.tries > 4 || !autoPath()) autoStop() }
 }
 function autoDone(x, z, run) { autoStop(); if (!P.ride && z != null) P.h = Math.atan2(x - P.x, z - P.z); if (run) return run(); snd.star(); burst(V.sc, P.x, 3, P.z, undefined, 16, 4); if (!P.ride) cheer(1.4); talk('도착했다!') }
-share({ MPM, mpHouse, MPL, euro, MPD, mpLand });
+share({ MPM, mpHouse, MPG, mpBridge, MPL, euro, MPD, mpLand });
 })();

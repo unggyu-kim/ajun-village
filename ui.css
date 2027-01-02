@@ -229,3 +229,9 @@ body.clawing #joy{display:none}
 #numq .mvs.now{border-color:#ffb01f;box-shadow:0 0 0 4px #ffd93b}#numq .mvs.mvk{border-color:#4fbf72}
 #minibar .nm.mvb{width:clamp(92px,18vh,140px);height:clamp(92px,18vh,140px);padding:2px}
 @media(orientation:portrait){#numq .mvs{--w:min(12vw,54vw/var(--n))}#numq:has(.mvs){gap:6px;padding:4px 14px}#minibar .nm.mvb{width:27vw;height:27vw;max-width:130px;max-height:130px}}
+
+/* 작은 지도(minimap.js): 마을에서만, 위 오른쪽 단추 줄 아래에. 놀이를 하거나 창이 열리면 숨는다 */
+#mmap{--mm:clamp(104px,23vh,176px);position:fixed;right:calc(12px + var(--sr));top:calc(var(--btn) + 29px + var(--st));z-index:3;width:var(--mm);height:var(--mm);padding:0;border-radius:50%;background:#8ad4f0;border:4px solid var(--paper);outline:2.5px solid var(--line);box-shadow:var(--soft);overflow:hidden;touch-action:none}
+#mmap canvas{display:block;width:calc(var(--mm) - 8px);height:calc(var(--mm) - 8px);border-radius:50%;pointer-events:none}
+body:not(.play) #mmap,body:not([data-mode=town]) #mmap,:is(.cover,.edit,.putting,.fishing,.shaking,.raid,.msg,.cls) #mmap,#hud:has(#b-tmap[hidden])~#mmap{display:none}
+@media(orientation:portrait) and (max-width:600px){#mmap{right:calc(var(--btn) + 30px + var(--sr));top:calc(var(--btn) + 100px + var(--st))}}
