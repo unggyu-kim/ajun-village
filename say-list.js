@@ -281,6 +281,7 @@ const SAY_LIST = `
 02fom1y
 02g0d05
 02ga11p
+02gim0s
 02gnk46
 02gtb0c
 02h9hc8
@@ -3696,6 +3697,7 @@ const SAY_LIST = `
 0x0yi4y
 0x18yhf
 0x1waxo
+0x2lwmo
 0x2soic
 0x2teq7
 0x34ju8
