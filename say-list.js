@@ -3366,6 +3366,7 @@ const SAY_LIST = `
 0m8ay1l
 0m8f461
 0m8ftc0
+0m8mc1c
 0m8x2bq
 0m9msm2
 0m9vz44
@@ -8588,6 +8589,7 @@ const SAY_LIST = `
 1kv5a8x
 1kvdoli
 1kvn8wx
+1kvvhyf
 1kwdoh2
 1kwic4h
 1kwjdhm
