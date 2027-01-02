@@ -235,3 +235,15 @@ body.clawing #joy{display:none}
 #mmap canvas{display:block;width:calc(var(--mm) - 8px);height:calc(var(--mm) - 8px);border-radius:50%;pointer-events:none}
 body:not(.play) #mmap,body:not([data-mode=town]) #mmap,:is(.cover,.edit,.putting,.fishing,.shaking,.raid,.msg,.cls) #mmap,#hud:has(#b-tmap[hidden])~#mmap{display:none}
 @media(orientation:portrait) and (max-width:600px){#mmap{right:calc(var(--btn) + 30px + var(--sr));top:calc(var(--btn) + 100px + var(--st))}}
+
+/* 큰 지도(map.js): 모든 마을이 진짜 방향대로 있는 지도(.mwld)와, 마을 지도 가장자리에서 건너편 마을을 알려 주는 동그라미(.mway) */
+.mbox.all{background:#8ad4f0}.mwld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.mwld>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mtown{--w:clamp(66px,19vh,170px);position:absolute;translate:-50% -54%;width:var(--w);height:var(--w);padding:0;background:none;display:grid;justify-items:center}.mtown.sm{--w:clamp(44px,11vh,96px)}
+.mtown img{grid-area:1/1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 3px #0004)}.mtown b,.mway b{grid-area:1/1;align-self:end;position:relative;z-index:1;margin-bottom:-.6em;font-weight:400;font-size:clamp(13px,1.7vw,22px);line-height:1;white-space:nowrap;color:var(--ink);-webkit-text-stroke:3px #fffaeb;paint-order:stroke fill}.mtown.sm b{font-size:clamp(11px,1.4vw,18px)}
+.mway{--w:clamp(50px,min(13.5vh,7vw),96px);position:absolute;z-index:1;translate:-50% -50%;width:var(--w);height:var(--w);padding:0;border-radius:50%;background:#fffaeb;box-shadow:0 0 0 4px var(--c),0 4px 9px #0004;display:grid;justify-items:center}.mway img{grid-area:1/1;width:100%;height:100%;padding:7%;object-fit:contain}.mway b{font-size:clamp(11px,1.5vw,19px)}
+.mway i{position:absolute;inset:0;transform:rotate(var(--a))}.mway i:after{content:"";position:absolute;left:100%;top:50%;translate:2px -50%;border:calc(var(--w)*.2) solid transparent;border-left-color:var(--c);border-right:0}
+.mgo.l{right:auto;left:14px}/* 놀이공원은 오른쪽 아래가 다리 */
+.mway.tip,.mtown.tip{z-index:2;animation:maptip .6s infinite alternate ease-in-out}
+/* 휴대폰에서는 그림이 콩알만 해져서, 글을 모르는 아이도 고를 수 있게 그림을 글 왼쪽에 크게 */
+@media(max-height:500px){.mtabs{gap:6px;flex-basis:clamp(126px,17.5vw,160px)}.mtabs button{flex-direction:row;justify-content:flex-start;gap:5px;padding:2px 8px;border-radius:18px;font-size:clamp(11px,1.45vw,14px);white-space:nowrap}.mtabs .twpal{width:22px;height:22px}.mtabs .twpal+.twpal{margin-top:-12px}.mtown.sm b{display:none}.mtabs button>img{flex:0 0 36px;width:36px;height:36px;max-width:none;max-height:100%}}
+@media(max-width:760px) and (max-height:500px){.mgo span{display:none}.mtabs span{right:auto;left:2px;top:2px}} /* 더 작은 휴대폰에서는 「출발!」만 */
