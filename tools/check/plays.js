@@ -401,6 +401,19 @@ async function main() {
     } finally { await g.page.evaluate(o => { S.study.dance = JSON.parse(o) ?? undefined; if (!S.study.dance) delete S.study.dance; save('study', S.study) }, was) }
   }]);
   for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
+  // 물건이 많아 한 화면을 넘어도 칸이 눌려 포개지지 않는지(1.144.1)
+  jobs.push(['bag:full', async g => {
+    const v = g.page.viewportSize(), old = await g.page.evaluate(() => { const o = JSON.stringify([S.nt.it, S.nt.fl, S.nt.fos, S.nt.bug, S.food, S.own]); for (const k in GIT) S.nt.it[k] = 3; for (const k in FLW) S.nt.fl[k] = 2; for (const k in FOOD) S.food[k] = 4; FOSSILS.forEach((_, i) => S.nt.fos[i] = 1); BUGS.forEach((_, i) => S.nt.bug[i] = 1); S.own = [...new Set([...S.own, ...Object.keys(FURN).slice(0, 60).map(k => 'f:' + k)])]; return o });
+    try {
+      for (const [width, height] of [[874, 402], [1180, 820]]) {
+        await g.page.setViewportSize({ width, height });
+        for (const t of ['mat', 'food', 'furn', 'gem']) {
+          const bad = await g.page.evaluate(t => { openBag(t); const l = [...document.querySelectorAll('.bagl button')].map(b => b.getBoundingClientRect()); if (l.length < 20) return '칸이 ' + l.length + '개뿐'; if (l.some(r => Math.abs(r.width - r.height) > 2)) return '칸이 네모가 아님'; return l.some((a, i) => l.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)) ? '칸이 포개짐' : '' }, t);
+          if (bad) throw Error(`${t} ${width}x${height}: ${bad}`);
+        }
+      }
+    } finally { await g.page.setViewportSize(v); await g.page.evaluate(o => { closePanel(true); [S.nt.it, S.nt.fl, S.nt.fos, S.nt.bug, S.food, S.own] = JSON.parse(o) }, old) }
+  }]);
   for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
   // 꾸밀 때의 손가락: 고르지 않은 가구는 끌리지 않고, 고른 것만 옮겨지고, 벽 위쪽까지 볼 수 있다
   jobs.push(['deco:hand', async g => {
@@ -633,6 +646,19 @@ async function main() {
     await g.page.evaluate(at => { window.uid0 = N.uid; N.uid = 'me'; place(2, 14, 0); putIn(Object.fromEntries(Object.entries(at).map(([k, [o, x, z]], i) => [k, { o, h: '', t: i + 1, d: JSON.stringify({ p: 'parkbench', x, z, r: 0, c: 0, s: 1, b: 0 }) }]))) }, at); await g.run(5000);
     const r = await g.page.evaluate(() => { const o = Object.fromEntries(Object.entries(PUT.all()).map(([k, c]) => [k, [c.x, c.z, PUT.live[k]?.x, PUT.live[k]?.z, PUT.live[k] ? PUT.why('parkbench', 1, PUT.live[k].x, PUT.live[k].z, 0, k) : '없음']])); N.uid = window.uid0; putIn({}); return o });
     for (const k in at) { const [o, x, z] = at[k], q = r[k], stay = k === 'kpmovedee'; if (!q || q[2] === undefined) throw Error(k + ' 사라짐 ' + q); const far = Math.hypot(q[2] - x, q[3] - z); if (stay ? far : q[4] || !far || far > 20) throw Error(k + ' 비켜 선 자리가 이상함 ' + q); if ((Math.hypot(q[0] - x, q[1] - z) > 0) !== (o === 'me' && !stay)) throw Error(k + ' 기록이 다름 ' + q) }
+  }]);
+  jobs.push(['name:parents', async g => { // 부모 이름은 첫 아이 이름을 따른다. 적혀 있는 이름과 별은 그대로고, 직접 지은 이름은 바꾸지 않는다
+    const bad = await g.page.evaluate(() => {
+      const b = [], eq = (a, w, t) => a === w || b.push(`${t}: ${a}`), was = { ...TOWN }, me = N.me, mk = (k, nm, to, as, z = 'b', t = 1) => TOWN[k] = { o: 'x', h: '', t, nm, w: '0.0.0.0.0.0', s: 0, z, k: 1, to, as, lk: [], j: '' };
+      try {
+        eq(whoIs(3), '아준이 엄마', '처음부터 있던 엄마'); eq(whoIs(4), '아준이 아빠', '처음부터 있던 아빠'); eq(whoIs(0), '아준', '아준'); eq(whoIs(5), '이모', '이모');
+        mk('kzzzkid1', '지호', null, null); mk('kzzzkid2', '하늘', 'kzzzkid1', '동생'); mk('kzzzmom1', '엄마', 'kzzzkid1', '엄마', 'd'); mk('kzzzdad1', '아빠', 'kzzzmom1', '남편', 'e'); eq(whoIs('kzzzmom1'), '지호 엄마', '받침 없는 이름'); eq(whoIs('kzzzdad1'), '지호 아빠', '엄마의 남편');
+        TOWN.kzzzkid1.nm = '민준'; eq(whoIs('kzzzmom1'), '민준이 엄마', '아이 이름을 고친 다음'); TOWN.kzzzmom1.to = 'kzzzkid2'; eq(whoIs('kzzzmom1'), '민준이 엄마', '둘째에게 이어도 첫째 이름'); TOWN.kzzzdad1.nm = '김아빠'; eq(whoIs('kzzzdad1'), '김아빠', '직접 지은 이름'); TOWN.kzzzdad1.nm = '아빠';
+        mk('kzzzmom2', '엄마', null, null, 'd'); eq(whoIs('kzzzmom2'), '엄마', '아이가 없는 엄마'); mk('kzzzkid3', '유나', 'kzzzmom2', '딸', 'b', 5); mk('kzzzkid4', '해준', 'kzzzmom2', '아들', 'b', 9); eq(whoIs('kzzzmom2'), '유나 엄마', '딸이 둘째보다 먼저');
+        N.me = 0; eq(mine(`${nmOf({ n: 3 })}가 왔어!`), '엄마가 왔어!', '아준이가 부를 때'); eq(mine('민준이 엄마가 왔어!'), '민준이 엄마가 왔어!', '남의 엄마'); N.me = 'kzzzkid2'; eq(mine('민준이 엄마가 왔어!'), '엄마가 왔어!', '둘째가 부를 때'); eq(mine('아준이 엄마가 왔어!'), '아준이 엄마가 왔어!', '내 이름으로 바뀌지 않음'); eq(mine('아준이가 해냈어!'), '하늘이 해냈어!', '내 이름');
+        N.me = 'kzzzmom1'; eq(mine('아준아, 안녕!'), '엄마, 안녕!', '엄마를 부를 때'); eq(paRaw('민준이 아빠가 왔어!'), '아빠가 왔어!', '목소리 찾기'); if (!sayCan('유나 엄마가 놀러 왔어!')) b.push('목소리 없음'); N.me = 1; for (const t of ['아준이 엄마가 놀러 왔어!', '아준이 아빠한테 전화 왔어!']) if (!sayPlan(t)) b.push('목소리 파일 없음: ' + t);
+      } finally { for (const k in TOWN) if (!was[k]) delete TOWN[k]; N.me = me } return b });
+    if (bad.length) throw Error(bad.join(' / '));
   }]);
   jobs.push(['walk:mart', async g => { // 마트 앞에 서 있는 엄마가 다음 갈 곳으로 지금 자리를 고르면 게임이 멈췄다
     const r = await g.page.evaluate(() => { const [x, z] = WALK.s3, f = { id: 3, old: 1, house: '', px: x, pz: z, off: [0, 0] }; for (let i = 0; i < 400; i++) { f.px = x; f.pz = z; f.node = 's3'; f.way = []; f.rest = 0; f.pw = now; palWalk(f, .1) } return f.way.length }); if (!r) throw Error('마트 앞에서 갈 곳을 고르지 못함');
