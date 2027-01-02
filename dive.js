@@ -9,22 +9,22 @@ Object.assign(IC, {
 });
 
 /* ================= 1. 바닷가에서 수영 ================= */
-const SW = { y: 0, on: 0, t: 0, warn: 0, told: 0 }, SWR = 86, SDEEP = -2; // y: 지금 몸이 내려간 만큼, SWR: 여기까지 헤엄쳐 갈 수 있다(부표가 떠 있는 곳)
+const SW = { y: 0, on: 0, t: 0, warn: 0, told: 0 }, swR = (x, z) => Math.max(86, landR(LAND.main, x, z) + 9), SDEEP = -2; // y: 지금 몸이 내려간 만큼, swR: 그쪽으로 여기까지 헤엄쳐 갈 수 있다(부표가 떠 있는 곳)
 const swimBusy = () => !!(RC || TGO || tag || N.tag || CO?.held);
-const sea0 = (x, z) => { const r = Math.hypot(x, z); return r > 67 && r < 96 && z > -47 && !onSun(x, z) && !brAt(x, z) && !(Math.abs(x - PIER.x) < 1.9 && z > 0 && z < PIER.z1 + .6) && !isleAt(x, z, 1) ? SDEEP * clamp((r - 67.2) / 2.6, 0, 1) : 0 };
+const sea0 = (x, z) => { const d = Math.hypot(x, z); if (d < 67 || d > 112 || z < -47) return 0; const r = d - landR(LAND.main, x, z); return r > 0 && d < swR(x, z) + 10 && !onSun(x, z) && !brAt(x, z) && !(Math.abs(x - PIER.x) < 1.9 && z > 0 && z < PIER.z1 + .6) && !isleAt(x, z, 1) ? SDEEP * clamp((r - .2) / 2.6, 0, 1) : 0 };
 function swimming() { return SW.y < -.8 }
-function swimCan(x, z) { return !P.ride && P.y < .5 && z > -46 && Math.hypot(x, z) < SWR + 4 && !swimBusy() && !onPier() && !brOn(x, z) }
+function swimCan(x, z) { return !P.ride && P.y < .5 && z > -46 && Math.hypot(x, z) < swR(x, z) + 4 && !swimBusy() && !onPier() && !brOn(x, z) }
 function swimPush() { // main.js의 collide에서 부른다. 바다에서는 선착장과 부표에만 막힌다
-  const r = Math.hypot(P.x, P.z); if (P.ride || r < 66.8 || P.y > .5 || (P.z < -46 && !swimming()) || swimBusy()) return false; if (P.z < -46) P.z = -46;
+  if (P.ride || onIsle(LAND.main, P.x, P.z, -.2) || P.y > .5 || (P.z < -46 && !swimming()) || swimBusy()) return false; if (P.z < -46) P.z = -46;
   const dx = P.x - PIER.x; if (Math.abs(dx) < 3.2 && P.z > 0 && P.z < PIER.z1 + 1.8) { if (!swimming() && Math.abs(dx) < 2.2) return false; if (P.z > PIER.z1 + .6) P.z = PIER.z1 + 1.8; else P.x = PIER.x + (Math.sign(dx) || 1) * 3.2 }
-  const d = Math.hypot(P.x, P.z); if (d > SWR) { P.x *= SWR / d; P.z *= SWR / d; if (now - SW.warn > 7) { SW.warn = now; talk('여기까지만 헤엄치자! 더 멀리는 배를 타고 가자!') } } return true;
+  const d = Math.hypot(P.x, P.z), R = swR(P.x, P.z); if (d > R) { P.x *= R / d; P.z *= R / d; if (now - SW.warn > 7) { SW.warn = now; talk('여기까지만 헤엄치자! 더 멀리는 배를 타고 가자!') } } return true;
 }
 const ringM = () => mk(g => { for (let i = 0; i < 8; i++) add(g, G('dvrg', () => new T.TorusGeometry(.66, .25, 12, 8, .7854)), i % 2 ? '#ff7a59' : W, 0, 0, 0, { r: [1.57, 0, i * .7854] }); const h = grp(g, 0, .25, .72); add(h, ball(.24, 16), '#ffd93b', 0, .12); add(h, ball(.13, 12), '#ff8a2e', 0, .1, .22, { s: [1.3, .5, 1] }); for (const s of [-1, 1]) add(h, ball(.04, 8), K, s * .1, .2, .2, { flat: 1 }); bake([g]) });
 function swimRing(k, on) { if (!on) { if (k.ring) k.ring.visible = false; return } if (!k.ring) { k.ring = ringM(); k.ring.position.set(0, .98, .1); k.g.add(k.ring) } k.ring.visible = true }
 function swimAs(k, x, z, sp) { const y = sea0(x, z), on = y < -1 && sp >= 0; if (on || k.ring) swimRing(k, on); if (!on) { if (k.pose === 'swim') k.pose = 'stand'; return sp < 0 ? 0 : y } k.pose = 'swim'; k.kick = sp > .4 ? 1 : .3; k.lean = sp > .4 ? .5 : .12; return y + Math.sin(now * 1.9 + x) * .06 } // 따라오는 가족과 친구도 물에서는 헤엄친다
 let buoy = null;
 function buoys() { // 헤엄쳐 갈 수 있는 끝에 떠 있는 부표
-  const l = []; for (let i = 0; i < 110; i++) { const a = i / 110 * 6.283, x = Math.sin(a) * (SWR + 1.6), z = Math.cos(a) * (SWR + 1.6); if (z > -44 && !(z > 0 && Math.abs(x - PIER.x) < 5)) l.push([x, z, i]) } const d = new T.Object3D(), c = new T.Color(); buoy = new T.InstancedMesh(ball(.55, 14), new T.MeshStandardMaterial({ roughness: .5 }), l.length);
+  const l = []; for (let i = 0; i < 110; i++) { const a = i / 110 * 6.283, s = Math.sin(a), c = Math.cos(a), R = swR(s, c) + 1.6, x = s * R, z = c * R; if (z > -44 && !(z > 0 && Math.abs(x - PIER.x) < 5)) l.push([x, z, i]) } const d = new T.Object3D(), c = new T.Color(); buoy = new T.InstancedMesh(ball(.55, 14), new T.MeshStandardMaterial({ roughness: .5 }), l.length);
   l.forEach(([x, z, i], n) => { d.position.set(x, -1, z); d.scale.setScalar(i % 4 ? .7 : 1.25); d.updateMatrix(); buoy.setMatrixAt(n, d.matrix); buoy.setColorAt(n, c.set(i % 4 ? '#ffffff' : '#ff6a4d')) }); buoy.frustumCulled = false; V.sc.add(buoy);
 }
 function swimStep(dt) { // sea.js의 seaStep이 장면마다 부른다
@@ -38,7 +38,7 @@ function swimStep(dt) { // sea.js의 seaStep이 장면마다 부른다
 function swimIn(x, z) { place(x, z); SW.y = SDEEP; P.y = SDEEP; burst(V.sc, x, -.8, z, ['#fff', '#bfeeff', '#8fdcf7'], 40, 9); snd.water() } // 미끄럼틀처럼 바로 바다에 풍덩 빠질 때
 function diveAt() { // 가까이 있는 것이 없을 때 뜨는 단추(joy.js). 헤엄칠 때와, 배를 타고 섬에서 떨어져 있을 때
   const o = P.ride; if (busy || SEA.f || mode !== 'town') return null; const b = { key: 'dive', name: '바닷속', v: '잠수하기', i: 'dive', run: () => openDive() };
-  if (!o) return SW.on ? b : null; return o.kind === 'boat' && !SEA.goal && Math.abs(o.v) < 9 && Math.hypot(P.x, P.z) > 92 && SEA.isles.every(i => Math.hypot(P.x - i.x, P.z - i.z) > i.r + 13) && Math.hypot(P.x - N2.x, P.z - N2.z) > N2.r + 14 ? b : null;
+  if (!o) return SW.on ? b : null; return o.kind === 'boat' && !SEA.goal && Math.abs(o.v) < 9 && !onIsle(LAND.main, P.x, P.z, 25) && SEA.isles.every(i => !onIsle(i, P.x, P.z, 13)) && !onIsle(N2, P.x, P.z, 14) ? b : null;
 }
 
 /* ================= 2. 바닷속 ================= */

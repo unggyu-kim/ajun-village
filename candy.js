@@ -152,8 +152,8 @@ TR.a = STA;
 
 /* ================= 섬 ================= */
 function cityInit() {
-  const sc = V.sc, r = CDC.r, g = grp(sc, X, 0, Z); add(g, cyl(r, r + 3, 1.6, 70), '#fff0dc', 0, -.95); add(g, cyl(r - 4, r - 3, .5, 70), lawn(['#a8e6bd', '#9fdfb6', '#b3ecc7', '#a3e2b9', '#aee9c2']), 0, -.25); for (const q of [r + 2.6, r + 5]) add(g, new T.RingGeometry(q, q + .7, 70), mat('#ffffff', { transparent: true, opacity: .6 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 });
-  { const m = new T.Mesh(new T.CircleGeometry(r - 4, 60), V.white.material); m.position.set(X, -Z, .01); m.receiveShadow = true; V.white.add(m) } SEA.isles.push({ i: SEA.isles.length, name: '과자 도시', x: X, z: Z, r, calm: 1, col: '#ffe1ef', marks: [], chest: { visible: false }, g, mk: () => grp() });
+  const sc = V.sc, r = CDC.r, g = makeLand('candy', '#fff0dc', lawn(['#a8e6bd', '#9fdfb6', '#b3ecc7', '#a3e2b9', '#aee9c2'])); 
+  SEA.isles.push({ i: SEA.isles.length, name: '과자 도시', ...CDC, calm: 1, col: '#ffe1ef', marks: [], chest: { visible: false }, g, mk: () => grp() });
   townLazy('candy', [() => {
     const q = grp(sc, X, 0, Z); const PV = COOKIE(), p = (x, z, w, d, y) => add(q, new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), PV, x, y, z, { flat: 1 }), o = (r, z) => add(q, new T.CircleGeometry(r, 40).rotateX(-Math.PI / 2), PV, 0, .036, z, { flat: 1 }); p(0, 16, 5, 34, .03); o(8.4, 12); p(0, -6, 4, 12, .03); p(0, 20.5, 38, 3, .033); p(0, -10.6, 44, 3, .033); o(5, 38); bake([q], stillMat); noticeBoard(X - 15.5, Z + 34);
     // 과자 공장: 재료를 넣는 기계와 쿠키 반장

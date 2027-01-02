@@ -56,7 +56,7 @@ function lineSpot(i, n) { // 밖에서는 지그재그로, 카메라가 낮은 �
 }
 // 장소를 옮긴 다음: 벽이나 건물에 걸리지 않는 쪽을 골라 모두 내 곁에 세운다
 function gather() {
-  TR.sc = scene(); const l = partyOf(), ok = s => { if (mode === 'town') { if (brOn()) return !!brAt(s.x, s.z, -.4); const i = (atSea() || onSun()) && isleAt(P.x, P.z, 1); return openAt(s.x, s.z) && (i ? Math.hypot(s.x - i.x, s.z - i.z) < i.r - 1 : !atSea() || swimming() || (Math.abs(s.x - PIER.x) < 1.8 && s.z < PIER.z1 - 1)) } const q = inHome(s.x, s.z, 1, 1.2, 1); return Math.hypot(q[0] - s.x, q[1] - s.z) < .3 }; let best = -1, to = 0;
+  TR.sc = scene(); const l = partyOf(), ok = s => { if (mode === 'town') { if (brOn()) return !!brAt(s.x, s.z, -.4); const i = (atSea() || onSun()) && isleAt(P.x, P.z, 1); return openAt(s.x, s.z) && (i ? onIsle(i, s.x, s.z, -1) : !atSea() || swimming() || (Math.abs(s.x - PIER.x) < 1.8 && s.z < PIER.z1 - 1)) } const q = inHome(s.x, s.z, 1, 1.2, 1); return Math.hypot(q[0] - s.x, q[1] - s.z) < .3 }; let best = -1, to = 0;
   for (const a of [0, .8, -.8, 1.57, -1.57, 2.4, -2.4, 3.14]) { lineUp(-Math.sin(P.h + a), -Math.cos(P.h + a)); const c = l.filter((f, i) => ok(lineSpot(i, l.length))).length; if (c > best) { best = c; to = a } if (c === l.length) break }
   lineUp(-Math.sin(P.h + to), -Math.cos(P.h + to)); l.forEach((f, i) => { const s = lineSpot(i, l.length); if (mode === 'home') [s.x, s.z] = inHome(s.x, s.z, 1, 1.2, 1); f.px = s.x; f.pz = s.z; f.still = 0; f.jam = 0 });
 }
