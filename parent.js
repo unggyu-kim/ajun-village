@@ -6,7 +6,7 @@ let ptAt = Date.now(), ptSaid = 9, ptLate = 0, ptEnd = 0, ptQ = null;
 const ptParent = () => !$('panel').hidden && $('panel').classList.contains('par');
 function ptTick() {
   const t = Date.now(), dt = clamp((t - ptAt) / 1000, 0, 2); ptAt = t; if (ptEnd) return; if (!started) return ptBye(ptOver());
-  if (!document.hidden && !ptParent()) tmPlay(dt); const left = tmLeft(); $('dusk').style.opacity = clamp((180 - left) / 180, 0, 1) * .5; if (left > 0) ptLate = 0; if (left > 180) { ptSaid = 9; return }
+  if (inClass()) { if (!document.hidden && !ptParent()) tmStudy(dt); return } /* 학교 시간은 논 시간이 아니고, 놀이 시계도 멈춘다 */ if (!document.hidden && !ptParent()) tmPlay(dt); const left = tmLeft(); $('dusk').style.opacity = clamp((180 - left) / 180, 0, 1) * .5; if (left > 0) ptLate = 0; if (left > 180) { ptSaid = 9; return }
   EV.t = Math.max(EV.t, 60); // 끝나기 직전에는 새 일이 갑자기 생기지 않는다
   if (left > 60) return;
   if (mode === 'town' && !busy && !RC && !$('wipe').classList.contains('on')) { WX.hold = nowS() + 60000; if (weather !== 'night' && !makingMan()) wxFade('night') } if (left > 0) { if (ptSaid > 1 && !saying.length) { ptSaid = 1; talk('해가 지고 있어! 이제 곧 잘 시간이야!') } return }

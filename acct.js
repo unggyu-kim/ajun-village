@@ -35,7 +35,7 @@ async function syncUp() {
 }
 // 노는 중에 다른 기기의 기록이 들어오면 별과 레벨을 바로 맞춘다
 const RST0 = raw(LOADED + 'rst') || 0;
-function live() { const c = String(N.me ?? 0); if (!started || !CHG.has(c) || `@${c}:` !== LOADED || saveOff) return; CHG.delete(c); if (rstOf(c) !== RST0) return goAs(N.me); /* 다른 기기에서 처음부터 다시 시작했거나 되돌렸다: 새로 열어야 옛 기록을 다시 저장하지 않는다 */ for (const k of ['stars', 'own', 'food', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'nt', 'mail', 'pay']) { const v = load(k, null); if (v != null) S[k] = typeof v === 'object' && !Array.isArray(v) ? { ...S[k], ...v } : v } S.hero = { ...S.hero, ...load('hero', {}) }; S.opn = opFit(load('opn', S.opn)); S.study = load('study', S.study); $('stars').textContent = S.stars; lvShow() }
+function live() { const c = String(N.me ?? 0); if (!started || !CHG.has(c) || `@${c}:` !== LOADED || saveOff) return; CHG.delete(c); if (rstOf(c) !== RST0) return goAs(N.me); /* 다른 기기에서 처음부터 다시 시작했거나 되돌렸다: 새로 열어야 옛 기록을 다시 저장하지 않는다 */ for (const k of ['stars', 'own', 'food', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'nt', 'mail', 'pay']) { const v = load(k, null); if (v != null) S[k] = typeof v === 'object' && !Array.isArray(v) ? { ...S[k], ...v } : v } S.hero = { ...S.hero, ...load('hero', {}) }; S.opn = opFit(load('opn', S.opn)); S.study = load('study', S.study); clLive(); $('stars').textContent = S.stars; lvShow() }
 document.addEventListener('visibilitychange', () => { if (!ACCT) return; if (document.hidden) { syncUp(); live.at = Date.now() } else if (Date.now() - (live.at || 0) > 20000) acctPull().catch(() => { }) });
 addEventListener('online', () => ACCT && syncUp());
 
