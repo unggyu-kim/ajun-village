@@ -15,6 +15,7 @@ node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아�
 node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습용 Firebase가 켜져 있을 때만)
 node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node seen.js       # 20초. 접속한 친구가 자리가 지워져도 다시 보이는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
+node join.js       # 50초. 처음 로그인한 계정이 가족을 한꺼번에 만들고, 다른 계정이 들어가 제 캐릭터를 별과 함께 이어받는지(연습용 Firebase가 켜져 있을 때만)
 node cafe.js       # 1분. 접속한 친구끼리 키즈카페 안에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node hand.js       # 1분. 친구 메뉴와 손잡고 같이 이동하기를 두 화면으로
