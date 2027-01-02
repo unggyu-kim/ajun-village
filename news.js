@@ -10,6 +10,7 @@ Object.assign(IC, {
    새 버전을 올릴 때마다 맨 위에 [버전, 날짜, [[그림, 글], ...]]를 더한다. 지난 소식은 지우지 않고 쌓아 둔다.
    네 살 아이도 알아듣게 쉬운 말로 짧게 쓴다. 그림은 IC에 있는 이름이나 그림 주소를 돌려주는 함수. 새 글은 목소리도 만든다(tools/voice/README.md) */
 const NEWS = [
+  ['1.105.0', '2027-01-02', [['basket', '심부름을 가면 머리 위에 갈 곳이 그림으로 나와! 반짝반짝 빛나는 곳으로 가자!'], [() => thumb('ermk', MISS.errand.make), '바구니를 손에 들고 출발! 무엇을 살지 그림을 잘 봐!']]],
   ['1.101.1', '2027-01-02', [['phone', '핸드폰 단추가 다시 동글동글해졌어! 전화를 눌러서 친구를 불러 봐!']]],
   ['1.101.0', '2027-01-02', [[() => thumb('pcare', () => { const o = makeBrachio(); o.g.rotation.y = -.5; return o.g }), '내 공룡 입에 나뭇잎을 쏙 넣어 줘! 공도 휙 던져 보자!'], [() => ntFosPic(0), '흙을 쓱쓱 문지르면 공룡 뼈가 나와!'], ['hand', '재료를 맞추고 못을 콩콩 두드려서 뚝딱 만들자!']]],
   ['1.100.0', '2027-01-02', [[() => thumb('Bdoc', BIG.doc[2]), '청진기를 집어서 가슴에 대 봐! 두근두근 소리가 들려!'], [() => thumb('Bparty', BIG.party[2]), '케이크에 크림을 손가락으로 쓱쓱 발라 보자!'], [() => thumb('Bice', BIG.ice[2]), '아이스크림을 떠서 콘 위에 얹어 보자!']]],
@@ -183,6 +184,7 @@ const HOW = {
   '내가 키운 공룡이 공룡 마을에 살아!': ['내 공룡 돌보기', [['place:공룡 마을', '공룡 마을에서 내 공룡 옆으로 가!'], ['feed', '돌보기를 누르고 밥도 주고 목욕도 시켜!', 'tap']], 'place:공룡 마을']
 };
 const nwSpot = n => { if (n === 'aunt') n = Object.keys(HOUSES).find(babyIn) || n; /* 이모네가 지금 사는 집 */ for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
+share({ nwSpot });
 const nwSrc = p => { if (typeof p === 'function') return p(); const [k, v] = p.split(':'); return !v ? '' : k === 'play' ? thumb('B' + v, BIG[v][2]) : k === 'miss' ? thumb('m' + v, MISS[v].make) : k === 'furn' ? thumb('f' + v, () => makeFurn(v, FCOL[firstCol(v)])) : k === 'town' ? TOWNS[v].pic() : nwSpotPic(nwSpot(v)) };
 const nwPic = p => { const s = nwSrc(p); return s ? `<img alt="" src="${s}">` : ico(IC[p] ? p : 'star') }, nwDay = d => { const [, m, q] = d.split('-'); return `${+m}월 ${+q}일` }, unread = () => raw('newsv') !== NEWS[0][0];
 const nwTitle = t => HOW[t]?.[0] || t;
