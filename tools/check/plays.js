@@ -213,7 +213,11 @@ async function main() {
     // 집: 가구가 촘촘하다
     await p.setViewportSize({ width: 874, height: 402 }); await p.evaluate(() => enterHouse()); await g.run(2500); for (const [x, z] of await p.evaluate(() => H.items.filter(i => HOMEACT[i.t]).map(i => [i.x, i.z]).slice(0, 14))) { await p.evaluate(([x, z]) => place(...inHome(x + .5, z + 1.1), 0), [x, z]); await g.run(1300); await both('집') }
     // 작은 단추를 누르면 그 물건을 쓴다
-    const pk = await p.evaluate(async () => { for (const i of H.items) { place(...inHome(i.x + .5, i.z + 1.1), 0); await new Promise(q => setTimeout(q, 900)); const b = $('b-go2'), up = () => goAlso()[0] && !b.classList.contains('no') && b.offsetWidth; for (let k = 0; k < 20 && goAlso()[0] && !up(); k++) await new Promise(q => setTimeout(q, 100)); /* 느린 컴퓨터에서는 단추가 늦게 나온다 */ const n = goAlso()[0]; if (up()) { const t = n.key, f = HOMEACT[t.t]; let got = 0; HOMEACT[t.t] = o => { got = o === t }; b.click(); for (let k = 0; k < 40 && !got; k++) await new Promise(q => setTimeout(q, 100)); HOMEACT[t.t] = f; return got ? 'ok' : n.name } } return '작은 단추가 없음' }); if (pk !== 'ok') throw Error('작은 단추를 눌러도 되지 않음: ' + pk);
+    let pk = '작은 단추가 없음'; for (const [x, z] of await p.evaluate(() => H.items.map(i => [i.x, i.z]))) { // 시간은 g.run으로만 돌린다. 실제 시간으로 기다리면 느린 컴퓨터에서는 단추가 나오기 전에 지나간다
+      await p.evaluate(([x, z]) => place(...inHome(x + .5, z + 1.1), 0), [x, z]); await g.run(2000);
+      const nm = await p.evaluate(() => { const b = $('b-go2'), n = goAlso()[0]; if (!n || b.classList.contains('no') || !b.offsetWidth) return null; const t = n.key, f = HOMEACT[t.t]; window.GOT = 0; HOMEACT[t.t] = o => { window.GOT = o === t; HOMEACT[t.t] = f }; window.BACK = () => { HOMEACT[t.t] = f }; b.click(); return n.name }); if (!nm) continue;
+      await g.run(4000); pk = await p.evaluate(() => { BACK(); return window.GOT }) ? 'ok' : nm; break;
+    } if (pk !== 'ok') throw Error('작은 단추를 눌러도 되지 않음: ' + pk);
     await p.evaluate(() => exitHouse()); await g.run(2500); if (multi < 6) throw Error('단추 여러 개가 너무 적게 뜸: ' + multi);
     // 두 물건 사이에서 조금씩 움직여도 큰 단추와 작은 단추가 자꾸 바뀌지 않는다
     const flip = await p.evaluate(async () => { const a = V.acts.find(a => a.name === '우체통'), b = V.acts.find(a => a.name === '아준이네 집'), k = .5, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k; place(x, z, 0); await new Promise(q => setTimeout(q, 900)); let n = 0, was = nearBy?.key; for (let i = 0; i < 30; i++) { P.x = x + (i % 2 ? .12 : -.12); await new Promise(q => setTimeout(q, 100)); if (nearBy?.key !== was) { n++; was = nearBy?.key } } return n }); if (flip > 1) throw Error('큰 단추가 자꾸 바뀜: ' + flip);
@@ -522,7 +526,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
       for (let i = 0; i < 200; i++) {
         await g.run(400); const q = await g.page.evaluate(() => { if (!MINI) return window.DONE ? 'done' : null; const h = MINI.how(); last = MINI.peek().ph; return { ph: last, h: h && h.map(p => { const v = new THREE.Vector3(...p).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] }) }; var last }); if (q === 'done') { ok = 1; break } if (!q?.h) continue; last = q.ph;
         if (q.h.some(p => p[0] < 0 || p[1] < 0 || p[0] > 1180 || p[1] > 820)) throw Error(`${r} ${q.ph}: 눌러야 할 곳이 화면 밖`); await pt('pointerdown', q.h[0]); await g.run(60); for (let a = 1; a < q.h.length; a++) for (let k = 1; k <= 5; k++) { const [u, v] = [q.h[a - 1], q.h[a]]; await pt('pointermove', [u[0] + (v[0] - u[0]) * k / 5, u[1] + (v[1] - u[1]) * k / 5]); await g.run(48) } if (q.ph === 'milk') await g.run(2200); await pt('pointerup', q.h.at(-1));
-      } if (!ok) throw Error(`${r}: ${last}에서 끝나지 않음`); await g.run(800);
+      } if (!ok) throw Error(`${r}: ${last}에서 끝나지 않음 ` + await g.page.evaluate(() => JSON.stringify([mode, !!MINI, MINI?.peek?.(), window.DONE, pid, !!busy, document.body.className, ['panel', 'invite', 'chat', 'phone', 'ring'].filter(k => !$(k).hidden)]))); await g.run(800);
     }
     await g.page.evaluate(r => { window.DONE = 0; openKitchen(r, () => window.DONE = 1) }, l[0]); await g.run(5000); await g.page.evaluate(() => $('mini-x').click()); await g.run(1500); if (await g.page.evaluate(() => !!MINI || window.DONE || !kid.g.visible || kid.g.parent !== H.sc)) throw Error('중간에 나오면 이상함');
   }]);
