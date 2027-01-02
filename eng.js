@@ -53,7 +53,7 @@ openCoco = function () {
   m.how = () => { if (!L.on || !its.length) return null; const q = its.find(a => a.key === want[goal.length] || want.includes(a.key)) || its[0]; return L.lv === 3 && goal.length === want.length ? [barBtn('[data-dy=ok]')] : [[q.x, .8, 2.5], [0, 2.2, 2], L.lv === 6 ? spotOf(put) : [0, 1.1, .5]] };
   m.down = () => { if (L.on && !L.busy() && near2c(0, 2.6, -1.5) < .3 && ptr.y > -.1) { const q = D.down(); if (!q) { jelly(co.g); E(L.line) } return } if (!L.busy()) D.down() }; m.move = () => D.move();
   m.step = dt => { L.step(dt); D.step(dt); co.step(dt); if (L.miss < 2 || !L.on) glowT = 0; for (const q of its) q.g.scale.setScalar(glowT && want.includes(q.key) && q !== D.held ? 1.08 + Math.sin(now * 7) * .12 : 1) };
-  m.peek = () => ({ want, put, its: its.map(q => [q.key, q.x]), goal: goal.length, lv: L.lv, q: L.q, over: L.over, on: L.on, busy: L.busy(), line: L.line }); openMini(m);
+  m.peek = () => ({ want, put, its: its.map(q => [q.key, q.x]), goal: goal.length, lv: L.lv, q: L.q, over: L.over, on: L.on, busy: L.busy(), line: L.line }); m.air = 'field'; openMini(m);
 };
 const near2c = (x, y, z) => { v3.set(x, y, z).project(cam); return Math.hypot((v3.x - ptr.x) * cam.aspect, v3.y - ptr.y) };
 // 물건을 알맞은 크기로 바닥에 세운다

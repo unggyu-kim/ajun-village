@@ -48,7 +48,7 @@ const openBot = () => {
   m.show = () => { if (runI >= 0 || hold) return null; const w = barBtn('.want'); if (w) return [w]; if (m.lv === 5 && !m.fixed) { const e = box.children[m.miss ? B.bug : 0]; return e ? [e] : null } return [barBtn(`[data-lab="${B.path[Math.min(prog.length, B.path.length - 1)]}"]`) || barBtn()] };
   m.quit = () => { box.hidden = true; box.innerHTML = '' }; box.onclick = e => { const b = e.target.closest('[data-lab]'); if (b && MINI === m) m.pick(b.dataset.lab) };
   m.tick = dt => { t += dt; if (!m.on && m.over) box.hidden = true; if (!bot) return; bot.step?.(dt, runI >= 0 && !hold ? 3 : 0); bot.g.rotation.y += angle((bot.h || 0) - bot.g.rotation.y) * Math.min(1, dt * 11); items.forEach((o, i) => { o.g.rotation.y = t * 2 + i; o.g.position.y = .9 + Math.sin(t * 3 + i) * .1 }); home.scale.setScalar(1 + Math.sin(t * 3) * .025); if (feet) feet.children.forEach(q => q.visible = Math.sin(t * 4 - q.t * 1.4) > -.5) };
-  m.peek = () => ({ B, prog, runI, hold }); openMini(m);
+  m.peek = () => ({ B, prog, runI, hold }); m.air = 'lab'; openMini(m);
 };
 
 /* ================= 2. 미로: 손가락을 따라 아이가 걷는다 ================= */
@@ -89,7 +89,7 @@ const openMaze = () => {
     feet.forEach(f => f.visible = Math.sin(t * 4 - f.t * 1.4) > -.5); const long = walk / C > best * 2.6 * (hints + 1); if ((idle > 16 || long) && hints < 3) { idle = 0; hints++; m.miss = Math.min(2, hints); steps(); talk('발자국을 따라가 볼까?') }
     if (Math.hypot(x - pal.g.position.x, z - pal.g.position.z) < 1.05) { if (stars3.some(o => o.g.visible)) { if (t - (m.tt || -9) > 4) { m.tt = t; talk('아직 별이 남았어! 별을 찾아보자!') } return } pal.happy = 5; bark(1); feet.forEach(f => f.visible = false); if (m.lv === 5) light(1); aim = null; m.win('멍멍! 강아지를 만났다! 길을 정말 잘 찾았어!', 3.8) }
   };
-  m.peek = () => ({ M, at, cell, need, x, z, gate }); openMini(m);
+  m.peek = () => ({ M, at, cell, need, x, z, gate }); m.air = 'field'; openMini(m);
 };
 function thinkLines() { return Object.values(DIR).map(d => d[0] + '!') }
 BIG.bot = ['로봇 길 만들기', '#fff0b3', () => mk(g => { const b = makeRobot().g; b.position.set(-.6, 0, 0); g.add(b); for (const [x, c, r] of [[1.2, '#3f9df5', -1.57], [2.5, '#5ccf76', 0]]) { add(g, rbox(1.15, 1.15, .2, .14), c, x, .7, .6); const q = grp(g, x, .7, .74); q.rotation.z = r; add(q, rbox(.2, .55, .06, .02), W, 0, -.12); add(q, new T.CircleGeometry(.36, 3), W, 0, .18, .02, { r: [0, 0, 1.57], flat: 1 }) } }), openBot, 1];

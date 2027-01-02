@@ -202,7 +202,7 @@ function openClass(cards, title, home, ask0, auto) {
     for (const a of [...actors, kid]) { const c = acts.get(a); if (c) { c.t += dt; const e = Math.min(1, c.t / .95); a.pose = c.k === 'turn' || e >= 1 ? 'stand' : c.k === 'jump' ? 'cheer' : c.k; if (c.k === 'turn') a.g.rotation.y += e * 6.283; if (c.k === 'jump') a.g.position.y = Math.sin(e * 3.14) * 1.2; if (c.k === 'sit' && e < 1) a.g.position.y = -.38; if (e >= 1) acts.delete(a) } if (a !== kid) a.step(dt, 0); if (c && acts.has(a)) bigArms(a, c.k, c.t) }
     for (const o of items) { if (o.spin) o.g.rotation.y += dt * .8; if (o.card) o.g.rotation.y = lerp(o.g.rotation.y, o.r, Math.min(1, dt * 10)); if (o.j) { o.j = Math.max(0, o.j - dt * (o.win ? .5 : 1.8)); o.g.position.y = o.y0 + Math.abs(Math.sin(o.j * (o.win ? 9.42 : 3.1416))) * .7 } }
   };
-  m.bar = 1; classM = m; openMini(m);
+  m.bar = 1; classM = m; m.air = 'class'; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !classM || MINI !== classM) return; if (d.cls) classM.pick(d.cls); if (d.pickv) classM.answer(d.pickv, b); if (d.mv) classM.mv(d.mv) });
 $('numq').addEventListener('click', () => { if (classM && MINI === classM) classM.again() });

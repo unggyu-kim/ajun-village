@@ -5,9 +5,11 @@
    - snd.star(): 하나 맞힘. 이어서 맞히면 소리가 한 음씩 올라가고, 누른 단추나 물건에서 별이 튀고, 아이가 웃는다
    - snd.yay(): 끝까지 해냄. 놀이 화면이면 색종이가 쏟아지고, 아이가 활짝 웃는다
    - snd.no(): 다시 해 보기. 누른 것이 도리도리하고, 아이가 갸우뚱한다
+   - 끌어다 맞혀도 손가락이 있는 자리에서 별이 튀고, 들고 있던 것(grabFx)이 튀거나 도리도리한다. 누른 지 오래됐으면 아이 머리 위에서 튄다
+   - 놀이 화면에 같이 있는 사람(makeKid)도 아이와 함께 기뻐한다. 놀이가 표정을 정해 둔 사람은 건드리지 않는다
    더 쓰고 싶을 때: jelly(물건 또는 단추, 세기), shakeIt(물건 또는 단추), grabFx(물건), dropFx(물건), sparkle(x, y), party() */
 (() => {
-share({ burst, stepBits, jelly, shakeIt, grabFx, dropFx, sparkle, party, tapRing, feelPre, feelPost, feelHit, speakStep, speakLv, starFly });
+share({ burst, stepBits, jelly, shakeIt, grabFx, dropFx, sparkle, party, tapRing, feelPre, feelPost, feelHit, speakStep, speakLv, starFly, sitFx });
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), TAU = Math.PI * 2;
 
 /* ---------- 3D 반짝이: 장면마다 점 한 덩어리로 그려서, 아무리 많이 터져도 그리는 묶음은 하나 ---------- */
@@ -35,9 +37,9 @@ function cloudOf(sc) {
 const V2 = new T.Vector2(), tints = {}, tintOf = c => tints[c] ??= new T.Color(c), GOLD = /^#ff(d9|e2|c5|e9|f3|b0|c2)/i, PINK = /^#ff(5a8|9cc|86b)/i;
 // 색을 보고 모양을 고른다: 여러 색이면 색종이와 별, 노란색이면 별, 분홍색이면 하트, 물과 흙과 거품은 동그라미
 const shapeOf = (c, mix, gold, pink) => pink ? (Math.random() < .7 ? 3 : 0) : gold ? (Math.random() < .6 ? 1 : 4) : mix ? pick([1, 2, 2, 0, 4]) : 0;
-let bursts = 0;
+let bursts = 0, burstAt = -9e9;
 function burst(sc, x, y, z, cols = ['#ff5a48', '#ffd93b', '#58a6ff', '#5ccf76', '#ff9cc6'], n = 22, up = 6, g = 11) {
-  bursts++; const c = cloudOf(sc), mix = new Set(cols).size > 3, pink = PINK.test(cols[0]), gold = !mix && cols.some(q => GOLD.test(q)) && !cols.includes('#8a5a3a'); n = Math.round(n * 1.25);
+  bursts++; burstAt = performance.now(); const c = cloudOf(sc), mix = new Set(cols).size > 3, pink = PINK.test(cols[0]), gold = !mix && cols.some(q => GOLD.test(q)) && !cols.includes('#8a5a3a'); n = Math.round(n * 1.25);
   for (let i = 0; i < n; i++) { const col = pick(cols), a = rnd(0, TAU), v = rnd(.4, 3.4); c.l.push({ x, y, z, vx: Math.sin(a) * v, vy: rnd(up * .45, up), vz: Math.cos(a) * v, g, life: rnd(.8, 1.5), t: 0, s: rnd(.2, .42), c: tintOf(col), k: shapeOf(col, mix, gold, pink) }); const b = c.l.at(-1), h = b.k === 3; b.r = h ? rnd(-.4, .4) : rnd(0, TAU); b.w = h ? rnd(-.6, .6) : rnd(-7, 7) }
   if (c.l.length > MAX) c.l.splice(0, c.l.length - MAX); if (c.m.parent !== sc) sc.add(c.m);
 }
@@ -74,8 +76,10 @@ function feelPost(dt) {
   }
 }
 // 잡기와 놓기: 집을 때 "뽁" 하고 올라오고, 놓을 때 "툭" 하고 눌린다
-function grabFx(o) { tone(340, 760, 0, .1, 'sine', .15); noise(0, .03, 2600, .05); jelly(o, -.8); buzz(8) }
-function dropFx(o) { tone(210, 120, 0, .12, 'sine', .22); noise(0, .05, 700, .12); jelly(o, 1.2); buzz(10) }
+function grabFx(o) { TAP.hold = o; tone(340, 760, 0, .1, 'sine', .15); noise(0, .03, 2600, .05); jelly(o, -.8); buzz(8) }
+function dropFx(o) { TAP.hold = o; tone(210, 120, 0, .12, 'sine', .22); noise(0, .05, 700, .12); jelly(o, 1.2); buzz(10) }
+// 앉기: 폭신한 것은 "폭" 하고 깊이, 딱딱한 것은 "톡" 하고 살짝 눌린다
+function sitFx(o, soft) { soft ? (noise(0, .2, 420, .2, 180), tone(230, 110, 0, .2, 'sine', .22), tone(330, 430, .16, .14, 'sine', .07)) : (tone(250, 170, 0, .1, 'sine', .2), noise(0, .05, 800, .12)); jelly(o, soft ? 2.2 : 1.1); kid.bounce(soft ? .2 : .1); kid.feel('joy', 2.4); buzz(10) }
 const buzz = p => { if (soundOn) try { navigator.vibrate?.(p) } catch { } }; // 안드로이드에서만 살짝 떨린다
 
 /* ---------- 화면 위의 반짝이 ---------- */
@@ -100,14 +104,18 @@ function starFly(n) {
 }
 
 /* ---------- 누르기: 어떤 놀이든 저절로 ---------- */
-const TAP = { t: -9e9, x: 0, y: 0, el: null, hit: null, n: 0, used: 0 }, fresh = (ms = 900) => performance.now() - TAP.t < ms;
+const TAP = { t: -9e9, x: 0, y: 0, el: null, hit: null, hold: null, used: 0, id: null, far: 0, mt: -9e9, mx: 0, my: 0, x0: 0, y0: 0 }, fresh = (ms = 900) => performance.now() - TAP.t < ms;
 addEventListener('pointerdown', e => {
-  const el = e.target.closest?.('button'); Object.assign(TAP, { t: performance.now(), x: e.clientX, y: e.clientY, el, hit: null, used: 0 }); if (el) { const r = el.getBoundingClientRect(); TAP.x = r.left + r.width / 2; TAP.y = r.top + r.height / 2 }
+  const el = e.target.closest?.('button'); Object.assign(TAP, { t: performance.now(), x: e.clientX, y: e.clientY, el, hit: null, hold: null, used: 0, id: e.pointerId, far: 0, x0: e.clientX, y0: e.clientY }); if (el) { const r = el.getBoundingClientRect(); TAP.x = r.left + r.width / 2; TAP.y = r.top + r.height / 2 }
   if (e.target.id === 'gl' && typeof mode !== 'undefined' && (mode === 'mini' || mode === 'bus')) tapRing(e.clientX, e.clientY);
 }, { capture: true, passive: true });
+// 끌기: 누른 곳에서 멀어지면 그때부터는 손가락이 있는 자리를 따라간다
+const drift = e => { if (e.pointerId !== TAP.id) return; if (!TAP.far && Math.hypot(e.clientX - TAP.x0, e.clientY - TAP.y0) > 22) TAP.far = 1; TAP.mx = e.clientX; TAP.my = e.clientY; TAP.mt = performance.now(); if (e.type !== 'pointermove') TAP.id = null };
+for (const t of ['pointermove', 'pointerup', 'pointercancel']) addEventListener(t, drift, { capture: true, passive: true });
+const dragged = () => TAP.far && (TAP.id !== null || performance.now() - TAP.mt < 900) && !JOY.on;
 addEventListener('click', e => { const b = e.target.closest?.('button'); if (!b || b.disabled) return; if (b.id !== 'chat') jelly(b); if (performance.now() - sndAt > 260) snd.tap() });
 // 손가락으로 누르는 동안 ray로 찾은 물건(main.js의 ray가 알려 준다)
-function feelHit(o) { if (!o || !fresh(60) || TAP.el || TAP.hit || (mode !== 'mini' && mode !== 'bus')) return; if (o.userData.still3) return; TAP.hit = o; jelly(o, .8) }
+function feelHit(o) { if (!o || !fresh(60) || TAP.el || TAP.hit || (mode !== 'mini' && mode !== 'bus')) return; if (o.userData.still3) return; TAP.hit = o; jelly(o, .8); const t = TAP.t; setTimeout(() => { if (TAP.t === t && sndAt < t) tone(480, 620, 0, .06, 'sine', .08) }, 70) } // 놀이가 아무 소리도 내지 않으면 작게 "톡"
 
 /* ---------- 말하는 입 ---------- */
 // 목소리가 안 나올 때(소리를 껐거나 강아지가 말할 때)는 글자가 나오는 동안 입을 움직인다
@@ -131,13 +139,24 @@ Object.assign(snd, {
 });
 { const roar = snd.roar; snd.roar = () => { roar(); kid?.feel?.('wow', .9) } } // 으르렁 소리에는 아이도 놀란다
 const later = f => queueMicrotask(() => { try { f() } catch (e) { console.error(e) } });
+const GLAD = ['nod', 'clap', 'hop', 'clap'], open1 = () => mode === 'mini' || (!document.body.classList.contains('cover') && $('panel').hidden), idle1 = () => !P.ride && P.tx === null && !busy;
 function good() {
   const t = performance.now(), b0 = bursts; if (t - goodT < 120) return; goodT = t; buzz(12);
-  later(() => { kid?.feel?.('joy', 1.5); if (!fresh()) return; const { el, hit } = TAP; if (el) { if (!TAP.used++) sparkle(TAP.x, TAP.y); if (el.isConnected) jelly(el, 1.4) } else { if (hit) jelly(hit, 1.5); if (bursts === b0 && !TAP.used++ && mode !== 'town') sparkle(TAP.x, TAP.y, 8, .8) } });
+  later(() => {
+    kid?.feel?.('joy', 1.5); if (['stand', 'wave'].includes(kid?.pose) && (mode === 'mini' || idle1())) kid.act(GLAD[combo % 4]); mates(1.6, 'clap', .5); const dry = bursts === b0 && t - burstAt > 90, { el, hit, hold } = TAP;
+    if (dragged() && mode !== 'town') { if (hold) jelly(hold, 1.3); if (dry) sparkle(TAP.mx, TAP.my, 8, .8); return }
+    if (!fresh()) { if (dry) above(['#ffd93b', '#fff3b8', '#fff'], 9); return }
+    if (el) { if (!TAP.used++) sparkle(TAP.x, TAP.y); if (el.isConnected) jelly(el, 1.4) } else { if (hit) jelly(hit, 1.5); if (dry && !TAP.used++ && mode !== 'town') sparkle(TAP.x, TAP.y, 8, .8) }
+  });
 }
-function great() { buzz([18, 50, 30]); later(() => { kid?.feel?.('joy', 3.2); around(); if (mode === 'mini' || document.body.classList.contains('cover') || !$('panel').hidden) party() }) }
+// 아이 머리 위에서 반짝인다. 아이가 그 장면에 없거나 다른 화면이 덮고 있으면 하지 않는다
+const head = new T.Vector3();
+function above(cols, n, up = 4) { if (!kid || !open1()) return; let o = kid.g; for (let q = o; q; q = q.parent) { if (!q.visible) return; o = q } if (o !== scene()) return; kid.head.getWorldPosition(head); burst(o, head.x, head.y + .5, head.z + .3, cols, n, up) }
+// 놀이 화면에 같이 있는 사람들. 자고 있거나 놀이가 표정을 정해 둔 사람은 그대로 둔다
+function mates(sec, act, odds = 1) { if (mode !== 'mini' || !MINI) return; MINI.sc.traverseVisible(o => { const k = o.man; if (!k || k === kid || k.pose === 'sleep' || k.moody()) return; k.feel('joy', sec); if (Math.random() < odds) k.act(act || pick(['clap', 'hop'])) }) }
+function great() { const b0 = bursts, t = performance.now(); buzz([18, 50, 30]); later(() => { kid?.feel?.('joy', 3.2); around(); mates(3.2); if (bursts === b0 && t - burstAt > 90 && mode !== 'mini') above(undefined, 20, 5); if (mode === 'mini' || document.body.classList.contains('cover') || !$('panel').hidden) party() }) }
 // 해내면 옆에 있는 사람도 같이 기뻐한다
 function around() { for (const k in FR) { const f = FR[k]; if (f.k?.g.visible && f.k.g.parent === kid.g.parent && Math.hypot(f.px - P.x, f.pz - P.z) < 7) { f.k.feel('joy', 3); f.k.act(pick(['clap', 'hop'])) } } }
-function oops() { later(() => { kid?.feel?.('hmm', 1.3); kid?.act?.('tilt'); if (fresh()) shakeIt(TAP.el || TAP.hit) }) }
+function oops() { later(() => { kid?.feel?.('hmm', 1.3); kid?.act?.('tilt'); if (dragged()) { if (mode !== 'town') shakeIt(TAP.hold) } else if (fresh()) shakeIt(TAP.el || TAP.hit) }) }
 share({ bits });
 })();
