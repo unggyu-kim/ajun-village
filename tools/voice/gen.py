@@ -38,7 +38,9 @@ if __name__=='__main__':
         if k%n!=i:continue
         f=f'w{seed}/'+__import__('hashlib').md5(c.encode()).hexdigest()[:12]+'.wav'
         if os.path.exists(f):continue
-        who,_,c0=c.rpartition('|');np.random.seed(seed*1000+7);x=norm(c0);en=not re.search('[가-힣]',x)
+        who,_,c0=c.rpartition('|')
+        if VOICE.get(who)=='kid':continue # kid.py가 만든다
+        np.random.seed(seed*1000+7);x=norm(c0);en=not re.search('[가-힣]',x)
         if not re.search(r'[!?.]$',x):x+='.'
         B=VOICE.get(who) # [바탕 목소리, 몸집(반음), 높이(반음), 빠르기, 효과]
         w,_=t.synthesize(x,voice_style=t.get_voice_style(voice_name=B[0]) if B else v2 if en and re.match('[A-Z][a-z\']',x) else v,lang='en' if en else 'ko',total_steps=10);w=np.asarray(w).reshape(-1);sr=t.sample_rate

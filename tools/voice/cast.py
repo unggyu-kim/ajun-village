@@ -3,7 +3,7 @@
 import re,json,sys,os
 ROBOT='aecho=0.8:0.7:9|17:0.45|0.3'
 VOICE={ # [바탕 목소리, 몸집(반음), 높이(반음), 빠르기, 효과(ffmpeg 필터, 또는 떨림 vib빠르기:세기)]
- 'ajun':['M1',4,3,1.0,''],'hae':['F4',2,-2,1.0,''],'joo':['F3',4,2,1.0,''],'gina':['F2',3,2,1.0,''],'yuna':['F4',4,0,1.03,''],
+ 'boy':'kid','girl':'kid', # 아이는 어른 목소리를 올리지 않고 kid.py로 만든다
  'mom':['F5',0,1.5,1.0,''],'aunt':['F2',0,0,1.04,''],'mimi':['F3',-1,-1,.9,''],'woman':['F4',-1,-2,1.0,''],
  'dad':['M5',0,0,1.0,''],'man':['M3',0,0,1.0,''],'grandpa':['M2',0,0,.88,''],
  'bam':['F1',6,2,1.08,''],'chum':['M4',5,5,1.1,''],'dubu':['M5',-1,-2,.88,''],'gil':['M4',0,3,.92,''],
@@ -12,7 +12,7 @@ VOICE={ # [바탕 목소리, 몸집(반음), 높이(반음), 빠르기, 효과(f
  'turtle':['M2',-1,1,.8,''],'parrot':['F4',6,2,1.1,''],'alien':['F2',5,0,1.05,'vib8:.035'],'cookie':['M1',-2,1,1.0,''],
  'lulu':['F2',1,2,.97,'aecho=0.8:0.6:60:0.2'],'octo':['M3',-3,0,.95,''],'ghost':['M1',5,0,.98,'vib6:.025'],'dog':['M1',6,1,1.06,''],'bird':['F4',7,2,1.08,'']
 }
-BASE=['ajun','hae','joo','mom','dad','aunt','mimi'];KID=['ajun','hae','joo','gina','yuna'];ADULT=['mom','dad','aunt','mimi','woman','man','grandpa'];PEOPLE=KID+ADULT;ANIM=['bam','chum','dubu','gil'];SICK={'티라노':'rex','로봇':'robot','아기 공룡':'dinokid','곰돌이':'dubu','고래':'turtle'}
+BASE=['boy','boy','boy','mom','dad','aunt','mimi'];KID=['boy','girl'];ADULT=['mom','dad','aunt','mimi','woman','man','grandpa'];PEOPLE=KID+ADULT;ANIM=['bam','chum','dubu','gil'];SICK={'티라노':'rex','로봇':'robot','아기 공룡':'dinokid','곰돌이':'dubu','고래':'turtle'}
 if __name__=='__main__':
     G=sys.argv[1];D=json.load(open('data.json'));O={};sent=lambda t:[x.strip() for x in re.findall(r'[^!?.]+[!?.]*',t)]
     ga=lambda w,a,b:w+(a if (ord(w[-1])-44032)%28 else b)
@@ -65,8 +65,8 @@ if __name__=='__main__':
     REL={'엄마':['mom'],'아빠':['dad'],'할머니':['mimi'],'할아버지':['grandpa'],'이모':['aunt']};F='누나 언니 딸 고모 숙모 손녀 아내'.split()
     for r in D['RELS']:
         if r=='친구':continue
-        put(REL.get(r) or (['gina','yuna','woman'] if r in F else PEOPLE if r in('동생','사촌','조카') else ['hae','joo','man']),f"안녕! {ga(r,'이야!','야!')}",f"안녕! 나는 네 {ga(r,'이야!','야!')}"); put(PEOPLE,f'우리 {r} 왔구나!')
-    put('hae','안녕! 나는 네 친구야!');put(PEOPLE,*[x for m in re.findall(r"say: \[('[^\]]*)\]",src('family.js')) for x in lit(m)])
+        put(REL.get(r) or (['girl','woman'] if r in F else PEOPLE if r in('동생','사촌','조카') else ['boy','man']),f"안녕! {ga(r,'이야!','야!')}",f"안녕! 나는 네 {ga(r,'이야!','야!')}"); put(PEOPLE,f'우리 {r} 왔구나!')
+    put('boy','안녕! 나는 네 친구야!');put(PEOPLE,*[x for m in re.findall(r"say: \[('[^\]]*)\]",src('family.js')) for x in lit(m)])
     # 심부름(errand.js)
     C=D['NC'];put(ADULT,*[f'{x} {C[i]} 개 사다 줄래?' for x in D['ERI'] for i in range(1,11)],*[x for x in grab('errand.js','const ERJ = ') if x.endswith('?')])
     # 일터와 도시락(work.js, lunch.js)
