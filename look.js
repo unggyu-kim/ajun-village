@@ -4,7 +4,7 @@
    - 대신 눈에 안 보이는 계산(쓰지 않는 반사)을 빼고 그림자를 읽는 횟수를 16번에서 9번으로 줄여, 전보다 가볍다
    움직이지 않는 것은 bake(묶음, stillMat)으로 합치면 눈 오는 날 위쪽에 눈이 쌓인다 */
 (() => {
-share({ tree, pine, palm, shrub, tuft, bloom, roofTiles, bakeRide, lightSnap });
+share({ tree, pine, palm, shrub, tuft, bloom, bedBloom, hillGeo, lawn, roofTiles, bakeRide, lightSnap });
 const LOOK = { snow: { value: 0 }, t: { value: 0 }, shk: { value: new THREE.Vector3() }, /* 흔드는 나무: x, z, 세기(woods.js) */ isles: { value: [new THREE.Vector3(0, 0, 70), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, -1)] } };
 const C = THREE.ShaderChunk, swap = (o, k, a, b) => { if (!o[k].includes(a)) throw Error('look.js: three.js chunk changed: ' + a.slice(0, 40)); o[k] = o[k].replace(a, () => b) };
 // 반사: 주변 그림(envMap)을 쓰지 않으므로 결과가 늘 0인 계산을 빼고, 반짝임은 간단한 식으로
@@ -103,6 +103,23 @@ function shrub(p, x, y, z, s = 1, c = '#4fbf6c') { return add(p, shrubGeo(c), le
 function tuft() { return G('lktuft', () => weld([[0, 0, .5, 0], [.1, .04, .4, -.45], [-.1, .02, .42, .45], [.02, -.08, .34, .1]].map(([x, z, h, r], i) => [new THREE.ConeGeometry(.055, h, 4), (v, i, o) => o.setRGB(...(v.y > .2 ? [1, 1, 1] : [.62, .72, .7])), at(x, h * .45, z, 1, 1, 1, [i === 3 ? -.4 : .1, 0, r])]))) }
 // 꽃 한 송이: 색은 심을 때 하나씩 준다
 function bloom() { return G('lkbloom', () => weld([...[0, 1, 2, 3, 4].map(i => [new THREE.SphereGeometry(.15, 5, 3), (v, j, o) => o.setScalar(.72 + .28 * smooth(.02, .2, Math.hypot(v.x, v.z))), at(Math.cos(i * 1.257) * .16, 0, Math.sin(i * 1.257) * .16, 1, .38, .85, [0, -i * 1.257, .3])]), [new THREE.SphereGeometry(.1, 6, 4), col('#ffd24a'), at(0, .06, 0)]])) }
+// 꽃밭에 빽빽이 심는 꽃: 위에서 보는 다섯 꽃잎 한 송이. 많이 심으므로 한 송이에 삼각형 31개만 쓴다
+function bedBloom() {
+  return G('lkbed', () => { const P = [0, .06, 0, 0, .125, 0], N = [0, 1, 0, 0, 1, 0], K = [.86, .8, .82, 1, .8, .3], I = [], put = (r, y, a, k, u) => { P.push(Math.cos(a) * r, y, Math.sin(a) * r); N.push(Math.cos(a) * (1 - u), u, Math.sin(a) * (1 - u)); K.push(...k) };
+    for (let i = 0; i < 25; i++) { const t = i % 5; put([.27, .36, .36, .27, .15][t], [.07, .05, .05, .07, .02][t], (i / 5 | 0) * 1.2566 + [-.44, -.19, .19, .44, .628][t], t === 4 ? [.78, .72, .76] : [1, 1, 1], .85); I.push(0, 2 + (i + 1) % 25, 2 + i) }
+    for (let i = 0; i < 6; i++) { put(.12, .072, i * 1.0472, [1, .7, .2], .7); I.push(1, 27 + (i + 1) % 6, 27 + i) }
+    const g = new THREE.BufferGeometry(), f = (k, a) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); f('position', P); f('normal', N); f('color', K); g.setIndex(I); return g });
+}
+// 화산: 골이 진 비탈. 아래는 모래빛이고 위로 갈수록 짙은 흙색
+function hillGeo() {
+  return G('lkhill', () => { const g = new THREE.CylinderGeometry(2.4, 9.5, 11, 40, 8, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 11 + .5, a = Math.atan2(p.getZ(i), p.getX(i)), k = (1 + Math.sin(a * 7 + Math.sin(a * 3) * .8) * .07 * Math.sin(Math.min(1, y * 1.15) * Math.PI)) * (1 - Math.sin(y * Math.PI) * .09); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k) } g.computeVertexNormals();
+    const q = g.attributes.normal; for (let j = 0; j < 9; j++) { const a = j * 41, b = a + 40; q.setXYZ(b, q.getX(a), q.getY(a), q.getZ(a)) } // 이음매
+    const lo = col('#dcb27c'), md = col('#cf9468'), hi = col('#a9694f'); return weld([[g, (v, i, o) => { const y = v.y / 11, r = Math.sin(Math.atan2(v.z, v.x) * 7); o.copy(lo).lerp(md, smooth(.04, .34, y + r * .03)).lerp(hi, smooth(.45, .95, y + r * .05)) }, at(0, 5.4, 0)], [new THREE.TorusGeometry(2.35, .38, 8, 30), col('#96583f'), at(0, 10.85, 0, 1, 1, 1, [Math.PI / 2, 0, 0])]]) });
+}
+// 잔디밭: [바탕색, 얼룩 색...]
+function lawn(cs) {
+  const t = canvasTex(512, 512, (c, w, h) => { c.fillStyle = cs[0]; c.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { c.fillStyle = pick(cs.slice(1)); c.beginPath(); c.ellipse(rnd(0, w), rnd(0, h), rnd(8, 34), rnd(5, 18), rnd(0, 3), 0, 7); c.fill() } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 7); return grassMat(t);
+}
 // 기와지붕의 기와: 한 줄씩 겹쳐 얹는다. w는 지붕 너비, h는 높이, d는 길이
 function roofTiles(g, w, h, d, y, c) {
   const geo = G('lkr' + [w, h, d, c], () => { const a = w / 2 + .18, b = h + .15, L = Math.hypot(a, b), th = Math.atan2(b, a), n = 6, m = Math.max(4, Math.round(d / 1.05)), base = col(c), parts = [], box = new THREE.BoxGeometry(L / n * 1.16, .15, d / m * .965);

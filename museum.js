@@ -142,7 +142,7 @@ openMuseum = function (want) {
     guide.step(dt); guide.g.position.y = guide.y; for (const o of vis) { const d = o.tx - o.x; if (Math.abs(d) > .1) { o.sp = 2; o.x += Math.sign(d) * 1.9 * dt; o.h = Math.sign(d) * 1.57 } else { o.sp = 0; o.h = 2.7; if ((o.w -= dt) < 0) { o.w = rnd(4, 8); o.tx = pick(HALL)[1] + rnd(-6, 6) } } o.step(dt); o.g.position.set(o.x, o.y, o.z); o.g.rotation.y += angle(o.h - o.g.rotation.y) * Math.min(1, dt * 6) }
     if (idle > 14) { idle = 0; const l = bag().length; talk(sel ? close(sel) ? '반짝이는 자리에 놓아 보자!' : '반짝이는 길을 따라가 보자!' : l ? '아래 그림을 하나 골라 봐!' : ++tip % 2 && navigator.maxTouchPoints > 1 ? '두 손가락을 벌리면 크게 보여!' : '전시품을 콕 누르면 크게 볼 수 있어!') }
   };
-  m.peek = () => ({ at, sel, fly, L, see, near, k, go: (x, z) => { k.x = x; k.z = z; bump() } }); m.bar = 1; openMini(m);
+  m.peek = () => ({ at, sel, fly, L, see, near, k, go: (x, z) => { k.x = x; k.z = z; bump() } }); m.bar = 1; m.air = 'museum'; openMini(m);
 };
 IC.mag = '<circle cx="20" cy="20" r="14" fill="#dff1ff" stroke="#5a6bd8" stroke-width="5"/><path d="M31 31l11 11" stroke="#5a6bd8" stroke-width="7"/><path d="M20 13v14M13 20h14" stroke="#ff7a59" stroke-width="5"/>';
 const TTX = {}, townTex = t => { if (!TTX[t]) { TTX[t] = new T.TextureLoader().load(TOWNS[t].pic()); TTX[t].colorSpace = T.SRGBColorSpace } return TTX[t] };

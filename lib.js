@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + 
 const raw = (k, d = null) => { try { return JSON.parse(localStorage.getItem('tt-' + k)) ?? d } catch { return d } }, rawSave = (k, v) => { try { v == null ? localStorage.removeItem('tt-' + k) : localStorage.setItem('tt-' + k, JSON.stringify(v)); return true } catch { return false } };
 /* 기록 자리: 구글로 로그인했거나 직접 만든 캐릭터면 캐릭터마다 따로(@번호:이름) 쌓는다. 로그인하지 않은 기본 캐릭터는 전처럼 기기에 하나로 쌓는다 */
 ACCT = raw('acct');
-const PERCH = ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'home', 'errand', 'opn', 'nt', 'mail', 'raid', 'study', 'park', 'candy', 'pay', 'cls', 'rst'], PICS = ['art', 'draft', 'stick', 'stn', 'album', 'sand'], slotOf = c => ACCT || typeof c === 'string' ? `@${c || 0}:` : '';
+const PERCH = ['stars', 'own', 'food', 'pet', 'robot', 'mycar', 'hero', 'num', 'sea', 'stack', 'built', 'toys', 'garden', 'home', 'errand', 'opn', 'nt', 'mail', 'raid', 'study', 'park', 'candy', 'pay', 'cls', 'rst', 'hi'], PICS = ['art', 'draft', 'stick', 'stn', 'album', 'sand'], slotOf = c => ACCT || typeof c === 'string' ? `@${c || 0}:` : '';
 // PERCH는 계정에도 올리고, PICS(그림과 사진)는 캐릭터마다 나누되 이 기기에만 둔다
 const keyOf = k => { if (/^wear/.test(k)) { const c = k.slice(4), s = slotOf(/^\d*$/.test(c) ? +c : c); return s ? s + 'wear' : k } return PERCH.includes(k) || PICS.includes(k) ? slotOf(raw('me', 0)) + k : k };
 const load = (k, d) => raw(keyOf(k), d), save = (k, v) => { if (saveOff) return true; const q = keyOf(k), ok = rawSave(q, v); if (ok) try { saved(k, q) } catch { } return ok };
@@ -66,6 +66,9 @@ const snd = {
  function talk(t, silent, see) { chatOff(); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (silent) sayNote(t); else say(t, { see: see ?? (asks(t) ? t : '') }) } // 말한다. 해야 할 일이나 물어보는 말이면 아래에 글도 나온다(say.js의 asks). silent: 글만. see: 보일 글을 직접
 
 /* ---------- 3D 모양 ---------- */
+/* 마을 물건이 함께 쓰는 색. 새 건물과 거리의 물건은 색을 새로 만들지 말고 여기서 고른다(설명: tools/check/README.md).
+   iron 가로등과 의자 다리, 표지판 기둥 같은 쇠, roof 짙은 지붕, road 찻길, path 걷는 길, glass 유리창, star 별 */
+const TONE = { iron: '#8d97c4', roof: '#7f8abb', road: '#777c96', path: '#f3e3bd', glass: '#8fd6f5', star: '#ffc52e' };
 const mats = {};
 function mat(c, o) {
   const k = c + JSON.stringify(o || ''); return mats[k] ??= new T.MeshStandardMaterial({ color: c, roughness: .72, ...o });
@@ -134,5 +137,5 @@ const IC = {
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 share({ T, $, rnd, pick, clamp, lerp, raw, rawSave, PERCH, PICS, slotOf, keyOf, load, save, ac, out, pianoNote, snd, glass, G, rbox, ball, dome, cyl, capsule,
-  torus, grp, texMat, SIGNS, IC, ico });
+  TONE, torus, grp, texMat, SIGNS, IC, ico });
 })();

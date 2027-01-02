@@ -3,6 +3,7 @@
    - 마을: TUNES에 마을 이름(TOWNS의 이름)으로 곡을 넣는다. 다른 마을 곡을 같이 쓰려면 TOWNS.이름.tune = 'sun'
    - 놀이 화면: openMini(m) 전에 m.tune = 'battle'. 음악이 없어야 하면 m.tune = 'none'. 적지 않으면 'play'
    - 그 밖(물속, 몬스터가 쳐들어온 동안): tuneAt(() => 물속인가 && 'deep'). 이름을 돌려주는 동안 그 곡이 먼저 나온다
+   - 그곳에서 나는 소리(병원의 삐 소리, 놀이터의 웃음): m.air = 'hospital'. 이름은 아래 AIR에 있다
    말소리가 나오면 음악이 작아지고, 친구와 이어져 있으면 더 작아지고, 내 마이크를 켜면 음악이 꺼진다(음악이 마이크로 다시 들어가지 않게) */
 let soundPrefs; // 다른 파일도 읽고 바꾸는 값: { v: 음악 크기 0~3, a: 주변 소리 0/1 }
 (() => {
@@ -10,7 +11,8 @@ share({ tuneAt, tuneNow, musicSet, musicFlip, stepKind });
 const PAD = .1, VOL = [0, .12, .22, .36], RULES = []; // PAD: 파일 앞뒤에 덧붙은 이음매(초)
 // len: 한 바퀴의 길이(초). v: 곡마다 크기 맞추기, on: 쉬지 않고 이어지는 곡
 const TUNES = {
-  main: { len: 73.84615 }, rain: { len: 65.45455 }, sun: { len: 66.20690 }, dino: { len: 76.8 }, park: { len: 54 }, candy: { len: 68.57143 }, sea: { len: 68.57143 }, home: { len: 68.57143, v: .85 }, play: { len: 65.08475, v: .7, on: 1 }, battle: { len: 55.65217, v: .9, on: 1 }
+  main: { len: 73.84615 }, rain: { len: 65.45455 }, sun: { len: 66.20690 }, dino: { len: 76.8 }, park: { len: 54 }, candy: { len: 68.57143 }, sea: { len: 68.57143 }, home: { len: 68.57143, v: .85 }, play: { len: 65.08475, v: .7, on: 1 }, battle: { len: 55.65217, v: .9, on: 1 },
+  kids: { len: 24 }, crowd: { len: 24 } // 곡이 아니라 아이들과 사람들 소리(아래 loopTo)
 };
 soundPrefs = Object.assign({ v: 2, a: 1 }, raw('music', {}));
 function musicSet(k, v) { soundPrefs[k] = v; if (k === 'v' && v) soundPrefs.was = v; rawSave('music', soundPrefs); tick() }
@@ -32,9 +34,10 @@ async function fetchTune(k) { // 한 번 받은 곡은 기기에 두고 다시 �
   const u = `tune/${k}.mp3`; let box = null, r = null; try { box = await caches.open('tune-1'); r = await box.match(u) } catch { }
   if (!r) { r = await fetch(u); if (!r.ok) throw Error(u); box?.put(u, r.clone()).catch(() => { }) } return r.arrayBuffer();
 }
+const unpack = b => new Promise((ok, no) => { let c; try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 32000) } catch { c = ac() } c.decodeAudioData(b, ok, no) });
 function tuneBuf(k) { // 풀어 놓은 곡은 자리를 많이 차지해서 두 곡만 둔다
   let p = bufs.get(k); if (p) bufs.delete(k); else {
-    p = fetchTune(k).then(b => new Promise((ok, no) => { let c; try { c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 32000) } catch { c = ac() } c.decodeAudioData(b, ok, no) })); p.catch(() => setTimeout(() => bufs.get(k) === p && bufs.delete(k), 15000));
+    p = fetchTune(k).then(unpack); p.catch(() => setTimeout(() => bufs.get(k) === p && bufs.delete(k), 15000));
   } bufs.set(k, p); while (bufs.size > 2) bufs.delete(bufs.keys().next().value); return p;
 }
 // 소리 길: 곡 -> 밤에는 부드럽게(lp) -> 음악 크기(m) -> 게임 소리(out). 주변 소리는 a로 모은다. 아이폰에서 소리 장치가 새로 만들어지면 다시 잇는다
@@ -63,12 +66,12 @@ function tick() {
 }
 
 /* ---------- 주변 소리: 파도, 새, 갈매기, 풀벌레, 눈바람. 모두 그때그때 만들어 낸다 ---------- */
-let call = 2, call2 = 5;
+let call = 2, call2 = 5, call3 = 2;
 const hiss = c => { const b = c.createBuffer(1, c.sampleRate * 5, c.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; p = .97 * p + .1 * w; d[i] = p + w * .12 } for (let i = 0, n = c.sampleRate * .2 | 0; i < n; i++) { const k = i / n; d[i] = d[i] * k + d[d.length - n + i] * (1 - k) } return b }; // 바닥이 묵직한 쉬이 소리
 function winds() { // 바람과 파도는 늘 도는 소리 하나씩이고, 크기만 바꾼다. 파도는 느린 물결 둘이 크기를 밀고 당긴다
   if (B.w) return B.w; const c = B.c, b = hiss(c), lane = (type, f, q) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; l.type = type; l.frequency.value = f; l.Q.value = q; g.gain.value = 0; s.connect(l).connect(g).connect(B.a); s.start(0, Math.random() * 4); return { g: g.gain, l, g0: g } };
   const swell = (par, f, d) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = d; o.connect(g).connect(par); o.start() };
-  const sea = lane('lowpass', 750, .3), sw = c.createGain(); sea.g0.disconnect(); sea.g0.connect(sw).connect(B.a); sw.gain.value = .55; swell(sw.gain, .11, .3); swell(sw.gain, .073, .15); swell(sea.l.frequency, .11, 320); const wind = lane('bandpass', 420, 1.1); swell(wind.l.frequency, .09, 170); const roof = lane('lowpass', 520, .2); return B.w = { sea: sea.g, wind: wind.g, roof: roof.g };
+  const sea = lane('lowpass', 750, .3), sw = c.createGain(); sea.g0.disconnect(); sea.g0.connect(sw).connect(B.a); sw.gain.value = .55; swell(sw.gain, .11, .3); swell(sw.gain, .073, .15); swell(sea.l.frequency, .11, 320); const wind = lane('bandpass', 420, 1.1); swell(wind.l.frequency, .09, 170); const roof = lane('lowpass', 520, .2), hum = lane('lowpass', 190, .4), wash = lane('bandpass', 1100, .6); B.n = b; return B.w = { sea: sea.g, wind: wind.g, roof: roof.g, hum: hum.g, wash: wash.g, washF: wash.l.frequency };
 }
 function chirp(f, f2, t, len, v, pan = 0, type = 'sine') { // 새소리 한 마디. 왼쪽, 오른쪽에서 들린다
   const c = B.c, o = c.createOscillator(), g = c.createGain(), s = c.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f2, s + len); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + Math.min(.02, len * .3)); g.gain.linearRampToValueAtTime(0, s + len); o.connect(g); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(B.a) } else g.connect(B.a); o.start(s); o.stop(s + len + .02);
@@ -86,10 +89,50 @@ const CRY = {
 const BIRDS = { main: ['tweet', 'tweet', 'trill'], rain: ['cuckoo', 'trill', 'tweet'], sun: ['gull', 'tweet', 'trill'], dino: ['whoop', 'whoop', 'trill'], sea: ['gull'] };
 // 물가까지의 거리. 배를 타거나 바다 위면 0
 function shoreD() { let d = 99; if (boatRide()) return 0; for (const [x, z, r] of [[0, 0, 67], [N2.x, N2.z, N2.r], ...SEA.isles.map(i => [i.x, i.z, i.r])]) { const q = r - Math.hypot(P.x - x, P.z - z); if (q > -3) d = d === 99 ? q : Math.max(d, q) } return d === 99 ? 0 : Math.max(0, d) }
+/* ---------- 장소마다 나는 소리 ---------- */
+/* hum 낮게 웅(기계, 물속), wash [크기, 높이] 물이나 지글지글, sea 파도, wind 바람, kids 노는 아이들, crowd 사람들 웅성웅성(tools/music/crowd.py),
+   bit [몇 초부터, 몇 초까지, [가끔 나는 소리들], 크기], in: 1 문을 열고 들어가는 곳(장면이 바뀔 때 문이 열린다). 말소리를 들어야 하니 모두 아주 작게 */
+const AIR = {
+  home: { bit: [7, 15, ['out'], .012] }, hospital: { in: 1, hum: .03, crowd: .05, bit: [4, 7, ['beep'], .012] }, vet: { in: 1, hum: .02, crowd: .04, bit: [6, 11, ['pup', 'tweet'], .014] },
+  shop: { in: 1, crowd: .15, bit: [8, 15, ['ding'], .014] }, kitchen: { in: 1, wash: [.03, 3800], bit: [1.6, 4, ['bub'], .016] }, office: { in: 1, hum: .03, crowd: .05, bit: [2, 5, ['type'], .03] },
+  museum: { in: 1, hum: .02, crowd: .05, bit: [5, 10, ['echo'], .03] }, class: { in: 1, kids: .07 }, lab: { in: 1, hum: .03, bit: [2, 5, ['bub', 'bub', 'beep'], .012] }, work: { in: 1, hum: .03, bit: [3, 7, ['hammer', 'beep'], .014] },
+  tank: { in: 1, hum: .03, wash: [.025, 700], bit: [1, 3, ['bub'], .018] }, deep: { hum: .05, bit: [1.2, 3.5, ['bub', 'bub', 'bub', 'whale'], .018] }, space: { hum: .04, bit: [3, 7, ['star', 'star', 'beep'], .012] },
+  site: { wind: .025, bit: [2.5, 6, ['hammer', 'hammer', 'clink'], .03] }, road: { hum: .04, bit: [3.5, 8, ['car'], .05] }, bus: { hum: .06, crowd: .06 }, bath: { bit: [1.5, 4, ['drip'], .016] }, party: { crowd: .1, kids: .07 },
+  beach: { sea: .06, kids: .1, bit: [6, 12, ['gull'], .02] }, isle: { sea: .05 }, field: { wind: .02, bit: [3, 7, ['tweet', 'trill'], .02] }, park: { kids: .2, crowd: .16 }
+};
+// 마을에서 가까이 가면 커지는 소리 [x, z, 들리는 거리, 소리]. 아이들과 사람들 소리는 밤과 비 오는 날, 몬스터가 온 동안에는 나지 않는다
+const SPOT = [
+  [...SQ.yard, 22, { kids: .26 }], [33, 34, 18, { kids: .24 }], [19, -139, 18, { kids: .28 }], [9, -22, 13, { crowd: .22 }], [-9, -119, 11, { crowd: .18 }], [23, -119, 11, { crowd: .18 }], [26, -169, 18, { wash: [.07, 1300] }], [-6.6, -91, 10, { wash: [.03, 800] }],
+  [-24, -38, 15, { bit: ['clink', .03] }], [...DIGP, 17, { bit: ['hammer', .03] }], [-40, -20, 20, { hum: .09 }], [PKC.x, PKC.z, PKC.r + 14, { kids: .22, crowd: .18 }]
+];
+function puff(f, f2, t, len, v, pan = 0, soft = .2) { // 쉭, 톡: 걸러 낸 바람 소리 한 번
+  const c = B.c, n = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), s = c.currentTime + t; n.buffer = B.n; l.type = 'bandpass'; l.Q.value = .8; l.frequency.setValueAtTime(f, s); l.frequency.exponentialRampToValueAtTime(f2, s + len); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + len * soft); g.gain.linearRampToValueAtTime(0, s + len); n.connect(l).connect(g);
+  if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(B.a) } else g.connect(B.a); n.start(s, Math.random() * 3); n.stop(s + len + .02);
+}
+Object.assign(CRY, {
+  out(p, v) { if (weather === 'night') CRY.cricket(p, v * .8); else if (weather === 'sun') { const f = rnd(1500, 2000); for (let i = 0; i < 3; i++) chirp(f, f * 1.2, i * .16, .1, v, p) } }, // 창밖에서 작게
+  beep(p, v) { chirp(880, 880, 0, .14, v, p); chirp(880, 880, .3, .14, v * .7, p) }, ding(p, v) { chirp(1320, 1320, 0, .3, v, p); chirp(1760, 1760, .14, .5, v * .8, p) }, star(p, v) { [1568, 2093, 2637].forEach((f, i) => chirp(f, f, i * .13, .35, v * .8, p)) },
+  bub(p, v) { const n = 2 + Math.random() * 3 | 0; for (let i = 0; i < n; i++) { const f = rnd(260, 520); chirp(f, f * 2, i * .12, .09, v, p) } }, drip(p, v) { chirp(700, 1500, 0, .06, v, p); chirp(650, 1400, .22, .05, v * .4, p) }, whale(p, v) { chirp(150, 260, 0, 1.3, v, p); chirp(260, 190, 1.3, 1.2, v, p) },
+  pup(p, v) { for (const t of [0, .28]) chirp(520, 300, t, .12, v, p, 'triangle') }, type(p, v) { const n = 4 + Math.random() * 5 | 0; for (let i = 0; i < n; i++) puff(2600, 2000, i * .13 + rnd(0, .05), .03, v, p) }, echo(p, v) { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) puff(700, 420, i * .5 + j * .13, .09, v / (1 + j * 1.6), p) },
+  hammer(p, v) { for (let i = 0; i < 3; i++) { puff(900, 500, i * .42, .07, v, p, .05); chirp(330, 240, i * .42, .07, v * .5, p, 'triangle') } }, clink(p, v) { for (let i = 0; i < 3; i++) { chirp(1900, 1850, i * .5, .25, v * .35, p); chirp(2870, 2800, i * .5, .15, v * .2, p) } }, car(p, v) { puff(350, 800, 0, 1, v, -.7, .9); puff(800, 260, .9, 1.3, v, .7, .1) }
+});
+const LOOPS = {}; // 아이들과 사람들 소리는 파일이라, 들릴 때 받고 다 지나가면 치운다
+function loopTo(k, v, dt) {
+  let l = LOOPS[k]; if (l && l.c !== B.c) l = LOOPS[k] = null; // 소리 장치가 새로 만들어졌다
+  if (!l) { if (!v) return; const q = LOOPS[k] = { c: B.c, rest: 0 }; fetchTune(k).then(unpack).then(b => { if (LOOPS[k] !== q || B.c !== q.c) return; const s = B.c.createBufferSource(), g = B.c.createGain(); s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + TUNES[k].len; g.gain.value = 0; s.connect(g).connect(B.a); s.start(0, PAD + Math.random() * 20); q.s = s; q.g = g }).catch(e => { console.warn('net air', e?.message); setTimeout(() => { if (LOOPS[k] === q) LOOPS[k] = null }, 20000) }); return }
+  if (!l.g) return; to(l.g.gain, v, .5); l.rest = v ? 0 : l.rest + dt; if (l.rest > 12) { l.s.stop(); l.g.disconnect(); LOOPS[k] = null }
+}
+const inTown = () => mode === 'town' || (mode === 'mini' && MINI?.sc === V.sc); // 그네처럼 마을에서 그대로 하는 놀이
+const airNow = () => mode === 'home' ? (H.who === 'moon' ? 'space' : 'home') : mode === 'bus' ? 'bus' : mode === 'lab' ? 'work' : mode === 'stage' ? (document.body.dataset.cs ? 'shop' : 'home') : mode === 'mini' && !inTown() ? MINI?.air : null;
 function around(dt, s, n) {
-  const on = soundPrefs.a && !quiet(); to(B.a.gain, on ? (s ? .5 : 1) * (inCall() ? .6 : 1) : 0, s ? .08 : .4); if (!on && !B.w) return; const w = winds(), town = mode === 'town' && !onPu(), near = town ? Math.max(0, 1 - shoreD() / 24) ** 1.6 * (P.y > 4 ? .4 : 1) : 0, wet = weather === 'rain', cold = weather === 'snow';
-  to(w.sea, near * .1, .6); to(w.wind, town && cold ? .09 : P.ride?.kind === 'plane' && P.y > 4 ? .12 : 0, .8); to(w.roof, mode === 'home' && wet ? .07 : 0, .6); if (!on || !town || s) return;
+  const on = soundPrefs.a && !quiet(); to(B.a.gain, on ? (s ? .5 : 1) * (inCall() ? .6 : 1) : 0, s ? .08 : .4); if (!on && !B.w) return; const w = winds(), town = inTown() && !onPu(), near = town ? Math.max(0, 1 - shoreD() / 24) ** 1.6 * (P.y > 4 ? .4 : 1) : 0, wet = weather === 'rain', cold = weather === 'snow';
+  const ak = airNow(), a = on && !sleeping() && AIR[ak] || {}, mix = { hum: a.hum || 0, kids: a.kids || 0, crowd: a.crowd || 0 }; let wash = a.wash, spot = null;
+  if (on && town && P.y < 6) for (const [x, z, r, q] of SPOT) { const d = Math.hypot(P.x - x, P.z - z); if (d >= r) continue; const k = (1 - d / r) ** .8; for (const i in mix) if (q[i] && (i === 'hum' || !(n || wet || RAID?.on))) mix[i] = Math.max(mix[i], q[i] * k); if (q.wash) wash = [q.wash[0] * k, q.wash[1]]; if (q.bit) spot = [q.bit[0], q.bit[1] * k] }
+  to(w.sea, near * .1 || a.sea || 0, .6); to(w.wind, town && cold ? .09 : P.ride?.kind === 'plane' && P.y > 4 ? .12 : a.wind || 0, .8); to(w.roof, (mode === 'home' || a.in) && wet ? .07 : 0, .6);
+  to(w.hum, mix.hum, .6); if (wash) to(w.washF, wash[1], .1); to(w.wash, wash?.[0] || 0, .6); loopTo('kids', mix.kids, dt); loopTo('crowd', mix.crowd, dt); if (!on || s) return;
   const k = boatRide() || atSea() ? 'sea' : townAt(P.x, P.z), pan = () => rnd(-.8, .8);
+  if (a.bit && (call3 -= dt) < 0) { call3 = rnd(a.bit[0], a.bit[1]); CRY[pick(a.bit[2])](pan(), a.bit[3]) } if (!town) return;
+  if (spot && !n && (call3 -= dt) < 0) { call3 = rnd(3, 7); CRY[spot[0]](pan(), spot[1]) }
   if ((call -= dt) < 0) { call = n ? rnd(1.6, 3) : rnd(3, 8); if (n) { if (!(k === 'sea')) CRY.cricket(pan(), .02) } else if (wet) { if (k !== 'sea' && Math.random() < .5) CRY.frog(pan(), .035) } else if (!cold) CRY[pick(BIRDS[TOWNS[k]?.birds || k] || BIRDS.main)](pan(), .03) }
   if ((call2 -= dt) < 0) { call2 = rnd(14, 26); if (n) CRY.owl(pan(), .035); else if (near > .35 && !wet && !cold) CRY.gull(pan(), .03) }
 }
@@ -120,5 +163,5 @@ let foot = 0; snd.step = () => { foot ^= 1; STEPS[stepKind()]((foot ? 1 : .88) *
 
 /* ---------- 늘 살펴보기 ---------- */
 document.addEventListener('visibilitychange', tick); setInterval(tick, 200);
-share({ TUNES, BIRDS });
+share({ TUNES, BIRDS, AIR, airNow });
 })();

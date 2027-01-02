@@ -17,8 +17,9 @@ function wait(k) { // 막았으면 true
 }
 $('pbody').addEventListener('click', e => { if (!e.target.closest('[data-rbgo]')) return; snd.tap(); $('b-miss').click() });
 Object.assign(IC, { bow: '<path d="M24 22Q6 2 4 14q-2 16 20 12zM24 22Q42 2 44 14q2 16-20 12z" fill="#ff4f7b"/><path d="M21 25L11 43l9-3zM27 25l10 18-9-3z" fill="#e8336a"/><circle cx="24" cy="23" r="5.500" fill="#ffd93b"/>' });
-// 새 놀이 편지를 다 읽으면, 그 놀이가 이 마을에 있을 때 강아지가 데려다준다
-function opNews() { const l = opNews.k || []; opNews.k = null; if (mode !== 'town' || P.ride || busy) return false; for (const k of [...l].reverse()) { const a = RB.at[k]; if (a && BIG[k] && townAt(a.x, a.z) === townAt(P.x, P.z)) { ntLead(k, [a.x, a.z]); talk('새 놀이가 열렸어! ' + leadSay()); return true } } return false }
+// 새 놀이 편지를 다 읽으면, 그 놀이가 이 마을에 있을 때 강아지가 데려다준다. 건물이 따로 없는 공부 놀이는 유치원과 학교 칠판에 있다
+const ROOM = { num: 'kinder', hangul: 'kinder', slice: 'school', keeper: 'school' };
+function opNews() { const l = opNews.k || []; opNews.k = null; if (mode !== 'town' || P.ride || busy) return false; for (const k of [...l].reverse()) { const a = RB.at[k] || (opOn(ROOM[k]) && RB.at[ROOM[k]]); if (a && BIG[k] && townAt(a.x, a.z) === townAt(P.x, P.z)) { ntLead(k, [a.x, a.z]); talk('새 놀이가 열렸어! ' + leadSay()); return true } } return false }
 
 /* ---------- 리본 그리기: 모두 합쳐서 두 번에 그린다 ---------- */
 function makeRibbons() {

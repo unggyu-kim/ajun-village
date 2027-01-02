@@ -92,7 +92,8 @@ function openClass(cards, title, home, ask0, auto) {
   const actors = [tc, ...mates], acts = new Map(); let set = grp(sc), kind = null, q = 0, on = 0, miss = 0, cur = null, items = [], bag = [], round = 0, lv = 1, up = 0, later = (s, f) => chain([s], [.01, () => MINI === m && f()]);
   const bar = h => { $('minibar').innerHTML = h; $('minibar').hidden = !h; $('minibar').classList.toggle('many', h.split('<button').length > 5); $('minibar').classList.toggle('rows', h.split('<button').length > 9) }, info = t => $('mini-info').textContent = auto ? t.replace(/ \d+ \/ \d+$/, '') : t, show = h => { qbox.innerHTML = h; qbox.hidden = !h };
   const clear = () => { sc.remove(set); set = grp(sc); items = []; cur = null; on = 0; show(''); bar('') };
-  const menu = () => { clear(); kind = null; info(title); bar(Object.entries(cards).map(([k, c]) => `<button data-cls="${k}" style="background:${c[1]}"><img alt="" src="${thumb('cls' + k, c[2])}"><span>${c[0]}</span></button>`).join('')); kid.pose = tc.pose = 'wave'; talk(ask0) };
+  // 숫자 공부와 한글 블록은 학교보다 먼저 열리므로, 열리고 나면 유치원에서도 고를 수 있다
+  const menu = () => { clear(); kind = null; info(title); bar(Object.entries({ ...cards, ...(kin ? Object.fromEntries(['num', 'hangul'].filter(opOn).map(k => [k, SUBJ[k]])) : {}) }).map(([k, c]) => `<button data-cls="${k}" style="background:${c[1]}"><img alt="" src="${thumb('cls' + k, c[2])}"><span>${c[0]}</span></button>`).join('')); kid.pose = tc.pose = 'wave'; talk(ask0) };
   m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .45, 0); if (!auto) return menu(); clear(); info(title); if (auto < 2) return next(); for (const a of actors) a.pose = 'wave'; kid.pose = 'wave'; talk('학교에 왔어! 재미있게 공부하자!'); later(3.2, () => { for (const a of [kid, ...actors]) a.pose = 'stand'; next() }) }; m.stop = () => { show(''); $('minibar').classList.remove('many', 'rows') };
   m.pick = k => { if (busy || kind) return; snd.tap(); if (['num', 'hangul', 'keeper', 'slice'].includes(k)) { m.stop(); return BIG[k][3]() } kind = k; q = 0; round = 0; bag = []; up = 0; kid.pose = tc.pose = 'stand'; next() };
   const draw = (l, name) => stItem(kind, l, name); // 전에 틀린 것이 조금 더 자주 나오고, 방금 나온 것은 피한다
@@ -201,7 +202,7 @@ function openClass(cards, title, home, ask0, auto) {
     for (const a of [...actors, kid]) { const c = acts.get(a); if (c) { c.t += dt; const e = Math.min(1, c.t / .95); a.pose = c.k === 'turn' || e >= 1 ? 'stand' : c.k === 'jump' ? 'cheer' : c.k; if (c.k === 'turn') a.g.rotation.y += e * 6.283; if (c.k === 'jump') a.g.position.y = Math.sin(e * 3.14) * 1.2; if (c.k === 'sit' && e < 1) a.g.position.y = -.38; if (e >= 1) acts.delete(a) } if (a !== kid) a.step(dt, 0); if (c && acts.has(a)) bigArms(a, c.k, c.t) }
     for (const o of items) { if (o.spin) o.g.rotation.y += dt * .8; if (o.card) o.g.rotation.y = lerp(o.g.rotation.y, o.r, Math.min(1, dt * 10)); if (o.j) { o.j = Math.max(0, o.j - dt * (o.win ? .5 : 1.8)); o.g.position.y = o.y0 + Math.abs(Math.sin(o.j * (o.win ? 9.42 : 3.1416))) * .7 } }
   };
-  m.bar = 1; classM = m; openMini(m);
+  m.bar = 1; classM = m; m.air = 'class'; openMini(m);
 }
 $('minibar').addEventListener('click', e => { const b = e.target.closest('button'), d = b?.dataset; if (!d || !classM || MINI !== classM) return; if (d.cls) classM.pick(d.cls); if (d.pickv) classM.answer(d.pickv, b); if (d.mv) classM.mv(d.mv) });
 $('numq').addEventListener('click', () => { if (classM && MINI === classM) classM.again() });
