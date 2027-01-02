@@ -58,7 +58,7 @@ function rainSound() { if (rainN && rainN.context !== AC) rainN = null; /* 소�
 $('b-sky').onclick = () => { snd.tap(); $('skies').hidden = !$('skies').hidden }; $('skies').innerHTML = Object.keys(WN).map(k => `<button data-w="${k}" aria-label="${{ sun: '맑은 날', night: '밤', rain: '비', snow: '눈' }[k]}">${ico(k)}</button>`).join('');
 $('skies').onclick = e => { const w = e.target.closest('[data-w]')?.dataset.w; if (!w) return; $('skies').hidden = true; snd.star(); wipe(() => { setWeather(w); talk(WN[w]) }) };
 const snowmanLook = () => V.man.b.forEach((b, i) => { b.visible = i < V.man.n || (i === 0 && !V.man.n); if (i === 0) b.scale.setScalar(V.man.n ? 1 : .45), b.position.y = V.man.n ? .95 : .42 });
-const makingMan = () => weather === 'snow' && V.man.n > 0 && V.man.n < 3 && Math.hypot(P.x - 3.5, P.z + 7.9) < 12; // 눈사람을 만드는 중에는 날씨가 저절로 바뀌지 않는다
+const makingMan = () => weather === 'snow' && (MINI?.snow || V.man.n > 0 && V.man.n < 3 && Math.hypot(P.x - 3.5, P.z + 7.9) < 12); // 눈사람을 만드는 중에는 날씨가 저절로 바뀌지 않는다
 function buildSnowman() { const m = V.man; if (!m.visible) return; /* 걸어가는 사이에 눈이 그쳤다 */ if (m.n >= 3) { cheer(); snd.star(); return talk('안녕, 눈사람아!') } snowPlay(m.n, i => i === 2 ? m.b[2].clone() : add(grp(), ball([1.05, .75][i]), W).parent, n => { m.n = n; snowmanLook() }, () => { burst(V.sc, 3.5, 3, -7.9, ['#fff', '#e6f4ff'], 30, 5); snd.yay(); cheer(2.5); talk('눈사람 완성! 별 한 개!'); stars(1) }) } // handy.js
 
 /* ---------- 미션 ---------- */
