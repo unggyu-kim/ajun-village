@@ -2,12 +2,12 @@
 let bakery; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ nextClamp, nextWay, makeSchool, nextInit, palWalk });
-const N2 = { x: 7, z: -148, r: 70 }, BRW = 2.6; // 가운데와 크기, 다리에서 걸을 수 있는 폭
+const N2 = LAND.rain, BRW = 2.6; // 가운데와 크기, 다리에서 걸을 수 있는 폭
 const nextDoor = () => mode === 'town' && P.z < -62 && P.y < 3 && !boatRide(), farOff = () => atSea() || nextDoor() || onSun() || !!brOn();
-const nextGround = (x, z) => Math.hypot(x - N2.x, z - N2.z) < N2.r || (Math.abs(x - N2.x) < 4 && z < -50 && z > -90);
+const nextGround = (x, z) => onIsle(N2, x, z) || (Math.abs(x - N2.x) < 4 && z < -50 && z > -90);
 function nextClamp() { // 마을, 다리, 옆동네 밖으로는 못 나간다. 벗어나면 가장 가까운 땅으로
-  const o = P.ride, A = o ? 60 : 67, B = N2.r - (o ? 3.5 : 1), w = o ? 1.6 : BRW, dx = P.x - N2.x, dz = P.z - N2.z, d = Math.hypot(P.x, P.z), e = Math.hypot(dx, dz); if (d <= A || e <= B || (Math.abs(dx) <= w && P.z < -50 && P.z > -90)) return;
-  [P.x, P.z] = [[P.x * A / d, P.z * A / d], [N2.x + dx / e * B, N2.z + dz / e * B], [clamp(P.x, N2.x - w, N2.x + w), clamp(P.z, -90, -50)]].sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z))[0];
+  const o = P.ride, A = o ? -7 : 0, B = o ? -3.5 : -1, w = o ? 1.6 : BRW; if (onIsle(LAND.main, P.x, P.z, A) || onIsle(N2, P.x, P.z, B) || (Math.abs(P.x - N2.x) <= w && P.z < -50 && P.z > -90)) return;
+  [P.x, P.z] = [toShore(LAND.main, P.x, P.z, A - .01), toShore(N2, P.x, P.z, B - .01), [clamp(P.x, N2.x - w, N2.x + w), clamp(P.z, -90, -50)]].sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z))[0];
 }
 // 다리를 건너는 길. 건너지 않아도 되면 null
 function nextWay(x, z) {
@@ -31,9 +31,7 @@ const duckM = p => { const g = grp(p), c = '#ffd93b'; add(g, ball(.42, 18), c, 0
 function laneHouse(k) { houseAt(k); const g = V.hs[k], { x, z } = HOUSES[k]; V.steps.push(() => { g.visible = P.y > 3 || Math.hypot(P.x - x, P.z - z) < 75 }) }
 
 function nextInit() {
-  const sc = V.sc, g = grp(sc, N2.x, 0, N2.z), strip = (x, z, w, d, c = pave('#f3e3bd'), y = .03) => add(sc, rbox(w, .06, d, .03), c, x, y, z, { flat: 1 });
-  add(g, cyl(N2.r, N2.r + 3, 1.6, 70), '#ffe2a3', 0, -.95); add(g, cyl(N2.r - 5, N2.r - 4, .5, 70), V.ground[0].material, 0, -.25); for (const r of [N2.r + 2.6, N2.r + 5]) add(g, new T.RingGeometry(r, r + .7, 70), mat('#ffffff', { transparent: true, opacity: .6 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 });
-  { const m = new T.Mesh(new T.CircleGeometry(N2.r - 5, 60), V.white.material); m.position.set(N2.x, -N2.z, .01); m.receiveShadow = true; V.white.add(m) } // 눈 오는 날
+  const sc = V.sc, g = makeLand('rain', '#ffe2a3', V.ground[0].material), strip = (x, z, w, d, c = pave('#f3e3bd'), y = .03) => add(sc, rbox(w, .06, d, .03), c, x, y, z, { flat: 1 });
   // 다리와 문
   strip(7, -47, 3, 27); const sc0 = sc, br = grp(sc0); { const sc = br; for (let z = -61; z > -82; z -= 1) add(sc, rbox(6.6, .2, .94, .05), z % 2 ? '#d99a5b' : '#cf8f50', N2.x, -.06, z, { flat: 1 }); for (const s of [-1, 1]) { for (let z = -61; z >= -81; z -= 4) { add(sc, cyl(.17, .2, 3, 12), '#a5673f', N2.x + s * 3.25, -.1, z); add(sc, ball(.26, 12), W, N2.x + s * 3.25, 1.5, z) } add(sc, rbox(.16, .2, 20.4, .06), '#ff7a59', N2.x + s * 3.25, 1.1, -71) } bake([br], stillMat) }
   { const q = grp(sc, N2.x, 0, -57); for (const s of [-1, 1]) { add(q, cyl(.24, .3, 5.4, 14), '#a06a43', s * 3.9, 2.7, 0); V.obs.push({ x: N2.x + s * 3.9, z: -57, r: .4 }) } add(q, rbox(8.6, .36, .4, .12), '#a06a43', 0, 5.3, 0); sign(q, '무지개마을', '#3f7df0', 5.4, 0, 4.5, .3); V.tall.push({ g: q, w: 5, d: .4 }) }
@@ -59,7 +57,7 @@ function nextInit() {
     const l = [1, .6, .6, .6].map(s => { const g = grp(q), d = duckM(g); bake([d], stillMat); g.scale.setScalar(s); return g }); q.t = 0; q.hop = 0; V.steps.push(dt => { if (q.held) return; q.t += dt * (q.hop ? 1.1 : .4); q.hop = Math.max(0, q.hop - dt); l.forEach((d, i) => { const a = q.t - i * .42 - (i ? .15 : 0); d.position.set(Math.cos(a) * 2.2, .1 + (q.hop ? Math.abs(Math.sin(now * 9 + i)) * .5 : 0), Math.sin(a) * 2.2); d.rotation.y = -a }) });
     V.act(q, '오리 연못', X + 5.2, Z, 1.2, () => openDucks(X, Z, q, l), 3).v = '오리 밥 주기' }
   }, () => rainbowBed(-11.5, -141), () => jetPark(26, -169), () => cafeTown(), () => roadSpot(-3, -156), () => binSpot(2.5, -193.4), () => cocoCamp(34, -95), () => { makeSignal('rain', 11.4, -102.4, 7, -108); roadCar('rain', 1.55, makeCar('#5ccf76'), .1, 5) }, () => { const r = makeRainbow(); r.scale.setScalar(1.7); r.position.set(N2.x, -2, N2.z - N2.r - 8); sc.add(r);
-  makeTrees([[1.8, -87.5, .9, 2], [1.8, -95, .9, 2], [1.8, -101.5, .9, 2], [12.4, -97, .9, 2], [-33.6, -96.4, 1.1, 1], [-34, -103, 1.1], [40.6, -89, 1.1, 1], [43, -99, 1.2], [47, -106, 1, 1], [-38, -114, 1.1, 1], [-43, -122, 1], [-44, -138, 1.2], [-47, -148, 1.1, 1], [-42, -164, 1.2], [-43, -170, 1.1, 1], [-27.5, -186, 1.1], [-41, -186, 1, 1], [47, -181, 1.2], [44, -172, 1.1, 1], [45, -158, 1.2], [51, -146, 1, 1], [55, -134, 1.1], [-15, -148.6, .9], [-15.6, -132, .9, 2], [12, -148.8, .95, 1], [1, -148.8, .95, 1], [29.5, -149, .9], [-16, -115.5, .8, 2], [30, -115.5, .8, 2], [29.6, -125, .8], [-15.5, -125, .8],
+  makeTrees([[-25, -212, 1.1], [-17, -221, 1, 1], [32, -213, 1.1, 1], [30, -224, 1], [-7, -229, 1.1, 2], [20, -233, 1, 2], [1, -236, 1.2, 1], [12, -240, .9], /* 길쭉한 북쪽 끝 */ [1.8, -87.5, .9, 2], [1.8, -95, .9, 2], [1.8, -101.5, .9, 2], [12.4, -97, .9, 2], [-33.6, -96.4, 1.1, 1], [-34, -103, 1.1], [40.6, -89, 1.1, 1], [43, -99, 1.2], [47, -106, 1, 1], [-38, -114, 1.1, 1], [-43, -122, 1], [-44, -138, 1.2], [-47, -148, 1.1, 1], [-42, -164, 1.2], [-43, -170, 1.1, 1], [-27.5, -186, 1.1], [-41, -186, 1, 1], [47, -181, 1.2], [44, -172, 1.1, 1], [45, -158, 1.2], [51, -146, 1, 1], [55, -134, 1.1], [-15, -148.6, .9], [-15.6, -132, .9, 2], [12, -148.8, .95, 1], [1, -148.8, .95, 1], [29.5, -149, .9], [-16, -115.5, .8, 2], [30, -115.5, .8, 2], [29.6, -125, .8], [-15.5, -125, .8],
     [-12.5, -199, .8, 2], [2.5, -199, .8, 2], [17.5, -199, .8, 2], [-34, -192, 1.1, 1], [-29, -204, 1.1], [-12, -209, 1.1, 1], [9, -210, 1.2], [26, -208, 1.1, 1], [39, -201, 1.2], [50, -189, 1.1, 1], [60, -173, 1.1], [-47, -176, 1.2], [-54, -160, 1.1, 1], [67, -152, 1.1, 1]]);
   makeLamps([[1.6, -98.2], [12.6, -101], [.6, -112.3], [13.4, -112.3], [-18.9, -119], [-18.9, -140], [32.9, -138], [32.9, -119], [-15.6, -161.8], [5, -160.2], [18, -160.2], [33, -161.8], [-28.9, -134], [42.9, -130], [-12.5, -185], [6.4, -185], [17.5, -185], [33, -185]]); makeBenches([[.2, -125.6, .8], [13.8, -125.6, -.8], [20.6, -165.4, .7], [31.4, -165.4, -.7], [-6.4, -86, -.9]]);
   }, () => {

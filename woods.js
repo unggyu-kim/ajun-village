@@ -62,7 +62,7 @@ function woodStep(dt) {
   const near = []; if (started) for (const t of WOOD) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < 32) near.push([d, t]) } near.sort((a, b) => a[0] - b[0]); near.length = Math.min(10, near.length); const keep = new Set(near.map(q => q[1]));
   for (const s of SLOT) if (s.t && !keep.has(s.t) && !s.t.sh && SH.t !== s.t) free(s); for (const t of keep) if (!t.g) slotFor(t);
 }
-function woodInit() { for (const [x, z] of [[-12, 57], [15, 60], [20, 56], [36, 50], [28, 55], [216.5, 19.5], [216, 5]]) woodAdd(x, z, 1.2, 'palm'); for (const [i, l] of [[0, [[-7, -5], [7, -6], [8, 3]]], [1, [[-9, -4], [8, -7]]], [3, [[-9, -5], [10, 1], [-10, 4]]]]) for (const [x, z] of l) woodAdd(ISLES[i][1] + x, ISLES[i][2] + z, 1.1, 'palm'); V.steps.push(woodStep) }
+function woodInit() { for (const [x, z] of [[-12, 57], [15, 60], [20, 56], [36, 50], [28, 55], [63, 55], [55, 60], [65, 47], [216.5, 19.5], [216, 5]]) woodAdd(x, z, 1.2, 'palm'); for (const [i, l] of [[0, [[-7, -5], [7, -6], [8, 3]]], [1, [[-9, -4], [8, -7]]], [3, [[-9, -5], [10, 1], [-10, 4]]]]) for (const [x, z] of l) woodAdd(ISLES[i][1] + x, ISLES[i][2] + z, 1.1, 'palm'); V.steps.push(woodStep) }
 // 지금 서 있는 마을. 바다 위나 집 안이면 ''
 function wdTown() { return mode !== 'town' || boatRide() || onPu() || atSea() ? '' : townAt(P.x, P.z) }
 

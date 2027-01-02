@@ -79,7 +79,7 @@ function ownersOf(f) { const nm = k => TOWN[k].nm.replace(/ /g, ''), all = Objec
 const dogHouse = f => { if (!f.owner) return 'home'; const k = ownersOf(f)[0]; return k ? TOWN[k].h : '' };
 // 주인이 곁에 없을 때 지내는 자리: 주인집 문 앞, 집이 없으면 주인을 마지막으로 본 자리, 그것도 없으면 공원
 const dogDoor = f => { const k = dogHouse(f), h = HOUSES[k]; return h ? [h.x, h.z + 6.2] : k ? [-14, -19.2] : f.at || [4.5, 13] };
-const onLand = (x, z) => Math.hypot(x, z) < 70 || z < -50 || onSun(x, z) || !!brOn(x, z);
+const onLand = (x, z) => onIsle(LAND.main, x, z, 3) || z < -50 || onSun(x, z) || !!brOn(x, z);
 function ownerAt(f) {
   const l = ownersOf(f); let o = null; if (l.includes(N.me)) o = P; else for (const k of l) { const r = Object.values(N.R).find(q => q.d.n === k), q = FR[k]; if (r) { if (r.d.m === 0 && r.py < 1) o = { x: r.px, z: r.pz } } else if (q && !q.away && !q.on && q.k.g.parent === V.sc) o = { x: q.px, z: q.pz }; if (o) break }
   if (o && !onLand(o.x, o.z)) return o === P ? P : null; if (o && !(o === P && P.y > 2)) f.at = [o.x, o.z]; return o;

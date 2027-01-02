@@ -317,14 +317,14 @@ function hpTap(b) {
   b.setAttribute('aria-pressed', i < 0); $('pbody').querySelector('.hpgo').classList.toggle('hint2', hpSel.length > 0);
 }
 // 마을이나 남의 집에 있으면 우리 집으로 데려간다
-function hpHome(run) { if (busy) return; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'town') { ashore(); if (P.ride) dismount() } else if (mode !== 'home') return; if (M.cur) endMission(); snd.door(); const k = myHouse(); lastTown = k ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18]; wipe(() => { useHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); hud(); setTimeout(() => atMine() && run(), 600) }, mode === 'town') }
+function hpHome(run) { if (busy) return; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'town') { ashore(); if (P.ride) dismount() } else if (mode !== 'home') return; if (M.cur) endMission(); snd.door(); const k = myHouse(); lastTown = k ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18]; wipe(() => { useHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...entrySpot(), 0); petHome(); hud(); setTimeout(() => atMine() && run(), 600) }, mode === 'town') }
 function hpStart(sel) {
   const ev = hpSet(sel, lfSnap(hpCenter(sel.length + 1 + lfMates().length + Object.values(FR).filter(f => f.join || (H.who || 'home') === f.house).length)));
   lfGo(ev, 'come'); lfLead(ev); talk(sel.length ? '딩동! 친구들이 왔어!' : '가족 파티를 시작하자!'); hpBell();
 }
 const hpBell = () => [784, 622].forEach((f, i) => tone(f, f, i * .3, .5, 'sine', .15));
 function hpSet(sel, c0, o) { // 잔칫상, 깃발, 풍선을 차리고 손님을 문 앞에 세운다
-  const b = H.box[H.fl], ds = [-7, 7, -5, 5, 0].map(d => inHome(c0.x + d, b.z1, 1, 1, .7)).sort((p, q) => !lfFree(c0.x, c0.z, ...p) - !lfFree(c0.x, c0.z, ...q)), door = ds[0], more = [];
+  const b = H.box[H.fl], ds = [...(H.fl ? [] : [0]), -7, 7, -5, 5, 0].map(d => inHome(c0.x + d, b.z1, 1, 1, .7)).map((q, i) => i || H.fl ? q : entrySpot(1.1)).sort((p, q) => !lfFree(c0.x, c0.z, ...p) - !lfFree(c0.x, c0.z, ...q)), door = ds[0], more = [];
   sel.forEach((k, i) => { let A; if (k[0] === 'a') A = lfAnim(k.slice(1)); else { const f = FR[k.slice(1)]; if (!f) return more.push(null); A = lfAct(f); lfEnd(A); f.ih = null } H.sc.add(A.g); A.g.visible = false; [A.x, A.z] = door; A.h = Math.PI; A.hold = 1 + i * .9; more.push(A) });
   const ev = lfBegin('party', more, c0, o), c = ev.c; ev.door = door; ev.meal = grp(H.sc, c.x, c.y, c.z); hpCake(ev.meal); ev.meal.scale.setScalar(c.r / 1.4); ev.fl = H.fl; ev.fire = []; ev.meal.traverse(o => { if (o.fl) ev.fire.push(o.fl) });
   const z = Math.max(-3.5, c.z - 2.4) - c.z, col = ['#ff5a48', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0', '#ff86b5']; const wide = s => { let w = 1; while (w < 4.3 && lfFree(c.x, c.z + z, c.x + s * (w + .5), c.z + z) && c.x + s * w > b.x0 + .6 && c.x + s * w < b.x1 - .6) w += .2; return s * w }, wl = wide(-1), wr = wide(1); for (let i = 0; i < 13; i++) add(ev.g, G('tri', () => new T.CircleGeometry(.34, 3)), mat(col[i % 6], { side: 2 }), lerp(wl, wr, i / 12), 5 - Math.sin(i / 12 * 3.14) * .55, z, { r: [0, 0, -1.57], flat: 1 });

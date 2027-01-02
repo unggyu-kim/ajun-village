@@ -5,9 +5,9 @@ Object.assign(IC, { towns: '<path d="M4 25L15 14l11 11v17H4z" fill="#ff7a59"/><p
 /* ---------- 필요할 때 짓기 ----------
    townLazy(마을, [짓는 일들]): 걸어서 다가가면 한 장면에 하나씩 짓고, 놀러 가면 화면이 가려진 동안 한꺼번에 짓는다.
    지은 것은 그 마을 묶음 g에 모은다. 멀어지면 묶음을 통째로 빼서 그리지도 움직이지도 않고, 돌아오면 다시 끼운다 */
-const N3 = { x: 160, z: 12, r: 62 }, PKC = { x: -116, z: -38, r: 46 }, onPark = (x = P.x, z = P.z) => Math.hypot(x - PKC.x, z - PKC.z) < PKC.r + 1, CDC = { x: -128, z: -146, r: 46 }, inCandy = (x = P.x, z = P.z) => Math.hypot(x - CDC.x, z - CDC.z) < CDC.r + 1;
-const onSun = (x = P.x, z = P.z) => Math.hypot(x - N3.x, z - N3.z) < N3.r + 1 || onPark(x, z) || inCandy(x, z); // 다리(bridge.js) 건너에 따로 떨어진 마을: 햇살마을, 놀이공원, 과자 도시
-const TWN = {}, TWC = { rain: () => N2, sun: () => N3, park: () => PKC, candy: () => CDC }, twFar = (t, x, z) => Math.hypot(x - t.c.x, z - t.c.z) - t.c.r;
+const N3 = LAND.sun, PKC = LAND.park, onPark = (x = P.x, z = P.z) => onIsle(PKC, x, z, 1), CDC = LAND.candy, inCandy = (x = P.x, z = P.z) => onIsle(CDC, x, z, 1);
+const onSun = (x = P.x, z = P.z) => onIsle(N3, x, z, 1) || onPark(x, z) || inCandy(x, z); // 다리(bridge.js) 건너에 따로 떨어진 마을: 햇살마을, 놀이공원, 과자 도시
+const TWN = {}, TWC = { rain: () => N2, sun: () => N3, park: () => PKC, candy: () => CDC }, twFar = (t, x, z) => landGap(t.c, x, z);
 function townLazy(k, todo) { TWN[k] = { c: TWC[k](), todo, steps: [], g: grp(), on: false } }
 function townPart(t) { // 하나 짓고, 새로 생긴 것과 움직임을 묶음으로 옮긴다
   const l = V.sc.children, n = l.length, m = V.steps.length; t.todo.shift()(); for (const o of l.slice(n)) t.g.add(o); t.steps.push(...V.steps.splice(m)); if (!t.todo.length) signs();
@@ -30,7 +30,7 @@ const TOWNS = {
   dino: { name: '공룡 마을', c: '#dff5d8', at: [-36.5, 9], pic: () => faceOf('dino'), hi: '공룡 마을에 놀러 왔다!' }
 };
 const townAt = (x, z) => { const q = brOn(x, z, 2); return q ? (q.t < q.b.L / 2 ? q.b.home : q.b.k) : town0(x, z) }; // 다리 위에서는 가까운 쪽 마을
-const town0 = (x, z) => onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(x, z) ? 'sun' : z < -76 && Math.hypot(x - N2.x, z - N2.z) < N2.r + 3 ? 'rain' : x < -33 && Math.hypot(x, z) < 68 && z > -14 && z < 27 ? 'dino' : 'main';
+const town0 = (x, z) => onPark(x, z) ? 'park' : inCandy(x, z) ? 'candy' : onSun(x, z) ? 'sun' : z < -76 && onIsle(N2, x, z, 3) ? 'rain' : x < -33 && onIsle(LAND.main, x, z, 1) && z > -14 && z < 27 ? 'dino' : 'main';
 const sunM = (g, x, y, z, s = 1) => { const q = grp(g, x, y, z), c = mat('#ffd93b', { emissive: '#ffb300', emissiveIntensity: .25 }); q.scale.setScalar(s); add(q, ball(.8, 26), c, 0, 0, 0, { s: [1, 1, .6] }); for (let i = 0; i < 10; i++) { const a = i * .6283; add(q, capsule(.13, .3), c, Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0, { r: [0, 0, a + 1.57] }) } for (const s of [-1, 1]) { add(q, ball(.09, 10), K, s * .27, .12, .46, { flat: 1 }); add(q, ball(.11, 10), '#ff9a6b', s * .46, -.12, .38, { s: [1, .7, .5], flat: 1 }) } add(q, torus(.2, .035, Math.PI), K, 0, -.08, .48, { r: [0, 0, Math.PI], flat: 1 }); return q };
 
 /* ---------- 놀러가기 ---------- */
@@ -43,9 +43,8 @@ function goTown(k) {
 
 /* ---------- 햇살마을: 찻길 안팎에 집 다섯 채와 광장, 풍차, 등대가 있는 동네. 피자 가게, 숨바꼭질 꽃밭, 바닷가는 sunny.js ---------- */
 function townsInit() {
-  const sc = V.sc, { x: CX, z: Z, r } = N3, X = 154, g = grp(sc, CX, 0, Z); add(g, cyl(r, r + 3, 1.6, 70), '#ffe2a3', 0, -.95); add(g, cyl(r - 5, r - 4, .5, 70), V.ground[0].material, 0, -.25); for (const q of [r + 2.6, r + 5]) add(g, new T.RingGeometry(q, q + .7, 70), mat('#ffffff', { transparent: true, opacity: .6 }), 0, -1.02, 0, { r: [-Math.PI / 2, 0, 0], flat: 1 });
-  { const m = new T.Mesh(new T.CircleGeometry(r - 5, 60), V.white.material); m.position.set(CX, -Z, .01); m.receiveShadow = true; V.white.add(m) }
-  SEA.isles.push({ i: SEA.isles.length, name: '햇살마을', x: CX, z: Z, r, calm: 1, col: '#fff0b8', marks: [], chest: { visible: false }, g, mk: () => grp() }); noticeBoard(1, -24);
+  const sc = V.sc, X = 154, g = makeLand('sun', '#ffe2a3', V.ground[0].material);
+  SEA.isles.push({ i: SEA.isles.length, name: '햇살마을', ...N3, calm: 1, col: '#fff0b8', marks: [], chest: { visible: false }, g, mk: () => grp() }); noticeBoard(1, -24);
   TWN.rain.todo.push(() => noticeBoard(13.6, -91.4));
   townLazy('sun', [() => {
     makeRoads('sun', [[151, -12], [154, 32], [190, 14.5, 1], [118, 12.5, 1]]); makePaths([[X, 13.5, 62, 3], [X, -1, 3, 14], [151, -3.5, 5, 7], [X, 23, 5, 9], [134, 11.6, 4, 3], [174, 11.6, 4, 3], [128, -18, 4, 3], [143, -18, 4, 3], [158, -18, 4, 3], [174, -18.4, 8, 3], [197, 14.5, 6, 4], [148.5, 48, 3, 24], [144.5, 60, 11, 3], [161, 38.6, 24, 3], [171.5, 42, 3, 10], [178, 27.2, 5, 1.2], [183, -18, 14, 2.6], [139.5, 41, 18, 2.6], [131.6, 46, 2.6, 12], [127.6, 52.4, 8, 2.6]]);
@@ -55,7 +54,7 @@ function townsInit() {
     // 광장의 해바라기 꽃밭
     const q = grp(sc, X, 0, 12); add(q, cyl(2.3, 2.5, .5, 36), '#ffffff', 0, .25); add(q, cyl(2.05, 2.05, .1, 36), '#a06a43', 0, .5); for (const [a, d, s] of [[0, 0, 1.5], [0, 1.25, 1.05], [1.26, 1.25, 1.15], [2.51, 1.25, 1], [3.77, 1.25, 1.15], [5.03, 1.25, 1.05]]) { const f = grp(q, Math.sin(a) * d, .5, Math.cos(a) * d); f.scale.setScalar(s); GSEED.sun[3](f) } bake([q], stillMat); V.obs.push({ x: X, z: 12, r: 2.7 });
     const a = V.act(grp(sc, X, 0, 12), '해바라기 꽃밭', X, 15.7, 1.3, () => { snd.star(); cheer(); burst(V.sc, X, 3, 13, ['#ffd93b', '#ffc52e', '#fff3b8'], 26, 5, 5); talk('해바라기야, 안녕!') }, 4.6); a.v = '인사하기';
-  }, () => { windmill(176, 50); lighthouse(209, -15) }, () => {
+  }, () => { for (const [x, z, s] of [[225, -29, 1.2], [217, -37, 1], [206, -45, 1.3], [226, 52, 1.1], [219, 60, 1.3], [208, 67, 1]]) { palm(sc, x, z, s); woodAdd(x, z, s, 'palm') } }, /* 초승달의 두 끝 */ () => { windmill(176, 50); lighthouse(209, -15) }, () => {
     makeTrees([[146, 1.5, .9], [162, 1.5, .9], [126, -3.5, .9, 1], [182, -3.5, .9, 1], [143.5, 7, .8, 2], [164.5, 7, .8, 2], [127, 20, .9], [134, 23.5, .9, 2], [142, 22.5, .8, 1], [184, 20, .8, 2], [119, -28, 1.1, 1], [135.6, -28, 1, 1], [150.5, -29, 1.1], [166, -30, 1.1, 1], [183, -29, 1], [139, -38, 1.2], [152, -41, 1.1, 1], [168, -40, 1.2], [182, -39, 1, 1], [108, -12, 1.1], [104, 1, 1.1, 1], [107, 12, 1, 2], [104, 24, 1.2], [110, 36, 1, 1], [118, 43, .9], [129, 58, 1, 1], [134, 43.5, .9, 2], [158, 66, 1.1, 1], [180, 61, 1.1], [186, 58, 1, 1], [201, 44, 1.1], [197, 35, 1, 2], [205, 33, 1, 1], [199, -4, .9, 2], [199, -22, 1.1], [196, -33, 1, 1]]);
     makeLamps([[147.4, -6.2], [160.6, -6.2], [121.9, 2], [121.9, 20], [158.8, 27.9], [149.2, 27.9], [132, 27.9], [180.5, 27.9], [186.1, 8], [135.5, -17.9], [154.6, -17.9], [166, -17.9], [112.1, 6], [195.9, 8], [163, 36.3], [136, 37.9]]); makeBenches([[147.6, 9.4, .8], [160.4, 9.4, -.8], [166.5, 46.6, .4], [157, 41.5, .2], [199.5, 20, 1]]);
   }, () => {
