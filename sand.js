@@ -134,7 +134,7 @@ openSand = function () {
     for (const d of deco) if (d.g.flag) d.g.flag.rotation.y = Math.sin(t * 3.4 + d.x) * .4;
     for (let i = 0; i < MAXG; i++) { const k = i * 3; if (gp[k + 1] < -50) continue; gv[k + 1] -= dt * 13; gp[k] += gv[k] * dt; gp[k + 1] += gv[k + 1] * dt; gp[k + 2] += gv[k + 2] * dt; if (gp[k + 1] < hAt(gp[k], gp[k + 2])) gp[k + 1] = -99 } gg.attributes.position.needsUpdate = gg.attributes.color.needsUpdate = true;
   };
-  m.test = () => ({ s, tool, made, did1, deco, phase }); openMini(m);
+  m.test = () => ({ s, tool, made, did1, deco, phase }); m.air = 'beach'; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const k = e.target.closest('[data-sd]')?.dataset.sd; if (k && sandM && MINI === sandM) sandM.pick(k) });
 })();

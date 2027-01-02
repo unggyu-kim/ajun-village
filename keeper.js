@@ -65,7 +65,7 @@ openKeeper = function () {
     if (on && idle > 14 && !held) { idle = 0; talk(say1) }
   };
   m.peek = () => { const px = v => { v3.copy(v).project(cam); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight] }; return { on, q, lv, miss, quiz, want, diff: on && quiz === null ? diff() : [], bins: bins.map(b => [b.k, px(b.at)]), bags: bags.map(b => [b.l.length, px(b.at)]) } };
-  m.bar = 1; kpM = m; openMini(m);
+  m.bar = 1; kpM = m; m.air = 'shop'; openMini(m);
 };
 $('minibar').addEventListener('click', e => { const b = e.target.closest('[data-kp]'); if (b && MINI === kpM) kpM.pick(b.dataset.kp, b) }); $('numq').addEventListener('click', () => { if (kpM && MINI === kpM) kpM.again() });
 const KN = Object.entries(KG).filter(([k]) => FRU.includes(k) || k === 'egg').map(x => x[1][0]);

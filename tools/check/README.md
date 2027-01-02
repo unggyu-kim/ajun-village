@@ -5,15 +5,17 @@
 ```
 cd tools/check && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci      # 처음 한 번(브라우저가 없는 컴퓨터면 npx playwright install chromium도)
 node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버전 번호
-node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
+node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town: / 반씩 나누어: node plays.js 1/2
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것을 가리는지. 일부만: node cover.js big:pal work:
 node speed.js      # 1분. 곳마다 얼마나 무거운지
+node same.js      # 1분. 화면 밖 물건을 건너뛰고 그린 그림(swift.js)이 다 그린 그림과 똑같은지. 일부만: node same.js west park
 node place.js      # 30초. 마을에 놓은 물건이 다른 기기에도 똑같이 보이는지, 놓은 사람만 옮기는지(연습용 Firebase가 켜져 있을 때만)
 node server.js     # 20초. 계정 기록과 백업을 진짜 규칙으로(아래 연습용 Firebase가 켜져 있을 때만)
 node chat-rules.js # 5초. 글 채팅 규칙을 하나씩 어겨 보기(연습용 Firebase가 켜져 있을 때만)
 node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node seen.js       # 20초. 접속한 친구가 자리가 지워져도 다시 보이는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
+node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
 node newver.js     # 1분 반. 옛날 버전이 열려 있던 아이패드와 갤럭시가 새 버전으로 바뀌는지, 노는 중에 끊지 않는지
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
@@ -55,6 +57,7 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 5. 화면에 3D가 많은 새 마을이나 놀이는 `speed.js`의 `AT`에 더하고 `node speed.js --save`.
 6. 새 대사와 새 글씨는 `tools/voice/README.md`대로 목소리를 만든다. 화면 글씨는 `read.js`가 저절로 읽어 준다. `plays.js`가 목소리 파일이 없는 글을 끝에 알려 준다(고장으로 치지는 않는다).
 7. 음악은 저절로 나온다. 새 마을이나 놀이에 제 음악을 주려면 `tools/music/README.md`.
+   그곳에서 나는 소리(병원의 삐 소리, 가게의 웅성거림)는 `openMini` 전에 `m.air = '이름'`. 이름은 `music.js`의 `AIR`에 있다. `in: 1`인 곳은 들어가고 나올 때 문이 열리는 장면이 저절로 나온다. 장면은 `wipe(바꿀 일, 문이면 1)`로만 바꾼다(검사: `node plays.js wipe:`).
 8. `index.html`의 버전(`VER`, `?v=`, `#ver`), `version.json`을 함께 올리고 `CHANGELOG.md` 맨 위에 적는다. 여러 작업이 함께 진행될 때는 합치기 직전에 번호를 정한다.
 8. 마을 게시판에 올릴 새 소식을 `news.js`의 `NEWS` 맨 위에 `[버전, 날짜, [[그림, 글]]]`로 한두 줄 더한다. 네 살 아이도 알아듣는 쉬운 말로 쓰고, 지난 소식은 지우지 않는다. 글을 읽어 주므로 목소리도 만든다. 맨 위 소식의 버전이 다르면 `names.js`에서 걸린다. 해 볼 것이 있는 소식에는 `news.js`의 `HOW`에 `'소식 글 그대로': [짧은 제목, [[그림, 한 걸음, 손짓], ...], 가는 곳]`을 더하면 눌렀을 때 튜토리얼로 나온다(적는 법은 `HOW` 위의 설명). 없어도 된다. `node plays.js news:`가 끝까지 넘겨 보고 정말 가는지 확인한다.
    이 소식은 아이 캐릭터에게만 보인다. 어른 캐릭터는 `notes.js`의 패치 노트를 보므로, `NOTES` 맨 위에 `'버전': [날짜, 한 줄 제목, '+ 줄', ...]`도 더한다. `CHANGELOG.md`에 적은 것을 어른이 읽기 쉬운 "~해요"로 두 줄에서 일곱 줄 간추리고, 줄 맨 앞에 `+`(새로 생긴 것), `~`(바뀐 것), `!`(고친 것), `@`(알아 두세요)를 붙인다. 파일 이름이나 검사 이야기는 적지 않고, 목소리는 만들지 않는다. 빠지면 `names.js`에서 걸린다.
@@ -90,7 +93,18 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 움직이지 않는 것은 다 만든 뒤 `bake([묶음], stillMat)`으로 합친다. 그리는 묶음이 하나로 줄고, 눈 오는 날 위에 눈이 쌓인다. 움직이는 부분은 `bake([묶음, 움직이는 묶음...])`처럼 목록에 넣는다. 탈것은 `bakeRide(o)`.
 - 나무 `tree`, `pine`, `palm`, 덤불 `shrub(묶음, x, y, z, 크기, 색)`, 기와지붕 `roofTiles`, 벽돌 길 색 `pave('#f3e3bd')`, 풀밭 `V.ground[0].material`. 나무를 여러 그루 심을 때는 `makeTrees`.
 - `mat(색).color`를 바꿔 색을 바꾸는 방법은 합친 물건에는 듣지 않는다.
+- 함께 쓰는 색(lib.js의 `TONE`): 가로등과 기둥 같은 쇠 `iron`, 짙은 지붕 `roof`, 찻길 `road`, 걷는 길 `path`(`pave(TONE.path)`), 유리창 `glass`, 별 `star`. 마을의 새 물건은 색을 새로 만들지 말고 여기서 고른다. 바깥에서는 그늘 쪽이 많이 어두워지므로 `#5b6180`보다 짙은 색은 거의 까맣게 보인다.
+- 바닥에 까는 길은 `rbox`로 만들지 않는다(넓은 면에 얼룩이 진다). `PlaneGeometry`에 `pave(색)`을 쓴다. 꽃밭의 꽃은 `bedBloom()`, 잔디밭은 `lawn([바탕색, 얼룩 색...])`.
+- 단추와 카드의 작은 그림은 `thumb(이름, 만드는 함수)`가 그림틀에 꽉 차게 맞춘다(main.js의 `fitPic`). 크기를 따로 맞추지 않는다.
 - three.js를 새 판으로 바꾸면 고칠 자리를 못 찾을 때 look.js가 바로 오류를 낸다.
+
+### 화면 밖 건너뛰기와 느린 기기 (swift.js)
+
+- 마을에서는 `V.sc` 바로 아래의 묶음마다 크기를 재어 두고, 물건과 그림자가 모두 화면 밖이면 그리는 동안만 숨긴다. 큰 묶음이나 안에서 돌아다니는 것이 있는 묶음은 안쪽을 따로 본다. 새 물건에 따로 할 일은 없다.
+- 셰이더로 자리를 옮기거나 화면 어디에나 나오는 것은 `frustumCulled = false`를 준다. 그러면 건너뛰지 않는다.
+- 화면 밖 물건의 `matrixWorld`는 지난 자리일 수 있다. 자리는 `getWorldPosition`으로 읽고, 직접 읽을 때는 먼저 `swiftSee()`를 부른다.
+- 초당 42장면이 안 되면 `SWIFT.i`가 0에서 3까지 오르며 그림자와 선명도를 낮춘다. 기기에 `tt-swift`로 적힌다. 지우면 처음부터 다시 본다.
+- `speed.js`의 묶음 수에는 그림자를 그리는 몫이 들어 있지 않다.
 
 ## 손맛과 표정 (feel.js, models.js의 makeKid)
 
@@ -100,6 +114,11 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 3D 물건을 누르는 놀이는 main.js의 `ray`나 `find`로 찾는다. 그래야 누른 물건이 저절로 튄다. 튀면 안 되는 것(바닥, 벽)에는 `userData.still3 = 1`.
 - 3D 반짝이 `burst(장면, x, y, z, 색들, 개수, 높이)`. 색을 주지 않으면 색종이와 별, 노란색이면 별, 분홍색이면 하트, 물과 흙 색이면 동그라미. 조각을 직접 만들어 던지지 않는다(그리는 묶음이 는다).
 - 끌어다 놓는 놀이는 집을 때 `grabFx(물건)`, 놓을 때 `dropFx(물건)`. 더 튀기려면 `jelly(물건 또는 단추, 세기)`.
+- 끌어서 맞히면 반짝임은 손끝에서 저절로 나온다(feel.js의 `good`). 놀이에서 `snd.star()`만 부르고 따로 반짝이지 않는다.
+- 같은 장면에 `makeKid`로 만든 사람은 맞힐 때 저절로 같이 기뻐한다(`mates`). 자는 사람과 이미 다른 표정을 짓는 사람(`k.moody()`)은 빼 준다.
+- 앉거나 눕는 것은 `sitFx(물건, 푹신하면 1)`. 눌렸다 올라오고 소리가 난다.
+- 누른 뒤 아무 소리도 없으면 작게 "톡" 소리가 저절로 난다.
+- 검사: `node plays.js feel:`
 - 사람: `k.feel('joy' | 'wow' | 'hmm' | 'sad' | 'sleep' | 'yum', 초)`, `k.act('hop' | 'wow' | 'clap' | 'nod' | 'tilt' | 'laugh')`, `k.look([x, z])`. 매 장면 `k.step(dt, 빠르기)`를 불러야 움직인다. 조각을 합칠 때는 `bake(k.parts())`.
 - 말하는 입은 `chat(누구, 대사)`면 저절로 움직인다. 미니게임에서 아이가 아닌 누가 말하면 `m.says = () => 그 사람`. 새 등장인물은 `lip(0~1)`이 있으면 입을 움직인다.
 

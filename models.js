@@ -86,7 +86,7 @@ function makeKid(wear, who = 0) {
      k.lip(0~1): 입 벌리기. 말소리에 맞춰 feel.js의 speakStep이 부른다, k.look([x, z]): 그쪽으로 고개 돌리기 */
   k.parts = () => [b, head, ...k.legs, ...k.arms, ...k.eyes, k.mouth, oh, arc, brow]; // 따로 움직여야 해서 bake로 합치면 안 되는 것
   let mood = '', moodT = 0, act = null, tk = 0, tk0 = 0, mx = 1, my = 1, see = null, seeT = 0, yaw = 0, pit = 0, til = 0, sq = 0, sqT = 9, ran = 0, idle = 2, gz = 0, gzT = 0;
-  k.feel = (m, t = 2) => { mood = m; moodT = t }; k.lip = v => { tk = Math.max(tk, v) }; k.look = (p, t = .3) => { see = p; seeT = t }; k.bounce = a => { sq = a; sqT = 0 };
+  k.feel = (m, t = 2) => { mood = m; moodT = t }; k.moody = () => moodT > 0; g.man = k; k.lip = v => { tk = Math.max(tk, v) }; k.look = (p, t = .3) => { see = p; seeT = t }; k.bounce = a => { sq = a; sqT = 0 };
   k.act = n => { if (!ACTS[n] || !['stand', 'wave', 'cheer'].includes(k.pose) || (act && act.n === n)) return; act = { n, t: 0 }; if (n === 'wow' || n === 'laugh') k.feel(n === 'wow' ? 'wow' : 'joy', ACTS[n] + .3) };
   k.step = (dt, sp = 0) => {
     k.t += dt * (sp ? 5 + sp * .9 : 2); const s = sp ? Math.sin(k.t * 1.6) : 0, q = Math.min(1, dt * 12), P = k.pose, swim = P === 'swim', still = P === 'stand' && !sp; let y = 0, v = 0, hx = 0, hz = 0, aup = null;
@@ -153,7 +153,7 @@ function makeTruck(c = '#e8392c', bus) {
   const g = grp(), b = grp(g), o = { g, b, wheels: [], kind: bus ? 'bus' : 'truck', seat: [0, 1.25, 1.55], speed: 12 };
   if (bus) { add(b, rbox(2.5, 2.4, 5.8, .4), c, 0, 1.85); add(b, rbox(2.56, .22, 5.84, .1), W, 0, 1.35); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) add(b, rbox(.08, .8, 1, .04), '#8fd6f5', s * 1.24, 2.2, -2 + i * 1.3); add(b, rbox(2, 1, .08, .04), '#8fd6f5', 0, 2.2, 2.9); face(b, 1.05, 2.9, .85) }
   else {
-    add(b, rbox(2.5, 1.5, 3.4, .25), c, 0, 1.4, -1.15); add(b, rbox(2.5, 1.05, 2.3, .35), c, 0, 1.15, 1.75); add(b, rbox(2.56, .2, 5.6, .08), W, 0, 1.05, .05); add(b, rbox(1.7, .2, 1.1, .08), '#5b3524', 0, 1.65, 1.55); add(b, rbox(1.9, .8, .08, .04), glass(), 0, 2.05, 2.5, { r: [-.2, 0, 0], flat: 1 }); face(b, 1.05, 2.88, .8); for (const s of [-1, 1]) { add(b, rbox(.06, .7, .95, .03), '#c9cfe6', s * 1.24, 1.55, -.4); add(b, rbox(.06, .7, .95, .03), '#c9cfe6', s * 1.24, 1.55, -1.7) }
+    add(b, rbox(2.5, 1.5, 3.4, .25), c, 0, 1.4, -1.15); add(b, rbox(2.5, 1.05, 2.3, .35), c, 0, 1.15, 1.75); add(b, rbox(2.56, .2, 5.6, .08), W, 0, 1.05, .05); add(b, rbox(1.7, .2, 1.1, .08), '#5b3524', 0, 1.65, 1.55); add(b, rbox(1.9, .8, .08, .04), glass(), 0, 2.05, 2.5, { r: [-.2, 0, 0], flat: 1 }); face(b, 1.05, 2.88, .8); for (const s of [-1, 1]) { add(b, rbox(.06, .7, .95, .03), TONE.glass, s * 1.24, 1.55, -.4); add(b, rbox(.06, .7, .95, .03), TONE.glass, s * 1.24, 1.55, -1.7) }
     const l = grp(b, 0, 2.42, -1.1); for (const s of [-1, 1]) add(l, rbox(.12, .16, 4.4, .05), '#dfe4f5', s * .4, 0, 0); for (let i = 0; i < 8; i++) add(l, rbox(.75, .09, .1, .04), '#dfe4f5', 0, 0, -1.95 + i * .55); l.rotation.x = -.09; o.ladder = l; o.lamps = [-.7, .7].map(x => add(b, dome(.24), mat(x < 0 ? '#ff3b30' : '#2f7bff', { emissive: x < 0 ? '#ff3b30' : '#2f7bff', emissiveIntensity: .6 }), x, 2.15, .3));
   } for (const s of [-1, 1]) for (const z of [1.8, -1.7]) wheel(g, s * 1.15, .58, z, .58, .42, o.wheels);
   o.step = (dt, sp = 0) => { for (const w of o.wheels) w.rotation.x += sp * dt * 1.7; o.t = (o.t || 0) + dt; b.position.y = Math.sin(o.t * 16) * (sp ? .02 : 0); o.lamps?.forEach((l, i) => l.scale.setScalar(sp ? 1 + Math.sin(o.t * 12 + i * 3.14) * .25 : 1)) }; return o;

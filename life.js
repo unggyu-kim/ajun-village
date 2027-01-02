@@ -7,6 +7,7 @@ Object.assign(IC, {
   blow: '<path d="M5 17h23a6 6 0 1 0-6-6M5 26h32a6 6 0 1 1-6 6M5 35h15a5 5 0 1 1-5 5" fill="none" stroke="#3f9df5" stroke-width="4.500"/>'
 });
 const LF = { ev: null, t: 0, zz: null, zt: 0 }, lfFree = (x, z, a, b) => wallFree(x, z, a, b, H.segs?.[H.fl] || []);
+share({ LF });
 
 /* ---------- 집에 있는 사람 한 명의 움직임 ---------- */
 // 마을 사람(FR의 f)과 동물 이웃(makeAnim)을 같은 방법으로 움직이게 감싼다
@@ -44,7 +45,7 @@ function lfSits(o, s) { return lfTaken(o, LFU[o.t]?.s?.indexOf(s)) }
 function lfPick(A) { // 쓸 가구를 하나 고른다. 밤에는 침대부터
   const night = weather === 'night', l = []; let n = 0;
   for (const o of H.items) {
-    const u = LFU[o.t]; if (!u || o.on || (o.hang && prop(o.t).k !== 'window') || A.last === o) continue; const w = u.p === 'sleep' ? night ? 60 : 0 : u.w; if (!w || (!u.s && lfTaken(o))) continue; const i = u.s ? u.s.findIndex((s, i) => !lfTaken(o, i) && propPut(o, s)) : 0; if (i < 0) continue;
+    const u = LFU[o.t]; if (!u || o.on || (o.hang && prop(o.t).k !== 'window') || A.last === o) continue; const w = u.p === 'sleep' ? night ? 60 : 0 : u.w; if (!w || (!u.s && lfTaken(o))) continue; const i = u.s ? u.s.findIndex((s, i) => !lfTaken(o, i) && !sitHas(o, s) && propPut(o, s)) : 0; if (i < 0) continue;
     const [x, z] = back(o); if (!busy && Math.hypot(P.x - x, P.z - z) < 1.6) continue; l.push([o, i, w]); n += w
   }
   let r = Math.random() * n; const q = l.find(e => (r -= e[2]) < 0); if (!q) return false; const [o, i] = q, u = LFU[o.t], [x, z] = back(o), e = u.far || 0, to = e ? inHome(x + Math.sin(o.r) * e, z + Math.cos(o.r) * e, .8, 1, 1) : [x, z];
@@ -307,7 +308,7 @@ function hpTap(b) {
   b.setAttribute('aria-pressed', i < 0); $('pbody').querySelector('.hpgo').classList.toggle('hint2', hpSel.length > 0);
 }
 // 마을이나 남의 집에 있으면 우리 집으로 데려간다
-function hpHome(run) { if (busy) return; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'town') { ashore(); if (P.ride) dismount() } else if (mode !== 'home') return; if (M.cur) endMission(); snd.door(); const k = myHouse(); lastTown = k ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18]; wipe(() => { useHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); hud(); setTimeout(() => atMine() && run(), 600) }) }
+function hpHome(run) { if (busy) return; if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (mode === 'town') { ashore(); if (P.ride) dismount() } else if (mode !== 'home') return; if (M.cur) endMission(); snd.door(); const k = myHouse(); lastTown = k ? [HOUSES[k].x, HOUSES[k].z + 6.4] : [-14, -18]; wipe(() => { useHome(k); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); hud(); setTimeout(() => atMine() && run(), 600) }, mode === 'town') }
 function hpStart(sel) {
   const ev = hpSet(sel, lfSnap(hpCenter(sel.length + 1 + lfMates().length + Object.values(FR).filter(f => f.join || (H.who || 'home') === f.house).length)));
   lfGo(ev, 'come'); lfLead(ev); talk(sel.length ? '딩동! 친구들이 왔어!' : '가족 파티를 시작하자!'); hpBell();
