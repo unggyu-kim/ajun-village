@@ -135,6 +135,12 @@
 :root :is(#closet,#lab,#deco,#cshop){background:var(--dots),var(--paper);border:3px solid #fff;box-shadow:0 0 0 2.5px var(--line),0 8px 30px #6a4a3644}
 :root :is(#tabs,#labtabs,#decotabs,#labkind) button{background:#f6ebcf;color:#8a6b53}:root :is(#tabs,#labtabs,#decotabs,#labkind) [aria-pressed=true]{background:#8fcfae;color:#fff;text-shadow:0 1px 2px #3a7a5a}:root #labtabs .done:not([aria-pressed=true]){background:#dff0d6}
 :root :is(#clothes,#labparts,#decolist,#cs-list) button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root :is(#clothes,#labparts,#decolist,#cs-list) [aria-pressed=true]{box-shadow:inset 0 0 0 5px #f0b948}
+/* 문 색 동그라미는 제 색이 보여야 한다. 위의 흰 바탕을 받지 않게 한다 */
+:root #decolist .dcs button{background:var(--c);box-shadow:inset 0 0 0 2px #0000002e}
+/* 창고에서 지우기 */
+#decolist [data-st] u{position:absolute;left:5px;top:5px;width:28px;height:28px;padding:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px #ef7a66}#decolist [data-st] u svg{display:block;width:100%;height:100%}
+#stask{z-index:58}:root #stask b{font-size:28px}:root #stask small{font-size:18px;color:#8a6b53}:root #stask .askrow button[data-sdn]{width:auto;border-radius:99px;padding:0 24px;font-size:20px;background:#fde3dd;border-color:#ef9a88;color:#a8402f;white-space:nowrap}
+@media(max-height:500px) and (orientation:landscape){#decolist:has(.dcs){gap:8px}#decolist:has(.dcs) [data-wt]{width:68px}#decolist:has(.dcs) .dps button{width:48px}:root #stask img{width:min(30vh,120px)}}
 /* ===== 놀이 화면 ===== */
 :root #minibar button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root #minibar button.ok{box-shadow:var(--gos)}:root #minibar .did{background:#e3f3dc}
 :root .bar button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root .bar .did{background:#fde3ea}
@@ -172,6 +178,8 @@
 /* 아이폰(사파리)은 비율만 정한 칸 안에 높이 100%짜리 그림이 있으면 칸을 그림만큼 늘린다. 크롬에서는 안 보이니, 동그라미와 네모 칸은 여기에 더한다 */
 :root :is(#numq .mvs,.apps i,.tmb button,.bagl button,.friends button,.frames button,.pics button,.bar button,#fight button,#hopj,.disc,#cs-tabs button,.nwhand,#minibar .nm,.mgrid i,#clothes button,.board button){min-height:0}
 :root :is(.tmb button,.tmq button)>svg{height:auto;aspect-ratio:1}:root .bagl button>img{height:auto;aspect-ratio:1}
+/* 칸에 min-height:0을 주면, 물건이 많아 한 화면을 넘을 때 줄이 눌려 칸이 포개진다. 스크롤되는 칸 모음은 줄 높이를 칸만큼으로 정한다 */
+:root .bagl{grid-auto-rows:max-content}
 
 /* 행동 단추 안의 작은 물건 그림. 사파리에서 늘어나지 않게 너비와 높이를 다 적는다 */
 .gopic{flex:none;display:grid;place-items:center;--g:clamp(56px,9vh,76px);width:var(--g);height:var(--g);margin:-4px 0 -4px -6px;border-radius:50%;background:var(--paper);overflow:hidden}
