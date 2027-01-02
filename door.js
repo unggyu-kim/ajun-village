@@ -1,6 +1,6 @@
 // 현관: 일층 바깥벽 어디로든 옮기고, 그 문으로 걸어 나간다. 벽 모양은 walls.js, 꾸미기 화면은 deco.js
 /* 현관의 자리 L.en은 글자 하나와 번호: f3 앞벽의 왼쪽에서 네 번째 칸, b3 뒷벽, s12 옆벽(walls.js의 바깥벽 창문 ow와 같은 번호: 줄 * 9 + 칸).
-   en이 없거나 그 벽이 없어지면 처음 자리(앞벽 한가운데)라서 현관이 없는 집은 없다. 1.154.0까지의 기기는 en을 모르므로, 거기서 꾸미고 저장하면 처음 자리로 돌아간다 */
+   en이 없거나 그 벽이 없어지면 처음 자리(앞벽 한가운데)라서 현관이 없는 집은 없다. 1.155.0까지의 기기는 en을 모르므로, 거기서 꾸미고 저장하면 처음 자리로 돌아간다 */
 (() => {
 share({ entryMid, entryOk, entryBuild, entryStep, entrySpot, entryNear, entryTap, entryPush, entryGap, entryKeep, entryDown, entryMove, entryUp, entryMarks });
 const first = p => 'f' + ((p[2] ? 2 : p.findIndex(Boolean)) * 3 + 1), part = k => [k[0], +k.slice(1)];
