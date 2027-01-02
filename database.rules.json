@@ -353,6 +353,48 @@
       "$uid": {
         ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('gate/m/u').val() === auth.uid && root.child('gate/g').val() === newData.val() && newData.val() === '__PASSWORD__'"
       }
+    },
+    "admin": {
+      "$g": {
+        ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && root.child('dev/' + auth.uid + '/g').val() === $g",
+        ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && root.child('dev/' + auth.uid + '/g').val() === $g && (!newData.exists() || newData.val() === '__ADMIN__')"
+      }
+    },
+    "log": {
+      ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && root.child('dev/' + auth.uid + '/g').isString() && root.child('admin/' + root.child('dev/' + auth.uid + '/g').val()).isString() && root.child('admin/' + root.child('dev/' + auth.uid + '/g').val()).val() === '__ADMIN__'",
+      "$k": {
+        ".read": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && ($k === auth.uid || $k === root.child('dev/' + auth.uid + '/g').val())",
+        "$c": {
+          ".write": "auth != null && root.child('pass/' + auth.uid).isString() && root.child('pass/' + auth.uid).val() === '__PASSWORD__' && ($k === auth.uid || $k === root.child('dev/' + auth.uid + '/g').val()) && $c.matches(/^([0-9]|k[a-z0-9]{6,12})$/) && newData.exists()",
+          ".validate": "newData.hasChildren(['n', 'g', 'a', 't', 'v', 's'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+          },
+          "g": {
+            ".validate": "newData.val() === 0 || newData.val() === 1"
+          },
+          "a": {
+            ".validate": "newData.val() === (data.exists() ? data.val() : now)"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "v": {
+            ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0)"
+          },
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0)"
+          },
+          "d": {
+            "$d": {
+              ".validate": "$d.matches(/^20[0-9]{6}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 90000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
