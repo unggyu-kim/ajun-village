@@ -1,6 +1,6 @@
 // 추가 모델: 별가게 물건, 새 탈것, 공작소 부품, 음식
 (() => {
-share({ redCross, makeAmb, makePolice, makeUfo, makeRainbow, makeBalloon, makeCarousel, makeMyRobot, makeMyCar });
+share({ redCross, makeAmb, makePolice, makeSport, makeUfo, makeRainbow, makeBalloon, makeCarousel, makeMyRobot, makeMyCar });
 const glow = (c, i = .7) => mat(c, { emissive: c, emissiveIntensity: i });
 
 /* ---------- 별가게에서 파는 옷 ---------- */
@@ -22,6 +22,23 @@ FURN.castle = ['장난감 성', 1.7, (g, c) => { add(g, rbox(2.4, 1.6, 1.4, .08)
 function redCross(p, x, y, z, ry = 0, s = 1) { const g = grp(p, x, y, z); g.rotation.y = ry; add(g, rbox(.8 * s, .26 * s, .08, .03), '#ff4b3e'); add(g, rbox(.26 * s, .8 * s, .08, .03), '#ff4b3e') }
 function makeAmb() { const o = makeTruck('#f7f8ff'); o.kind = 'amb'; o.b.remove(o.ladder); add(o.b, rbox(2.58, .22, 5.62, .08), '#ff4b3e', 0, .78, .05); for (const s of [-1, 1]) redCross(o.b, s * 1.32, 1.6, -1.1, Math.PI / 2); redCross(o.b, 0, 1.6, -2.88); return o }
 function makePolice() { const o = makeCar('#ffffff'); o.siren = 1; for (const s of [-1, 1]) add(o.b, rbox(.06, .45, 1.6, .03), '#2f62c9', s * 1.16, .95, -.1); add(o.b, rbox(1.6, .1, 1.2, .05), '#2f62c9', 0, 1.42, 1.25); o.lamps = [-.45, .45].map(x => add(o.b, dome(.2), glow(x < 0 ? '#ff3b30' : '#2f7bff'), x, 1.58, -1.6)); const st = o.step; o.step = (dt, sp) => { st(dt, sp); o.lamps.forEach((l, i) => l.scale.setScalar(sp ? 1 + Math.sin(o.t * 14 + i * 3.14) * .3 : 1)) }; return o }
+/* 노란 스포츠카: 옆모습을 바퀴 자리까지 파낸 한 덩이로 밀어 만들고, 낮은 지붕 없는 자리와 뒷날개를 얹는다 */
+function makeSport(c = '#ffc91f') {
+  const g = grp(), b = grp(g), o = { g, b, wheels: [], kind: 'car', sport: 1, seat: [0, .42, -.4], speed: 16 }, Y = mat(c, { roughness: .22 }), D = '#2b2d3a', WZ = 1.5;
+  add(b, G('spbody', () => { // (z, y)로 그린 옆모습. 앞이 낮고 뒤가 올라간다
+    const s = new T.Shape(), R = .5; s.moveTo(-2.25, .5); s.lineTo(-WZ - R, .44); s.absarc(-WZ, .5, R, Math.PI, 0, true); s.lineTo(WZ - R, .44); s.absarc(WZ, .5, R, Math.PI, 0, true); s.lineTo(2.3, .44); s.quadraticCurveTo(2.5, .58, 2.28, .7); s.quadraticCurveTo(1.6, 1, .6, 1.02); s.lineTo(-.95, 1.02); s.quadraticCurveTo(-1.5, 1.2, -2.3, 1.12); s.lineTo(-2.25, .5);
+    const q = new T.ExtrudeGeometry(s, { depth: 2.06, bevelSize: .1, bevelThickness: .12, bevelSegments: 4, curveSegments: 14 }); q.translate(0, 0, -1.03); q.rotateY(-Math.PI / 2); return q }), Y);
+  add(b, rbox(1.9, .3, 3.9, .1), D, 0, .46, 0); // 바퀴 사이 바닥
+  for (const s of [-1, 1]) { add(b, rbox(.42, .05, 1.5, .02), D, s * .3, 1.0, 1.28, { r: [.2, 0, 0], flat: 1 }); add(b, rbox(.1, .12, 1.7, .05), D, s * 1.14, .44, 0); add(b, rbox(.06, .26, .55, .03), D, s * 1.14, .84, -.72, { r: [.35, 0, 0] }); add(b, rbox(.1, .07, .26, .03), '#dfe4f5', s * 1.15, .9, .05) }
+  // 자리: 낮은 의자 둘, 앞유리, 운전대
+  add(b, rbox(1.66, .22, 1.5, .1), '#3a2f38', 0, 1.06, -.3); for (const s of [-1, 1]) { add(b, rbox(.66, .78, .24, .11), D, s * .4, 1.4, -.98, { r: [-.14, 0, 0] }); add(b, rbox(.3, .5, .08, .03), Y, s * .4, 1.42, -.85, { r: [-.14, 0, 0], flat: 1 }); add(b, rbox(.2, .2, 1.5, .09), Y, s * .93, 1.1, -.28); add(b, capsule(.05, .5), D, s * .84, 1.3, .5, { r: [-.75, 0, 0] }); add(b, rbox(.3, .17, .16, .07), Y, s * 1.17, 1.3, .48) }
+  add(b, rbox(1.66, .62, .05, .02), glass(), 0, 1.32, .5, { r: [-.75, 0, 0], flat: 1 }); add(b, rbox(1.74, .07, .08, .03), D, 0, 1.55, .28); add(b, torus(.23, .05), D, 0, 1.38, .2, { r: [-.5, 0, 0] });
+  // 앞: 치켜뜬 눈, 공기 구멍 / 뒤: 빨간 불띠, 배기통 둘, 날개
+  for (const s of [-1, 1]) { add(b, rbox(.56, .13, .34, .06), glow('#fff6c9', .6), s * .74, .82, 2.0, { r: [.45, s * .28, s * .16] }); add(b, rbox(.5, .2, .14, .06), D, s * .68, .55, 2.46, { r: [0, s * .1, 0] }); add(b, cyl(.13, .13, .22), '#c9cfe6', s * .42, .56, -2.4, { r: [1.57, 0, 0] }); add(b, cyl(.085, .085, .24), K, s * .42, .56, -2.4, { r: [1.57, 0, 0], flat: 1 }); add(b, rbox(.12, .4, .3, .05), D, s * .78, 1.34, -2.08, { r: [-.2, 0, 0] }); add(b, rbox(.1, .3, .58, .05), Y, s * 1.16, 1.56, -2.18) }
+  add(b, rbox(2.1, .07, .34, .03), D, 0, .4, 2.34); add(b, rbox(1.8, .12, .08, .04), glow('#ff3b30', .7), 0, .96, -2.4); add(b, rbox(2.3, .1, .56, .05), Y, 0, 1.57, -2.18, { r: [.1, 0, 0] });
+  for (const s of [-1, 1]) for (const z of [WZ, -WZ]) { const h = grp(g, s * 1.02, .48, z); add(h, cyl(.48, .48, .36, 28), '#2a2833', 0, 0, 0, { r: [0, 0, Math.PI / 2] }); add(h, cyl(.34, .34, .38, 24), '#4a4d5e', 0, 0, 0, { r: [0, 0, Math.PI / 2] }); for (let i = 0; i < 5; i++) { const a = i * 1.2566; add(h, rbox(.4, .33, .09, .03), '#eef1fa', 0, Math.cos(a) * .17, Math.sin(a) * .17, { r: [a, 0, 0], flat: 1 }) } add(h, cyl(.09, .09, .43, 12), c, 0, 0, 0, { r: [0, 0, Math.PI / 2] }); o.wheels.push(h) }
+  o.step = (dt, sp = 0) => { for (const w of o.wheels) w.rotation.x += sp * dt * 2.1; o.t = (o.t || 0) + dt; b.position.y = Math.sin(o.t * (sp ? 20 : 3)) * (sp ? .018 : .006) }; return o;
+}
 function makeUfo() {
   const g = grp(), b = grp(g), o = { g, b, wheels: [], kind: 'plane', ufo: 1, seat: [0, 1.15, 0], speed: 16 }; add(b, ball(2.6, 40), '#b7a3ff', 0, 1.4, 0, { s: [1, .24, 1] }); add(b, torus(2.45, .2), '#8a6bf0', 0, 1.4, 0, { r: [Math.PI / 2, 0, 0] }); add(b, cyl(1.25, 1.5, .4, 36), '#dfe4f5', 0, 1.95); add(b, dome(1.25, .5), glass(), 0, 2.1, 0, { s: [1, 1.35, 1], flat: 1 }); o.l = Array.from({ length: 10 }, (_, i) => add(b, ball(.17), glow(FCOL[i % 5]), Math.cos(i * .628) * 2.3, 1.62, Math.sin(i * .628) * 2.3)); for (let i = 0; i < 3; i++) { const a = i * 2.094; add(b, cyl(.08, .08, 1), '#8b93b8', Math.cos(a) * 1.3, .65, Math.sin(a) * 1.3); add(b, ball(.2), '#8b93b8', Math.cos(a) * 1.3, .16, Math.sin(a) * 1.3) }
   o.step = (dt, sp = 0) => { o.t = (o.t || 0) + dt; o.l.forEach((l, i) => l.scale.setScalar(1 + Math.sin(o.t * 6 + i) * .3)) }; return o;
