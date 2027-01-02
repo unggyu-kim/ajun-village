@@ -37,7 +37,7 @@ const openHook = () => {
     if (dn && !f0 && p.y < SEA) { const f = F.map(f => [Math.hypot(f.g.position.x - p.x, f.g.position.y - p.y), f]).sort((a, b) => a[0] - b[0])[0]; if (f && f[0] < .72) bite(f[1]) } if (f0 && p.y > SEA + .55) land(); if (on && !f0 && !dn && t - tip > 9) ask();
   };
   const aim = () => F.find(f => f.c === want[got]); m.show = () => { if (lock || f0) return null; const f = m.lv < 2 || m.miss > 1 ? aim() : null, p = hk.position; return [[p.x, p.y, .1], f ? [f.g.position.x, f.g.position.y, 0] : [1, 2.6, 0]] };
-  m.peek = () => { const f = !lock && !f0 && m.on && aim(); return { want, got, F: F.map(f => f.c), to: f ? [f.g.position.x, f.g.position.y, 0] : null } }; m.air = 'sea'; openMini(m); hk.position.set(...H0, .1);
+  m.peek = () => { const f = !lock && !f0 && m.on && aim(); return { want, got, F: F.map(f => f.c), to: f ? [f.g.position.x, f.g.position.y, 0] : null } }; m.air = 'isle'; openMini(m); hk.position.set(...H0, .1);
 };
 
 /* ================= 2. 영어로 얼굴 만들기: 영어를 듣고 눈, 코, 입을 붙여 괴물 친구를 만든다 ================= */
