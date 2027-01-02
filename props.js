@@ -32,8 +32,8 @@ const clock = o => { hop(o); [0, .5, 1, 1.5].forEach((t, i) => tone(i % 2 ? 900 
 const nap = HOMEACT.bed, seatOf = o => { const s = prop(o.t).s; return s[s.length - 1] };
 const KIND = { // 종류: { 아이가 하는 일, 단추에 적을 말 }. 혼자만 하는 일이 따로 있는 가구(피아노, 냉장고...)는 그것을 그대로 쓴다
   bed: { run: o => nap(o), v: '누워 보기' },
-  seat: { run: o => { attach(o.m, ...seatOf(o), 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); snd.tap(); talk(prop(o.t).say || '의자에 앉았다!'); chain([2.4], [.01, () => detach(...back(o), 0)]) }, v: '앉기' },
-  rug: { run: o => { const s = prop(o.t).s.find(s => propPut(o, s) && !lfSits(o, s)); snd.tap(); if (!s) { hop(o); return talk('폭신폭신한 깔개야!') } attach(o.m, ...s, 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); talk('폭신폭신한 깔개야!'); chain([2.6], [.01, () => { const [x, z] = at(o, s); detach(x, z, 0) }]) }, v: '앉기' },
+  seat: { run: o => { attach(o.m, ...seatOf(o), 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); sitFx(o.g, /신/.test(prop(o.t).say)); talk(prop(o.t).say || '의자에 앉았다!'); chain([2.4], [.01, () => detach(...back(o), 0)]) }, v: '앉기' },
+  rug: { run: o => { const s = prop(o.t).s.find(s => propPut(o, s) && !lfSits(o, s)); if (!s) { snd.tap(); hop(o); return talk('폭신폭신한 깔개야!') } attach(o.m, ...s, 'sit'); kid.g.scale.setScalar(1 / o.g.scale.x); sitFx(o.g, 1); talk('폭신폭신한 깔개야!'); chain([2.6], [.01, () => { const [x, z] = at(o, s); detach(x, z, 0) }]) }, v: '앉기' },
   light: { run: o => { snd.tap(); hop(o); const l = propLight(o); if (l) snd.star(); talk(l ? prop(o.t).say || '불을 켰다! 환하다!' : '불을 껐다!') }, v: '불 켜기' },
   clock: { run: clock }, window: { run: o => { hop(o); snd.star(); cheer(1.6); talk(weather === 'night' ? '창밖에 별이 반짝여!' : weather === 'rain' ? '창밖에 비가 와!' : weather === 'snow' ? '창밖에 눈이 와!' : '창밖이 환하다!') }, v: '내다보기' },
   book: { run: o => HOMEACT.shelf(o), v: '책 보기' }, tree: { run: o => HOMEACT.xmas(o) }, hide: { run: o => { hop(o); snd.yay(); cheer(1.8); talk('까꿍! 여기 있지!') }, v: '숨바꼭질' }, toy: { run: o => { hop(o); snd.star(); cheer(2); talk(prop(o.t).say || '꼬옥! 안아 주자!') }, v: '안아 주기' }, plant: { run: o => HOMEACT.plant(o), v: '물 주기' },
