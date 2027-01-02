@@ -22,7 +22,7 @@ function verLeave(first) {
   if (mode === 'town' && !P.ride && P.y < .3 && !boatRide() && !atSea()) sessionStorage.setItem('spot2', JSON.stringify([P.x, P.z]));
 }
 // 새로 열린 다음: 있던 자리에서 시작한다
-try { let s = JSON.parse(sessionStorage.getItem('spot2')); if (!s) { const o = JSON.parse(sessionStorage.getItem('spot')); if (o && !(o[0] < -100)) s = o } /* 예전 버전이 적은 자리. 놀이공원과 과자 도시는 1.141.0에서 옮겨서 마을 처음 자리에서 시작한다 */ sessionStorage.removeItem('spot'); sessionStorage.removeItem('spot2'); if (sessionStorage.getItem('go') && s?.every(Number.isFinite)) [P.x, P.z] = s } catch { }
+try { let s = JSON.parse(sessionStorage.getItem('spot2')); if (!s) { const o = JSON.parse(sessionStorage.getItem('spot')); if (o && !(o[0] < -100)) s = o } /* 예전 버전이 적은 자리. 놀이공원과 과자 도시는 1.143.0에서 옮겨서 마을 처음 자리에서 시작한다 */ sessionStorage.removeItem('spot'); sessionStorage.removeItem('spot2'); if (sessionStorage.getItem('go') && s?.every(Number.isFinite)) [P.x, P.z] = s } catch { }
 // 새 버전으로 바뀐 다음 처음 들어오면 위에 작은 알림을 한 번만 띄운다. 놀이를 막지 않고 저절로 사라진다. 누르면 게시판(아이는 그림 소식, 어른은 패치 노트)
 // 기기마다 버전에 한 번. 처음 온 기기에는 띄우지 않는다(이 알림이 생기기 전부터 쓰던 기기는 백업에 적힌 버전으로 안다)
 const was = raw('seenv') ?? raw('baks')?.v; if (!was) rawSave('seenv', VER);
