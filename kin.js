@@ -2,6 +2,7 @@
 (() => {
 share({ openFam, hiddenList, openEdit, openSee });
 const isKin = r => r && r[1] !== '친구', FEM = ['엄마', '할머니', '누나', '언니', '딸', '이모', '고모', '숙모', '손녀', '아내'], isFem = n => FEM.includes(relOf(n)?.[1]);
+share({ isFem });
 const myPick = n => typeof n === 'string' ? isMine(n) : shown(n), numOr = v => /^\d+$/.test(v) ? +v : v, facePic = (n, cls = '') => `<img alt="" class="${cls}" src="${faceFor(n, wearFor(n))}">`;
 
 /* ---------- 누가 누구와 이어지는지 ----------

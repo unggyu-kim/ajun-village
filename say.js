@@ -5,20 +5,24 @@ share({ asks, sayOn, sayNote, sayLv, sayPlan, sayCan, sayFile, sayReady, hush, s
 const sayKey = t => { let h = 2166136261; for (const c of new TextEncoder().encode(t)) h = Math.imul(h ^ c, 16777619) >>> 0; return h.toString(36).padStart(7, '0') };
 const SAYS = new Set(SAY_LIST.match(/.{7}/g)), sayBuf = new Map(); let sayId = 0;
 const topic = w => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? '은' : '는'); // 받침에 맞춰 은/는
-const clip = t => [t, t + '!', t.replace(/!$/, '')].map(sayKey).find(k => SAYS.has(k));
+// v: 캐릭터 목소리 이름(cast.js). 없으면 안내 목소리. 같은 글이라도 목소리마다 파일이 따로 있다
+const clip = (t, v) => [t, t + '!', t.replace(/!$/, '')].map(q => sayKey(v ? v + '|' + q : q)).find(k => SAYS.has(k));
 // 대사 전체가 없으면 문장마다, 그래도 없으면 쉼표마다 나눠서 이어 읽는다. 숫자가 든 글은 낱말마다 나눠 본다. 하나라도 없으면 null
-function sayPlan(t) {
-  t = t.replace(/\u2060/g, '').replace(/별을 (\d+)개 모았어/, (a, n) => n > 500 ? '별을 아주 많이 모았어' : a).trim(); const one = clip(t); if (one) return [one]; const l = [];
-  for (const s of t.match(/[^!?.]+[!?.]*/g) || []) { const q = clip(s.trim()); if (q) { l.push(q); continue } for (const c of s.split(',')) { if (!c.trim()) continue; const k = clip(c.trim()), w = k ? [k] : numPlan(c.trim()); if (!w) return null; l.push(...w) } }
+function sayPlan(t, v) {
+  t = t.replace(/\u2060/g, '').replace(/별을 (\d+)개 모았어/, (a, n) => n > 500 ? '별을 아주 많이 모았어' : a).trim(); const one = clip(t, v); if (one) return [one]; const l = [];
+  for (const s of t.match(/[^!?.]+[!?.]*/g) || []) { const q = clip(s.trim(), v); if (q) { l.push(q); continue } for (const c of s.split(',')) { if (!c.trim()) continue; const k = clip(c.trim(), v), w = k ? [k] : numPlan(c.trim(), v); if (!w) return null; l.push(...w) } }
   return l.length ? l : null;
 }
 // "별 241개", "공룡 3마리": 숫자는 백, 나머지로 나누고 이어진 낱말은 되도록 길게 찾는다
-function numPlan(t) {
-  if (!/\d/.test(t)) return null; const w = t.split(/\s+/).flatMap(x => { const m = x.match(/^(\d+)(개?)(\D*)$/); if (!m || +m[1] > 9999) return [x]; let n = +m[1]; const r = []; for (const u of [1000, 100]) if (n > u) { r.push(String(Math.floor(n / u) * u)); n %= u; if (!n) return [...r, ...(m[2] ? ['개'] : []), ...(m[3] ? [m[3]] : [])] } if (clip(n + m[2] + m[3])) return [...r, n + m[2] + m[3]]; return [...r, n + m[2], ...(m[3] ? [m[3]] : [])] }), l = [];
-  for (let i = 0; i < w.length;) { let j = w.length, k; while (j > i && !(k = clip(w.slice(i, j).join(' ')))) j--; if (j === i) return null; l.push(k); i = j } return l;
+function numPlan(t, v) {
+  if (!/\d/.test(t)) return null; const w = t.split(/\s+/).flatMap(x => { const m = x.match(/^(\d+)(개?)(\D*)$/); if (!m || +m[1] > 9999) return [x]; let n = +m[1]; const r = []; for (const u of [1000, 100]) if (n > u) { r.push(String(Math.floor(n / u) * u)); n %= u; if (!n) return [...r, ...(m[2] ? ['개'] : []), ...(m[3] ? [m[3]] : [])] } if (clip(n + m[2] + m[3], v)) return [...r, n + m[2] + m[3]]; return [...r, n + m[2], ...(m[3] ? [m[3]] : [])] }), l = [];
+  for (let i = 0; i < w.length;) { let j = w.length, k; while (j > i && !(k = clip(w.slice(i, j).join(' '), v))) j--; if (j === i) return null; l.push(k); i = j } return l;
 }
-const planOf = t => sayPlan(t) || sayPlan(noName(t));
-function sayCan(t) { return !!planOf(mine(t)) } // 목소리 파일로 읽을 수 있는 글인지(tools/check/plays.js)
+// 그 캐릭터의 목소리 파일이 없으면 말 전체를 안내 목소리로 읽는다(한 말 안에서 목소리가 섞이지 않게)
+const planOf = (t, v) => (v && (sayPlan(t, v) || sayPlan(noName(t), v))) || sayPlan(t) || sayPlan(noName(t));
+// as: { v: 목소리, t: 그 캐릭터가 하는 말, head, tail: 앞뒤로 안내가 하는 말 }
+const planAs = (t, as) => { if (!as?.v) return planOf(t); const l = [as.head, as.t ?? t, as.tail].map((q, i) => q ? planOf(mine(q), i === 1 ? as.v : '') : []); return l.every(Boolean) ? l.flat() : planOf(t) };
+function sayCan(t, v) { return v ? !!(sayPlan(mine(t), v) || sayPlan(noName(mine(t)), v)) : !!planOf(mine(t)) } // 목소리 파일로 읽을 수 있는 글인지(tools/check/plays.js)
 // 직접 지은 이름은 목소리 파일이 없다. 부르는 말과 내 이름은 빼고, 다른 사람 이름은 '친구'로 바꿔 읽는다(글자에는 이름이 그대로 나온다)
 function noName(t) {
   const me = typeof N.me === 'string' ? [ME().name, ME().call] : [], ks = Object.keys(TOWN), nm = [...new Set(ks.map(k => TOWN[k].nm))].sort((a, b) => b.length - a.length), call = new Set([...me, ...nm, ...ks.map(callOf)]);
@@ -87,7 +91,7 @@ function say(t, o = {}) {
 }
 function start(t, o) {
   stop(); if (!o.raw) t = mine(t); cur = { t, o }; capSay(t, o); const id = sayId; if (!soundOn || document.hidden) return void (cur.t1 = setTimeout(() => { if (id === sayId) end(1) }, capRead(t))); // 소리를 껐거나 화면 밖이면 읽을 만큼 글만 보인다
-  const t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = o.raw ? null : planOf(t); if (!l) { if (!o.raw) console.warn('목소리 없음:', t); return robotSay(t, id) } // raw: 사람이 쓴 글(msg.js). 바꾸지 않고 기기 목소리로 읽는다
+  const t0 = Date.now(), max = o.must || o.keep ? 8000 : 3000, l = o.raw ? null : planAs(t, o.as); if (!l) { if (!o.raw) console.warn('목소리 없음:', t); return robotSay(t, id) } // raw: 사람이 쓴 글(msg.js). 바꾸지 않고 기기 목소리로 읽는다
   cur.t1 = setTimeout(() => { if (id === sayId) { sayId++; end(0) } }, max + 500);
   Promise.all(l.map(sayLoad)).then(bs => {
     if (id !== sayId) return; if (!soundOn || document.hidden || Date.now() - t0 > max) return end(0); // 늦게 받은 말은 이미 지나간 말이라 틀지 않는다
@@ -98,5 +102,5 @@ function start(t, o) {
 function sayReady(t) { for (const k of planOf(mine(t)) || []) sayLoad(k).catch(() => { }) } // 곧 읽을 글을 미리 받아 둔다
 // 숫자처럼 바로 나와야 하는 말은 놀기 시작한 뒤에 조금씩 미리 받아 둔다
 async function sayWarm() { for (const t of ['하나!', '둘!', '셋!', '넷!', '다섯!', '여섯!', '일곱!', '여덟!', '아홉!', '열!', '하나', '둘', '셋', '일', '이', '삼', '사', '오', '출발!', '발사!', '지금이야!', '영차!', '슝!', '썩둑!', '찰칵!', '잡았다!']) { const k = clip(t); if (k) try { await sayFile(k) } catch { return } } }
-share({ topic });
+share({ topic, planAs });
 })();

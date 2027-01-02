@@ -5,7 +5,7 @@
 ```
 cd tools/check && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci      # 처음 한 번(브라우저가 없는 컴퓨터면 npx playwright install chromium도)
 node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버전 번호
-node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
+node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town: / 반씩 나누어: node plays.js 1/2
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것을 가리는지. 일부만: node cover.js big:pal work:
 node speed.js      # 1분. 곳마다 얼마나 무거운지
@@ -17,6 +17,7 @@ node chat.js       # 20초. 글 채팅을 두 기기로(연습용 Firebase가 �
 node seen.js       # 20초. 접속한 친구가 자리가 지워져도 다시 보이는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
+node newver.js     # 1분 반. 옛날 버전이 열려 있던 아이패드와 갤럭시가 새 버전으로 바뀌는지, 노는 중에 끊지 않는지
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
 ```
 
@@ -119,6 +120,7 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 누른 뒤 아무 소리도 없으면 작게 "톡" 소리가 저절로 난다.
 - 검사: `node plays.js feel:`
 - 사람: `k.feel('joy' | 'wow' | 'hmm' | 'sad' | 'sleep' | 'yum', 초)`, `k.act('hop' | 'wow' | 'clap' | 'nod' | 'tilt' | 'laugh')`, `k.look([x, z])`. 매 장면 `k.step(dt, 빠르기)`를 불러야 움직인다. 조각을 합칠 때는 `bake(k.parts())`.
+- 캐릭터마다 목소리가 다르다(cast.js). `chat`은 저절로 그 목소리로 나오고, 대화창이 아닌 곳에서 캐릭터가 말하면 `talkAs('robot', 글)`. 목소리 만들기는 tools/voice/README.md.
 - 말하는 입은 `chat(누구, 대사)`면 저절로 움직인다. 미니게임에서 아이가 아닌 누가 말하면 `m.says = () => 그 사람`. 새 등장인물은 `lip(0~1)`이 있으면 입을 움직인다.
 
 ## 아래 글씨 (say.js의 #toast)와 주운 것 (bag.js의 bagFly)
