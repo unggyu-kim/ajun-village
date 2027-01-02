@@ -158,5 +158,14 @@ function great() { const b0 = bursts, t = performance.now(); buzz([18, 50, 30]);
 // 해내면 옆에 있는 사람도 같이 기뻐한다
 function around() { for (const k in FR) { const f = FR[k]; if (f.k?.g.visible && f.k.g.parent === kid.g.parent && Math.hypot(f.px - P.x, f.pz - P.z) < 7) { f.k.feel('joy', 3); f.k.act(pick(['clap', 'hop'])) } } }
 function oops() { later(() => { kid?.feel?.('hmm', 1.3); kid?.act?.('tilt'); if (dragged()) { if (mode !== 'town') shakeIt(TAP.hold) } else if (fresh()) shakeIt(TAP.el || TAP.hit) }) }
-share({ bits });
+/* 필요한 것 말풍선: 부탁하는 캐릭터 머리 위에 그림과 개수를 띄운다(인어 루루 seatown.js, 쿠키 반장 candy.js). 손가락은 막지 않는다
+   set(열쇠, 안의 글, 노란 테두리인지, 통통 튈지): 열쇠가 바뀔 때만 다시 그린다. at(물체, 높이): 장면마다 불러 머리 위를 따라가게 한다. 물체가 없으면 숨는다 */
+function wantBub(id) {
+  const e = document.createElement('div'), v = new T.Vector3(); let key = null; e.id = id; e.className = 'wantb'; e.hidden = true; document.body.append(e);
+  return { set(k, html, have, pop) { if (k === key) return; key = k; e.innerHTML = `<div>${html()}</div>`; e.classList.toggle('have', !!have); if (pop) e.firstChild.classList.add('pop') }, off() { e.remove() }, at(o, y) {
+    let off = !o; const W0 = gl.clientWidth; let x = 0; if (o) { o.localToWorld(v.set(0, y, 0)).project(cam); x = (v.x + 1) / 2 * W0; off = v.z > 1 || x < -20 || x > W0 + 20 || v.y < -1 || v.y > 1.15 } if (e.hidden !== off) e.hidden = off; if (off) return;
+    const w = e.offsetWidth / 2 + 8, h = e.offsetHeight + 14, X = clamp(x, w, Math.max(w, W0 - w)); e.style.setProperty('--tx', clamp(x - X, 30 - w, w - 30).toFixed(1) + 'px'); e.style.transform = `translate(${X.toFixed(1)}px,${Math.max(h, (1 - v.y) / 2 * gl.clientHeight).toFixed(1)}px) translate(-50%,-100%)`;
+  } };
+}
+share({ bits, wantBub });
 })();
