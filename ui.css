@@ -135,6 +135,12 @@
 :root :is(#closet,#lab,#deco,#cshop){background:var(--dots),var(--paper);border:3px solid #fff;box-shadow:0 0 0 2.5px var(--line),0 8px 30px #6a4a3644}
 :root :is(#tabs,#labtabs,#decotabs,#labkind) button{background:#f6ebcf;color:#8a6b53}:root :is(#tabs,#labtabs,#decotabs,#labkind) [aria-pressed=true]{background:#8fcfae;color:#fff;text-shadow:0 1px 2px #3a7a5a}:root #labtabs .done:not([aria-pressed=true]){background:#dff0d6}
 :root :is(#clothes,#labparts,#decolist,#cs-list) button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root :is(#clothes,#labparts,#decolist,#cs-list) [aria-pressed=true]{box-shadow:inset 0 0 0 5px #f0b948}
+/* 문 색 동그라미는 제 색이 보여야 한다. 위의 흰 바탕을 받지 않게 한다 */
+:root #decolist .dcs button{background:var(--c);box-shadow:inset 0 0 0 2px #0000002e}
+/* 창고에서 지우기 */
+#decolist [data-st] u{position:absolute;left:5px;top:5px;width:28px;height:28px;padding:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px #ef7a66}#decolist [data-st] u svg{display:block;width:100%;height:100%}
+#stask{z-index:58}:root #stask b{font-size:28px}:root #stask small{font-size:18px;color:#8a6b53}:root #stask .askrow button[data-sdn]{width:auto;border-radius:99px;padding:0 24px;font-size:20px;background:#fde3dd;border-color:#ef9a88;color:#a8402f;white-space:nowrap}
+@media(max-height:500px) and (orientation:landscape){#decolist:has(.dcs){gap:8px}#decolist:has(.dcs) [data-wt]{width:68px}#decolist:has(.dcs) .dps button{width:48px}:root #stask img{width:min(30vh,120px)}}
 /* ===== 놀이 화면 ===== */
 :root #minibar button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root #minibar button.ok{box-shadow:var(--gos)}:root #minibar .did{background:#e3f3dc}
 :root .bar button{background:#fff;box-shadow:inset 0 0 0 2.5px var(--line)}:root .bar .did{background:#fde3ea}
