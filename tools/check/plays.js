@@ -474,6 +474,18 @@ async function main() {
     }); if (r !== 'true,true') throw Error('세운 벽에 걸리지 않음 ' + r); await g.run(1000);
   }]);
   // 계단: 옆으로 샜다가 돌아오지 않는다. 오르는 동안 높이가 줄지 않고, 첫 칸을 지나쳐 나가지 않는다
+  // 문 색 동그라미는 제 색으로 보이고, 창고에서 지우면 그것만 없어지고 되돌릴 수 있다
+  jobs.push(['deco:store', async g => {
+    await g.page.evaluate(() => enterHouse()); await g.run(2000);
+    const r = await g.page.evaluate(async () => {
+      const was = H.data(), q = s => document.querySelector(s), tab = t => q(`#decotabs [data-t=${t}]`).click(), st = () => H.data().st.map(i => i[0] + i[3]).join(), own = JSON.stringify(S.own), bad = [], must = (ok, t) => ok || bad.push(t);
+      H.L.st = [['bed', 1, 1, 1], ['teddy', 7, 1, 3]]; startEdit(); tab('build'); q('[data-wt="2"]').click(); const c = [...document.querySelectorAll('.dcs button')].map(b => getComputedStyle(b).backgroundColor); must(c.length > 15 && new Set(c).size > 15, '문 색이 안 보임 ' + new Set(c).size);
+      tab('store'); q('[data-sd]').click(); q('[data-st="1"]').click(); must(q('#stask'), '묻지 않음'); q('#sd-x').click(); must(!q('#stask') && st() === 'bed1,teddy3', '안 지우기 ' + st());
+      q('[data-st="1"]').click(); q('[data-sdn="1"]').click(); must(st() === 'bed1,teddy2', '하나만 ' + st()); q('[data-st="1"]').click(); q('[data-sdn="99"]').click(); must(st() === 'bed1', '모두 ' + st()); q('[data-st="0"]').click(); q('[data-sdn="1"]').click(); must(st() === '' && q('#decolist p'), '빈 창고 ' + st());
+      $('e-undo').click(); must(st() === 'bed1', '되돌리기 ' + st()); must(load('home', null) ? load('home', null).st.length === 1 : 1, '저장 안 됨'); must(JSON.stringify(S.own) === own, '가진 가구가 바뀜');
+      tab('store'); const n = H.items.length; q('[data-st="0"]').click(); must(H.items.length === n + 1 && st() === '', '꺼내기 ' + st()); endEdit(); H.open(was, 1); H.save(); return bad.join(' / ');
+    }); if (r) throw Error(r); await g.run(1000);
+  }]);
   jobs.push(['deco:stairs', async g => {
     await g.page.evaluate(() => { closePanel(true); shStop(); shStart(V.trees.find(t => t.fr)); if (!SH.t) throw Error('나무 흔들기가 시작되지 않음') }); // 나무를 흔들다가 들어가도 집 안의 단추가 나와야 한다
     await g.page.evaluate(() => enterHouse()); await g.run(2000); await g.page.evaluate(() => { window.home0 = H.data(); const L = H.data(); L.p = [[2, 2, 0, 0], [1, 1, 0, 0]]; L.wl = L.ow = ['', '']; L.items = [['stairs', -4, 1, 0, 2], ['stairdn', -4, 0, 0, 2, 1, 1]]; H.open(L) });
