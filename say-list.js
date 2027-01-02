@@ -1535,6 +1535,7 @@ const SAY_LIST = `
 0ddrxdf
 0de2j1k
 0depg68
+0der222
 0detcm0
 0dexa7y
 0dezxzs
