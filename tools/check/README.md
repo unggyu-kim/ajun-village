@@ -88,6 +88,9 @@ share({ RIDES });               // const는 만든 다음에 내놓는다. 다�
 - 움직이지 않는 것은 다 만든 뒤 `bake([묶음], stillMat)`으로 합친다. 그리는 묶음이 하나로 줄고, 눈 오는 날 위에 눈이 쌓인다. 움직이는 부분은 `bake([묶음, 움직이는 묶음...])`처럼 목록에 넣는다. 탈것은 `bakeRide(o)`.
 - 나무 `tree`, `pine`, `palm`, 덤불 `shrub(묶음, x, y, z, 크기, 색)`, 기와지붕 `roofTiles`, 벽돌 길 색 `pave('#f3e3bd')`, 풀밭 `V.ground[0].material`. 나무를 여러 그루 심을 때는 `makeTrees`.
 - `mat(색).color`를 바꿔 색을 바꾸는 방법은 합친 물건에는 듣지 않는다.
+- 함께 쓰는 색(lib.js의 `TONE`): 가로등과 기둥 같은 쇠 `iron`, 짙은 지붕 `roof`, 찻길 `road`, 걷는 길 `path`(`pave(TONE.path)`), 유리창 `glass`, 별 `star`. 마을의 새 물건은 색을 새로 만들지 말고 여기서 고른다. 바깥에서는 그늘 쪽이 많이 어두워지므로 `#5b6180`보다 짙은 색은 거의 까맣게 보인다.
+- 바닥에 까는 길은 `rbox`로 만들지 않는다(넓은 면에 얼룩이 진다). `PlaneGeometry`에 `pave(색)`을 쓴다. 꽃밭의 꽃은 `bedBloom()`, 잔디밭은 `lawn([바탕색, 얼룩 색...])`.
+- 단추와 카드의 작은 그림은 `thumb(이름, 만드는 함수)`가 그림틀에 꽉 차게 맞춘다(main.js의 `fitPic`). 크기를 따로 맞추지 않는다.
 - three.js를 새 판으로 바꾸면 고칠 자리를 못 찾을 때 look.js가 바로 오류를 낸다.
 
 ## 손맛과 표정 (feel.js, models.js의 makeKid)

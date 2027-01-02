@@ -3153,6 +3153,7 @@ const SAY_LIST = `
 0rup9uw
 0ruu0b7
 0rvjdi8
+0rvntiv
 0rw6ifs
 0rwbm0i
 0rxeg1f
@@ -3939,6 +3940,7 @@ const SAY_LIST = `
 0ytv4dy
 0yu9zfn
 0yv3ici
+0yv8nnq
 0yvd376
 0yvdqjz
 0yvj1jm

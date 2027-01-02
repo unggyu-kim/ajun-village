@@ -66,6 +66,9 @@ const snd = {
  function talk(t, silent, see) { chatOff(); const md = moodOf(t); if (md && kid) kid.feel(md, 2.4); if (silent) sayNote(t); else say(t, { see: see ?? (asks(t) ? t : '') }) } // 말한다. 해야 할 일이나 물어보는 말이면 아래에 글도 나온다(say.js의 asks). silent: 글만. see: 보일 글을 직접
 
 /* ---------- 3D 모양 ---------- */
+/* 마을 물건이 함께 쓰는 색. 새 건물과 거리의 물건은 색을 새로 만들지 말고 여기서 고른다(설명: tools/check/README.md).
+   iron 가로등과 의자 다리, 표지판 기둥 같은 쇠, roof 짙은 지붕, road 찻길, path 걷는 길, glass 유리창, star 별 */
+const TONE = { iron: '#8d97c4', roof: '#7f8abb', road: '#777c96', path: '#f3e3bd', glass: '#8fd6f5', star: '#ffc52e' };
 const mats = {};
 function mat(c, o) {
   const k = c + JSON.stringify(o || ''); return mats[k] ??= new T.MeshStandardMaterial({ color: c, roughness: .72, ...o });
@@ -133,5 +136,5 @@ const IC = {
 };
 const ico = k => `<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 share({ T, $, rnd, pick, clamp, lerp, raw, rawSave, PERCH, PICS, slotOf, keyOf, load, save, ac, out, pianoNote, snd, glass, G, rbox, ball, dome, cyl, capsule,
-  torus, grp, texMat, SIGNS, IC, ico });
+  TONE, torus, grp, texMat, SIGNS, IC, ico });
 })();
