@@ -466,6 +466,13 @@ async function main() {
     const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { S.stars = 50; goTown('main') }); await g.run(2500); await E(() => { const a = V.rides.find(r => r.name === '초록 공룡').act; place(a.x, a.z + 2.5, 0) }); await g.run(1500); const s1 = await E(() => { const c = sayNo(); V.rides.find(r => r.name === '초록 공룡').act.run(); return sayNo() - c }); await g.run(900);
     if (!await E(() => askOn())) no('탈지 묻는 말풍선이 없음'); const r = await E(() => { const c = sayNo(); document.querySelector('[data-pay=yes]').click(); return [P.ride?.name, sayNo() - c] }); if (r.join() !== '초록 공룡,0' || s1) no('말없이 타지 못함: ' + [s1, ...r]); await g.run(1200); await back(g);
   }]);
+  // 집 옆 노란 스포츠카: 단추로 타고, 친구에게도 스포츠카로 보이고, 집이나 정류장에 걸리지 않고 길로 나간다
+  jobs.push(['quiet:sport', async g => {
+    const E = f => g.page.evaluate(f), no = t => { throw Error(t) }; await E(() => { S.stars = 50; goTown('main') }); await g.run(2500); await E(() => place(-24.6, -20.6, 2)); await g.run(1500);
+    const b = await E(() => { const b = document.getElementById('b-go'), t = b.innerText; b.click(); return t }); if (!b.includes('노란 스포츠카')) no('타기 단추가 스포츠카가 아님: ' + b); await g.run(900); await E(() => document.querySelector('[data-pay=yes]').click()); await g.run(900);
+    const r = await E(() => [P.ride?.name, rideCode(P.ride), !!RKS[rideCode(P.ride)[0]]().sport]); if (r.flat().join() !== '노란 스포츠카,14,0,true') no('스포츠카로 타지 못함: ' + r);
+    for (const [x, z] of [[-25.4, -22.6], [-25.4, -17], [-20, -14]]) { await g.page.evaluate(([x, z]) => { P.tx = x; P.tz = z }, [x, z]); await g.run(3000) } if (await E(() => Math.hypot(P.x + 20, P.z + 14)) > 3) no('길로 나가지 못함'); await E(() => dismount()); await g.run(900); if (await E(() => !!P.ride)) no('내리지 못함'); await back(g);
+  }]);
   // 마을마다 다른 나무를 흔들면 그 마을 재료가 떨어지고, 그 마을 곤충이 산다 (곤충은 경계를 몇 걸음 넘어 다니므로 태어난 자리로 본다)
   for (const k of ['rain', 'sun', 'dino', 'park', 'candy']) jobs.push(['woods:' + k, async g => {
     await g.page.evaluate(k => goTown(k), k); await g.run(2600); const f = await g.page.evaluate(k => { const own = Object.keys(WMAT).find(f => WMAT[f][3] === k && f !== 'coco'), t = [...WOOD, ...V.trees].find(t => t.f === own && townAt(t.x, t.z) === k); if (!t) return ''; const [x, z] = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [t.x + Math.sin(i * .785) * 2.6, t.z + Math.cos(i * .785) * 2.6]).find(([x, z]) => openAt(x, z)) || [t.x, t.z + 2.6]; S.nt.it = {}; place(x, z, 0); window.TT = t; return own }, k); if (!f) throw Error('이 마을에만 있는 나무가 없음'); await g.run(1200);

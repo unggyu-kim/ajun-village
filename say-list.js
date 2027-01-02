@@ -5730,6 +5730,7 @@ const SAY_LIST = `
 11f93rm
 11fa0rd
 11fd69c
+11fm4xp
 11fqk6g
 11fv5cz
 11gxk8p
@@ -6131,6 +6132,7 @@ const SAY_LIST = `
 13y5bl4
 13yah0g
 13yfupb
+13ygxtk
 13yilyk
 13ysegs
 13yw1gw
