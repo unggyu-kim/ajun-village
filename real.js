@@ -61,6 +61,21 @@ function lensDrops(n = 8) {
   const fx = $('fx'); if (!fx || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   for (let i = 0; i < n; i++) { const e = document.createElement('i'), s = rnd(18, 62); e.className = 'drop'; e.style.cssText = `left:${rnd(4, 96)}vw;top:${rnd(2, 72)}vh;width:${s}px;height:${s * rnd(1, 1.25)}px`; fx.append(e); e.animate([{ opacity: 0, scale: .3 }, { opacity: 1, scale: 1, offset: .08 }, { opacity: 1, translate: '0 6px', offset: .5 }, { opacity: 0, translate: `0 ${rnd(60, 190)}px` }], { duration: rnd(1300, 2600), easing: 'ease-in', fill: 'both' }).onfinish = () => e.remove() }
 }
+/* ---------- 문질러서 다 해야 끝나는 놀이 ----------
+   const help = rubHelp(m, { left: () => [[x, y, z], ...] 아직 남은 자리, part: () => 한 만큼(0~1), s: 반짝이 크기, c: 막대 색 }) 를 두고 매 장면 help(dt, 문지르는 차례인지).
+   막대가 숫자 없이 차오르고, 반을 넘기거나 손이 헛돌면 남은 자리가 반짝인다.
+   거의 다 했으면(RUBBED) 놀이가 나머지를 저절로 끝내 준다. 눈에 안 보이는 조금 때문에 끝나지 않는 일이 없게 한다 */
+const RUBBED = .88; let glintT = null;
+const glintTex = () => glintT ??= canvasTex(128, 128, c => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, '#fff6c0'); g.addColorStop(.3, '#ffd93bb0'); g.addColorStop(1, '#ffd93b00'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); c.translate(64, 64); for (const [r, w, f] of [[60, 15, '#ffb01f'], [52, 10, '#ffffff']]) { c.fillStyle = f; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? w : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q) } c.closePath(); c.fill() } });
+function rubHelp(m, o) {
+  const L = []; let was = 0, last = -1, rest = 0;
+  return (dt, on) => {
+    if (!on) { if (was) { was = 0; last = -1; gauge(); for (const q of L) q.removeFromParent() } return } was = 1; const p = clamp(o.part(), 0, 1); rest = p > last + .001 ? 0 : rest + dt; last = p; gauge(p, o.c || '#ffc52e');
+    const l = p > .5 || rest > 2.5 ? o.left().slice(0, 4) : [];
+    for (let i = 0; i < 4; i++) { let q = L[i]; if (!l[i]) { q?.removeFromParent(); continue } if (!q) { q = L[i] = new T.Sprite(new T.SpriteMaterial({ map: glintTex(), depthTest: false, depthWrite: false })); q.renderOrder = 9; q.raycast = () => { } } if (!q.parent) m.sc.add(q); q.position.set(...l[i]); q.scale.setScalar((o.s || 1.1) * (.8 + Math.sin(now * 6 + i * 1.7) * .25)); q.material.rotation = Math.sin(now * 2 + i) * .35 }
+  };
+}
+share({ rubHelp, RUBBED });
 // 얼마나 찼는지 보여 주는 막대. 값을 안 주면 사라진다
 share({ onScreen, fingerAt });
 let gz = null;

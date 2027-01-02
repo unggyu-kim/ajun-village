@@ -60,7 +60,7 @@ function openGear() {
 }
 $('pbody').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d) return; if (d.fight) { snd.tap(); closePanel(true); return enterMon() }
-  if (d.hisle) { snd.tap(); closePanel(true); return goMon() } if (d.lvgift) { snd.tap(); return mailBook() }
+  if (d.lvgift) { snd.tap(); return mailBook() }
   if (!d.gear) return; const k = d.gear.slice(0, -1), i = +d.gear.slice(-1), y = $('pbody').scrollTop; S.hero.on[k] = i; heroSave(); heroBack(1); snd.star(); openGear(); $('pbody').scrollTop = y; say(HGEAR[k][i][0] + '!');
 });
 $('b-lv').onclick = () => { snd.tap(); openGear(); say('내 장비를 골라 봐!') };
@@ -106,8 +106,7 @@ function monInit() { // seaInit 끝에서 부른다
   const s = MISLE, g = s.g = monIsleM(); g.position.set(s.x, 0, s.z); g.userData.isle = s; V.sc.add(g); s.mk = monIsleM; SEA.isles.push(s); sign(g.gate, s.name, '#d9402f', 4.2, 0, 6.6, .9); V.act(g.gate, s.name, s.x, s.z + 1.6, 1.8, () => landMon(), 9.6); V.obs.push({ x: s.x, z: s.z - 4.5, w: 5.4, d: 1.8 });
   const b = V.build({ wall: '#efe3cf', roof: TONE.roof, name: '대장간', door: '#ff8a2e', w: 8 }, -24, -40, '대장간', () => { snd.door(); openGear(); say('어서 와! 멋진 장비를 골라 봐!') }); b.userData.act.back = true; const q = grp(b, 5.4, 0, 3.600); add(q, cyl(.5, .6, .8, 16), '#a5673f', 0, .4); add(q, rbox(1.5, .4, .7, .1), TONE.iron, 0, 1, 0); const w = swordM(1); w.scale.setScalar(1.5); w.rotation.x = .9; w.position.set(0, 2.2, -.5); q.add(w); V.obs.push({ x: -18.6, z: -36.4, r: 1.2 }); lvShow();
 }
-const monCard = () => `<button data-hisle="1" style="background:#e6dcff"><img alt="" src="${stagePic(0)}"><b>몬스터 섬</b></button>`;
-function goMon() { // 할 일 화면에서: 배까지 걸어가 저절로 출발
+function goMon() { // 재료 찾아가기(where.js)에서: 배까지 걸어가 저절로 출발
   const o = boatRide(); if (o) return o.kind === 'boat' ? sailTo(MISLE) : talk('벌써 배를 타고 있어!'); if (P.ride && P.y > .3) return talk('먼저 땅에 내려 보자!'); if (isleAt(P.x, P.z)?.mon) return landMon(); if (RC) endRace(); endMission();
   const f = () => { if (P.ride) dismount(); talk('배를 타고 몬스터 섬으로 가자!'); const a = V.boat.act; go(a.x, a.z, { ...a, run() { mount(V.boat); setTimeout(() => P.ride === V.boat && !SEA.goal && sailTo(MISLE), 1900) } }) }; if (mode === 'home') { exitHouse(); return void setTimeout(f, 1100) } f();
 }
@@ -194,5 +193,5 @@ enterMon = function () {
 };
 $('minibar').addEventListener('click', e => { const s = e.target.closest('button')?.dataset.stage; if (s !== undefined && BT && MINI === BT) BT.pick(s) });
 for (const k of ['sword', 'shield', 'spin']) $('f-' + k).addEventListener('pointerdown', e => { e.preventDefault(); if (BT && MINI === BT) BT.act(k) });
-share({ HMON, HSTAGE, monM, monUp, crownM, heroPow, heroDress, markTex, HGEAR, HCLOTH, heroSave, giftPic, stagePic, monCard, landMon });
+share({ HMON, HSTAGE, monM, monUp, crownM, heroPow, heroDress, markTex, HGEAR, HCLOTH, heroSave, giftPic, stagePic, landMon });
 })();

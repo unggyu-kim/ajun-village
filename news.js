@@ -4,6 +4,7 @@ share({ noticeBoard, openNews, newsGo });
 Object.assign(IC, {
   news: '<path d="M8 14h32v24H8z" fill="#d99a5b"/><path d="M12 18h11v9H12zM26 18h10v7H26zM13 30h9v5h-9zM26 28h10v7H26z" fill="#fff"/><path d="M5 15L24 5l19 10" fill="none" stroke="#ff5a48" stroke-width="5"/><path d="M13 38v6M35 38v6" stroke="#a06a43" stroke-width="4"/>',
   zebra: '<path d="M3 8h42v32H3z" fill="#5d6078"/><path d="M9 11v26M17 11v26M25 11v26" stroke="#fff" stroke-width="5" stroke-linecap="butt"/><path d="M33 12h10v24H33z" fill="#2f3550"/><circle cx="38" cy="18" r="4" fill="#8b4a4a"/><circle cx="38" cy="29" r="4.200" fill="#39d86a"/>',
+  happy: '<circle cx="24" cy="24" r="19" fill="#ffd34d"/><path d="M14 21q3-5 6 0M28 21q3-5 6 0" fill="none" stroke="#6b4a35" stroke-width="3"/><path d="M14 27h20q-2 10-10 10t-10-10z" fill="#e8604c"/><circle cx="11" cy="27" r="3" fill="#ffab8f"/><circle cx="37" cy="27" r="3" fill="#ffab8f"/>',
   ear: '<path d="M8 19h8l11-9v28l-11-9H8z" fill="#3f9df5"/><path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none" stroke="#3f9df5" stroke-width="4"/>'
 });
 /* ---------- 소식 ----------
@@ -13,6 +14,11 @@ const NEWS = [
   ['1.110.0', '2027-01-02', [['house', '집에 들어가면 문이 활짝 열려! 한번 들어가 보자!'], ['sound', '놀이터에 가까이 가 봐! 친구들이 까르르 웃는 소리가 들려!']]],
   ['1.109.0', '2027-01-02', [['star', '제자리에 쏙 놓으면 손끝에서 별이 반짝반짝 나와!'], ['happy', '내가 잘하면 옆에 있는 친구도 같이 웃어 줘!']]],
   ['1.108.0', '2027-01-02', [[() => thumb('Bflower', BIG.flower[2]), '꽃밭에 예쁜 꽃이 활짝 피었어! 꽃구경하러 가자!'], [() => TOWNS.park.pic(), '놀이공원이랑 과자 도시에 벽돌 길이 생겼어! 걸어가 볼까?']]],
+  ['1.107.0', '2027-01-02', [[() => thumb('Bbrush', BIG.brush[2]), '반짝이는 곳을 쓱쓱 문질러 봐! 거의 다 닦으면 저절로 깨끗해져!']]],
+  ['1.106.0', '2027-01-02', [['basket', '심부름을 가면 머리 위에 갈 곳이 그림으로 나와! 반짝반짝 빛나는 곳으로 가자!'], [() => thumb('ermk', MISS.errand.make), '바구니를 손에 들고 출발! 무엇을 살지 그림을 잘 봐!']]],
+  ['1.105.0', '2027-01-02', [['flag', '깃발을 누르면 불 끄기랑 심부름 같은 할 일만 나와!'], [() => thumb('Bnum', BIG.num[2]), '숫자 공부랑 한글 블록은 유치원에 가면 할 수 있어!']]],
+  ['1.104.1', '2027-01-02', [['star', '단추에 그림이 생겼어! 하고 싶은 그림을 콕 눌러 봐!']]],
+  ['1.104.0', '2027-01-02', [['hand', '가까이 있는 것마다 단추가 나와! 작은 단추도 콕 눌러 봐!']]],
   ['1.103.0', '2027-01-02', [['news', '게시판에서 엄마 아빠는 글로 보고, 나는 그림으로 봐!']]],
   ['1.101.2', '2027-01-02', [['net', '친구가 안 보이던 것을 고쳤어! 친구가 오면 손을 흔들어 주자!']]],
   ['1.101.1', '2027-01-02', [['phone', '핸드폰 단추가 다시 동글동글해졌어! 전화를 눌러서 친구를 불러 봐!']]],
@@ -188,6 +194,7 @@ const HOW = {
   '내가 키운 공룡이 공룡 마을에 살아!': ['내 공룡 돌보기', [['place:공룡 마을', '공룡 마을에서 내 공룡 옆으로 가!'], ['feed', '돌보기를 누르고 밥도 주고 목욕도 시켜!', 'tap']], 'place:공룡 마을']
 };
 const nwSpot = n => { if (n === 'aunt') n = Object.keys(HOUSES).find(babyIn) || n; /* 이모네가 지금 사는 집 */ for (const t in MPL) { const l = MPL[t].find(q => q[0] === n); if (l) return l } return null }, nwSpotPic = l => (l[4] || (() => housePic(l[0])))();
+share({ nwSpot });
 const nwSrc = p => { if (typeof p === 'function') return p(); const [k, v] = p.split(':'); return !v ? '' : k === 'play' ? thumb('B' + v, BIG[v][2]) : k === 'miss' ? thumb('m' + v, MISS[v].make) : k === 'furn' ? thumb('f' + v, () => makeFurn(v, FCOL[firstCol(v)])) : k === 'town' ? TOWNS[v].pic() : nwSpotPic(nwSpot(v)) };
 const nwPic = p => { const s = nwSrc(p); return s ? `<img alt="" src="${s}">` : ico(IC[p] ? p : 'star') }, nwDay = d => { const [, m, q] = d.split('-'); return `${+m}월 ${+q}일` }, unread = () => raw('newsv') !== NEWS[0][0];
 const nwTitle = t => HOW[t]?.[0] || t;

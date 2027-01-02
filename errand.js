@@ -35,27 +35,61 @@ function erRing(q = erNew()) {
 }
 
 /* ---------- 심부름 한 번 ---------- */
-const erAt = n => { const a = V.acts.find(a => a.name === n); return a ? { x: a.x, z: a.z } : { x: 0, z: 9 } };
+const erAt = n => { const a = V.acts.find(a => a.name === n); if (a) return { x: a.x, z: a.z }; const l = nwSpot(n); return l ? { x: l[1], z: l[2] } : { x: 0, z: 9 } }; // 무지개마을은 가까이 가야 지어지므로, 아직 없으면 지도에 적힌 문 앞으로
 // 다리를 건너야 하는 곳은 다리부터, 햇살마을을 오가야 하면 지도 단추가 반짝인다
 const erVia = p => { if (P.ride?.kind === 'plane') return p; if (mapTip(p)) { leadMap(p); return null } const l = nextWay(p.x, p.z), w = l?.find((q, i) => { const d = Math.hypot(q[0] - P.x, q[1] - P.z), n = l[i + 1]; return d > 5 && !(n && Math.hypot(n[0] - P.x, n[1] - P.z) < Math.hypot(n[0] - q[0], n[1] - q[1])) }); /* 이미 지나온 길목은 건너뛰어, 화살표가 뒤를 가리키지 않는다 */ return w ? { x: w[0], z: w[1], to: p } : p };
 const erFolk = () => { const q = ER.q, r = q.id && N.R[q.id]; if (r) return r.d.m === 0 && r.py < 1 && !atSea() ? { r, x: r.px, z: r.pz } : null; const f = FR[q.who]; return f && !f.away && !f.on ? { f, x: f.px, z: f.pz } : null };
 const erTo = () => { const f = ER.q.id || FR[ER.q.who] ? erFolk() : null; if (f) return f; const h = HOUSES[myHouse()]; return h ? { x: h.x, z: h.z + 6 } : { x: -14, z: -18.2 } }; // 부탁한 사람이 마을에 있으면 그 사람에게, 없으면 우리 집 앞에
 function erBack(end) {
   const who = () => typeof ER.q.who === 'number' && ER.q.id ? hante(erName(ER.q)) + ' 가져다주자!' : ER.q.id || FR[ER.q.who] ? '가족에게 가져다주자!' : '우리 집으로 가져가자!';
-  return { t: ERI[ER.q.k] ? who : () => who().replace('가져다주자', '가자').replace('가져가자', '가자'), pic: () => erFace(ER.q), at: () => { const p = erTo(); if (p.f && near(p.x, p.z, 14)) { p.f.stay = 1; p.f.quiet = 4 } return erVia(p) }, ok: () => { const p = erTo(); return P.y < 1 && near(p.x, p.z, P.ride ? 7 : 3.2) }, done: erDone };
+  return { t: ERI[ER.q.k] ? who : () => who().replace('가져다주자', '가자').replace('가져가자', '가자'), pic: () => erFace(ER.q), spot: () => { const p = erTo(); return p.f || p.r ? [p, erFace(ER.q)] : [p, housePic(myHouse() || 'home'), erFace(ER.q)] }, at: () => { const p = erTo(); if (p.f && near(p.x, p.z, 14)) { p.f.stay = 1; p.f.quiet = 4 } return erVia(p) }, ok: () => { const p = erTo(); return P.y < 1 && near(p.x, p.z, P.ride ? 7 : 3.2) }, done: erDone };
 }
 const hante = w => w + '한테';
 MISS.errand = {
   name: '가족 심부름', c: '#ffe9d2', make: () => mk(g => { basketM(g); for (const [k, x, z] of [['apple', -.25, .1], ['bread', .22, -.12]]) { const q = grp(g, x, .5, z); q.scale.setScalar(.5); ERI[k][2](q) } }), ask: () => erRing(), end: '심부름 끝! 정말 잘했어!', steps: [],
   begin() {
     const q = ER.q ??= erNew(), k = q.k, I = ERI[k]; this.set = 0; ER.got = 0; ER.away = 0; clearInterval(erT);
-    if (I) { const at = erAt(I[1]); this.steps = [{ t: erGo[I[1]], pic: () => erPic(k), at: () => erVia(at), ok: () => P.y < 1 && near(at.x, at.z, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && erShop(1), 60) }, { t: () => `${NC[q.n]} 개를 담자!`, pic: () => erPic(k), at: () => erVia(at), ok: () => { if (ER.got) return true; if (!near(at.x, at.z, 8)) ER.away = 1; else if (ER.away && $('panel').hidden && near(at.x, at.z, P.ride ? 6 : 2.6)) erShop(); return false } }, erBack()] }
-    else if (k === 'wash') this.steps = [{ t: '세차장에 가자!', pic: () => erPic(k), at: () => erVia({ x: WASHAT[0], z: WASHAT[1] }), ok: () => P.y < 1 && near(...WASHAT, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && !MINI && openWash('car'), 60) }, { t: '자동차를 깨끗하게 씻자!', pic: () => erPic(k), at: () => erVia({ x: WASHAT[0], z: WASHAT[1] }), ok: () => ER.got }, erBack()];
-    else { const f = ER.dog = DOGS.find(d => d.id === k), [x, z] = pick([[19, -9], [-20.5, 12.5], [5, 40.5], [17, 20], [-22, 25]].filter(p => !near(...p, 14))); f.x = x; f.z = z; f.hold = 1e6; this.steps = [{ t: `${DOGS.find(d => d.id === k).name}, 어디 있니? 찾아보자!`, pic: () => erPic(k), at: () => ({ x: f.x, z: f.z }), ok: () => { f.hold = 1e6; return P.y < 1 && near(f.x, f.z, P.ride ? 4.5 : 2.6) }, done() { f.hold = 0; f.fan = 1e6; f.k.happy = 3; bark(f.pitch); burst(V.sc, f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 16, 4, 3) } }, erBack()] }
+    if (I) { const at = erAt(I[1]), spot = () => [at, nwSpot(I[1])[4](), erPic(k)]; this.steps = [{ t: erGo[I[1]], pic: () => erPic(k), spot, at: () => erVia(at), ok: () => P.y < 1 && near(at.x, at.z, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && erShop(1), 60) }, { t: () => `${NC[q.n]} 개를 담자!`, pic: () => erPic(k), spot, at: () => erVia(at), ok: () => { if (ER.got) return true; if (!near(at.x, at.z, 8)) ER.away = 1; else if (ER.away && $('panel').hidden && near(at.x, at.z, P.ride ? 6 : 2.6)) erShop(); return false } }, erBack()] }
+    else if (k === 'wash') { const spot = () => [{ x: WASHAT[0], z: WASHAT[1] }, nwSpot('세차장')[4]()]; this.steps = [{ t: '세차장에 가자!', pic: () => erPic(k), spot, at: () => erVia({ x: WASHAT[0], z: WASHAT[1] }), ok: () => P.y < 1 && near(...WASHAT, P.ride ? 6 : 2.6), done: () => setTimeout(() => M.cur === 'errand' && !MINI && openWash('car'), 60) }, { t: '자동차를 깨끗하게 씻자!', pic: () => erPic(k), spot, at: () => erVia({ x: WASHAT[0], z: WASHAT[1] }), ok: () => ER.got }, erBack()] }
+    else { const f = ER.dog = DOGS.find(d => d.id === k), [x, z] = pick([[19, -9], [-20.5, 12.5], [5, 40.5], [17, 20], [-22, 25]].filter(p => !near(...p, 14))); f.x = x; f.z = z; f.hold = 1e6; this.steps = [{ t: `${DOGS.find(d => d.id === k).name}, 어디 있니? 찾아보자!`, pic: () => erPic(k), spot: () => [f, erPic(k)], at: () => ({ x: f.x, z: f.z }), ok: () => { f.hold = 1e6; return P.y < 1 && near(f.x, f.z, P.ride ? 4.5 : 2.6) }, done() { f.hold = 0; f.fan = 1e6; f.k.happy = 3; bark(f.pitch); burst(V.sc, f.x, 1.5, f.z, ['#ff5a80', '#ff9cc6'], 16, 4, 3) } }, erBack()] }
+    erHold(); erSign();
   },
-  off() { ER.bag?.parent?.remove(ER.bag); ER.bag = null; if (ER.dog) { ER.dog.hold = 0; ER.dog.fan = 5; ER.dog = null } if (!$('panel').hidden && $('panel').className.startsWith('mart er')) closePanel(true); ER.q = null }
+  off() { erDrop(); if (SG.on) SG.b.visible = SG.m.visible = false; if (ER.dog) { ER.dog.hold = 0; ER.dog.fan = 5; ER.dog = null } if (!$('panel').hidden && $('panel').className.startsWith('mart er')) closePanel(true); ER.q = null }
 };
-function erBag() { ER.bag?.parent?.remove(ER.bag); const g = ER.bag = grp(kid.b, .62, .55, .3), { k, n } = ER.q; g.scale.setScalar(.62); basketM(g); for (let i = 0; i < Math.min(n, 5); i++) { const q = grp(g, Math.sin(i * 1.9) * .26, .42 + (i > 2 ? .22 : 0), Math.cos(i * 1.9) * .26); q.scale.setScalar(.36); ERI[k][2](q) } }
+/* ---------- 심부름을 받은 것을 글 없이도 알게: 손에 든 것, 머리 위 그림, 반짝이는 자리 ----------
+   손: 사러 갈 때는 빈 바구니와 살 것을 그린 쪽지, 세차는 양동이, 강아지 찾기는 뼈다귀. 사고 나면 바구니가 찬다
+   머리 위: 지금 갈 곳의 그림(가게, 찾을 강아지, 부탁한 사람이나 집). 그 자리에는 빛기둥과 별이 반짝인다
+   걸음(steps)마다 spot()이 [자리, 그림, 구석에 얹을 작은 그림]을 돌려준다. 가게는 생김새가 비슷해서 살 것을 함께 그린다. 내 화면에서만 보인다. 길은 전처럼 강아지나 파랑새가 안내한다(guide.js) */
+const SG = { on: 0, t: 0, key: '' }, bucketM = g => { add(g, cyl(.56, .42, .72, 22), '#58a6ff', 0, .36); add(g, torus(.56, .05), '#2f7bdc', 0, .72, 0, { r: [1.57, 0, 0] }); add(g, torus(.54, .045, Math.PI), '#dfe4f5', 0, .72, 0); for (const [x, z, r] of [[-.2, .1, .26], [.2, .12, .22], [0, -.2, .28], [.05, .1, .2]]) add(g, ball(r, 14), W, x, .76, z) }, boneM = g => { const q = grp(g, 0, .5, 0); q.rotation.z = .5; add(q, capsule(.13, .7), '#fff3dc', 0, 0, 0, { r: [0, 0, 1.57] }); for (const x of [-.45, .45]) for (const y of [-.15, .15]) add(q, ball(.2, 14), '#fff3dc', x, y) };
+// 그림을 얹은 이름표: 바탕을 그리고, 그림 [주소, x, y, 크기]은 읽히는 대로 얹는다
+function card(s, w, h, bg, l) { s.material.map?.dispose(); const x = s.material.map = canvasTex(w, h, bg), c = x.image.getContext('2d'); s.material.needsUpdate = true; for (const [u, a, b, z] of l) { const im = new Image(); im.onload = () => { c.drawImage(im, a, b, z, z); x.needsUpdate = true }; im.src = u } }
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h) }, spr = (g, o) => { const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, ...o })); g.add(s); return s };
+function erDrop() { const g = ER.bag; ER.bag = null; kid.hold = 0; if (!g) return; g.parent?.remove(g); g.traverse(m => { if (m.isSprite) { m.material.map?.dispose(); m.material.dispose() } }) }
+function erHold(full) {
+  erDrop(); const { k, n } = ER.q, g = ER.bag = grp(kid.arms[1], 0, -.5, 0), q = grp(g, .1, ERI[k] ? -.8 : k === 'wash' ? -.94 : -.38, .1); q.scale.setScalar(.75); g.scale.setScalar(.01); kid.hold = 1; SG.pop = 0;
+  if (!ERI[k]) return k === 'wash' ? bucketM(q) : boneM(q); basketM(q);
+  if (full) { for (let i = 0; i < Math.min(n, 5); i++) { const o = grp(q, Math.sin(i * 1.9) * .28, .42 + (i > 2 ? .24 : 0), Math.cos(i * 1.9) * .28); o.scale.setScalar(.42); ERI[k][2](o) } return }
+  const c = Math.min(n, 5), r = Math.ceil(n / 5), w = c * 100 + 28, h = r * 100 + 28, s = spr(q, { depthTest: false, depthWrite: false }), z = n < 3 ? 1.45 : n < 4 ? 1.15 : .9; s.scale.set(w / 128 * z, h / 128 * z, 1); s.center.set(c > 2 ? .2 : .35, 0); s.renderOrder = 11; s.position.set(0, .5, 0);
+  card(s, w, h, x => { x.fillStyle = '#fff'; x.strokeStyle = '#ffb01f'; x.lineWidth = 8; rr(x, 5, 5, w - 10, h - 10, 26); x.fill(); x.stroke() }, Array.from({ length: n }, (_, i) => [erPic(k), 16 + i % 5 * 100, 16 + (i / 5 | 0) * 100, 94]));
+}
+const erBag = () => erHold(1);
+function erSign() { // 처음 한 번만 만든다
+  SG.key = ''; SG.p = null; burst(V.sc, P.x, 2.4 + P.y, P.z, ['#ffd93b', '#fff3b8', '#ff9cc6'], 20, 4, 3); if (SG.on) return; SG.on = 1;
+  const b = SG.b = spr(V.sc, { depthTest: false, depthWrite: false }), m = SG.m = grp(V.sc); b.renderOrder = 12; b.center.set(.5, 0); b.visible = m.visible = false;
+  const fade = canvasTex(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,214,60,0)'); g.addColorStop(1, 'rgba(255,214,60,.85)'); c.fillStyle = g; c.fillRect(0, 0, w, h) }), flat = o => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, ...o });
+  SG.beam = add(m, new T.CylinderGeometry(1.5, 1.5, 11, 28, 1, true), flat({ map: fade }), 0, 5.5, 0, { flat: 1 }); SG.rings = [0, .5].map(o => { const r = add(m, new T.RingGeometry(.82, 1, 40), flat({ color: '#ffb000' }), 0, .07, 0, { r: [-1.57, 0, 0], flat: 1 }); r.o = o; return r });
+  const star = canvasTex(64, 64, c => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * .6283 - 1.57, r = i % 2 ? 12 : 27; c.lineTo(32 + Math.cos(a) * r, 33 + Math.sin(a) * r) } c.closePath(); c.fillStyle = '#ffd93b'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineJoin = 'round'; c.stroke(); c.fill() }); SG.stars = Array.from({ length: 9 }, (_, i) => { const s = spr(m, { map: star, depthWrite: false }); s.i = i; return s });
+  V.steps.push(signStep);
+}
+function signStep(dt) {
+  const s = M.cur === 'errand' && ER.q && step(), on = !!s?.spot; if (ER.bag) { const a = kid.arms[1]; SG.pop = Math.min(1, SG.pop + dt * 2.2); const e = SG.pop; ER.bag.scale.setScalar(Math.max(.01, e * (1 + Math.sin(e * 3.14) * .5))); ER.bag.rotation.set(-a.rotation.x, 0, -a.rotation.z); ER.bag.visible = !P.ride; kid.hold = P.ride ? 0 : 1 }
+  SG.b.visible = SG.m.visible = on; if (!on) return; SG.t += dt; const [p, u, w] = s.spot(), b = SG.b, m = SG.m;
+  if (u !== SG.key) { SG.key = u; SG.bt = 0; card(b, 200, 226, c => { c.fillStyle = '#fff'; c.strokeStyle = '#ffb01f'; c.lineWidth = 9; c.lineJoin = 'round'; c.beginPath(); c.moveTo(76, 184); c.lineTo(100, 219); c.lineTo(124, 184); c.stroke(); rr(c, 6, 6, 188, 180, 46); c.stroke(); c.fill(); c.beginPath(); c.moveTo(74, 180); c.lineTo(100, 214); c.lineTo(126, 180); c.fill() }, w ? [[u, 14, 8, 150], [w, 102, 96, 86]] : [[u, 20, 16, 160]]) }
+  const e = SG.bt = Math.min(1, SG.bt + dt * 2.5), z = (SG.near = lerp(SG.near ?? 1, Math.hypot(p.x - P.x, p.z - P.z) < 7 ? .65 : 1, Math.min(1, dt * 5))) * (P.ride ? 3.2 : 2.7) * e * (1 + Math.sin(e * 3.14) * .35); b.scale.set(Math.max(.01, z), Math.max(.01, z * 1.13), 1); b.position.set(P.x, P.y + (P.ride ? 3.9 : 2.75) + Math.sin(SG.t * 3) * .1, P.z);
+  const d = Math.hypot(p.x - P.x, p.z - P.z); if (!SG.p || Math.hypot(p.x - SG.p[0], p.z - SG.p[1]) > 6) SG.p = [p.x, p.z]; SG.p[0] = lerp(SG.p[0], p.x, Math.min(1, dt * 8)); SG.p[1] = lerp(SG.p[1], p.z, Math.min(1, dt * 8)); m.position.set(SG.p[0], 0, SG.p[1]);
+  SG.beam.material.opacity = clamp((d - 2) / 8, .35, 1) * (.85 + Math.sin(SG.t * 4) * .15); for (const r of SG.rings) { const k = (SG.t * .7 + r.o) % 1; r.scale.setScalar(.5 + k * 2); r.material.opacity = 1 - k }
+  for (const q of SG.stars) { const k = (SG.t * .32 + q.i / 9) % 1, a = q.i * 2.4 + SG.t * .8; q.position.set(Math.cos(a) * 1.7, .3 + k * 5.5, Math.sin(a) * 1.7); q.scale.setScalar(1.3 * Math.sin(k * 3.14) * (1 + Math.sin(SG.t * 9 + q.i) * .2)) }
+}
 
 /* ---------- 가게: 부탁받은 것을 숫자만큼 담는다 ---------- */
 function erShop(first) {
@@ -84,5 +118,5 @@ function erGot(r, k) {
   if (k === 21) { snd.yay(); burst(V.sc, P.x, 3, P.z, ['#ff5a80', '#ff9cc6'], 26, 4, 3); talk(iga(nmOf(r.d)) + ' 심부름을 해 줬어!', true); say('심부름을 해 줬어!'); return true } if (k === 22) { talk('다음에 한대!'); return true } if (k === 23) { snd.star(); talk('심부름을 간대!'); return true }
   if (!(k >= 1000 && k < 1000 + ERKEY.length * 20)) return false; const key = ERKEY[(k - 1000) / 20 | 0], n = (k - 1000) % 20; if (ERI[key] ? n < 1 || n > 10 : n) return true; if (!started || M.cur || RC || CALL || onStage() || boatRide() || atSea() || !$('invite').hidden || !$('draw').hidden) { emote(22, r.id); return true } if (!$('panel').hidden) closePanel(true); if (!$('phone').hidden) closePhone(); erRing({ k: key, n, who: r.d.n, id: r.id }); return true;
 }
-share({ ER, ERI, erVia, basketM, erAt, isFam });
+share({ SG, ER, ERI, erVia, basketM, erAt, isFam });
 })();

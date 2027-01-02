@@ -45,23 +45,32 @@ function washArch() { const g = grp(); for (const s of [-1, 1]) { add(g, rbox(.7
 let washM = null;
 openWash = function (id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바로 고를 것, next: 끝나면 할 일, house, home: 돌아갈 자리 }
   const C = WASH[id], m = cameFrom({ sc: new T.Scene(), cam: funCam(12.4, 3.6, id === 'brush' ? 3 : 2.5), lum: [2.4, 1.6, [4, 12, 11], 10] }, ...(id === 'car' ? WASHAT : [SQ.yard[0] + 4.2, SQ.yard[1] + 4.4]), '깨끗하게 씻었다!'), sc = m.sc; if (op) { m.house = op.house; m.home = op.home } C.room(sc);
-  let ob = null, spots = [], phase = 'menu', held = 0, idle = 0, t = 0, snT = 0, tool = null, kind = Object.keys(C.L)[0], bye = 0;
+  let ob = null, spots = [], phase = 'menu', held = 0, idle = 0, t = 0, snT = 0, tool = null, auto = 0, kind = Object.keys(C.L)[0], bye = 0;
   const cards = on => { $('minibar').innerHTML = on ? Object.entries(C.L).map(([k, c]) => `<button data-wsh="${k}" style="background:${c[1]}"><img alt="" src="${thumb('wsh' + id + k, c[2])}"><span>${c[0]}</span></button>`).join('') : ''; $('minibar').hidden = !on }, info = () => $('mini-info').textContent = C.n;
   const setTool = k => { if (tool) sc.remove(tool); tool = grp(sc, 3.4, 1.6, 2.6); tool.k = k; WTOOL[k](tool) };
-  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .5, 0); kid.pose = 'wave'; info(); if (op) return m.pick(op.k); cards(1); talk(C.ask) }; m.stop = () => { $('minibar').innerHTML = '' };
+  m.start = () => { kid.wear(S.wear); sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, .5, 0); kid.pose = 'wave'; info(); if (op) return m.pick(op.k); cards(1); talk(C.ask) }; m.stop = () => { help(0); $('minibar').innerHTML = '' };
   m.pick = k => {
-    if (phase !== 'menu') return; snd.tap(); kind = k; cards(0); if (ob) sc.remove(ob.g); ob = C.L[k][3](); sc.add(ob.g); spots = []; sc.updateMatrixWorld(true); kid.pose = 'stand'; bye = 0;
+    if (phase !== 'menu') return; snd.tap(); kind = k; cards(0); if (ob) sc.remove(ob.g); ob = C.L[k][3](); sc.add(ob.g); spots = []; auto = 0; sc.updateMatrixWorld(true); kid.pose = 'stand'; bye = 0;
     const put = (p, n, germ) => { const g = grp(sc), dirt = germ ? germM() : add(g, ball(C.sp, 16), pick(C.cols || ['#9a6b45', '#855836', '#a9784f']), 0, 0, 0, { s: [rnd(1.1, 1.5), rnd(.85, 1.15), .4], flat: 1 }), foam = foamM(C.sp * 1.15); g.add(dirt, foam); g.position.copy(p); g.lookAt(v3.copy(p).add(n)); foam.scale.setScalar(.01); foam.visible = false; ob.g.attach(g); const s = { g, dirt, foam, d: 1, f: 0, w: new T.Vector3() }; spots.push(s); return s };
     if (ob.teeth) { const gm = shuf(ob.teeth.map((_, i) => i)).slice(0, 4); ob.teeth.forEach((q, i) => { const p = q.getWorldPosition(new T.Vector3()); p.z += .22; put(p, new T.Vector3(0, 0, 1), gm.includes(i)).tooth = q }) }
     else { // 앞에서 보이는 자리에만 골고루 얼룩을 묻힌다
       const r = new T.Raycaster(), b = new T.Box3().setFromObject(ob.g), dir = new T.Vector3(0, 0, -1), nm = new T.Matrix3(); for (let i = 0, gap = 1.05; i < 600 && spots.length < 11; i++) { if (i % 120 === 119) gap *= .8; r.set(v3.set(rnd(b.min.x, b.max.x), rnd(Math.max(b.min.y, ob.y0 || 0) + .15, b.max.y), 14).clone(), dir); const h = r.intersectObject(ob.g, true).find(q => !q.object.material.transparent); if (!h?.face) continue; const n = h.face.normal.clone().applyMatrix3(nm.getNormalMatrix(h.object.matrixWorld)).normalize(); if (n.z < .4 || spots.some(s => s.p0.distanceTo(h.point) < gap)) continue; put(h.point, n).p0 = h.point.clone() } }
     phase = 'rub'; idle = 0; setTool(C.tool); snd.star(); talk(op ? op.ask || C.ask : C.rub)
   };
+  // 한 자리를 k만큼 닦는다. 거품이나 작은 크기에 가려 안 보일 만큼 남으면 다 닦은 것이다
+  const wipe1 = (s, k) => {
+    s.g.getWorldPosition(s.w); if (phase === 'rub') { s.d -= k; if (s.d < .25) s.d = 0; s.f = 1 - s.d; if (!s.d) { tone(rnd(700, 1000), 1300, 0, .1, 'sine', .1); if (s.tooth) burst(sc, s.w.x, s.w.y, s.w.z + .3, ['#9be04f', '#fff'], 5, 3) } }
+    else { s.f -= k; if (s.f < .25) s.f = 0; if (!s.f) { snd.star(); burst(sc, s.w.x, s.w.y, s.w.z + .3, ['#fff', '#cdeeff', '#fff3b8'], 7, 3, 4); if (s.tooth) s.tooth.material = mat('#ffffff', { roughness: .25 }) } }
+  }, still = s => phase === 'rub' ? s.d : s.f, busy1 = () => phase === 'rub' || phase === 'rinse', part = () => 1 - spots.reduce((a, s) => a + still(s), 0) / spots.length;
+  const help = rubHelp(m, { part: () => auto ? 1 : part() / RUBBED, left: () => auto ? [] : spots.filter(still).map(s => { const p = s.g.getWorldPosition(s.w); return [p.x, p.y, p.z + .3] }), c: '#58c8f5' });
   const rub = k => {
-    if (phase !== 'rub' && phase !== 'rinse') return; let hit = 0; for (const s of spots) { s.g.getWorldPosition(s.w); const [x, y] = onPlane(s.w.z); if (Math.hypot(x - s.w.x, y - s.w.y) > .85) continue;
-      if (phase === 'rub' && s.d > 0) { hit = 1; s.d = Math.max(0, s.d - k); s.f = 1 - s.d; if (!s.d) { tone(rnd(700, 1000), 1300, 0, .1, 'sine', .1); if (s.tooth) burst(sc, s.w.x, s.w.y, s.w.z + .3, ['#9be04f', '#fff'], 5, 3) } } if (phase === 'rinse' && s.f > 0) { hit = 1; s.f = Math.max(0, s.f - k); if (!s.f) { snd.star(); burst(sc, s.w.x, s.w.y, s.w.z + .3, ['#fff', '#cdeeff', '#fff3b8'], 7, 3, 4); if (s.tooth) s.tooth.material = mat('#ffffff', { roughness: .25 }) } } }
-    if (hit) { idle = 0; if (now - snT > .11) { snT = now; phase === 'rub' ? noise(0, .09, 2600, .1) : noise(0, .13, 1500, .09, 700) } }
-    if (phase === 'rub' && spots.every(s => !s.d)) { phase = 'wait'; t = .7; m.nx = () => { phase = 'rinse'; idle = 0; setTool('water'); talk(C.rinse) } } else if (phase === 'rinse' && spots.every(s => !s.f)) done()
+    if (!busy1() || auto) return; let hit = 0; for (const s of spots) { s.g.getWorldPosition(s.w); const [x, y] = onPlane(s.w.z); if (Math.hypot(x - s.w.x, y - s.w.y) > .85 || !still(s)) continue; hit = 1; wipe1(s, k) }
+    if (hit) { idle = 0; if (now - snT > .11) { snT = now; phase === 'rub' ? noise(0, .09, 2600, .1) : noise(0, .13, 1500, .09, 700) } } if (part() >= RUBBED) auto = .01;
+  };
+  // 거의 다 닦았으면 남은 자리가 하나씩 반짝이며 저절로 깨끗해지고, 다음으로 넘어간다
+  const tidy = dt => {
+    if (!auto || !busy1()) return; auto += dt; const l = spots.filter(still); if (l.length) { if (auto < .15) return; auto = .01; const s = l[0]; wipe1(s, 1); return burst(sc, s.w.x, s.w.y, s.w.z + .4, ['#ffd93b', '#fff'], 9, 3, 3) }
+    auto = 0; if (phase === 'rub') { phase = 'wait'; t = .7; m.nx = () => { phase = 'rinse'; idle = 0; setTool('water'); talk(C.rinse) } } else done()
   };
   const done = () => { phase = 'wait'; t = 4.2; m.nx = op ? op.next : () => { phase = 'menu'; kid.pose = 'wave'; cards(1); talk('또 해 볼까?') }; sc.remove(tool); tool = null; snd.yay(); if (!op) stars(1); did('wash'); if (id === 'car') ER.got = 1; kid.pose = 'cheer'; ob.joy = 1; ob.happy?.(); bye = 1; for (let i = 0; i < 5; i++) setTimeout(() => MINI === m && burst(sc, rnd(-3.5, 3.5), rnd(3, 5.5), 1.5, ['#fff', '#cdeeff', '#ffd93b', '#ff9cc6'], 20, 5, 6), i * 320); talk(C.end) };
   m.how = () => { if (phase === 'menu') return [barBtn()]; const s = (phase === 'rub' || phase === 'rinse') && spots.find(s => phase === 'rub' ? s.d : s.f); if (!s) return null; const { x, y, z } = s.g.getWorldPosition(new T.Vector3()); return [[x, y, z], [x + .6, y + .3, z], [x - .5, y - .2, z], [x + .5, y, z]] };
@@ -69,7 +78,7 @@ openWash = function (id, op) { // op: 이어서 하는 놀이(bed.js). { k: 바�
   m.step = dt => {
     kid.g.position.set(op ? 99 : cam.aspect > 1 ? -4.9 : -3.9, 0, cam.aspect > 1 ? .6 : 2.6); ob?.step?.(dt); if (pid === null) held = 0; if (phase === 'wait' && (t -= dt) <= 0) { const f = m.nx; phase = 'x'; f() }
     if (tool) { const [x, y] = held ? onPlane(2.4) : [3.4 + Math.sin(now * 2) * .2, 1.8 + Math.sin(now * 3) * .12]; tool.position.lerp(v3.set(x + (held && tool.k === 'water' ? .9 : 0), y + (held && tool.k === 'water' ? 1 : 0), 2.4), Math.min(1, dt * 16)); if (held && tool.k !== 'water') tool.rotation.z = Math.sin(now * 22) * .1; if (held && tool.k === 'water') for (let i = 0; i < 2; i++) { const d = add(sc, ball(.09, 8), '#8fe3ff', tool.position.x - .25 + rnd(-.4, .4), tool.position.y - .35, 2.3, { flat: 1 }); d.v = new T.Vector3(rnd(-3.2, -1.6), rnd(-4, -2), rnd(-3, -1)); d.g = 12; d.life = .5; bits.push(d) } }
-    if ((phase === 'rub' || phase === 'rinse') && (idle += dt) > 9) { idle = 0; talk('아직 남은 곳이 있어! 콕콕 문질러 봐!') }
+    tidy(dt); help(dt, busy1()); if (busy1() && (idle += dt) > 9) { idle = 0; talk('아직 남은 곳이 있어! 반짝이는 곳을 문질러 봐!') }
     for (const s of spots) { const w = idle > 4 || (idle < 1.5 && spots.filter(q => phase === 'rub' ? q.d : q.f).length < 4) ? 1 + Math.sin(now * 7) * .16 : 1; s.dirt.visible = s.d > .02; s.dirt.parent.scale.setScalar(1); if (s.d) { const k = .35 + s.d * .65; s.dirt.scale.set(...(s.k0 ??= s.dirt.scale.toArray()).map(v => v * k * w)) } s.foam.visible = s.f > .02; s.foam.scale.setScalar(Math.max(.01, s.f * (phase === 'rinse' ? w : 1))); s.foam.rotation.z += dt * .4 }
   };
   m.peek = () => ({ phase, left: spots.filter(s => phase === 'rinse' ? s.f : s.d).length, at: spots.filter(s => phase === 'rinse' ? s.f : s.d).map(s => { s.g.getWorldPosition(v3).project(cam); return [v3.x, v3.y] }) }); m.bar = 1; washM = m; m.air = 'bath'; openMini(m);
@@ -113,11 +122,11 @@ openParty = function () {
     else if (k === 'ok' && ph === 'end') begin1()
   };
   // 크림 바르기: 손가락이 지나간 자리에 크림이 묻고, 골고루 바르면 완성된다
-  const SP = [[0, 1.26, 0], ...[0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * 1.047) * 1.15, 1.26, Math.cos(i * 1.047) * 1.15]), ...[-1, -.5, 0, .5, 1].map(a => [Math.sin(a) * 1.74, .78, Math.cos(a) * 1.74])]; let cr = '', dab = [], dabT = 0;
+  const SP = [[0, 1.26, 0], ...[0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * 1.047) * 1.15, 1.26, Math.cos(i * 1.047) * 1.15]), ...[-1, -.5, 0, .5, 1].map(a => [Math.sin(a) * 1.74, .78, Math.cos(a) * 1.74])]; let cr = '', dab = [], dabT = 0; const help = rubHelp(m, { part: () => dab.length / (SP.length * RUBBED - 1), left: () => SP.filter((_, i) => !dab.some(q => q.i === i)).map(p => cake.localToWorld(v3.set(p[0], p[1] + .15, p[2])).toArray()), c: '#ff9cc6' });
   const dabs = () => { for (const q of dab) cake.remove(q); dab = [] }, crOn = k => { if (k === cr) return; cr = k; for (const q of dab) q.traverse(o => o.isMesh && (o.material = mat(CREAM[k][1]))); talk(CREAM[k][0] + '! 쓱쓱 발라 보자!') };
   const spread = () => {
     if (ph !== 'cream' || !cr) return; idle = 0; SP.forEach((p, i) => { if (dab.some(q => q.i === i)) return; cake.localToWorld(v3.set(...p)).project(cam); if (Math.hypot((v3.x - ptr.x) * cam.aspect, v3.y - ptr.y) > .13) return; const g = grp(cake, ...p); g.i = i; add(g, ball(.5, 18), CREAM[cr][1], 0, 0, 0, { s: i > 6 ? [1, 1, .4] : [1.25, .34, 1.25] }); if (i > 6) g.rotation.y = Math.atan2(p[0], p[2]); g.pop = 1; dab.push(g); tone(380 + dab.length * 30, 480 + dab.length * 30, 0, .09, 'sine', .1) }); if (now - dabT > .13) { dabT = now; noise(0, .12, 700, .09, 400) }
-    if (dab.length < SP.length - 1) return; const k = cr; cr = ''; pullEnd(); dabs(); bar(''); const g = creamM(CREAM[k][1]); g.pop = 1; cake.add(g); snd.star(); burst(sc, 0, 2.9, 1.2, ['#fff', CREAM[k][1]], 14, 3); wait(.9, () => { ph = 'top'; topBar(); ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!') })
+    if (dab.length < SP.length * RUBBED - 1) return; const k = cr; cr = ''; pullEnd(); dabs(); bar(''); const g = creamM(CREAM[k][1]); g.pop = 1; cake.add(g); snd.star(); burst(sc, 0, 2.9, 1.2, ['#fff', CREAM[k][1]], 14, 3); wait(.9, () => { ph = 'top'; topBar(); ask('케이크를 콕콕 눌러서 예쁘게 꾸며 봐!') })
   };
   const knifeM = k => mk(g => { add(g, rbox(.3, 1.15, .07, .03), '#dfe4f5', 0, .2); add(g, cyl(.1, .11, .8, 12), '#d98a3f', 0, 1.15); add(g, ball(.3, 16), CREAM[k][1], 0, -.25, .08, { s: [1, .8, .6] }) });
   // 케이크에서 손가락이 가리키는 자리. 옆이면 옆에 붙는다
@@ -148,7 +157,7 @@ openParty = function () {
     else if (ph === 'pump') { const g = bal.at(-1); g.n++; g.s = .35 + g.n * .16; sh = 1; tone(240 + g.n * 70, 420 + g.n * 80, 0, .18, 'sine', .16); noise(0, .15, 700, .12); if (g.n < 5) return; g.str.visible = true; g.fly = [[-3.1, 3.9, -1], [3.1, 4.1, -1], [0, 4.3, -1.6]][bi]; bi++; snd.star(); if (bi === 3) { wait(1.2, end) } else { talk('둥실둥실! 하나 더 불어 보자!'); wait(1, () => { ph = 'pump'; newBal() }) } }
   };
   m.step = dt => {
-    const w = cam.aspect > 1; kid.g.position.set(w ? -4.3 : -3.5, 0, w ? 1.2 : 3); guests.forEach((g, i) => { g.step(dt, 0); g.g.visible = w || i === 0 || i === 3 }); if (ph === 'wait' && (t -= dt) <= 0) { const f = nx; ph = 'x'; f() }
+    help(dt, ph === 'cream' && !!cr); const w = cam.aspect > 1; kid.g.position.set(w ? -4.3 : -3.5, 0, w ? 1.2 : 3); guests.forEach((g, i) => { g.step(dt, 0); g.g.visible = w || i === 0 || i === 3 }); if (ph === 'wait' && (t -= dt) <= 0) { const f = nx; ph = 'x'; f() }
     for (const g of cake.children) { if (g.dy) { g.position.y = Math.max(0, g.position.y - dt * 7); if (!g.position.y) { g.dy = 0; noise(0, .1, 400, .25); tone(160, 90, 0, .16, 'sine', .25); burst(sc, 0, 2.2, 1.9, ['#fff', '#ffe6b0'], 10, 3) } } if (g.pop) { g.pop = Math.max(0, g.pop - dt * 4); g.scale.setScalar(1 + Math.sin(g.pop * 6.28) * .35 * g.pop) } if (g.fl?.visible) g.fl.scale.set(1, 1 + Math.sin(now * 13 + g.id) * .16, 1) }
     sh = Math.max(0, sh - dt * 4); bal.forEach((g, i) => { g.scale.setScalar(lerp(g.scale.x, g.s, Math.min(1, dt * 9)) * (g.fly || g !== bal.at(-1) ? 1 : 1 + Math.sin(sh * 6.28) * .05)); if (g.fly) { g.position.lerp(v3.set(...g.fly), Math.min(1, dt * 1.6)); g.rotation.z = Math.sin(now * 1.5 + i * 2) * .08 } });
     if (['top', 'candle', 'blow', 'pump'].includes(ph) && (idle += dt) > 10) ask(say9)
