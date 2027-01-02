@@ -118,7 +118,7 @@
 :root :is(.netrow,.again,.waiting,.near,.duo,.ptrow,.opts,.tabs2) button{background:#fff;border:2.5px solid var(--line);color:var(--ink)}
 :root :is(.netrow,.ptrow) .bad{background:#fde3da;border-color:#f0b5a4;color:#b3402e}
 :root :is(.ptrow,.tabs2) [aria-pressed=true]{background:#ffe08a;border-color:#eebb4e}:root .opts button[aria-pressed=true]{background:#fff3cd;border:4px solid #f0b948}
-:root :is(.ptset section,.news section,.duo,.edl,.me,.code span,.pics button,.seeme .pic,.nwpic,.nwtxt p,.lbf,.putask>img){background:#fff;border:2.5px solid var(--line)}:root .ptset p{color:#8a6b53}
+:root :is(.ptset section,.news section,.ntp section,.ntl button,.ntnav button,.duo,.edl,.me,.code span,.pics button,.seeme .pic,.nwpic,.nwtxt p,.lbf,.putask>img){background:#fff;border:2.5px solid var(--line)}:root .ptset p{color:#8a6b53}
 :root .ptset section{border-radius:24px}:root .news .new{box-shadow:0 0 0 3px #fbe2a2;border-color:#f0b948}
 :root :is(.near img,.seeme .line svg,.mem img){background:#f8eed3}:root .famask>img{background:#f8eed3}:root .kshelf{background:#f6ebcf}
 :root .nwdots i{background:#f3e6c8}:root .nwdots .on{background:var(--red)}:root .nwbtn button{border:2.5px solid var(--line);box-shadow:var(--soft)}
