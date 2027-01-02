@@ -401,6 +401,19 @@ async function main() {
     } finally { await g.page.evaluate(o => { S.study.dance = JSON.parse(o) ?? undefined; if (!S.study.dance) delete S.study.dance; save('study', S.study) }, was) }
   }]);
   for (const k of ['b-miss', 'b-mail', 'b-tmap', 'b-menu', 'b-bag']) jobs.push(['button:' + k, async g => { await began(g, k => $(k).click(), k) }]);
+  // 물건이 많아 한 화면을 넘어도 칸이 눌려 포개지지 않는지(1.144.1)
+  jobs.push(['bag:full', async g => {
+    const v = g.page.viewportSize(), old = await g.page.evaluate(() => { const o = JSON.stringify([S.nt.it, S.nt.fl, S.nt.fos, S.nt.bug, S.food, S.own]); for (const k in GIT) S.nt.it[k] = 3; for (const k in FLW) S.nt.fl[k] = 2; for (const k in FOOD) S.food[k] = 4; FOSSILS.forEach((_, i) => S.nt.fos[i] = 1); BUGS.forEach((_, i) => S.nt.bug[i] = 1); S.own = [...new Set([...S.own, ...Object.keys(FURN).slice(0, 60).map(k => 'f:' + k)])]; return o });
+    try {
+      for (const [width, height] of [[874, 402], [1180, 820]]) {
+        await g.page.setViewportSize({ width, height });
+        for (const t of ['mat', 'food', 'furn', 'gem']) {
+          const bad = await g.page.evaluate(t => { openBag(t); const l = [...document.querySelectorAll('.bagl button')].map(b => b.getBoundingClientRect()); if (l.length < 20) return '칸이 ' + l.length + '개뿐'; if (l.some(r => Math.abs(r.width - r.height) > 2)) return '칸이 네모가 아님'; return l.some((a, i) => l.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)) ? '칸이 포개짐' : '' }, t);
+          if (bad) throw Error(`${t} ${width}x${height}: ${bad}`);
+        }
+      }
+    } finally { await g.page.setViewportSize(v); await g.page.evaluate(o => { closePanel(true); [S.nt.it, S.nt.fl, S.nt.fos, S.nt.bug, S.food, S.own] = JSON.parse(o) }, old) }
+  }]);
   for (const t of ['mat', 'food', 'furn', 'gem']) jobs.push(['bag:' + t, async g => { for (let i = 0; i < 3; i++) { await g.page.evaluate(([t, i]) => { closePanel(true); S.nt.it = { wood: 3, apple: 2 }; S.food = { milk: 2 }; openBag(t); const l = document.querySelectorAll('[data-bg]'); if (!l.length) throw Error('가방이 비어 있음'); l[i % l.length].click(); [...document.querySelectorAll('[data-bga]')].at(-1)?.click() }, [t, i]); await g.run(3500); await poke(g, 5); if (!await home(g)) throw Error('마을로 돌아오지 못함') } }]);
   // 꾸밀 때의 손가락: 고르지 않은 가구는 끌리지 않고, 고른 것만 옮겨지고, 벽 위쪽까지 볼 수 있다
   jobs.push(['deco:hand', async g => {
