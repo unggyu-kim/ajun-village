@@ -33,7 +33,7 @@ function wipe(fn, door) {
 }
 setMode = function (m) { JOY.end(); shStop(); mode = m; document.body.dataset.mode = m; P.held = 0; hud() };
 
-function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...inHome(4.6, 2.2), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? claimable() ? '빈집이야! 우리 집으로 할까?' : '빈집이야!' : houseName(who || 'home') + '에 놀러 왔다!') }, 1) }
+function enterHouse(who) { if (P.ride) dismount(); snd.door(); lastTown = who ? [HOUSES[who].x, HOUSES[who].z + 6.4] : [-14, -18]; wipe(() => { useHome(who); setMode('home'); H.sc.add(kid.g); kid.umb.visible = false; place(...entrySpot(), 0); petHome(); kid.pose = 'wave'; setTimeout(() => kid.pose === 'wave' && (kid.pose = 'stand'), 1600); hud(); talk(atMine() ? '우리 집에 왔다!' : who && !liveIn(who).length ? claimable() ? '빈집이야! 우리 집으로 할까?' : '빈집이야!' : houseName(who || 'home') + '에 놀러 왔다!') }, 1) }
 function exitHouse() { if (edit) endEdit(); snd.door(); wipe(() => { if (H.who === 'moon') kid.wear(S.wear); setMode('town'); V.sc.add(kid.g); kid.pose = 'stand'; place(...lastTown, 0); petHome() }, H.who !== 'moon') }
 // 집 단추. 탈것을 타고 있으면 내려서 간다: 비행기는 공항에 내린 다음, 배는 선착장에 대 놓고, 경주는 그만두고
 function goHome() { if (busy) return; const go = () => enterHouse(myHouse()); if (RC) endRace(); if (!P.ride) return go(); if (boatRide()) { seaHome(); return go() } dismount(go, 1) }
@@ -130,7 +130,7 @@ function tapAt() {
   tapping = 1; swiftSee(); try { tapDo() } finally { tapping = 0 }
 }
 function tapDo() {
-  if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks.filter(g => g.visible), 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); if (stairGo(o)) return; const [x, z] = stairAt(o) || back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } signTap() }
+  if (raidTap()) return; if (putTap() || hgTap() || seaTap() || playTap()) return; if (tapHost()) return; if (mode === 'home') { const o = find(H.picks.filter(g => g.visible), 'item'); if (o && HOMEACT[o.t]) { snd.tap(); hop(o); if (stairGo(o)) return; const [x, z] = stairAt(o) || back(o); go(x, z, { run: () => HOMEACT[o.t](o), r: .7 }); return } if (!o && entryTap()) return; signTap() }
   else { let a = find(V.picks, 'act'); a = tapSmall(a) || a; if (a) { snd.tap(); if (a.obj.parent && !a.still) jelly(V.rides.some(r => r.act === a) ? a.obj.children[0] : a.obj); if (P.ride && a === P.ride.act) return special(); if (a.still) return a.run(); if (P.ride?.kind !== 'plane' && !(((M.cur && !(M.i === 0 && step()?.at()?.act === a)) || RC || P.ride?.kind === 'guest') && P.ride)) { if (P.ride && V.rides.some(r => r.act === a)) { dismount(); } a.poke?.(); go(a.x, a.z, a); return } } else signTap() }
 }
 // 작은 것은 48픽셀까지 빗나가도 잡힌다. 곤충(small 2)은 나무나 건물과 겹쳐도 먼저, 나머지(small 1)는 다른 것을 누르지 않았을 때만. 누를 수 있는 거리는 go와 같다
@@ -159,7 +159,7 @@ function skirt(bx, bz, l) {
 }
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 function move(dt) {
-  const o = P.ride; if (o?.kind === 'guest') return guestMove(); const hw = hdMove(dt); if (hw !== null) return hw; if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (JOY.on) follow(); let sp = 0;
+  const o = P.ride; if (o?.kind === 'guest') return guestMove(); const hw = hdMove(dt); if (hw !== null) return hw; if (o?.kind === 'boat') return boatMove(dt); if (JOY.on) { P.act = null; P.held = 1 } if (JOY.on) follow(); if (mode === 'home') entryPush(dt); let sp = 0;
   if (o?.kind === 'plane') {
     P.air += dt; o.v = lerp(o.v, o.speed, dt * .9); P.y = lerp(P.y, P.air > 1.3 ? 13 : 0, dt * .8); let turn = 0;
     if (P.air > 2) { let w = null; if (JOY.on) w = Math.atan2(JOY.x, JOY.y); else if (Math.hypot(P.x, P.z) > 72 && Math.hypot(P.x - N2.x, P.z - N2.z) > N2.r + 14 && Math.hypot(P.x - N3.x, P.z - N3.z) > N3.r + 14) w = Math.atan2(-P.x, -P.z); if (w !== null) turn = clamp(angle(w - P.h), -1, 1) } P.h += turn * dt * 1.5; P.x += Math.sin(P.h) * o.v * dt; P.z += Math.cos(P.h) * o.v * dt;

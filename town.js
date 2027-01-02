@@ -118,7 +118,7 @@ function setHome(c, h) { delete AMV[c]; if (TOWN[c]) { TOWN[c].h = h; TOWN[c].t 
 function claim(k) {
   const home = k === 'home', was = home || liveIn(k).length, l = home ? [meId()] : movers(k), from = [...new Set(l.map(c => resOf(c)?.h))].filter(h => HOUSES[h] && h !== k); for (const c of l) setHome(c, k);
   if (!was) { HL[k] = { by: meId(), L: firstRoom(k) }; HPEND[k] = meId(); rawSave('hl', HL); rawSave('hlp', HPEND) } for (const h of from) packTo(h, k);
-  wipe(() => { if (!home) delete homes[k]; useHome(home ? undefined : k); H.sc.add(kid.g); place(...inHome(4.6, 2.2), 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') })
+  wipe(() => { if (!home) delete homes[k]; useHome(home ? undefined : k); H.sc.add(kid.g); place(...entrySpot(), 0); petHome(); hud(); townSeen(); snd.yay(); cheer(3); for (let i = 0; i < 4; i++) setTimeout(() => mode === 'home' && burst(H.sc, rnd(-3, 9), 4, 1, undefined, 28, 6, 6), i * 300); talk('이제 여기가 우리 집이야! 예쁘게 꾸며 보자!') })
 }
 
 /* ---------- 한 가족에 집은 한 채 ----------

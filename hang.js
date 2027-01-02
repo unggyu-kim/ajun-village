@@ -5,15 +5,16 @@
 share({ hangFaces, hangSet, hangRead, hangFix, hangPlace, hangCheck, hangHit, hangShow });
 const ROT = { l: Math.PI / 2, r: -Math.PI / 2, h: 0 }, side = w => w === 'l' || w === 'r', TOP = 5.9;
 // 걸 수 있는 벽면 { w, at: 면의 x(또는 z), s~e: 벽을 따라간 처음과 끝 }. 문과 창문이 있는 곳은 빼고, 이어진 곳은 하나로 합친다
-function hangFaces(p, a, ow) {
+function hangFaces(p, a, ow, en = '') { // en: 그 층에 있는 현관의 자리. 거기에는 걸지 않는다
+  const at = +en.slice(1), B = en[0] === 'b' ? at : -1, S = en[0] === 's' ? at : -1;
   const l = [], run = (n, size, zero, ok, face) => { let s = null; for (let i = 0; i <= n; i++) { const v = i < n && ok(i); if (v && s === null) s = i; if (!v && s !== null) { face(zero + s * size, zero + i * size); s = null } } };
-  run(4, RW, RX0, c => p[c] > 0, (s, e) => l.push({ w: '', at: WALLZ, s, e }));
-  for (let b = 0; b < 5; b++) for (const w of ['l', 'r']) run(WZ, TD, RZ0, r => { const A = (p[b - 1] || 0) * 3 > r, B = (p[b] || 0) * 3 > r; return (w === 'l' ? B && !A : A && !B) && !ow[b * WZ + r] }, (s, e) => l.push({ w, out: 1, at: RX0 + RW * b + (w === 'l' ? .09 : -.09), s, e }));
+  run(WNX, TW, RX0, c => p[c / 3 | 0] > 0 && c !== B, (s, e) => l.push({ w: '', at: WALLZ, s, e }));
+  for (let b = 0; b < 5; b++) for (const w of ['l', 'r']) run(WZ, TD, RZ0, r => { const A = (p[b - 1] || 0) * 3 > r, B = (p[b] || 0) * 3 > r; return (w === 'l' ? B && !A : A && !B) && !ow[b * WZ + r] && b * WZ + r !== S }, (s, e) => l.push({ w, out: 1, at: RX0 + RW * b + (w === 'l' ? .09 : -.09), s, e }));
   for (let c = 1; c < WNX; c++) for (const w of ['l', 'r']) run(WZ, TD, RZ0, r => { const k = (c - 1) * WZ + r; return a[k] === 1 && tileOn(p, c - 1, r) && tileOn(p, c, r) }, (s, e) => l.push({ w, at: RX0 + TW * c + (w === 'l' ? .19 : -.19), s, e }));
   for (let r = 1; r < WZ; r++) run(WNX, TW, RX0, c => a[WV + (r - 1) * WNX + c] === 1 && tileOn(p, c, r - 1) && tileOn(p, c, r), (s, e) => l.push({ w: 'h', at: RZ0 + TD * r + .19, s, e }));
   return l;
 }
-const facesOf = (h, fl) => hangFaces(h.L.p[fl], h.wl[fl], h.ow[fl]);
+const facesOf = (h, fl) => hangFaces(h.L.p[fl], h.wl[fl], h.ow[fl], fl ? '' : h.L.en);
 const along = (o, w = o.w) => side(w) ? o.z : o.x, plane = (o, w = o.w) => side(w) ? o.x : o.z;
 // 그 벽면에서 벽 끝을 넘지 않는 자리
 const hangFit = (f, rad, v) => { const m = Math.min(f.w ? rad * .9 : .4 + rad * .5, (f.e - f.s) / 2); return clamp(v, f.s + m, f.e - m) };
@@ -22,7 +23,7 @@ const hangStr = o => o.hang && o.w ? o.w + Math.max(0, o.z - RZ0).toFixed(2) : o
 function hangRead(o) { const m = /^([lrh])(\d+(?:\.\d+)?)$/.exec(o.d || ''); o.w = m ? m[1] : ''; o.d = ''; o.r = m ? ROT[m[1]] : 0; o.z = m ? RZ0 + +m[2] : WALLZ }
 const faceAt = (l, w, x, z) => l.find(f => f.w === w && Math.abs(f.at - (side(w) ? x : z)) < .5 && (side(w) ? z : x) > f.s - .2 && (side(w) ? z : x) < f.e + .2);
 // 저장된 기록: 걸려 있던 벽이 없으면 뒷벽으로 옮긴다
-function hangFix(L) { for (const i of L.items) { if (!HANG.has(i[0])) continue; const m = /^([lrh])(\d+(?:\.\d+)?)$/.exec(i[8] || ''), fl = i[6] || 0; if (m && faceAt(hangFaces(L.p[fl], wallArr(L.wl[fl]), outArr(L.ow[fl])), m[1], i[1], RZ0 + +m[2])) continue; i.length = Math.min(i.length, 8); i[1] = clampIn(L.p[fl], i[1], 0, .4)[0] } }
+function hangFix(L) { for (const i of L.items) { if (!HANG.has(i[0])) continue; const m = /^([lrh])(\d+(?:\.\d+)?)$/.exec(i[8] || ''), fl = i[6] || 0; if (m && faceAt(hangFaces(L.p[fl], wallArr(L.wl[fl]), outArr(L.ow[fl]), fl ? '' : L.en), m[1], i[1], RZ0 + +m[2])) continue; i.length = Math.min(i.length, 8); i[1] = clampIn(L.p[fl], i[1], 0, .4)[0] } }
 // 그 벽면에서 가까운 빈자리
 function hangPlace(f, t, v, y) {
   const rad = FURN[t][1]; let b = [hangFit(f, rad, v), y], bd = 1e9; for (let i = f.s + .2; i < f.e; i += .5) for (let j = 1.6; j <= 4.6; j += .6) { const q = hangFit(f, rad, i); let c = Math.hypot(q - v, (j - y) * .6); for (const o of H.items) if (o.hang && o.w === f.w && Math.abs(plane(o) - f.at) < .5) { const d = Math.hypot(q - along(o), j - o.y), e = (rad + o.rad) * .85; if (d < e) c += 12 + (e - d) * 20 } if (c < bd) { bd = c; b = [q, j] } } return b;

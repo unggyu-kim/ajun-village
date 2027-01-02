@@ -102,7 +102,7 @@ function wallStep(h, dt) {
     }
     g.userData.low = low; const q = low ? (!edit && HV.p < -.1 ? .06 : WLOW) : 1; g.scale.y = Math.abs(g.scale.y - q) < .01 ? q : lerp(g.scale.y, q, Math.min(1, dt * 9));
   }
-  hangShow(h);
+  entryStep(h, dt); hangShow(h);
 }
 
 /* ---------- 손가락으로 긋기 ---------- */
@@ -114,7 +114,8 @@ Object.assign(IC, {
   wwin: '<path d="M6 8h36v32H6z" fill="#fff" stroke="#d9c49a" stroke-width="3"/><path d="M11 13h26v22H11z" fill="#9fe3ff"/><path d="M24 13v22M11 24h26" stroke="#fff" stroke-width="4"/>',
   wrub: '<path d="M17 41L5 29 27 7l15 15-19 19z" fill="#ff86b5"/><path d="M17 41L5 29l9-9 15 15-6 6z" fill="#fff3f7"/><path d="M12 43h31" stroke="#b9bfd6" stroke-width="4"/>'
 });
-const WTOOLS = [['wdraw', '벽', 1], ['wdoor', '문', 2], ['wwin', '창문', 3], ['wrub', '지우개', 0]]; 
+const WTOOLS = [['wdraw', '벽', 1], ['wdoor', '문', 2], ['wwin', '창문', 3], ['wrub', '지우개', 0], ['wentry', '현관', 4]]; // 현관은 door.js
+
 /* 문 색: 처음 색이 아닌 문만 [금의 번호 36진수 두 글자, FCOL 번호 + 1 한 글자]로 이어 적는다 */
 let DCOL = 0, FCOLN = 0, DPART = 0; /* DPART: 지금 칠하는 곳. 0 문, 1 문틀. 문틀 색은 df에 문 색과 똑같이 적는다 */ const doorCol = c => { if (!c) return ['#58a6ff', '#bfe3ff']; const q = new T.Color(FCOL[c - 1]), l = q.getHSL({}).l; return [FCOL[c - 1], l > .85 ? '#bfe3ff' : '#' + q.lerp(new T.Color('#fff'), .62).getHexString()] };
 function doorArr(s) { const a = Array(WNUM).fill(0); if (typeof s === 'string' && s.length <= WNUM * 3 && /^([0-9a-z]{3})*$/.test(s)) for (let i = 0; i < s.length; i += 3) { const k = parseInt(s.slice(i, i + 2), 36), c = parseInt(s[i + 2], 36); if (k < WNUM && c <= FCOL.length) a[k] = c } return a }
@@ -124,8 +125,8 @@ const wallList = () => WTOOLS.map(([i, n, k]) => `<button data-wt="${k}" aria-pr
 const frameCol = c => c ? FCOL[c - 1] : '#c98a4b', doorList = () => { const b = $('decolist'), x = b.scrollLeft; b.innerHTML = wallList(); b.scrollLeft = x };
 function doorPart(i) { DPART = i; snd.tap(); doorList(); talk(i ? '문틀은 무슨 색이 좋을까? 색을 고르고 문을 눌러 봐!' : '문은 무슨 색이 좋을까? 색을 고르고 문을 눌러 봐!') }
 function doorPick(c) { DPART ? FCOLN = c : DCOL = c; snd.tap(); doorList(); talk('색을 바꿀 문을 눌러 봐!') }
-const WHINT = ['지울 벽을 문질러 봐!', '손가락으로 죽 그으면 벽이 생겨!', '색을 고르고 벽을 눌러 봐! 문이 생겨!', '창문을 달 벽을 눌러 봐!'];
-function wallPick(k) { WT = k; snd.tap(); $('decolist').innerHTML = wallList(); talk(WHINT[k]) }
+const WHINT = ['지울 벽을 문질러 봐!', '손가락으로 죽 그으면 벽이 생겨!', '색을 고르고 벽을 눌러 봐! 문이 생겨!', '창문을 달 벽을 눌러 봐!', '현관을 옮길 벽을 눌러 봐! 초록 동그라미에 놓을 수 있어!'];
+function wallPick(k) { WT = k; if (k === 4 && H.fl) H.go(0), deco('build'); showMarks(); snd.tap(); $('decolist').innerHTML = wallList(); talk(WHINT[k]) }
 const floorAt = () => { ray.setFromCamera(ptr, cam); upPlane.constant = 0; const g = ray.ray.intersectPlane(upPlane, v3); return g ? [g.x, g.z] : null };
 const wallSet = a => { H.L.wl[H.fl] = wallStr(a); buildWalls(H, H.fl) };
 function edgeNear(x, z, max, ok) { let b = -1, bd = max; for (let k = 0; k < WNUM; k++) { if (!edgeOn(H.p[H.fl], k) || !ok(k)) continue; const [X, Z] = edgeXZ(k), v = k < WV, d = Math.hypot(Math.max(0, Math.abs(x - X) - (v ? 0 : TW / 2 - .3)), Math.max(0, Math.abs(z - Z) - (v ? TD / 2 - .3 : 0))); if (d < bd) { bd = d; b = k } } return b }
@@ -139,23 +140,26 @@ function wallHit(max) {
   if (g[1] - RZ0 < Math.min(bd, 1) && p[Math.floor((g[0] - RX0) / RW)]) return { back: [g[0], 3.8] }; return b >= 0 ? outer(b, g[1]) : k < 0 ? {} : { k };
 }
 function winPut(h) { // 바깥벽과 뒷벽의 창문: 누르면 달리고, 달린 것을 누르면 떼어진다
-  const s = WS; s.full = 1; let at; if (h.item) { const o = h.item; at = [o.x, o.y, WALLZ + .5]; stash(o) } else if (h.back) { if (!WT) return; if (H.items.length >= ITEMMAX) { snd.no(); return talk('집이 꽉 찼어! 하나를 치워 볼까?') } const [x, y] = H.free('window', ...h.back); H.add(['window', x, y, 0, 1, 1, H.fl]); at = [x, y, WALLZ + .5] }
+  const s = WS; s.full = 1; let at; if (h.o != null && !H.fl && H.door.k === 's' + h.o) { snd.no(); return talk('여기는 현관이야!') } if (h.item) { const o = h.item; at = [o.x, o.y, WALLZ + .5]; stash(o) } else if (h.back) { if (!WT) return; if (H.items.length >= ITEMMAX) { snd.no(); return talk('집이 꽉 찼어! 하나를 치워 볼까?') } const [x, y] = H.free('window', ...h.back); H.add(['window', x, y, 0, 1, 1, H.fl]); at = [x, y, WALLZ + .5] }
   else { const a = [...H.ow[H.fl]]; if (!WT && !a[h.o]) return; a[h.o] = a[h.o] ? 0 : 3; H.L.ow[H.fl] = wallStr(a); buildWalls(H, H.fl); at = [RX0 + RW * (h.o / WZ | 0), 3, RZ0 + TD * (h.o % WZ + .5)] }
   s.n = 1; WT ? snd.star() : snd.tap(); burst(H.sc, ...at, undefined, 14, 4); if (WT && !h.item) say('창문!');
 }
 function wallDown() {
+  if (WT === 4) return entryDown();
   const g = floorAt(); if (!g) return; WS = { was: JSON.stringify(H.data()), base: [...H.wl[H.fl]], at: g, path: [], n: 0 }; const a = WS.base;
   if (WT === 1) { WS.c = clamp(Math.round((g[0] - RX0) / TW), 0, WNX); WS.r = clamp(Math.round((g[1] - RZ0) / TD), 0, WZ) }
   else { const h = wallHit(WT ? 1.8 : 1.2), k = h.k ?? -1; if (h.item || h.back || h.o != null) { WS.done = !!WT || !!h.item; if (WT === 2) { snd.no(); return talk('문은 안쪽 벽에 달 수 있어!') } return winPut(h) } if (WT === 0) return rub(k); WS.done = 1; if (k < 0) { snd.no(); return talk('벽을 먼저 그어 볼까?') } const b = [...a], dye = WT === 2 && a[k] === 2 && (DPART || doorArr(H.L.dc?.[H.fl])[k] !== DCOL), old = a[k] === 2; b[k] = b[k] === WT && !dye ? 1 : WT; if (WT === 2) { if (!old || !DPART) doorSet(k, b[k] === 2 ? DCOL : 0); if (!old || DPART || b[k] !== 2) doorSet(k, b[k] === 2 ? FCOLN : 0, 'df') } WS.n = 1; wallSet(b); snd.star(); const [x, z] = edgeXZ(k); burst(H.sc, x, 2, z, undefined, 14, 4); say(b[k] === 2 ? '문!' : b[k] === 3 ? '창문!' : '벽!') }
 }
 function rub(k) { if (k < 0 || !H.wl[H.fl][k]) return; const a = [...H.wl[H.fl]], [x, z] = edgeXZ(k); a[k] = 0; WS.n++; wallSet(a); snd.tap(); burst(H.sc, x, 1, z, ['#fff4dd', '#e8d3a8'], 8, 3) }
 function wallMove() {
+  if (WT === 4) return entryMove();
   const g = WS && !WS.done && floorAt(); if (!g) return; if (!WT) { const [x, z] = WS.at, n = Math.ceil(Math.hypot(g[0] - x, g[1] - z) / .5); for (let i = 1; i <= n; i++) rub(edgeNear(lerp(x, g[0], i / n), lerp(z, g[1], i / n), .7, k => H.wl[H.fl][k] > 0)); WS.at = g; return }
   const fc = clamp((g[0] - RX0) / TW, 0, WNX), fr = clamp((g[1] - RZ0) / TD, 0, WZ), l = WS.path, was = l.length + ':' + l[l.length - 1]; for (let i = 0; i < 40; i++) { const dc = fc - WS.c, dr = fr - WS.r, h = Math.abs(dc) >= Math.abs(dr); if (Math.max(Math.abs(dc), Math.abs(dr)) < .62) break; const s = Math.sign(h ? dc : dr), k = h ? edgeH(Math.min(WS.c, WS.c + s), WS.r) : edgeV(WS.c, Math.min(WS.r, WS.r + s)); h ? WS.c += s : WS.r += s; l.length && l[l.length - 1] === k && k >= 0 ? l.pop() : l.push(k) }
   if (was !== l.length + ':' + l[l.length - 1]) wallDraw();
 }
 function wallDraw() { const a = [...WS.base]; WS.n = 0; for (const k of WS.path) if (k >= 0 && !a[k] && edgeOn(H.p[H.fl], k)) { a[k] = 1; WS.n++ } wallSet(a); tone(420 + WS.path.length * 30, 520 + WS.path.length * 30, 0, .08, 'triangle', .15) }
 function wallUp(ok) {
+  if (WT === 4) { const was = entryUp(ok); if (was) { HIST.push(was); if (HIST.length > 40) HIST.shift(); undoShow(); H.save() } return }
   const s = WS; WS = null; if (!s) return; if (!ok) return s.n ? H.open(JSON.parse(s.was), 1) : undefined; if (WT === 1 && !s.path.length) { const k = edgeNear(...s.at, 1.5, k => !s.base[k]); if (k >= 0) { WS = s; s.path = [k]; wallDraw(); WS = null } }
   if (!s.n) return; hangOff(); HIST.push(s.was); if (HIST.length > 40) HIST.shift(); undoShow(); H.save(); if (WT === 1) { snd.star(); say('벽!') }
 }
