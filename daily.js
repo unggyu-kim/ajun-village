@@ -281,12 +281,4 @@ BIG.clock = ['하루 시계', '#ffe2bd', clockM, () => openDay()];
 BIG.bin = ['분리수거', '#d9ecff', () => mk(g => ['paper', 'plastic'].forEach((k, i) => { const b = binM(k); b.g.position.x = (i - .5) * 2.3; b.lid.rotation.x = -.7; g.add(b.g) })), () => openBin()];
 BIG.heart = ['친구 마음', '#ffe1ef', () => mk(g => ['joy', 'sad'].forEach((v, i) => { const k = makeKid(HWEAR[i + 1], i + 1); moodFx(k.head).set(v); k.feel(v, 9); for (let j = 0; j < 20; j++) k.step(.05); k.g.position.x = (i - .5) * 1.7; g.add(k.g) })), () => openHeart()];
 
-/* ---------- 무지개마을 남는 터(8, -168): 네 가지 놀이가 나란히 있다 ---------- */
-function dailyYard(x, z) {
-  const g = grp(V.sc, x, 0, z), b = grp(g); add(b, rbox(20, .08, 5.4, .04), pave('#f3e3bd'), 0, .02, .6, { flat: 1 }); const P0 = [[-7.2, 'bin', '분리수거', '분리수거 하기'], [-1.5, 'road', '길 건너기 연습장', '길 건너기'], [4, 'clock', '하루 시계', '시계 놀이'], [8.4, 'heart', '마음 의자', '친구 마음 알기']];
-  ['paper', 'plastic', 'can'].forEach((k, i) => { const q = binM(k); q.g.scale.setScalar(.62); q.g.position.set(-7.2 + (i - 1) * 1.5, 0, 0); b.add(q.g) }); { const s = signalM(); s.set(0, 1); s.g.scale.setScalar(.7); s.g.position.set(-.4, 0, -.2); b.add(s.g); for (let i = 0; i < 5; i++) add(b, rbox(.36, .03, 2, .01), i % 2 ? TONE.road : W, -2.3 + i * .36, .08, 1.1, { flat: 1 }); }
-  { const c = clockM(); c.scale.setScalar(1.05); c.position.set(4, .3, -.3); b.add(c); add(b, rbox(2.6, .5, 1, .12), '#a5673f', 4, .25, -.3) } { const q = grp(b, 8.4, 0, -.2); add(q, rbox(2.2, .2, .9, .08), '#ff9cc6', 0, .75); add(q, rbox(2.2, 1, .18, .08), '#ff9cc6', 0, 1.35, -.4); for (const s of [-1, 1]) add(q, rbox(.16, .75, .7, .05), W, s * .85, .38); const h = HELP.hug[2](); h.scale.setScalar(.5); h.position.set(0, 1.85, -.35); q.add(h) }
-  bake([b], stillMat); for (const [dx, k, n, v] of P0) { V.obs.push({ x: x + dx, z: z - .2, w: k === 'bin' ? 2.2 : k === 'road' ? 1.2 : 1.3, d: .7 }); const t = grp(g, dx, 0, 0); add(t, rbox(k === 'bin' ? 4.6 : 2.6, 3.4, 1.4), new T.MeshBasicMaterial({ visible: false }), 0, 1.7, 0, { flat: 1 }); V.act(t, n, x + dx, z + 3, 1.3, () => BIG[k][3](), 4).v = v }
-}
-share({ dailyYard });
 })();

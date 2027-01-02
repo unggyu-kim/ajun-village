@@ -5,7 +5,7 @@
    - 집, 마트, 옷가게, 지도, 놀이터 기구, 나무, 꽃, 곤충은 막지 않는다
    - 새 건물에 놀이를 넣으면 SPOTS에 [V.act의 이름]: 놀이를 한 줄 더한다. 자리는 적지 않는다(건물을 옮겨도 리본이 따라간다) */
 (() => {
-const SPOTS = { 유치원: 'kinder', 박물관: 'museum', '뚝딱 작업대': 'craft', 병원: 'doc', '깜짝 알': 'egg2', 배: 'sea', 분리수거: 'bin', '길 건너기 연습장': 'road', '영어 친구 코코': 'pal', 학교: 'school', '하루 시계': 'clock', '마음 의자': 'heart', 사무실: 'job', 방송국: 'job', 동물병원: 'job', 우체국: 'job', '모래 놀이터': 'sand', '아이스크림 종': 'ice', '피자 가게': 'pizza', 과학관: 'lab', '숨바꼭질 꽃밭': 'hide', 바닷가: 'swim', '우주 로켓': 'fly', '표 사는 곳': 'park', '과자 공장': 'candy', '쿠키 반장': 'candy', 공사장: 'dig', '몬스터 섬': 'mon' };
+const SPOTS = { 유치원: 'kinder', 박물관: 'museum', '뚝딱 작업대': 'craft', 병원: 'doc', '깜짝 알': 'egg2', 배: 'sea', '영어 친구 코코': 'pal', 학교: 'school', 사무실: 'job', 방송국: 'job', 동물병원: 'job', 우체국: 'job', '모래 놀이터': 'sand', '아이스크림 종': 'ice', '피자 가게': 'pizza', 과학관: 'lab', '숨바꼭질 꽃밭': 'hide', 바닷가: 'swim', '우주 로켓': 'fly', '표 사는 곳': 'park', '과자 공장': 'candy', '쿠키 반장': 'candy', 공사장: 'dig', '몬스터 섬': 'mon' };
 const HERE = new Set(Object.values(SPOTS)), RB = { at: {}, next: [], pop: [], pass: 0, box: null, bow: null }, MAX = 8;
 const shut = k => !opOn(k), opPass = () => { RB.pass = now + 300 };
 
