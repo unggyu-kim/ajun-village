@@ -3,7 +3,7 @@ let bakery; // 다른 파일도 읽고 바꾸는 값
 (() => {
 share({ nextClamp, nextWay, makeSchool, nextInit, palWalk });
 const N2 = { x: 7, z: -148, r: 70 }, BRW = 2.6; // 가운데와 크기, 다리에서 걸을 수 있는 폭
-const nextDoor = () => mode === 'town' && P.z < -62 && P.y < 3 && !boatRide(), farOff = () => atSea() || nextDoor() || onSun();
+const nextDoor = () => mode === 'town' && P.z < -62 && P.y < 3 && !boatRide(), farOff = () => atSea() || nextDoor() || onSun() || !!brOn();
 const nextGround = (x, z) => Math.hypot(x - N2.x, z - N2.z) < N2.r || (Math.abs(x - N2.x) < 4 && z < -50 && z > -90);
 function nextClamp() { // 마을, 다리, 옆동네 밖으로는 못 나간다. 벗어나면 가장 가까운 땅으로
   const o = P.ride, A = o ? 60 : 67, B = N2.r - (o ? 3.5 : 1), w = o ? 1.6 : BRW, dx = P.x - N2.x, dz = P.z - N2.z, d = Math.hypot(P.x, P.z), e = Math.hypot(dx, dz); if (d <= A || e <= B || (Math.abs(dx) <= w && P.z < -50 && P.z > -90)) return;

@@ -16,14 +16,18 @@ Object.assign(IC, {
 const OUTK = new Set(['seat', 'table', 'light', 'plant', 'toy', 'deco', 'water', 'music', 'tree']);
 const putCan = k => !!FURN[k] && !FURN[k][3] && !HANG.has(k) && (!!prop(k).out || OUTK.has(prop(k).k)) && FURN[k][1] > 0;
 const radOf = (k, s = 1) => Math.max(.6, FURN[k][1] * SIZE[s]), ids = () => [N.uid, ACCT?.g].filter(Boolean);
+/* 놀이공원이 다리로 걸어올 수 있게 가까이 옮겨 왔다(1.143.0). 서버와 기기에는 옮기기 전 자리로 적어 두어서, 전에 놓은 것이 그대로 있고 아직 새 버전이 아닌 기기에도 맞게 보인다.
+   old0: 옮기기 전 놀이공원 가운데. 예전 자리와 새 자리가 조금 겹치므로 읽을 때와 적을 때를 꼭 나누어 쓴다 */
+const old0 = { x: -178, z: 0 }, r2 = v => Math.round(v * 100) / 100, inOld = (x, z) => Math.hypot(x - old0.x, z - old0.z) < PKC.r + 1;
+const putIns = c => inOld(c.x, c.z) ? { ...c, x: r2(c.x + PKC.x - old0.x), z: r2(c.z + PKC.z - old0.z) } : c, putOuts = c => onPark(c.x, c.z) ? { ...c, x: r2(c.x - PKC.x + old0.x), z: r2(c.z - PKC.z + old0.z) } : c;
 function readPut(v) { // 다른 기기에서 온 값은 하나하나 확인하고 쓴다
   try {
     const d = typeof v.d === 'string' ? JSON.parse(v.d) : v; if (typeof d.p !== 'string' || !Object.hasOwn(FURN, d.p) || !putCan(d.p) || ![d.x, d.z].every(q => Number.isFinite(q) && Math.abs(q) < 400)) return null; const n = (q, m, e) => Number.isInteger(q) && q >= 0 && q < m ? q : e;
-    return { p: d.p, x: d.x, z: d.z, r: n(d.r, 8, 0), c: n(d.c, FCOL.length, firstCol(d.p)), s: n(d.s, SIZE.length, 1), b: isB(d.b) || CID.test(d.b) ? d.b : 0, o: String(v.o || ''), t: +v.t || 0, m: v.m ? 1 : 0 };
+    return putIns({ p: d.p, x: d.x, z: d.z, r: n(d.r, 8, 0), c: n(d.c, FCOL.length, firstCol(d.p)), s: n(d.s, SIZE.length, 1), b: isB(d.b) || CID.test(d.b) ? d.b : 0, o: String(v.o || ''), t: +v.t || 0, m: v.m ? 1 : 0 });
   } catch { return null }
 }
 const readAllPut = l => Object.fromEntries(Object.entries(l || {}).filter(([k]) => PID.test(k)).map(([k, v]) => [k, readPut(v)]).filter(q => q[1]));
-const keep = () => { rawSave('plc', ALL); rawSave('plcp', WAIT) }, own = id => !!ALL[id]?.m, mineN = (t, no) => Object.keys(ALL).filter(k => k !== no && ALL[k].m && (!t || townAt(ALL[k].x, ALL[k].z) === t)).length;
+const keep = () => { rawSave('plc', Object.fromEntries(Object.entries(ALL).map(([k, c]) => [k, putOuts(c)]))); rawSave('plcp', WAIT) }, own = id => !!ALL[id]?.m, mineN = (t, no) => Object.keys(ALL).filter(k => k !== no && ALL[k].m && (!t || townAt(ALL[k].x, ALL[k].z) === t)).length;
 // 마을마다 정한 수까지만 그린다. 오래된 것이 먼저다
 function shownIds() { const n = {}, by = {}; return new Set(Object.keys(ALL).sort((a, b) => ALL[a].t - ALL[b].t || (a < b ? -1 : 1)).filter(k => { const t = townAt(ALL[k].x, ALL[k].z), o = ALL[k].o; by[o] = (by[o] || 0) + 1; n[t] = (n[t] || 0) + 1; return ALL[k].m || (by[o] <= MINE && n[t] <= (CAP[t] || CAP0)) })) }
 
@@ -33,7 +37,7 @@ function putIn(l) { // town.js가 마을 기록을 받을 때마다 부른다
   ALL = q; keep(); sync(); if (Object.keys(WAIT).length) later(300);
 }
 let pushT = 0; const later = (ms = 400) => { clearTimeout(pushT); pushT = setTimeout(putPush, ms) };
-const dataOf = c => JSON.stringify({ p: c.p, x: c.x, z: c.z, r: c.r, c: c.c, s: c.s, b: c.b });
+const dataOf = c0 => { const c = putOuts(c0); return JSON.stringify({ p: c.p, x: c.x, z: c.z, r: c.r, c: c.c, s: c.s, b: c.b }) };
 async function putPush() {
   if (!N.ext || !N.db || putPush.on) return; putPush.on = 1;
   for (const id of Object.keys(WAIT)) {
