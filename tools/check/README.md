@@ -5,7 +5,7 @@
 ```
 cd tools/check && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci      # 처음 한 번(브라우저가 없는 컴퓨터면 npx playwright install chromium도)
 node names.js      # 몇 초. 이름 겹침, 없는 이름, 저장 자리, 버전 번호
-node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town:
+node plays.js      # 1분. 놀이를 모두 열어 눌러 보고 마을로 돌아온다. 일부만: node plays.js big:pizza town: / 반씩 나누어: node plays.js 1/2
 node saves.js      # 30초. 예전 기록이 그대로 열리는지, 백업과 되돌리기
 node cover.js      # 8분. 아이폰을 눕힌 크기에서 단추가 만질 것을 가리는지. 일부만: node cover.js big:pal work:
 node speed.js      # 1분. 곳마다 얼마나 무거운지
@@ -19,6 +19,7 @@ node cafe.js       # 1분. 접속한 친구끼리 키즈카페 안에서 만나�
 node sea.js        # 1분. 잠수한 친구끼리 바닷속에서 만나는지 두 기기로(연습용 Firebase가 켜져 있을 때만)
 node hand.js       # 1분. 친구 메뉴와 손잡고 같이 이동하기를 두 화면으로
 node together.js   # 1분. 친구와 함께 보는 집 파티와 식사를 두세 화면으로
+node park.js       # 1분. 놀이공원 놀이기구를 친구와 같이 타는지 두세 화면으로. 일부만: node park.js coaster bump
 node turn.js       # 1분. 집 꾸미기를 한 번에 한 사람만 하는지 세 화면으로
 ```
 

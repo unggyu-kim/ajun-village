@@ -1,7 +1,8 @@
 // 점프 놀이: 알록달록 발판을 폴짝폴짝 건너 깃발까지 간 다음, 튜브를 타고 워터 슬라이드로 바다에 풍덩. 떨어지면 물방울을 타고 바로 그 발판으로 돌아온다
 let openHop; // 놀이공원(park.js)에서 연다
 (() => {
-share({ hopTown, hopPic });
+const HOPM = 38; // 점프 놀이에 있다는 번호(net.js의 where). 18은 바닷속, 19는 키즈카페, 0~17과 20~37은 마을과 집. 같이 들어온 친구가 서로 보인다
+share({ hopTown, hopPic, HOPM });
 const W = '#ffffff', CH = ['#ff5a80', '#ffb01f', '#5ccf76', '#58a6ff', '#b98af0'], SEAY = -1.6;
 /* 발판: [x, y, z, 반지름, 종류, 움직이는 폭]. 종류: flag 깃발(쉬는 곳), side 옆으로, lift 위아래로, mush 통통 버섯, cloud 구름, top 꼭대기 */
 const HP = [[0, 0, 0, 3, 'flag'], [4.7, .3, .2, 1.6], [8.6, .6, -1.2, 1.6], [12.5, 1, .5, 1.6], [16.9, 1.3, -.6, 2.3, 'flag'], [21.4, 1.6, -.6, 1.7, 'side', 1.5], [25.7, 2, -.6, 1.6], [29.8, 2.4, -.6, 1.7, 'lift', .7], [34.4, 2.6, -.6, 2.3, 'flag'], [38.6, 2.6, -.6, 1.6, 'mush'], [43.2, 5.9, -1.2, 2.1], [47.5, 5.6, -.6, 1.6, 'mush'], [52.2, 9, -.8, 2.3, 'flag'], [56.6, 9.3, .7, 1.7, 'cloud'], [60.7, 9.9, -1, 1.7, 'cloud'], [64.8, 10.5, .6, 1.7, 'cloud'], [70.2, 11, -.4, 3.3, 'top']];
@@ -25,6 +26,7 @@ function plateM(p, i) {
   bake([g]); return g;
 }
 const tubeM = () => { const g = grp(); for (let i = 0; i < 8; i++) add(g, torus(.78, .3, .8), i % 2 ? W : '#ff5a80', 0, .3, 0, { r: [1.57, 0, i * .785] }); bake([g]); return g };
+share({ tubeM });
 function hopPic() { return mk(g => { const a = plateM(g, 1), b = plateM(g, 4); a.position.set(-1.6, 0, 0); b.position.set(1.7, 1.3, -.6); const k = tubeM(); k.position.set(-1.4, .1, .4); g.add(k) }) }
 
 /* ---------- 마을에서 보이는 탑과 미끄럼틀: 놀이 속 모양을 줄여서 놓는다 ---------- */
@@ -46,7 +48,7 @@ openHop = function () {
   const shade = add(sc, new T.CircleGeometry(.5, 24), new T.MeshBasicMaterial({ color: '#1f2a4a', transparent: true, opacity: .28, depthWrite: false }), 0, 0, 0, { r: [-1.57, 0, 0], flat: 1 }), bub = add(sc, ball(1.7, 24), mat('#bfeaff', { transparent: true, opacity: .4, roughness: .1 }), 0, 0, 0, { flat: 1 }); bub.visible = false; shade.castShadow = false;
   const tube = tubeM(); tube.position.set(72.3, 11.3, -.4); sc.add(tube); const gold = Array.from({ length: 10 }, (_, i) => { const s = add(sc, starGeo(.42, .14), '#ffd93b'); s.u = .1 + i * .082; s.a = [0, .6, -.6, .3, -.3, .7, 0, -.7, .5, 0][i]; slideAt(s.u); s.position.copy(qp).addScaledVector(qr, Math.sin(s.a) * 1.3).addScaledVector(qu, R1 - Math.cos(s.a) * 1.2 + .1); return s });
   let ph = 'hop', on = PL[0], far = 0, vx = 0, vy = 0, vz = 0, air = 0, coy = 0, want = 0, falls = {}, idle = 0, t = 0, u = 0, v = 0, a = 0, av = 0, got = 0, hd = 1.57, cm = null, from = null; const k = kid.g.position, info = s => $('mini-info').textContent = s, flags = () => info(`깃발 ${PL.filter(p => p.t === 'flag' && p.i && p.i <= far).length} / 3`);
-  const begin = () => { ph = 'hop'; on = PL[0]; far = 0; vx = vy = vz = air = want = u = v = a = av = got = 0; falls = {}; hd = 1.57; kid.pose = 'stand'; sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, hd, 0); k.set(0, 0, 0); tube.position.set(72.3, 11.3, -.4); tube.rotation.set(0, 0, 0); for (const s of gold) s.visible = true; for (const p of PL) { p.big = 0; p.g.scale.setScalar(1) } jb.hidden = false; $('minibar').hidden = true; flags(); cm = null; talk('폴짝폴짝! 발판을 건너서 깃발까지 가자!') };
+  const begin = () => { ph = 'hop'; on = PL[0]; far = 0; vx = vy = vz = air = want = u = v = a = av = got = 0; falls = {}; hd = 1.57; kid.pose = 'stand'; sc.add(kid.g); kid.g.scale.setScalar(1); kid.g.rotation.set(0, hd, 0); k.set(0, 0, 0); if (Object.values(N.R).some(r => r.d.m === HOPM && Math.hypot(r.d.x, r.d.z) < 1.5)) k.z = 1.7; /* 친구가 서 있으면 그 옆에서 */ tube.position.set(72.3, 11.3, -.4); tube.rotation.set(0, 0, 0); for (const s of gold) s.visible = true; for (const p of PL) { p.big = 0; p.g.scale.setScalar(1) } jb.hidden = false; $('minibar').hidden = true; flags(); cm = null; talk('폴짝폴짝! 발판을 건너서 깃발까지 가자!') };
   m.start = () => { kid.wear(S.wear); begin() }; m.again = () => wipe(begin); m.stop = () => { jb.hidden = true; $('minibar').hidden = true; $('minibar').innerHTML = ''; hopM = null };
   m.jump = () => { if (ph === 'hop') { want = .18; idle = 0 } else if (ph === 'slide') hopTone() }; m.tap2 = m.tapUp = () => { if (ph === 'hop') m.jump() };
   const hopTone = () => tone(320, 760, 0, .16, 'sine', .16), land = p => {
@@ -90,6 +92,7 @@ openHop = function () {
     setTimeout(() => { if (MINI !== m || ph !== 'sea') return; const first = !S.park.day.includes('hop'), n = first ? 3 : 1; if (first) { S.park.day.push('hop'); save('park', S.park) } snd.yay(); stars(n); talk(first ? '풍덩! 끝까지 해냈다! 별 세 개!' : '풍덩! 또 해냈다! 별 한 개!'); pkStamp('hop') }, 900);
     setTimeout(() => { if (MINI !== m || ph !== 'sea') return; $('minibar').innerHTML = `<button data-hop="1" class="ok want" aria-label="한 번 더">${ico('again')}</button>`; $('minibar').hidden = false }, 4200);
   };
+  m.nm = HOPM; m.net = () => ({ x: k.x, y: k.y, z: k.z, h: ph === 'slide' ? Math.atan2(qd.x, qd.z) : kid.g.rotation.y, r: ph === 'slide' || ph === 'fly' || ph === 'sea' ? 31 : 0 });
   m.peek = () => ({ ph, far, on: on?.i, back0, x: k.x, y: k.y, z: k.z, u, got, next: PL[Math.min(back0 + 1, 16)] }); m.air = 'park'; openMini(m);
 };
 BIG.hop = ['점프 놀이', '#c9eefc', hopPic, () => openHop(), 1]; // 놀이공원 안에서 연다

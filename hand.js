@@ -56,7 +56,7 @@ function jump(r) {
 }
 // 키즈카페에는 같이 들어가서 저마다 마음껏 놀고, 앞장선 친구가 마을로 나가면 하던 것을 마치고 따라 나간다
 function cafeStep(h, r) {
-  h.in = 1; h.x = null; if (still() || r.d.m === 4 || r.d.m === CAFEM || !MINI.free()) { h.t = 0; return } if ((h.t += 1) < 20) return; // 잠깐 어긋난 소식으로 나가지 않게
+  h.x = null; if (still()) return; h.in = 1; if (r.d.m === 4 || r.d.m === CAFEM || !MINI.free()) { h.t = 0; return } if ((h.t += 1) < 20) return; // 잠깐 어긋난 소식으로 나가지 않게
   h.in = 0; h.t = 0; h.at = 0; h.go = now + 2.5; closeMini(...MINI.home.slice(0, 2), '친구랑 같이 나왔어!');
 }
 function hdStep(dt) {

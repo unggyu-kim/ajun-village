@@ -1,7 +1,7 @@
 // 예전 놀이가 그대로 되는지 자동으로 확인한다. 놀이 목록은 게임에서 읽어 오므로, BIG, MISS, HOMEACT, TOWNS, V.acts에 넣은 새 놀이는 저절로 검사에 들어간다
 // 쓰는 법: node tools/check/plays.js [놀이 이름 일부...]   예) node tools/check/plays.js big:pizza miss:
 const { serve, launch, open } = require('./game.js'), fs = require('fs'), path = require('path');
-const only = process.argv.slice(2), WORK = Math.max(1, Math.min(+process.env.WORKERS || require('os').cpus().length, 6));
+const PART = /^\d+\/\d+$/, only = process.argv.slice(2).filter(a => !PART.test(a)), part = process.argv.slice(2).find(a => PART.test(a))?.split('/').map(Number), WORK = Math.max(1, Math.min(+process.env.WORKERS || require('os').cpus().length, 6));
 const OLD = JSON.parse(fs.readFileSync(path.join(__dirname, 'save-1.62.0.json'), 'utf8')).guest; // 오래 논 아이의 기록
 
 // 게임 안에서 도는 도우미
@@ -237,12 +237,12 @@ async function main() {
     const s = await g.page.evaluate(async () => { const L = H.data(); L.items = [['sofa', 0, -1, 0, 1]]; H.open(L); const o = H.items.find(o => o.t === 'sofa'), y = o.g.scale.y, w = m => new Promise(r => setTimeout(r, m)); let k = 1; HOMEACT.sofa(o); for (let i = 0; i < 9; i++) { feelPre(); feelPost(.03); k = Math.min(k, o.g.scale.y / y) } return k }); if (s > .95) throw Error('소파에 앉아도 눌리지 않음 ' + s);
   }]);
   jobs.push(['key:', async g => { // 컴퓨터 방향키: 누르는 동안 그쪽으로 걷고, 떼면 서고, 글씨를 쓰거나 창이 열려 있으면 걷지 않고, 돌아간 집에서는 보이는 쪽으로 간다
-    const p = g.page, at = () => p.evaluate(() => [P.x, P.z]), no = t => { throw Error(t) }, walk = async (ks, ms = 700) => { const a = await at(); for (const k of ks) await p.keyboard.down(k); await g.run(ms); for (const k of ks) await p.keyboard.up(k); const b = await at(); await g.run(200); const c = await at(); if (Math.hypot(c[0] - b[0], c[1] - b[1]) > .6) no('키를 떼도 계속 걸음: ' + ks); return [b[0] - a[0], b[1] - a[1]] };
+    const p = g.page, at = () => p.evaluate(() => [P.x, P.z]), no = t => { throw Error(t) }, walk = async (ks, ms = 700) => { const a = await at(); for (const k of ks) await p.keyboard.down(k); await g.run(ms); for (const k of ks) await p.keyboard.up(k); const b = await at(); if (await p.evaluate(() => !!P.ride)) { await g.run(1200); const e = await at(); if (Math.hypot(e[0] - b[0], e[1] - b[1]) > 3) no('키를 떼도 차가 멀리 감: ' + ks); await g.run(200); const f = await at(); if (Math.hypot(f[0] - e[0], f[1] - e[1]) > .1) no('키를 떼도 차가 안 섬: ' + ks); return [b[0] - a[0], b[1] - a[1]] } /* 차는 조금 미끄러지다 선다 */ await g.run(200); const c = await at(); if (Math.hypot(c[0] - b[0], c[1] - b[1]) > .6) no('키를 떼도 계속 걸음: ' + ks); return [b[0] - a[0], b[1] - a[1]] };
     await p.evaluate(() => { if (P.ride) dismount(); place(0, 9, 0) }); await g.run(600);
     for (const [ks, x, z] of [[['ArrowRight'], 1, 0], [['ArrowLeft'], -1, 0], [['ArrowDown'], 0, 1], [['ArrowUp'], 0, -1], [['ArrowRight', 'ArrowDown'], .7, .7]]) { const [a, b] = await walk(ks); if (a * x + b * z < 2 || Math.abs(a * z - b * x) > 1.5) no(`${ks}: ${a.toFixed(1)}, ${b.toFixed(1)}`) }
     await p.evaluate(() => { const i = document.createElement('input'); i.id = 'keyt'; document.body.append(i); i.focus() }); let d = await walk(['ArrowRight']); await p.evaluate(() => $('keyt').remove()); if (Math.hypot(...d) > .1) no('글씨를 쓰는데 걸음');
     await p.evaluate(() => panel('집 꾸미기', '')); d = await walk(['ArrowRight']); await p.evaluate(() => closePanel(true)); if (Math.hypot(...d) > .1) no('창이 열렸는데 걸음');
-    await p.evaluate(() => mount(V.car)); await g.run(1500); await p.evaluate(() => document.querySelector('#pbody .ok')?.click()); await g.run(1500); d = await walk(['ArrowDown'], 1500); if (await p.evaluate(() => P.ride?.kind) !== 'car' || Math.hypot(...d) < 2) no('자동차가 가지 않음: ' + d); await p.evaluate(() => dismount()); await g.run(1500);
+    await p.evaluate(() => { const c = V.car; c.x = 0; c.z = 20; c.g.position.set(0, 0, 20); mount(c) }); /* 트인 곳에서 */ await g.run(1500); await p.evaluate(() => document.querySelector('#pbody .ok')?.click()); await g.run(1500); d = await walk(['ArrowDown'], 1500); if (await p.evaluate(() => P.ride?.kind) !== 'car' || Math.hypot(...d) < 2) no('자동차가 가지 않음: ' + d); await p.evaluate(() => dismount()); await g.run(1500);
     await p.evaluate(() => enterHouse()); await g.run(2000); await p.evaluate(() => { const L = H.data(); L.items = []; L.wl = L.ow = ['', '']; H.open(L) });
     for (const t of [0, 1.5708]) { await p.evaluate(t => { place(0, 4, 0); viewTurn(t, 1) }, t); await g.run(900); const [a, b] = await walk(['ArrowRight'], 400), r = a * Math.cos(t) - b * Math.sin(t); if (r < 1 || Math.abs(a * Math.sin(t) + b * Math.cos(t)) > .5) no(`집 안(${t}): ${a.toFixed(1)}, ${b.toFixed(1)}`) }
     await p.evaluate(() => { place(0, 4, 0); startEdit() }); await g.run(800); d = await walk(['ArrowRight']); if (Math.hypot(...d) > .1) no('꾸미는데 걸음'); await p.evaluate(() => { endEdit(); viewTurn(0, 1) }); await g.run(800);
@@ -672,7 +672,7 @@ const u = await g.page.evaluate(() => { $('e-undo').click(); return H.items.filt
     const loud2 = await g.page.evaluate(() => { const r = !$('b-read').hidden || saying.length; N.me = window.me0; closePanel(true); return r }); if (loud || loud2) throw Error('패치 노트를 읽어 줌');
   }]);
 
-  const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))), total = q.length;
+  const q = jobs.filter(([n]) => !only.length || only.some(o => n.includes(o))).filter((_, i) => !part || i % part[1] === part[0] - 1), total = q.length;
   const worker = async g => {
     let job; while (job = q.shift()) {
       const [name, f] = job, t = Date.now(), n0 = g?.bad.length || 0; let err = '';
