@@ -18,6 +18,8 @@ const P2 = {
   pizza: { m: 59, max: 3, sz: [100, 4, 1000, 2 ** 18, 16, 16], near: () => at(174, -19.8), go: () => openPizza(), pic: () => thumb('duopizza', BIG.pizza[2]) },
   ice: { m: 79, max: 3, sz: [20, 5, 100, 4, 2 ** 18, 5 ** 6, 8], near: () => at(146, 27.4, 45), go: () => openIce(), pic: () => thumb('duoice', BIG.ice[2]) },
   doc: { m: 98, max: 3, sz: [100, 2, 1000, 64, 8, 32, 7, 32, 32], near: () => at(42, -24.6), go: () => openDoc(), pic: () => thumb('duodoc', BIG.doc[2]) },
+  fire: { m: 99, max: 3, sz: [2, 1, 1, 32, 2 ** 20, 32, 32, 2], near: () => !M.cur && at(-2, -18, 48), go: () => firePlay(5, () => { did('fire'); cheer(2.5); stars(3); talk(MISS.fire.end + ' 별 세 개!') }), pic: () => thumb('mfire', MISS.fire.make), call: r => read(r, 'fire')[3] < 31 },
+  sick: { r: 34, max: 4, sz: [2, 9], near: () => !M.cur && at(42, -23.8, 45), go: () => sickJoin(), call: r => !read(r, 'sick')[0], pic: () => thumb('duosick', () => makeBrachio('#8fd6f5', '#4f9fd0', '#ffd93b').g) },
   bus: { m: 78, max: 4, sz: [20, 2, 2, 1e7], near: r => Math.hypot(P.x - r.px, P.z - r.pz) < 32 && !M.cur, go: r => busJoin(r), pic: () => thumb('duobus', () => makeTruck('#ffc52e', true).g), call: r => busWait(r) }
 };
 const kindOf = r => { for (const k in P2) if (P2[k].m ? r.d.m === P2[k].m : r.d.m === 0 && r.d.r === P2[k].r) return k; return null };
@@ -33,7 +35,7 @@ const near = k => N.on ? Object.values(N.R).filter(r => r.d.m === 0 && !r.d.r &&
    모두 같은 씨앗 seed와 판 번호 R로 손님과 차림을 똑같이 만든다. 저마다 이번 판에 자기가 한 일을 모두 모아 알리므로(sz의 앞 셋은 판, 단계, 씨앗), 소식이 몇 번 빠져도 어긋나지 않는다.
    누가 앞서가면 나머지가 따라간다. 그래서 느린 친구를 기다리느라 멈추는 일이 없다
    data 내가 한 일, ph 내 단계, free 지금 다음 판으로 넘어가도 되는지, jump 판 바꾸기, same 같은 판인 친구가 한 일을 내 화면에도 하기(q.d, 그 친구를 두고 기억할 것 o), spot 친구가 설 자리 */
-function co(k, m, { data, ph, free, jump, same, spot, pose }) {
+function co(k, m, { data, ph = () => 0, free = () => false, jump, same, spot, pose }) {
   const { sz } = P2[k], RN = sz[0] - 1, st = r => { const [R, ph, seed, ...d] = read(r, k); return { R, ph, seed, d } }, l = () => pals(k), mem = {}; let had = 0;
   const c = { R: 0, seed: Math.floor(Math.random() * sz[2]), pals: l, rng: (n = 0) => rng(c.seed * 1009 + (n < 0 ? 0 : c.R * 31) + n), up() { c.R = c.R % RN + 1 }, ahead: R => { const q = (R - c.R + RN) % RN; return q > 0 && q < RN / 2 },
     // 이미 하고 있는 친구가 있으면 그 판으로 들어간다
@@ -45,7 +47,9 @@ function co(k, m, { data, ph, free, jump, same, spot, pose }) {
     } };
   m.nm = P2[k].m; m.hail = () => { }; m.net = () => { const g = kid.g.position; return { x: g.x, y: 0, z: g.z, h: kid.g.rotation.y, s: code(k, [c.R, ph(), c.seed, ...data()]) } };
   m.pal = (r, dt) => { const [x, z, a = .3] = spot(l().indexOf(r)); r.tag.visible = true; put(r, x, 0, z, a, pose?.(r, st(r)) || 'stand', dt); return true };
-  const end = m.stop; m.stop = () => { end?.(); tags() }; return c;
+  const end = m.stop; m.stop = () => { end?.(); tags() }; if (sz[0] === 2) c.R = 1; return c; // 판이 없는 놀이는 sz가 [2, 1, 1, ...]
 }
-share({ DUO: { co, P: P2, hash: HASH, PAIR, open, rng, mix, kindOf, read, pals, code, calls, tags, put, near } });
+// 마을 안에서 하는 놀이 가운데 지금 내가 하는 것: [탈것 번호 자리 r, 숫자 s]. net.js가 묻는다
+const townCode = () => { const on = M.cur === 'amb' && M.i === 3; return !P.ride && (on || M.sickT > now) ? [P2.sick.r, code('sick', [on ? 0 : 1, 1 + Math.min(7, M.my || 0)])] : null }; // 다 고친 뒤에도 잠깐 더 알려서, 친구가 마지막 반창고를 놓치지 않게 한다
+share({ duoCode: townCode, DUO: { co, P: P2, hash: HASH, PAIR, open, rng, mix, kindOf, read, pals, code, calls, tags, put, near } });
 })();
