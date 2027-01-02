@@ -71,7 +71,8 @@ async function enterTown() { // 자리 있는 마을을 찾아 들어간다. 안
 async function enter(code) {
   await slow(N.db.ref(`rooms/${code}/members/${N.uid}`).set(true)); const all = N.db.ref(`rooms/${code}/p`), snap = await slow(all.once('value')); let n = 0; snap.forEach(s => { if (s.key !== N.uid && nowS() - (s.val().t || 0) < 30000) n++ }); if (n >= FULL) throw Error('full');
   drop(); N.code = code; N.on = 1; N.last = {}; N.all = all; N.mineRef = all.child(N.uid); N.con = N.db.ref('.info/connected'); N.con.on('value', s => { if (s.val() && N.on) { N.mineRef.onDisconnect().remove(); N.last = {}; vcAgain() } });
-  const got = s => { if (s.key !== N.uid) remote(s.key, s.val()) }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => bye(s.key)); N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge(); vcStart(); mgStart();
+  const got = s => { if (s.key !== N.uid) remote(s.key, s.val()); else if (!s.val()?.w) N.last = {} }; all.on('child_added', got); all.on('child_changed', got); all.on('child_removed', s => { if (s.key === N.uid) N.last = {}; else bye(s.key) }); // 전에 끊긴 접속이 늦게 정리되면서 지금 내 자리를 지우면 전부 다시 보낸다. 바뀐 것만 보내면 친구들에게 안 보인다
+  N.race = N.db.ref(`rooms/${code}/race`); N.race.on('value', s => invited(s.val())); badge(); vcStart(); mgStart();
 }
 function drop() { vcStop(); mgStop(); if (N.all) { N.all.off(); N.race.off(); N.con.off(); N.mineRef.onDisconnect().cancel(); N.mineRef.remove().catch(() => { }) } for (const k in N.R) bye(k, 1); N.on = 0; N.all = null; badge() }
 const badge = () => { const n = Object.keys(N.R).length; $('b-net').classList.toggle('live', !!N.on); $('netn').textContent = n; $('netn').hidden = !n };
