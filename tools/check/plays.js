@@ -787,7 +787,7 @@ async function main() {
   jobs.push(['make:meal', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
     const r = await g.page.evaluate(() => {
-      const L = H.data(); L.items = [['table', 2.5, 1, 0, 1], ['chair', .1, 1, .4, 1], ['chair', 4.9, 1, 0, 2], ['fridge', 5, -2, 0, 0]]; H.open(L); S.sea.fish[6] = 1; S.sea.odd = { 1: 1 }; Object.assign(S.food, { sea6: 0, seaw: 0, rice: 1, carrot: 1 });
+      const L = { ...LAYOUT0 }; /* 앞선 검사가 남긴 벽이 의자와 식탁 사이를 막지 않게 처음 집에서 시작한다 */ L.items = [['table', 2.5, 1, 0, 1], ['chair', .1, 1, .4, 1], ['chair', 4.9, 1, 0, 2], ['fridge', 5, -2, 0, 0]]; H.open(L); S.sea.fish[6] = 1; S.sea.odd = { 1: 1 }; Object.assign(S.food, { sea6: 0, seaw: 0, rice: 1, carrot: 1 });
       const was = [lfStock('octo'), lfStock('weed')]; lfSpend('octo'); lfSpend('weed'); const a = [...was, lfStock('octo'), lfStock('weed'), S.sea.fish[6], S.sea.odd[1]].join(); openCook('octo'); const b = !!document.querySelector('#pbody [data-fg=octo]') || Object.keys(CATCH).some(k => document.querySelector(`#pbody [data-f=${k}]`)); closePanel(true);
       HOMEACT.table(H.items[0]); document.querySelectorAll('#pbody [data-fp]')[1].click(); return [a, b] });
     if (r[0] !== '1,1,0,0,1,1' || r[1]) throw Error('물고기 재료 셈이 다름 ' + r);
@@ -799,12 +799,12 @@ async function main() {
   // 따로 놓은 식탁과 의자도 한 세트: 거실의 작은 탁자 옆에 있어도 의자가 많은 큰 식탁에 모여 앉고, 긴 식탁의 끝 의자도 식탁을 보고, 의자를 옮기면 세트도 바뀐다
   jobs.push(['make:table', async g => {
     await g.page.evaluate(() => { for (const n of [3, 4]) metB({ n }); resSync(); enterHouse() }); await g.run(2500);
-    await g.page.evaluate(() => { const L = H.data(), q = Math.PI / 2; L.items = [['flowertable', -3.4, -.4, 0, 1], ['sofa', -3.4, -3, 0, 0], ['longtable', 3.6, 1, q, 0], ...[-1.5, 0, 1.5].flatMap(z => [['chair', 1.9, 1 + z, q, 1], ['chair', 5.3, 1 + z, -q, 1]])]; H.open(L); [P.x, P.z] = [-3.4, 1.4] }); await g.run(300);
+    await g.page.evaluate(() => { const L = { ...LAYOUT0 }, q = Math.PI / 2; L.items = [['flowertable', -3.4, -.4, 0, 1], ['sofa', -3.4, -3, 0, 0], ['longtable', 3.6, 1, q, 0], ...[-1.5, 0, 1.5].flatMap(z => [['chair', 1.9, 1 + z, q, 1], ['chair', 5.3, 1 + z, -q, 1]])]; H.open(L); [P.x, P.z] = [-3.4, 1.4] }); await g.run(300);
     const r = await g.page.evaluate(() => { const t = H.items.find(o => o.t === 'flowertable'); HOMEACT.flowertable(t); document.querySelectorAll('#pbody [data-fp]')[1].click(); const c = LF.ev.c; return [c.o.t, lfSpots(c, 40).filter(s => s.sit && s.o.t === 'chair').length, H.items.filter(o => o.t === 'chair').every(o => Math.abs(Math.sin(o.g.rotation.y) - Math.sign(c.x - o.x)) < .1), lfSpots(c, 40).filter(s => !s.sit).every(s => Math.abs(s.x - c.x) > 1.3 || Math.abs(s.z - c.z) > 2.5)] });
     if (r.join() !== 'longtable,6,true,true') throw Error('큰 식탁에 모이지 않음(식탁, 의자 수, 식탁을 봄, 서는 자리가 식탁 밖) ' + r);
     let e; for (let i = 0; i < 24; i++) { await g.run(500); e = await g.page.evaluate(() => [kid.pose, P.x > 0, Object.values(FR).filter(f => f.house === 'home' && f.k.pose === 'sit' && f.k.g.position.x > 0).length]); if (e[0] === 'sit' && e[2]) break } if (e[0] !== 'sit' || !e[1] || !e[2]) throw Error('큰 식탁에 앉지 않음 ' + e);
     if (process.env.SHOT) { await g.page.evaluate(() => { window.SHOT = 1 }); await g.run(300); await g.page.screenshot({ path: process.env.SHOT }); await g.page.evaluate(() => { window.SHOT = 0 }) } await g.run(14000);
-    const m = await g.page.evaluate(() => { const L = H.data(); L.items = [['kidtable', -3.4, 0, 0, 1], ['table', 3.6, 1, 0, 0], ...[[0, 1.9], [0, -1.9], [1.9, 0], [-1.9, 0]].map(([x, z]) => ['chair', -3.4 + x, z, 0, 1])]; H.open(L); [P.x, P.z] = [3.6, 3.4]; const a = lfCenter().o.t; for (const o of H.items.filter(o => o.t === 'chair')) o.x += 7; const b = lfCenter().o.t; for (const o of H.items.filter(o => o.t === 'chair')) H.del(o); [P.x, P.z] = [-3.4, 2]; return [a, b, lfCenter().o.t] }); if (m.join() !== 'kidtable,table,table') throw Error('의자를 옮겨도 세트가 바뀌지 않음 ' + m);
+    const m = await g.page.evaluate(() => { const L = { ...LAYOUT0 }; L.items = [['kidtable', -3.4, 0, 0, 1], ['table', 3.6, 1, 0, 0], ...[[0, 1.9], [0, -1.9], [1.9, 0], [-1.9, 0]].map(([x, z]) => ['chair', -3.4 + x, z, 0, 1])]; H.open(L); [P.x, P.z] = [3.6, 3.4]; const a = lfCenter().o.t; for (const o of H.items.filter(o => o.t === 'chair')) o.x += 7; const b = lfCenter().o.t; for (const o of H.items.filter(o => o.t === 'chair')) H.del(o); [P.x, P.z] = [-3.4, 2]; return [a, b, lfCenter().o.t] }); if (m.join() !== 'kidtable,table,table') throw Error('의자를 옮겨도 세트가 바뀌지 않음 ' + m);
   }]);
 
   // 주방: 세 모양을 놓아도 가구가 없어지지 않고, 끌어다 가까이 대면 착 붙고, 되돌리기가 된다
